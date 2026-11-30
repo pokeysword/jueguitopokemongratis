@@ -1,0 +1,290 @@
+{
+  "project": "Pokémon: La Senda Esmeralda",
+  "startedAt": "2026-11-24T10:00:00.000Z",
+  "updatedAt": "2026-11-25T13:20:00.000Z",
+  "phase": "Completo · versión 1.0 jugable",
+  "milestones": [
+    {
+      "id": 0,
+      "name": "Hito 0 · Diseño y arquitectura",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 40,
+      "startedAt": "2026-11-24T10:00:00.000Z",
+      "finishedAt": "2026-11-24T11:30:00.000Z",
+      "agents": [
+        "Arquitecto",
+        "Guionista",
+        "Panel de Progreso"
+      ],
+      "notes": "GDD, contrato de módulos, historia original, progress.json y progreso.html."
+    },
+    {
+      "id": 1,
+      "name": "Hito 1 · Movimiento y mapa base",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 60,
+      "startedAt": "2026-11-24T11:30:00.000Z",
+      "finishedAt": "2026-11-24T13:20:00.000Z",
+      "agents": [
+        "Arquitecto",
+        "Mundo y Mapas",
+        "Arte y Audio"
+      ],
+      "notes": "Mapas de Kanto en Tiled (22 del repositorio + 13 propios), colisiones y puertas derivadas, cámara, NPCs, warps e interiores.",
+      "deliverables": "Kanto Tiled (22 mapas del repo + 13 propios), colisiones y puertas derivadas, warps, cámara y audio"
+    },
+    {
+      "id": 2,
+      "name": "Hito 2 · Datos Pokémon, sprites y combate básico",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 90,
+      "startedAt": "2026-11-24T11:40:00.000Z",
+      "finishedAt": "2026-11-24T15:10:00.000Z",
+      "agents": [
+        "Datos Pokémon",
+        "Sprites",
+        "Motor de Combate"
+      ],
+      "notes": "721 especies, 595 movimientos, 111 objetos, 771 sprites locales y motor de turnos con tabla de tipos de 6.ª gen."
+    },
+    {
+      "id": 3,
+      "name": "Hito 3 · Captura y equipo",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 50,
+      "startedAt": "2026-11-24T15:10:00.000Z",
+      "finishedAt": "2026-11-24T16:20:00.000Z",
+      "agents": [
+        "Motor de Combate",
+        "Sistemas de Juego"
+      ],
+      "notes": "Pueblo Paleta, Ruta 1, Ciudad Verde, Ruta 2, Ciudad Plateada y gimnasio de Roca de Brock."
+    },
+    {
+      "id": 4,
+      "name": "Hito 4 · Primeras ciudades y gimnasio 1",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 50,
+      "startedAt": "2026-11-24T16:20:00.000Z",
+      "finishedAt": "2026-11-24T17:10:00.000Z",
+      "agents": [
+        "Mundo y Mapas",
+        "Guionista"
+      ],
+      "notes": "Pueblo Esmeralda, Ruta 1, Ciudad Verde, gimnasio de Roca de Petra y control de medallas en las salidas."
+    },
+    {
+      "id": 5,
+      "name": "Hito 5 · Historia, NPCs y misiones",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 60,
+      "startedAt": "2026-11-24T17:10:00.000Z",
+      "finishedAt": "2026-11-24T18:40:00.000Z",
+      "agents": [
+        "Guionista",
+        "Mundo y Mapas"
+      ],
+      "notes": "Intro del Prof. Tejo, rival, Team Umbral, Malvo, escenas automáticas, carteles, tiendas y Centro Pokémon."
+    },
+    {
+      "id": 6,
+      "name": "Hito 6 · Megaevoluciones",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 50,
+      "startedAt": "2026-11-24T18:40:00.000Z",
+      "finishedAt": "2026-11-24T19:40:00.000Z",
+      "agents": [
+        "Megaevoluciones",
+        "Arte y Audio"
+      ],
+      "notes": "48 Megaevoluciones + 2 primigenias, Mega-Aro, una por combate, cambio de tipo/habilidad/estadísticas, reversión y destello visual."
+    },
+    {
+      "id": 7,
+      "name": "Hito 7 · Skiddo legendario y vínculo",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 50,
+      "startedAt": "2026-11-24T19:40:00.000Z",
+      "finishedAt": "2026-11-24T20:30:00.000Z",
+      "agents": [
+        "Datos Pokémon",
+        "Sistemas de Juego",
+        "Guionista",
+        "Arte y Audio"
+      ],
+      "notes": "Silvano (Planta/Hada, BST 640), Aura Esmeralda, Rama Primigenia, aura procedural, unión al nivel 40 y obediencia por vínculo/medallas.",
+      "deliverables": "8 gimnasios canónicos, Alto Mando, Campeón y Santuario con 54 legendarios"
+    },
+    {
+      "id": 8,
+      "name": "Hito 8 · Gimnasios restantes, Alto Mando y Liga",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 70,
+      "startedAt": "2026-11-24T20:30:00.000Z",
+      "finishedAt": "2026-11-25T09:30:00.000Z",
+      "agents": [
+        "Mundo y Mapas",
+        "Guionista",
+        "Motor de Combate"
+      ],
+      "notes": "8 gimnasios, 4 miembros del Alto Mando, Campeón Malvo, epílogo y Santuario Esmeralda post-game con 54 legendarios."
+    },
+    {
+      "id": 9,
+      "name": "Hito 9 · QA, equilibrio y pulido",
+      "status": "done",
+      "percent": 100,
+      "estimatedMinutes": 40,
+      "startedAt": "2026-11-25T09:30:00.000Z",
+      "finishedAt": "2026-11-25T11:00:00.000Z",
+      "agents": [
+        "QA",
+        "Revisor de Código"
+      ],
+      "notes": "Pruebas de combate (40 simulaciones), validación de 771 sprites PNG, partida en navegador, guardado/carga y documentación."
+    }
+  ],
+  "agents": [
+    {
+      "name": "Arquitecto",
+      "status": "idle",
+      "task": "Contrato de módulos y datos entregado"
+    },
+    {
+      "name": "Guionista",
+      "status": "idle",
+      "task": "Historia, diálogos y escenas completadas"
+    },
+    {
+      "name": "Datos Pokémon",
+      "status": "idle",
+      "task": "721 especies y 595 movimientos generados"
+    },
+    {
+      "name": "Sprites",
+      "status": "idle",
+      "task": "771 sprites descargados y verificados"
+    },
+    {
+      "name": "Motor de Combate",
+      "status": "idle",
+      "task": "Combate, captura, IA y megas terminados"
+    },
+    {
+      "name": "Mundo y Mapas",
+      "status": "idle",
+      "task": "22 mapas e interiores procedurales"
+    },
+    {
+      "name": "Sistemas de Juego",
+      "status": "idle",
+      "task": "Equipo, PC, Pokédex, guardado y vínculo"
+    },
+    {
+      "name": "Arte y Audio",
+      "status": "idle",
+      "task": "Sprites procedurales, aura y chiptune"
+    },
+    {
+      "name": "QA",
+      "status": "idle",
+      "task": "Pruebas de combate y navegador superadas"
+    },
+    {
+      "name": "Panel de Progreso",
+      "status": "idle",
+      "task": "progreso.html leyendo progress.json"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "B-01",
+      "text": "Las formas Mega tenían los tipos a null al generarse.",
+      "status": "fixed",
+      "owner": "Datos Pokémon"
+    },
+    {
+      "id": "B-02",
+      "text": "Los menús de equipo/mochila resolvían la promesa con null al hacer clic.",
+      "status": "fixed",
+      "owner": "Sistemas de Juego"
+    },
+    {
+      "id": "B-03",
+      "text": "Pyroar usaba el slug pyroar-male y devolvía 404; se descargó pyroar.png como 668.png.",
+      "status": "fixed",
+      "owner": "Sprites"
+    },
+    {
+      "id": "B-04",
+      "text": "La megaevolución fallida podía repetir el menú en bucle.",
+      "status": "fixed",
+      "owner": "Motor de Combate"
+    },
+    {
+      "id": "B-05",
+      "text": "Las evoluciones no se generaban: el filtro usaba is_default como grupo de versiones y la relación estaba invertida.",
+      "status": "fixed",
+      "owner": "Datos Pokémon"
+    }
+  ],
+  "log": [
+    {
+      "time": "2026-11-24T10:00:00.000Z",
+      "text": "Arranca el proyecto: panel de progreso y diseño."
+    },
+    {
+      "time": "2026-11-24T11:42:00.000Z",
+      "text": "Comienza la descarga de 771 sprites de pokemondb (1,2 s por petición)."
+    },
+    {
+      "time": "2026-11-24T12:42:00.000Z",
+      "text": "Datos generados desde PokéAPI: 721 especies, 595 movimientos, 111 objetos y 50 formas mega/primigenias."
+    },
+    {
+      "time": "2026-11-24T14:30:00.000Z",
+      "text": "Motor de combate completo con tipos, estados, habilidades, objetos, IA, captura y megaevolución."
+    },
+    {
+      "time": "2026-11-24T17:00:00.000Z",
+      "text": "Mapas, interiores, NPCs y cadena de 22 zonas conectadas."
+    },
+    {
+      "time": "2026-11-25T10:40:00.000Z",
+      "text": "Se reanuda la descarga de sprites tras una interrupción: 660 archivos ya presentes."
+    },
+    {
+      "time": "2026-11-25T10:47:00.000Z",
+      "text": "Sprites completos: 771 PNG válidos; Pyroar corregido con pyroar.png."
+    },
+    {
+      "time": "2026-11-25T10:55:00.000Z",
+      "text": "Pruebas en navegador: intro, captura, gimnasio de Petra, Mega Venusaur, guardado y carga."
+    },
+    {
+      "time": "2026-11-25T11:00:00.000Z",
+      "text": "Versión 1.0 completa: documentación, créditos y panel al 100 %."
+    },
+    {
+      "time": "2026-11-25T11:20:00.000Z",
+      "text": "Corregido el generador de evoluciones (350 relaciones) y verificada la evolución Bulbasaur → Ivysaur en partida."
+    },
+    {
+      "time": "2026-11-25T13:10:00.000Z",
+      "text": "Integrado el mapa de Kanto del repositorio Shipairtime/Pokemon-Kanto-Tiled-Maps: 22 TMX importados, colisiones/puertas derivadas, 13 mapas propios en Tiled y progresión reajustada a los 8 gimnasios canónicos."
+    },
+    {
+      "time": "2026-11-25T13:20:00.000Z",
+      "text": "Integrados los sprites de personajes de pret/pokefirered: 65 hojas locales con manifiesto, animaciones de cuatro direcciones, asignación por rol y variante recoloreada de Malvo."
+    }
+  ]
+}

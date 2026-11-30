@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1410">
+<title>Pokémon: La Senda Esmeralda</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233fb950'/%3E%3Cpath d='M2 16h28' stroke='%230b1410' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%230b1410' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="screen" width="480" height="320" aria-label="Pantalla del juego"></canvas>
+    <div id="ui" aria-live="polite"></div>
+
+    <div id="titleScreen" class="screen">
+      <div class="titleGlow"></div>
+      <div class="titleLeaves" aria-hidden="true"></div>
+      <div class="titleInner">
+        <div class="logoMark">◈</div>
+        <h1>POKÉMON</h1>
+        <h2>La Senda Esmeralda</h2>
+        <p class="tagline">Una historia original en la región de Kanto</p>
+        <div class="titleBtns">
+          <button id="btnNew" class="bigBtn">Nueva partida</button>
+          <button id="btnContinue" class="bigBtn ghost" disabled>Continuar</button>
+        </div>
+        <div class="titleFoot">Flechas/WASD · Enter o C = A · X o Esc = B · Z = menú<br>Fan game sin ánimo de lucro · sprites: pokemondb.net</div>
+      </div>
+    </div>
+
+    <div id="nameScreen" class="screen hidden">
+      <div class="panelBox">
+        <h3>¿Cómo te llamas, entrenador?</h3>
+        <p class="muted">Tu nombre aparecerá en los diálogos. Máximo 10 letras.</p>
+        <input id="nameInput" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Fer">
+        <div class="rowBtns">
+          <button id="nameOk" class="bigBtn">Empezar aventura</button>
+          <button id="nameBack" class="bigBtn ghost">Volver</button>
+        </div>
+        <p class="muted small">Elige también tu estilo:</p>
+        <div class="genderRow">
+          <button data-gender="m" class="genderBtn active">Chico</button>
+          <button data-gender="f" class="genderBtn">Chica</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch" aria-hidden="true">
+      <div class="dpad">
+        <button data-key="ArrowUp" class="up">▲</button>
+        <button data-key="ArrowLeft" class="left">◀</button>
+        <button data-key="ArrowDown" class="down">▼</button>
+        <button data-key="ArrowRight" class="right">▶</button>
+      </div>
+      <div class="abtns">
+        <button data-key="KeyX" class="b">B</button>
+        <button data-key="KeyC" class="a">A</button>
+        <button data-key="KeyZ" class="m">Z</button>
+      </div>
+    </div>
+  </div>
+  <p id="outsideHint">Enter/C = A · X/Esc = B · Z = menú · Guarda en el menú</p>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

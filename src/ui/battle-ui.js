@@ -1,0 +1,281 @@
+// Interfaz de combate: mensajes, menús y efectos (el campo se dibuja en canvas).
+import { UI } from "./overlay.js";
+import { move as moveData, item as itemData, typeName, species } from "../data/index.js";
+import { monImgTag } from "../core/images.js";
+import { maxHpOf, nameOf, isFainted, typesOf } from "../game/pokemon.js";
+import { TYPE_COLORS } from "../game/types.js";
+import { Audio } from "../core/audio.js";
+
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+export class BattleUI {
+  constructor(game) {
+    this.game = game;
+    this.root = document.getElementById("ui");
+    this.text = "";
+    this.waiting = null;
+    this.listener = null;
+    this.battle = null;
+    this.lastHp = null;
+    this._bind();
+  }
+  _bind() {
+    this._onKey = e => {
+      if (!this.waiting) return;
+      if (["Enter", "KeyC", "NumpadEnter", "KeyX", "Escape"].includes(e.code)) {
+        e.preventDefault(); e.stopPropagation();
+        this.release();
+      }
+    };
+    this._onClick = e => {
+      if (!this.waiting) return;
+      if (e.target.closest(".battleMenu,.menuWrap,.choices,.dialogue")) return;
+      this.release();
+    };
+    window.addEventListener("keydown", this._onKey, true);
+    document.getElementById("stage").addEventListener("pointerdown", this._onClick);
+  }
+  // Navegación con teclado de los menús de combate: flechas para moverse por
+  // los botones (según su posición en pantalla, así sirve igual para la rejilla
+  // de acciones que para listas), C/Enter para elegir y X/Esc para volver.
+  keyNav(wrap, onBack = null) {
+    const items = () => [...wrap.querySelectorAll("button:not(:disabled)")].filter(n => n.offsetParent !== null);
+    const move = dir => {
+      const list = items();
+      if (!list.length) return;
+      const cur = list.includes(document.activeElement) ? document.activeElement : list[0];
+      const cr = cur.getBoundingClientRect();
+      const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+      let best = null, bestScore = Infinity;
+      for (const el of list) {
+        if (el === cur) continue;
+        const r = el.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+        const along = dir === "left" ? -dx : dir === "right" ? dx : dir === "up" ? -dy : dy;
+        if (along <= 2) continue;
+        const across = dir === "left" || dir === "right" ? Math.abs(dy) : Math.abs(dx);
+        const score = along + across * 2.5;
+        if (score < bestScore) { bestScore = score; best = el; }
+      }
+      (best || list[0]).focus();
+      Audio.sfx("click");
+    };
+    const onKey = e => {
+      const k = e.code;
+      const arrows = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+      const confirm = ["Enter", "NumpadEnter", "KeyC"];
+      const back = ["KeyX", "Escape", "Backspace"];
+      if (!arrows[k] && !confirm.includes(k) && !back.includes(k)) return;
+      if (!wrap.isConnected) { off(); return; }
+      e.preventDefault(); e.stopPropagation();
+      if (arrows[k]) return move(arrows[k]);
+      if (confirm.includes(k)) {
+        const el = document.activeElement;
+        if (el && wrap.contains(el) && el.tagName === "BUTTON" && !el.disabled) el.click();
+        else items()[0]?.focus();
+        return;
+      }
+      if (onBack) onBack();
+    };
+    const off = () => window.removeEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey, true);
+    return off;
+  }
+
+  release() {
+    const w = this.waiting;
+    this.waiting = null;
+    if (w) w();
+  }
+  destroy() {
+    window.removeEventListener("keydown", this._onKey, true);
+    document.getElementById("stage")?.removeEventListener("pointerdown", this._onClick);
+    this.root.innerHTML = "";
+    this.waiting = null;
+  }
+
+  async msg(text, opts = {}) {
+    this.text = text;
+    if (opts.sfx) Audio.sfx(opts.sfx);
+    this.game.battleText = text;
+    await new Promise(resolve => { this.waiting = resolve; });
+  }
+  sync(battle) { this.battle = battle; this.game.battle = battle; }
+  fx(kind, poke, battle) {
+    if (!battle) return Promise.resolve();
+    battle.fx = { kind, target: poke === battle.f ? "f" : "p", t: 0 };
+    if (kind === "mega") Audio.sfx("mega");
+    if (kind === "hit") Audio.sfx("hit");
+    return Promise.resolve();
+  }
+  toast(text) { UI.toast(text); }
+  expEvents(events, poke) {
+    if (!this.battle) return;
+    this.battle.notes = this.battle.notes || [];
+    for (const e of events) {
+      if (e.t === "exp") this.battle.notes.push(`${nameOf(poke)} gana ${e.amount} EXP.`);
+      else if (e.t === "levelup") { this.battle.notes.push(`¡${nameOf(poke)} sube al nivel ${e.level}!`); Audio.sfx("levelup"); }
+      else if (e.t === "learn") this.battle.notes.push(`${nameOf(poke)} aprende ${moveData(e.moveKey)?.name || e.moveKey}.`);
+      else if (e.t === "forget") this.battle.notes.push(`${nameOf(poke)} olvida ${moveData(e.oldKey)?.name || e.oldKey} y aprende ${moveData(e.moveKey)?.name || e.moveKey}.`);
+    }
+  }
+
+  // ---------------- Menús ----------------
+  clearMenus() {
+    this.root.querySelectorAll(".battleMenu,.menuWrap").forEach(n => n.remove());
+  }
+
+  async command(battle) {
+    this.sync(battle);
+    this.clearMenus();
+    return new Promise(resolve => {
+      const wrap = h("div", "battleMenu");
+      const grid = h("div", "grid");
+      const p = battle.p;
+      const canMega = this.canMega(battle, p);
+      let off = null;
+      const finish = v => { off?.(); wrap.remove(); resolve(v); };
+      const mk = (label, sub, fn, cls = "", disabled = false) => {
+        const b = h("button", cls, `${label}${sub ? `<span style="display:block;font-size:10.5px;color:#9ab3a4;font-weight:600">${sub}</span>` : ""}`);
+        b.disabled = disabled;
+        b.addEventListener("click", () => { Audio.sfx("select"); finish(fn()); });
+        return b;
+      };
+      grid.append(
+        mk("Luchar", "Elige movimiento", () => ({ type: "fight" }), ""),
+        mk("Mochila", "Objetos", () => ({ type: "bag" })),
+        mk("Equipo", "Cambiar Pokémon", () => ({ type: "party" })),
+        mk("Huir", battle.isWild ? "Escapar" : "No disponible", () => ({ type: "run" }), "", !battle.isWild)
+      );
+      if (canMega) {
+        const mega = mk("✦ Megaevolucionar", "Una vez por combate · consume el turno", () => ({ type: "mega" }), "mega");
+        mega.style.gridColumn = "1 / -1";
+        grid.append(mega);
+      }
+      wrap.append(grid);
+      this.root.append(wrap);
+      off = this.keyNav(wrap);
+      setTimeout(() => wrap.querySelector("button")?.focus(), 20);
+    });
+  }
+
+  canMega(battle, poke) {
+    if (!battle.megaAllowed || battle.usedMega || battle.megaFailed || poke.battleMega) return false;
+    const held = poke.heldItem ? itemData(poke.heldItem) : null;
+    if (held?.effect?.mega) return true;
+    return (species(poke.species)?.mega || []).some(k => k && k.startsWith(species(poke.species)?.slug || "__"));
+  }
+
+  async detailCommand(battle) {
+    const cmd = battle.lastCommand;
+    if (cmd?.type === "fight") return this.moves(battle);
+    if (cmd?.type === "bag") return this.bag(battle);
+    if (cmd?.type === "party") return this.party(battle, {});
+    return this.command(battle);
+  }
+
+  async moves(battle) {
+    this.sync(battle);
+    this.clearMenus();
+    return new Promise(resolve => {
+      const wrap = h("div", "battleMenu");
+      const grid = h("div", "battleMoves");
+      let off = null;
+      const finish = v => { off?.(); wrap.remove(); resolve(v); };
+      battle.p.moves.forEach((slot, i) => {
+        const md = moveData(slot.key);
+        const col = TYPE_COLORS[md?.type] || "#7a8a80";
+        const b = h("button", "", `<span style="color:${col}">${md?.name || slot.key}</span> <span class="pp">PP ${slot.pp}/${slot.maxPp}</span><span style="display:block;font-size:10px;color:#9ab3a4;font-weight:600">${typeName(md?.type)} · ${md?.category === "status" ? "Estado" : md?.category === "physical" ? "Físico" : "Especial"} · Poder ${md?.power || "-"} · Prec. ${md?.accuracy ?? "-"}</span>`);
+        b.disabled = slot.pp <= 0;
+        b.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
+        grid.append(b);
+      });
+      if (!battle.p.moves.length) grid.innerHTML = '<p class="emptyPad">Sin movimientos: usarás Forcejeo.</p>';
+      const back = h("button", "bigBtn ghost", "Volver");
+      back.style.marginTop = "6px";
+      back.addEventListener("click", () => { Audio.sfx("cancel"); finish(null); });
+      wrap.append(grid, back);
+      this.root.append(wrap);
+      off = this.keyNav(wrap, () => { Audio.sfx("cancel"); finish(null); });
+      setTimeout(() => wrap.querySelector("button")?.focus(), 20);
+    });
+  }
+
+  async bag(battle) {
+    this.sync(battle);
+    this.clearMenus();
+    return new Promise(resolve => {
+      let done = false, off = null;
+      const wrap = h("div", "menuWrap");
+      const finish = v => { if (done) return; done = true; off?.(); wrap.remove(); resolve(v); };
+      const menu = h("div", "menu");
+      const head = h("div", "menuHead", "<span>Mochila</span>");
+      const close = h("button", "close", "Volver (X)");
+      head.append(close);
+      const body = h("div", "menuBody");
+      const usable = Object.entries(battle.bag).filter(([k, n]) => n > 0 && ["ball", "heal", "status", "pp"].includes(itemData(k)?.category));
+      if (!usable.length) body.innerHTML = '<p class="emptyPad">No tienes objetos útiles.</p>';
+      for (const [key, count] of usable) {
+        const it = itemData(key);
+        const b = h("button", "menuItem");
+        b.innerHTML = `<span class="ico">${it.category === "ball" ? "◓" : "✚"}</span><span style="flex:1">${it.name}<small>${it.desc}</small></span><b>×${count}</b>`;
+        b.addEventListener("click", () => { Audio.sfx("select"); finish(key); });
+        body.append(b);
+      }
+      menu.append(head, body);
+      wrap.append(menu);
+      this.root.append(wrap);
+      const closeMenu = () => finish(null);
+      close.addEventListener("click", closeMenu);
+      off = this.keyNav(wrap, closeMenu);
+      setTimeout(() => (body.querySelector("button:not(:disabled)") || close).focus(), 20);
+    });
+  }
+
+  openParty(battle, opts = {}) {
+    return new Promise(resolve => {
+      let done = false, off = null;
+      const wrap = h("div", "menuWrap");
+      const finish = v => { if (done) return; done = true; off?.(); wrap.remove(); resolve(v); };
+      this.sync(battle);
+      const menu = h("div", "menu");
+      const head = h("div", "menuHead", `<span>${opts.title || "Elige un Pokémon"}</span>`);
+      const close = h("button", "close", "Volver (X)");
+      head.append(close);
+      const body = h("div", "menuBody");
+      this.game.party.forEach((p, i) => {
+        const max = maxHpOf(p);
+        const pct = Math.max(0, Math.round(p.hp / max * 100));
+        const cant = (opts.allowFainted ? false : isFainted(p)) || p === battle.p;
+        const row = h("button", "partyRow");
+        row.disabled = cant && !opts.allowFainted;
+        row.style.opacity = row.disabled ? ".45" : "1";
+        row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)} ${p.isSilvano ? "✦" : ""}</div>
+          <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+          <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
+        row.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
+        body.append(row);
+      });
+      menu.append(head, body);
+      wrap.append(menu);
+      this.root.append(wrap);
+      const closeMenu = () => finish(null);
+      close.addEventListener("click", closeMenu);
+      off = this.keyNav(wrap, closeMenu);
+      setTimeout(() => ([...body.querySelectorAll(".partyRow")].find(r => !r.disabled) || close).focus(), 20);
+      if (![...body.querySelectorAll(".partyRow")].some(r => !r.disabled)) {
+        body.append(h("p", "emptyPad", "No te quedan Pokémon en condiciones de luchar."));
+        setTimeout(closeMenu, 80);
+      }
+    });
+  }
+
+  party(battle, opts = {}) {
+    if (opts.forced) return this.openParty(battle, { title: "¡Tu Pokémon se debilitó! Elige otro", allowFainted: false }).then(i => i);
+    return this.openParty(battle, { title: "Equipo", allowFainted: false });
+  }
+  choosePartyTarget(battle, item) {
+    const revive = !!item.effect?.revive;
+    return this.openParty(battle, { title: `Usar ${item.name} en…`, allowFainted: revive }).then(i => i);
+  }
+}

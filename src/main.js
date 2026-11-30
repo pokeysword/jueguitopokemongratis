@@ -1,0 +1,868 @@
+// Punto de entrada: bucle, escenas, guion, combates y guardado.
+import { loadData, D, species, item as itemData, megaForm, spritePath } from "./data/index.js";
+import { Input } from "./core/input.js";
+import { Audio } from "./core/audio.js";
+import { UI } from "./ui/overlay.js";
+import { BattleUI } from "./ui/battle-ui.js";
+import { World, drawTrainer, drawSilvano } from "./game/world.js";
+import { Battle } from "./game/battle.js";
+import {
+  createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp,
+  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke
+} from "./game/pokemon.js";
+import { MAPS, MAP_BY_ID, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
+import { monImgTag, preloadSprites } from "./core/images.js";
+import { preloadKanto, KANTO_BY_ID } from "./game/kanto.js";
+import { preloadCharacters } from "./game/characters.js";
+import { DOOR_TYPES } from "./game/kanto-links.js";
+
+const SAVE_KEY = "senda_esmeralda_save_v1";
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const game = {
+  mode: "title",
+  name: "Fer",
+  gender: "m",
+  money: 3000,
+  badges: [],
+  flags: {},
+  bag: {},
+  party: [],
+  box: [],
+  dexSeen: new Set(),
+  dexCaught: new Set(),
+  playSeconds: 0,
+  mapId: "pallet",
+  mapName: "",
+  lastCenter: "pallet",
+  battle: null,
+  battleText: "",
+  megaAllowed: false,
+  steps: 0,
+  world: new World(),
+  battleUI: null,
+  scriptRunning: false,
+  cooldown: 0
+};
+
+const STARTER_STONES = { starter_bulbasaur: "venusaurite", starter_charmander: "charizardite-x", starter_squirtle: "blastoisinite" };
+const STONE_KEYS = {
+  "fire-stone": "piedra-fuego", "water-stone": "piedra-agua", "thunder-stone": "piedra-trueno",
+  "leaf-stone": "piedra-hoja", "moon-stone": "piedra-lunar", "sun-stone": "piedra-solar",
+  "dawn-stone": "piedra-alba", "dusk-stone": "piedra-noche", "ice-stone": "piedra-hielo",
+  "shiny-stone": "piedra-brillo", "trade": "piedra-vinculo"
+};
+
+// ---------------- Arranque ----------------
+async function init() {
+  UI.init();
+  try {
+    await loadData();
+  } catch (err) {
+    document.getElementById("titleScreen").innerHTML = `<div class="panelBox"><h3>No se pudieron cargar los datos</h3><p class="muted">${err.message}</p><p class="small">Abre el juego con <b>node tools/serve.mjs</b> y visita <b>http://127.0.0.1:8080</b>.</p></div>`;
+    return;
+  }
+  wireTitle();
+  wireInput();
+  preloadKanto();
+  preloadCharacters();
+  const save = localStorage.getItem(SAVE_KEY);
+  if (save) document.getElementById("btnContinue").disabled = false;
+  requestAnimationFrame(loop);
+}
+
+function wireTitle() {
+  document.getElementById("btnNew").addEventListener("click", () => {
+    Audio.init(); Audio.sfx("select");
+    document.getElementById("titleScreen").classList.add("hidden");
+    document.getElementById("nameScreen").classList.remove("hidden");
+    document.getElementById("nameInput").focus();
+  });
+  document.getElementById("nameBack").addEventListener("click", () => {
+    document.getElementById("nameScreen").classList.add("hidden");
+    document.getElementById("titleScreen").classList.remove("hidden");
+  });
+  document.querySelectorAll(".genderBtn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".genderBtn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    game.gender = b.dataset.gender;
+  }));
+  const start = () => {
+    const nm = (document.getElementById("nameInput").value || "Fer").trim().slice(0, 10) || "Fer";
+    game.name = nm;
+    document.getElementById("nameScreen").classList.add("hidden");
+    newGame();
+  };
+  document.getElementById("nameOk").addEventListener("click", start);
+  document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+  document.getElementById("btnContinue").addEventListener("click", () => { Audio.init(); Audio.sfx("select"); loadGame(); });
+}
+
+function wireInput() {
+  Input.onKey(k => {
+    if (game.mode === "world" && !UI.busy && !game.scriptRunning && k === "a") {
+      if (performance.now() < game.cooldown) return;
+      interact();
+    }
+    if (k === "menu") {
+      if (UI.busy && UI.currentModal?.type === "menu") { UI.closeMenu(); return; }
+      if (game.mode === "world" && !UI.busy && !game.scriptRunning) openMainMenu();
+    }
+  });
+}
+
+// ---------------- Partida ----------------
+function newGame() {
+  game.party = []; game.bag = { pokeball: 0 }; game.money = 3000; game.badges = []; game.flags = {};
+  game.dexSeen = new Set(); game.dexCaught = new Set(); game.box = [];
+  game.playSeconds = 0; game.megaAllowed = false;
+  game.mode = "world";
+  game.world = new World();
+  enterMap("pallet", "south");
+  UI.hud(game);
+  Audio.startMusic("town");
+  setTimeout(() => runScript("intro").catch(err => console.error("intro", err)), 350);
+}
+
+const AUTO_SCRIPTS = {
+  route3: { script: "hiedra", minBadges: 1 },
+  route4: { script: "silvano_avistamiento", minBadges: 2 },
+  celadon: { script: "carmin_malvo", minBadges: 3 },
+  saffron: { script: "azafran_umbral", minBadges: 5 },
+  route23: { script: "anil_silvano", minBadges: 8 }
+};
+
+function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
+  const map = game.world.enter(id, fromDir, spawn, arriveDir);
+  game.mapId = map.id;
+  game.mapName = map.name;
+  game.mode = "world";
+  const music = map.music || (map.kind === "route" ? "route" : "town");
+  Audio.startMusic(music);
+  if (map.id.startsWith("int:")) {
+    const town = map.id.split(":")[1];
+    if (MAP_BY_ID[town]?.nurse) game.lastCenter = town;
+  }
+  UI.hud(game);
+  const auto = AUTO_SCRIPTS[map.id];
+  if (auto && !game.flags["auto_" + auto.script] && game.badges.length >= auto.minBadges) {
+    game.flags["auto_" + auto.script] = true;
+    setTimeout(() => {
+      if (game.mode === "world" && !UI.busy && !game.scriptRunning) runScript(auto.script).catch(err => console.error("script", auto.script, err));
+    }, 420);
+  }
+  return map;
+}
+
+async function interact() {
+  const here = game.world.map.items?.find(i => i.x === game.world.player.x && i.y === game.world.player.y && !game.flags[i.flag]);
+  if (here) {
+    game.flags[here.flag] = true;
+    game.bag[here.key] = (game.bag[here.key] || 0) + 1;
+    Audio.sfx("select");
+    return UI.say([[null, `¡Has encontrado ${itemData(here.key)?.name || here.key}!`]]);
+  }
+  const w = game.world;
+  const p = w.player;
+  const f = w.facingTile();
+  const npc = w.npcInFront();
+  if (npc) {
+    if (npc.kind === "sign") return UI.say([[null, npc.text]]);
+    if (npc.kind === "nurse") return nurseMenu(npc);
+    if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
+    if (npc.kind === "leader") return gymMenu(npc);
+    if (npc.kind === "trainer") return trainerBattle(npc);
+    if (npc.kind === "npc") return UI.say([[npc.name, npc.lines?.[0] || "…"]]);
+    if (npc.kind === "script") {
+      if (npc.script) return runScript(npc.script).catch(err => console.error("script", npc.script, err));
+      return UI.say([[npc.name, npc.lines?.[0] || "…"]]);
+    }
+  }
+  // Objetos en el suelo (no hay NPC enfrente): buscar en la casilla del jugador.
+  const item = w.map.items?.find(i => i.x === p.x && i.y === p.y && !game.flags[i.flag]);
+  if (item) {
+    game.flags[item.flag] = true;
+    game.bag[item.key] = (game.bag[item.key] || 0) + 1;
+    Audio.sfx("select");
+    return UI.say([[null, `¡Has encontrado ${itemData(item.key)?.name || item.key}!`]]);
+  }
+  // Hablar mirando al altar.
+  const t = w.tileAt(f.x, f.y);
+  if (w.map.kind === "sanctuary" && t === 14) return runScript("altar");
+}
+
+// ---------------- Menú principal ----------------
+function openMainMenu() {
+  if (UI.busy) return;
+  Audio.sfx("click");
+  const body = document.createElement("div");
+  body.className = "menuGrid";
+  const item = (ico, label, sub, fn) => {
+    const b = document.createElement("button");
+    b.className = "menuItem";
+    b.innerHTML = `<span class="ico">${ico}</span><span style="flex:1">${label}<small>${sub || ""}</small></span>`;
+    b.addEventListener("click", () => { UI.closeMenu(); setTimeout(fn, 40); });
+    body.append(b);
+  };
+  item("📖", "Pokédex", `Vistos ${game.dexSeen.size} · Capturados ${game.dexCaught.size}`, () => UI.dexScreen(game));
+  item("🎒", "Mochila", "Objetos y Megapiedras", () => UI.bagScreen(game, { onUse: handleBagItem }));
+  item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
+  item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
+  item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
+  item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
+  item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
+  UI.openMenu({ title: `${game.name} · ${game.badges.length}/8 medallas`, body, footer: `Dinero: ${game.money} ₽ · Tiempo: ${formatTime(game.playSeconds)}` });
+}
+
+function formatTime(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h}h ${String(m).padStart(2, "0")}m`; }
+
+function handleBagItem(key) {
+  const it = itemData(key);
+  if (!it) return;
+  if (it.category === "ball") return UI.toast("Las Balls solo se usan en combate.");
+  if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
+  if (it.category === "stone") return useStone(key);
+  if (it.category === "held" || it.category === "mega") return equipItem(key);
+  UI.toast(it.desc || it.name);
+}
+
+async function useStone(key) {
+  const idx = await UI.partyScreen(game, { title: "¿A quién le das " + itemData(key).name + "?", onSelect: true });
+  if (idx == null) return;
+  const p = game.party[idx];
+  const sp = species(p.species);
+  const list = sp.evolutions || (sp.evolution ? [sp.evolution] : []);
+  let ev = list.find(x => x.method === "item" && (STONE_KEYS[x.item] || x.item) === key);
+  if (!ev && key === "piedra-vinculo") ev = list.find(x => x.method === "trade");
+  if (!ev) return UI.toast(`${nameOf(p)} no reacciona a esa piedra.`);
+  const before = p.species;
+  evolvePoke(p, ev.to);
+  game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
+  game.dexSeen.add(ev.to); game.dexCaught.add(ev.to);
+  Audio.sfx("levelup");
+  await UI.say([[null, `¡${species(before).name} evoluciona en ${species(ev.to).name}!`]]);
+}
+
+async function equipItem(key) {
+  const idx = await UI.partyScreen(game, { title: "Equipar " + itemData(key).name, onSelect: true });
+  if (idx == null) return;
+  const p = game.party[idx];
+  if (p.heldItem) { game.bag[p.heldItem] = (game.bag[p.heldItem] || 0) + 1; }
+  p.heldItem = key;
+  game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
+  UI.toast(`${nameOf(p)} lleva ${itemData(key).name}.`);
+}
+
+function pcScreen() {
+  const body = document.createElement("div");
+  const draw = () => {
+    body.innerHTML = "";
+    const list = document.createElement("div");
+    list.innerHTML = `<p class="small muted">Equipo (${game.party.length}/6)</p>`;
+    game.party.forEach((p, i) => {
+      const row = document.createElement("button");
+      row.className = "partyRow";
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} · ${p.hp}/${maxHpOf(p)} PS</div></div>`;
+      if (game.party.length > 1) row.addEventListener("click", () => { if (game.box.length >= 1) { const b = game.box.shift(); game.box.push(game.party.splice(i, 1)[0]); game.party.push(b); draw(); } });
+      list.append(row);
+    });
+    const box = document.createElement("div");
+    box.style.marginTop = "10px";
+    box.innerHTML = `<p class="small muted">Caja (${game.box.length})</p>`;
+    if (!game.box.length) box.innerHTML += '<p class="emptyPad">La caja está vacía.</p>';
+    game.box.forEach((p, i) => {
+      const row = document.createElement("button");
+      row.className = "partyRow";
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level}</div></div>`;
+      row.addEventListener("click", () => {
+        if (game.party.length < 6) { game.party.push(game.box.splice(i, 1)[0]); draw(); }
+        else UI.toast("Tu equipo está lleno.");
+      });
+      box.append(row);
+    });
+    body.append(list, box);
+  };
+  draw();
+  UI.openMenu({ title: "PC de almacenamiento", body, footer: "Pulsa un Pokémon de la caja para pasarlo al equipo." });
+}
+
+// ---------------- Guardado ----------------
+function saveGame() {
+  const data = {
+    v: 1, name: game.name, gender: game.gender, money: game.money, badges: game.badges,
+    flags: game.flags, bag: game.bag, party: game.party, box: game.box,
+    dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
+    mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
+    x: game.world.player.x, y: game.world.player.y,
+    lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, savedAt: Date.now()
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  Audio.sfx("save");
+  UI.toast("Partida guardada.");
+  document.getElementById("btnContinue").disabled = false;
+}
+function loadGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return UI.toast("No hay partida guardada.");
+  try {
+    const d = JSON.parse(raw);
+    Object.assign(game, {
+      name: d.name, gender: d.gender || "m", money: d.money, badges: d.badges || [], flags: d.flags || {},
+      bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
+      dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
+      lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed
+    });
+    game.mode = "world";
+    game.world = new World();
+    document.getElementById("titleScreen").classList.add("hidden");
+    const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
+    enterMap(mapId, "south", { x: d.x, y: d.y });
+    UI.hud(game);
+    UI.toast("Partida cargada.");
+  } catch (e) { UI.toast("La partida está dañada."); }
+}
+
+// ---------------- Guion ----------------
+async function runScript(id) {
+  const steps = SCRIPTS[id];
+  if (!steps || game.scriptRunning) return;
+  if (id === "intro" && game.flags.intro_done) {
+    return UI.say([["Prof. Tejo", "Tu aventura ya está en marcha. La Ruta 1 te espera al norte."]]);
+  }
+  if (game.flags["running_" + id]) return;
+  game.scriptRunning = true;
+  game.flags["running_" + id] = true;
+  try {
+    for (const step of steps) {
+      if (step.ifFlag && !game.flags[step.ifFlag]) continue;
+      if (step.ifNotFlag && game.flags[step.ifNotFlag]) continue;
+      if (step.ifBadges != null && game.badges.length < step.ifBadges) continue;
+      await runStep(step);
+    }
+  } finally {
+    game.scriptRunning = false;
+    delete game.flags["running_" + id];
+    game.cooldown = performance.now() + 250;
+  }
+}
+
+async function runStep(step) {
+  if (step.say) {
+    for (const line of step.say) await UI.say([line]);
+  } else if (step.ask) {
+    let i = -1;
+    while (i < 0) i = await UI.ask(step.ask.q, step.ask.options);
+    if (step.ask.options[i]?.steps) await runSteps(step.ask.options[i].steps);
+  } else if (step.give) {
+    const [key, qty] = step.give;
+    game.bag[key] = (game.bag[key] || 0) + qty;
+    Audio.sfx("select");
+    UI.toast(`Obtienes ${qty} × ${itemData(key)?.name || key}`);
+  } else if (step.setItem) {
+    game.bag[step.setItem[0]] = step.setItem[1] || 1;
+  } else if (step.giveMon) {
+    const [sid, lvl] = step.giveMon;
+    const p = createPokemon(sid, lvl);
+    game.party.push(p);
+    game.dexSeen.add(sid); game.dexCaught.add(sid);
+    Audio.sfx("catch");
+    await UI.say([[null, `¡${species(sid).name} se une a tu equipo!`]]);
+  } else if (step.flag) {
+    game.flags[step.flag] = true;
+  } else if (step.battle) {
+    await trainerScriptBattle(step.battle);
+  } else if (step.joinSilvano) {
+    const s = createSilvano(40);
+    if (game.party.length < 6) game.party.push(s); else game.box.push(s);
+    game.dexSeen.add(672); game.dexCaught.add(672);
+    game.flags.silvano_joined = true;
+    Audio.sfx("legend");
+    UI.toast("¡Silvano se ha unido a tu equipo!");
+      } else if (step.grantStarterStone) {
+      for (const [flag, stone] of Object.entries(STARTER_STONES)) {
+        if (game.flags[flag]) { game.bag[stone] = (game.bag[stone] || 0) + 1; UI.toast(`Obtienes ${itemData(stone)?.name || stone}.`); }
+      }
+      game.megaAllowed = true;
+    } else if (step.heal) {
+    healParty();
+    UI.toast("Tu equipo está completamente curado.");
+  } else if (step.league) {
+    await runLeague();
+  } else if (step.altar) {
+    await altarEncounter();
+  } else if (step.warp) {
+    enterMap(step.warp.to, "south", step.warp.spawn);
+  }
+}
+async function runSteps(steps) { for (const s of steps) await runStep(s); }
+
+async function trainerScriptBattle(cfg) {
+  const win = await startBattle({
+    trainer: cfg.trainer, cls: cfg.cls, team: buildTeam(cfg.team),
+    reward: cfg.reward, canRun: false
+  });
+  if (win) {
+    if (cfg.winFlag) game.flags[cfg.winFlag] = true;
+    game.flags["beat_" + cfg.trainer] = true;
+  }
+}
+
+// ---------------- Entrenadores ----------------
+async function trainerBattle(npc) {
+  if (game.flags[npc.flag]) return UI.say([[npc.name, "¡Buen combate! Sigue entrenando."]]);
+  await UI.say([[npc.cls + " " + npc.name, `${npc.name} te ha visto y se acerca.`]]);
+  const win = await startBattle({ trainer: npc.name, cls: npc.cls, team: buildTeam(npc.team), reward: npc.reward || 200, canRun: false });
+  if (win) {
+    game.flags[npc.flag] = true;
+    npc.defeated = true;
+  }
+}
+
+async function gymMenu(npc) {
+  const gym = GYMS[npc.gym];
+  if (game.badges.includes(gym.badge)) return UI.say([[gym.leader, `Mi ${gym.badgeName} ya es tuya. Demuestra ese brillo en la Liga.`]]);
+  await UI.say([[gym.cls + " " + gym.leader, gym.intro]]);
+  const win = await startBattle({ trainer: gym.leader, cls: gym.cls, team: buildTeam(gym.team), reward: 1200, canRun: false, music: "gym" });
+  if (!win) return;
+  game.badges.push(gym.badge);
+  game.megaAllowed = game.megaAllowed || game.flags.hiedra_done || false;
+  Audio.sfx("badge");
+  await UI.say([[gym.leader, gym.win]]);
+  if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
+  UI.hud(game);
+}
+
+async function nurseMenu() {
+  const i = await UI.ask("¿Quieres que cuidemos de tu equipo?", [{ label: "Sí, por favor" }, { label: "Ver el PC" }, { label: "No, gracias" }]);
+  if (i === 0) { healParty(); Audio.sfx("heal"); await UI.say([[null, "¡Listo! Tu equipo está como nuevo. ¡Buena suerte!"]]); }
+  else if (i === 1) pcScreen();
+}
+
+function healParty() { game.party.forEach(fullHeal); UI.hud(game); }
+
+// ---------------- Combate ----------------
+async function startBattle(cfg) {
+  if (!game.party.length || game.party.every(isFainted)) { UI.toast("No tienes Pokémon en condiciones."); return false; }
+  if (game.party[0] && isFainted(game.party[0])) {
+    // Sacar al primero sano.
+    const i = game.party.findIndex(p => !isFainted(p));
+    if (i > 0) { const [p] = game.party.splice(i, 1); game.party.unshift(p); }
+  }
+  game.mode = "battle";
+  UI.busy = true;
+  document.getElementById("hud")?.classList.add("hidden");
+  for (const p of cfg.team || []) game.dexSeen.add(p.species);
+  Audio.startMusic(cfg.music || "battle");
+  Audio.sfx("encounter");
+  const bui = new BattleUI(game);
+  game.battleUI = bui;
+  const battle = new Battle({
+    playerTeam: game.party,
+    foeTeam: cfg.team,
+    trainer: cfg.trainer || null,
+    trainerClass: cfg.cls || "Entrenador",
+    bag: game.bag,
+    badgeCount: game.badges.length,
+    megaAllowed: game.megaAllowed,
+    money: game.money,
+    ui: bui
+  });
+  game.battle = battle;
+  battle.notes = [];
+  game.battleText = "";
+  let result = null;
+  try {
+    result = await battle.run();
+  } catch (err) {
+    console.error("Error en combate", err);
+    result = { type: "error" };
+    UI.toast("Error inesperado en el combate. Revisa la consola.");
+  }
+  bui.clearMenus();
+  bui.waiting = null;
+  bui.destroy();
+  game.battleUI = null;
+  game.battle = null;
+  UI.busy = false;
+  game.mode = "world";
+  UI.root.innerHTML = "";
+  document.getElementById("hud")?.classList.remove("hidden");
+  const win = result && (result.type === "win" || result.type === "captured");
+  // Notas de experiencia.
+  if (battle.notes.length) {
+    for (const n of battle.notes.slice(0, 8)) await UI.say([[null, n]]);
+  }
+  if (result?.type === "captured") {
+    const caught = result.caught;
+    caught.hp = Math.max(1, caught.hp);
+    game.dexSeen.add(caught.species); game.dexCaught.add(caught.species);
+    if (game.party.length < 6) game.party.push(caught);
+    else { game.box.push(caught); await UI.say([[null, `Tu equipo está lleno: ${nameOf(caught)} se ha enviado al PC.`]]); }
+    UI.hud(game);
+    await checkEvolutions();
+  }
+  if (win && cfg.trainer) {
+    const prize = cfg.reward || 500;
+    game.money += prize;
+    await UI.say([[null, `Has ganado ${prize} ₽.`]]);
+  }
+  if (result?.type === "lose") {
+    const loss = Math.floor(game.money / 2);
+    game.money -= loss;
+    await UI.say([[null, "Corres al Centro Pokémon más cercano…"]]);
+    healParty();
+    enterMap(game.lastCenter, "south");
+    const cDoor = Object.entries(DOOR_TYPES[game.lastCenter] || {}).find(([, t]) => t === "centro");
+    if (cDoor) { const [cx, cy] = cDoor[0].split(","); enterMap(`int:${game.lastCenter}:centro:${cx}:${cy}`, "south"); }
+    UI.toast(`Has perdido ${loss} ₽.`);
+  }
+  if (win && !result?.type?.includes("captured")) await checkEvolutions();
+  game.cooldown = performance.now() + 250;
+  Audio.startMusic(game.world.map?.music || "town");
+  return win;
+}
+
+async function checkEvolutions() {
+  for (const p of game.party) {
+    const target = evolutionTarget(p);
+    if (!target) continue;
+    const sp = species(target);
+    const yes = await UI.ask(`¿${nameOf(p)} está listo para evolucionar a ${sp.name}?`, [{ label: "¡Sí, evoluciona!" }, { label: "Ahora no" }]);
+    if (yes !== 0) continue;
+    const before = species(p.species).name;
+    evolvePoke(p, target);
+    game.dexSeen.add(target); game.dexCaught.add(target);
+    Audio.sfx("levelup");
+    await UI.say([[null, `¡${before} ha evolucionado en ${sp.name}!`]]);
+  }
+}
+
+async function wildBattle(map) {
+  const enc = game.world.encounter(map);
+  if (!enc) return;
+  Audio.sfx("encounter");
+  const win = await startBattle({ team: [enc.poke], wild: true, canRun: true });
+  if (!win && game.party.every(isFainted)) return;
+}
+
+async function runLeague() {
+  for (const e of E4) {
+    healParty();
+    await UI.say([[e.cls + " " + e.name, `Bienvenido al Alto Mando. Soy ${e.name}, especialista de tipo ${D.meta.typeNames[e.type] || e.type}.`]]);
+    const win = await startBattle({ trainer: e.name, cls: e.cls, team: buildTeam(e.team), reward: 3000, canRun: false, music: "league" });
+    if (!win) return;
+    game.flags["e4_" + e.name] = true;
+  }
+  healParty();
+  await UI.say([[CHAMPION.cls + " " + CHAMPION.name, CHAMPION.intro]]);
+  const win = await startBattle({ trainer: CHAMPION.name, cls: CHAMPION.cls, team: buildTeam(CHAMPION.team), reward: 8000, canRun: false, music: "league" });
+  if (!win) return;
+  game.flags.champion_win = true;
+  Audio.sfx("badge");
+  await UI.say([[CHAMPION.name, CHAMPION.win]]);
+  game.flags.postgame = true;
+}
+
+async function altarEncounter() {
+  const zone = D.zones.santuario_esmeralda;
+  const options = zone.legendaries.filter(l => !game.dexCaught.has(l.species)).slice(0, 6);
+  if (!options.length) return UI.say([[null, "El altar duerme. Has conocido a todos sus invitados."]]);
+  const list = options.map(l => ({ label: species(l.species).name, sub: `Nv. ${l.level} · ${species(l.species).types.map(t => D.meta.typeNames[t]).join("/")}` }));
+  list.push({ label: "Retirarse" });
+  const i = await UI.ask("¿A qué legendario desafías?", list);
+  if (i < 0 || i >= options.length) return;
+  const l = options[i];
+  const poke = createPokemon(l.species, l.level, { original: false });
+  Audio.startMusic("legendary");
+  await UI.say([[null, `¡${species(l.species).name} desciende del altar!`]]);
+  const win = await startBattle({ team: [poke], wild: true, canRun: true, music: "legendary" });
+  if (win) game.flags["legend_" + l.species] = true;
+}
+
+// ---------------- Bucle ----------------
+function update(dt) {
+  if (game.mode === "world") {
+    game.playSeconds += dt / 1000;
+    if (!UI.busy && !game.scriptRunning) {
+      const res = game.world.update(dt, Input);
+      if (res?.warp) { doWarp(res.warp); }
+      else if (res?.stepped) {
+        const w = game.world.finishStep();
+        if (w?.warp) { doWarp(w.warp); }
+        else {
+          const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
+          if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
+            game.steps++;
+            if (Math.random() < 0.14) wildBattle(game.world.map);
+          }
+        }
+      }
+    }
+    drawWorld();
+  } else if (game.mode === "battle") {
+    updateBattleFx(dt);
+    drawBattle();
+  }
+  Input.endFrame();
+}
+
+let last = performance.now();
+function loop(ts) {
+  const dt = Math.min(60, ts - last);
+  last = ts;
+  update(dt);
+  requestAnimationFrame(loop);
+}
+
+// Tick manual para pruebas automatizadas (el navegador puede pausar rAF en segundo plano).
+window.__tick = (dt = 16, times = 1) => { for (let i = 0; i < times; i++) update(dt); };
+
+function doWarp(w) {
+  if (w.gate) {
+    const gym = GYMS[w.gate];
+    if (gym && !game.badges.includes(gym.badge)) {
+      UI.say([[null, `Un control de la Liga bloquea el paso.\nNecesitas la ${gym.badgeName} para continuar.`]]);
+      game.world.placePlayer(9, 1);
+      return;
+    }
+  }
+  if (w.to === "santuario_esmeralda" && !game.flags.postgame) {
+    UI.say([[null, "Un sello de la Liga cierra el sendero.\nSolo tras vencer al Campeón podrás cruzarlo."]]);
+    game.world.placePlayer(17, 8);
+    return;
+  }
+  // Ascensor sin mapa propio: se elige planta y se va a la casilla del ascensor
+  // de esa planta.
+  if (w.elevator?.length) return elevatorMenu(w);
+  // Todas las transiciones aterrizan en la celda declarada del mapa destino;
+  // así no se reaparece en el centro de una ruta (que podía ser sólido).
+  const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty } : null;
+  enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
+}
+
+// Selector de planta del ascensor del centro comercial (en Rojo Fuego el menú
+// está dentro de la cabina; aquí se abre al pisar el botón).
+async function elevatorMenu(w) {
+  const floors = w.elevator || [];
+  if (!floors.length) return;
+  const i = await UI.ask("¿A qué planta quieres ir?", floors.map(f => ({ label: `Planta ${f.label}` })));
+  if (i < 0 || i >= floors.length) return;
+  const f = floors[i];
+  Audio.sfx("select");
+  enterMap(f.to, "south", { x: f.tx, y: f.ty }, "up");
+}
+
+function updateBattleFx(dt) {
+  const b = game.battle;
+  if (!b) return;
+  if (b.fx) { b.fx.t += dt; if (b.fx.t > 900) b.fx = null; }
+  if (!b._hpShown) b._hpShown = { p: b.p.hp, f: b.f.hp };
+  for (const side of ["p", "f"]) {
+    const poke = side === "p" ? b.p : b.f;
+    const target = Math.max(0, poke.hp);
+    b._hpShown[side] += (target - b._hpShown[side]) * Math.min(1, dt / 120);
+    if (Math.abs(target - b._hpShown[side]) < 0.5) b._hpShown[side] = target;
+  }
+}
+
+// ---------------- Dibujo ----------------
+function drawWorld() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!game.world.map) return;
+  game.world.draw(ctx, canvas.width, canvas.height, performance.now());
+  if (game.world.map.kind === "route" && game.world.map.zone) drawEncounterHint();
+}
+function drawEncounterHint() {
+  ctx.save();
+  ctx.globalAlpha = 0.7 + Math.sin(performance.now() / 700) * 0.2;
+  ctx.fillStyle = "#0a1510cc";
+  ctx.fillRect(canvas.width - 132, 8, 124, 22);
+  ctx.fillStyle = "#9fe8b8";
+  ctx.font = "bold 10px ui-sans-serif, system-ui";
+  ctx.textAlign = "right";
+  ctx.fillText("Hierba alta · Pokémon salvajes", canvas.width - 14, 23);
+  ctx.textAlign = "left";
+  ctx.restore();
+}
+
+function wrap(ctx, text, maxW) {
+  const lines = [];
+  for (const para of String(text).split("\n")) {
+    let line = "";
+    for (const word of para.split(" ")) {
+      if (ctx.measureText(line + word).width > maxW && line) { lines.push(line.trim()); line = word + " "; }
+      else line += word + " ";
+    }
+    lines.push(line.trim());
+  }
+  return lines;
+}
+
+function drawBattle() {
+  const b = game.battle;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!b) return;
+  const W = canvas.width, H = canvas.height;
+  const t = performance.now();
+  // Fondo.
+  const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  sky.addColorStop(0, "#123a2c");
+  sky.addColorStop(0.55, "#1e5d43");
+  sky.addColorStop(1, "#2b7a55");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, 214);
+  // Colinas.
+  ctx.fillStyle = "#1b4d39";
+  ctx.beginPath(); ctx.ellipse(90, 190, 180, 90, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#205a42";
+  ctx.beginPath(); ctx.ellipse(420, 180, 200, 100, 0, 0, 7); ctx.fill();
+  // Suelo de combate.
+  ctx.fillStyle = "#2e6b47";
+  ctx.fillRect(0, 190, W, H - 190);
+  ctx.fillStyle = "#357a51";
+  ctx.fillRect(0, 196, W, H - 196);
+  // Plataformas.
+  ctx.fillStyle = "#3e8b5c";
+  ctx.beginPath(); ctx.ellipse(352, 178, 92, 22, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#4a9c68";
+  ctx.beginPath(); ctx.ellipse(352, 174, 82, 17, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3e8b5c";
+  ctx.beginPath(); ctx.ellipse(118, 252, 108, 26, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#4a9c68";
+  ctx.beginPath(); ctx.ellipse(118, 247, 96, 20, 0, 0, 7); ctx.fill();
+
+  const shake = b.fx && b.fx.kind === "hit" && b.fx.t < 260 ? Math.sin(b.fx.t / 18) * 4 : 0;
+  ctx.save();
+  ctx.translate(shake, 0);
+  drawMonSprite(b, "f", 352, 132, 112);
+  drawMonSprite(b, "p", 118, 214, 128, true);
+  ctx.restore();
+
+  // Destello de megaevolución.
+  if (b.fx?.kind === "mega" && b.fx.t < 1500) {
+    const a = Math.max(0, 1 - b.fx.t / 1500);
+    const g = ctx.createRadialGradient(W / 2, 150, 10, W / 2, 150, 260);
+    g.addColorStop(0, `rgba(255,246,200,${0.85 * a})`);
+    g.addColorStop(0.5, `rgba(143,240,184,${0.35 * a})`);
+    g.addColorStop(1, "rgba(143,240,184,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  drawHpBox(b, "f");
+  drawHpBox(b, "p");
+  drawBattleText(b);
+}
+
+function drawMonSprite(b, side, cx, cy, size, flip = false) {
+  const poke = side === "p" ? b.p : b.f;
+  const path = poke.battleMega ? "assets/sprites/" + (megaForm(poke.battleMega)?.spriteFile || species(poke.species).sprite) : spritePath(poke.species);
+  const cached = getImage(path);
+  const fade = b.fx?.kind === "hit" && b.fx.target === side && b.fx.t < 200 ? 0.5 : 1;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  if (flip) { ctx.translate(cx, cy); ctx.scale(-1, 1); ctx.translate(-cx, -cy); }
+  if (cached.ok) ctx.drawImage(cached.img, cx - size / 2, cy - size / 2, size, size);
+  else {
+    ctx.fillStyle = "rgba(20,50,35,.8)";
+    ctx.beginPath(); ctx.arc(cx, cy, size * 0.36, 0, 7); ctx.fill();
+    ctx.fillStyle = "#d9f2e3"; ctx.font = "bold 11px ui-monospace"; ctx.textAlign = "center";
+    ctx.fillText(nameOf(poke).slice(0, 12), cx, cy);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+}
+
+const imgCache = new Map();
+function getImage(path) {
+  if (!imgCache.has(path)) {
+    const img = new Image();
+    const rec = { img, ok: false };
+    img.onload = () => { rec.ok = true; };
+    img.src = path;
+    imgCache.set(path, rec);
+  }
+  return imgCache.get(path);
+}
+
+function hpColor(pct) { return pct > 50 ? "#3fbf72" : pct > 22 ? "#f7d060" : "#e04b4b"; }
+
+function drawHpBox(b, side) {
+  const poke = side === "p" ? b.p : b.f;
+  const max = maxHpOf(poke, poke.battleMega ? megaForm(poke.battleMega) : null);
+  const shown = b._hpShown ? b._hpShown[side] : poke.hp;
+  const pct = Math.max(0, Math.min(100, shown / max * 100));
+  const w = 186, hgt = 52;
+  const x = side === "p" ? 278 : 14, y = side === "p" ? 148 : 18;
+  ctx.save();
+  ctx.fillStyle = "rgba(8,18,13,.88)";
+  ctx.strokeStyle = "#3b6a51"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, hgt, 8);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#dff2e6";
+  ctx.font = "bold 12px ui-monospace, monospace";
+  ctx.fillText(nameOf(poke).slice(0, 16), x + 10, y + 18);
+  ctx.font = "bold 10px ui-monospace, monospace";
+  ctx.fillStyle = "#9ab3a4";
+  ctx.fillText("Nv." + poke.level, x + w - 42, y + 18);
+  if (poke.status) {
+    const names = { par: "PAR", slp: "DOR", frz: "CON", brn: "QUE", psn: "ENV", tox: "TOX" };
+    ctx.fillStyle = "#f7d060"; ctx.font = "bold 9px ui-monospace"; ctx.fillText(names[poke.status] || poke.status.toUpperCase(), x + 10, y + 44);
+  }
+  if (poke.battleMega) { ctx.fillStyle = "#bc8cff"; ctx.font = "bold 9px ui-monospace"; ctx.fillText("MEGA", x + w - 84, y + 44); }
+  ctx.fillStyle = "#0b1712";
+  ctx.fillRect(x + 10, y + 26, w - 20, 10);
+  ctx.fillStyle = hpColor(pct);
+  ctx.fillRect(x + 11, y + 27, (w - 22) * pct / 100, 8);
+  ctx.fillStyle = "#dff2e6";
+  ctx.font = "bold 9px ui-monospace";
+  ctx.fillText(`${Math.round(shown)}/${max}`, x + 10, y + 46);
+  ctx.restore();
+}
+
+function drawBattleText(b) {
+  const text = game.battleText || "";
+  const menuOpen = UI.root.querySelector(".battleMenu,.menuWrap");
+  const y = 236;
+  ctx.save();
+  ctx.fillStyle = "rgba(8,18,13,.94)";
+  ctx.strokeStyle = "#3b6a51"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(10, y, 460, 74, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#e8f4ec";
+  ctx.font = "13px ui-sans-serif, system-ui";
+  const lines = wrap(ctx, text, 428).slice(0, 3);
+  lines.forEach((l, i) => ctx.fillText(l, 22, y + 24 + i * 19));
+  if (!menuOpen) {
+    ctx.fillStyle = "#f7d060";
+    ctx.font = "bold 10px ui-monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("Enter/C / clic ▶", 458, y + 66);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+}
+
+// Polyfill de roundRect para navegadores antiguos.
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const rad = typeof r === "number" ? r : 6;
+    this.beginPath();
+    this.moveTo(x + rad, y);
+    this.arcTo(x + w, y, x + w, y + h, rad);
+    this.arcTo(x + w, y + h, x, y + h, rad);
+    this.arcTo(x, y + h, x, y, rad);
+    this.arcTo(x, y, x + w, y, rad);
+    this.closePath();
+    return this;
+  };
+}
+
+window.__game = game;
+window.__debugWild = () => wildBattle(game.world.map);
+window.__warp = id => enterMap(id, "south");
+window.__battle = cfg => startBattle(cfg);
+window.__team = buildTeam;
+window.__mon = createPokemon;
+init();

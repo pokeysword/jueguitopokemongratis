@@ -1,0 +1,209 @@
+# GDD · Pokémon: La Senda Esmeralda
+
+## 1. Ficha
+
+| Campo | Valor |
+| --- | --- |
+| Título | Pokémon: La Senda Esmeralda |
+| Género | RPG por turnos / aventura |
+| Plataforma | Navegador (HTML5 Canvas + JS), teclado y táctil |
+| Idioma | Español de España |
+| Región | Kanto (mapas Tiled del repositorio + mapas propios) |
+| Duración | 6–9 h para la historia principal; post-game de legendarios |
+| Público | Fans de Pokémon de 1.ª a 6.ª generación |
+| Motor | Módulos ES propios con cargador Tiled, sin dependencias ni build |
+
+## 2. Pitch
+
+El Bosque Esmeralda lleva mil años latiendo bajo Kanto. Su guardián, un Skiddo inmortal llamado **Silvano**, mantiene el Ánima: la energía que hace posible que humanos y Pokémon vivan en equilibrio. Cuando el **Team Umbral** empieza a drenarla para fabricar Megapiedras artificiales, el jugador recibe del **Prof. Tejo** su primer Pokémon y una Pokédex, y recorre ocho gimnasios hasta la Liga para descubrir que el líder del Team Umbral, **Malvo**, no busca poder: busca despertar a su hija Lía de un coma de tres años.
+
+## 3. Historia y capítulos
+
+La historia original se conserva, pero ahora ocurre sobre la geografía real de Kanto y sus ocho gimnasios canónicos.
+
+1. **Pueblo Paleta.** El Prof. Tejo explica el Ánima y entrega a Bulbasaur, Charmander o Squirtle, 10 Poké Balls, 3 Pociones, Pokédex y mapa. La Ruta 1 sale al norte.
+2. **Ciudad Verde y Ruta 2.** Primeros entrenadores y llegada a Ciudad Plateada.
+3. **Ciudad Plateada.** Gimnasio de Roca (Brock, Medalla Roca).
+4. **Ruta 3.** La Maestra Hiedra entrega el **Mega-Aro** y la Megapiedra del inicial.
+5. **Ruta 4 y Monte Luna.** Primer avistamiento de Silvano; cueva opcional con encuentros.
+6. **Ciudad Celeste.** Gimnasio de Agua (Misty, Medalla Cascada).
+7. **Rutas 5–6 y Ciudad Carmín.** Gimnasio Eléctrico (Teniente Surge, Medalla Trueno).
+8. **Ruta 7 y Ciudad Azulona.** Gimnasio de Planta (Erika, Medalla Hoja) y primera escena de Malvo.
+9. **Rutas 8–10, Pueblo Lavanda y Túnel Roca.** El Team Umbral en Ciudad Azafrán; gimnasio Psíquico (Sabrina, Medalla Mente).
+10. **Rutas 11–12 y Ciudad Fucsia.** Gimnasio de Veneno (Koga, Medalla Alma).
+11. **Ruta 21 e Isla Canela.** Gimnasio de Fuego (Blaine, Medalla Llama).
+12. **Ciudad Verde.** Gimnasio de Tierra (Giovanni, Medalla Tierra), el octavo.
+13. **Rutas 22–23.** Silvano acepta unirse al equipo al nivel 40 (Planta/Hada).
+14. **Meseta Añil.** Alto Mando (Nívea, Marcial, Espectra, Drakon) y Campeón Malvo con Mega Houndoom.
+15. **Epílogo.** Lía despierta, el bosque respira y se abre el **Santuario Esmeralda** con 54 legendarios.
+
+## 4. Mundo
+
+### 4.1 Mapas del repositorio
+
+La base del mundo es [Shipairtime/Pokemon-Kanto-Tiled-Maps](https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps), importada a `assets/maps/kanto/` conservando la estructura y las rutas relativas de sus tilesets. Contenido real verificado antes de integrar:
+
+- **22 mapas `.tmx`** de Tiled 1.10/1.11.2, ortogonales, `tilewidth`/`tileheight` de **32 px**, `infinite="0"`.
+- **11 ciudades**: Pallet, Viridian, Pewter, Cerulean, Vermilion, Celadon, Lavender, Fuchsia, Saffron, Cinnabar e Indigo Plateau (27×20 a 66×56 tiles).
+- **11 rutas**: Ruta 1 a Ruta 11, algunas de 90×26 o 118×34 tiles.
+- **Tilesets externos** `.tsx`: un único exterior (`Outside1 Spring.tsx`, 4.544 tiles, imagen de 256×18.176) para todos los mapas, más tilesets de interiores, gimnasios, cuevas, tienda, torre, etc. que el repositorio incluye pero **no usa en ningún mapa**.
+- **Capas de tiles**: `Ground`, `Water`, `Shore`, `Paths`, `Objects`, `Buildings`/`Building`, `Trees`, `Mountains`/`Mountain`, `Grass`, `Arch`.
+- **No hay** capas de objetos (`<objectgroup>`), propiedades de tiles, colisiones, puertas, transiciones, encuentros ni puntos de aparición. `nextobjectid` es 1 en todos los mapas.
+- **No hay README ni licencia**: la API de GitHub devuelve `license: null`. Se documenta en `CREDITS.md` y en el panel de progreso.
+
+### 4.2 Cómo se derivan colisiones, puertas y transiciones
+
+El repositorio solo aporta arte. El importador `tools/build-kanto.mjs` genera `data/kanto/maps.js|json` y aplica reglas explícitas, documentadas aquí:
+
+- **Colisión:** una celda es sólida si tiene tile en `Buildings`, `Building`, `Trees`, `Mountains`, `Mountain`, `Water` o `Arch`. Además, las vallas del layer `Objects` (GIDs 1351–1734 y 2369–2393, más el seto 951), los carteles (GIDs 1305–1307) y los buzones (GIDs 1323–1324) bloquean el paso; flores, caminos y alfombras siguen siendo decorativos. Las cancelas necesarias para no cortar rutas están en `OPEN_GATES` y se dibujan como huecos en la valla; también se abre una cancela de fachada cuando una puerta tiene una valla justo delante.
+- **Edificios:** se libera la fila superior del tejado para quitar la colisión de más. Los tejados (tiles de edificio que tienen otro edificio debajo) se dibujan en una capa posterior a los personajes, de modo que el jugador queda oculto al pasar por detrás. El resto del edificio es sólido salvo la celda de la puerta, que es transitable y lleva el warp de entrada. Las puertas sin acceso real a la calle (patios cerrados, agua o un cartel delante) no generan warp para no dejar al jugador atrapado.
+- **Hierba alta:** celdas con tile en la capa `Grass`; activan encuentros de la zona asignada al mapa.
+- **Puertas:** se agrupan los tiles de edificio en componentes conexas y se elige la puerta curada de `DOOR_TYPES` o, si no existe, el centro de la fachada inferior. El warp se coloca en la propia celda de la puerta (`door: true`), que queda transitable: se activa al pisarla, sin necesidad de chocar (`bump`). Al entrar se aparece una celda por encima de la puerta interior; al salir se reaparece en la celda justo delante de la puerta exterior. Si esa celda no fuera transitable, `townSpawnNear` usa la más cercana de la calle principal, nunca un jardín cerrado.
+- **Transiciones entre mapas:** declaradas a mano en `LINKS` con coordenadas verificadas contra la máscara de colisión (script de auditoría incluido en la verificación). En cada enlace de ruta/ciudad el warp no es un cuadrado suelto: se ancla al **borde del mapa** en el sentido de la marcha y cubre **todo el hueco transitable** del pasillo (2–8 casillas; `linkBand` en `kanto.js`). El ancla es la celda de borde alcanzable más cercana a la coordenada del enlace, se calcula con un BFS sobre las celdas transitables y se limita a 8 casillas para que un borde abierto (playas) no se convierta en un teleport enorme. Si dos enlaces comparten boca (las dos carreteras del norte de Carmín), el hueco se reparte en tramos contiguos para que ambos destinos sigan accesibles. Al llegar se aterriza en una celda transitable **interior y libre** junto al warp de destino, nunca sobre el propio warp; se prioriza el sentido de la marcha y el centro del mapa, y el personaje mira hacia el interior. Las últimas casillas del mapa son transitables y el cambio salta al chocar contra el borde: el warp es `edge` cuando su casilla es la del límite y su dirección de salida apunta fuera del mapa (`edgeWarpAt` en `world.js`), de modo que se puede caminar por la fila/columna del borde y solo se cambia de mapa al intentar salir. Las salidas de edificio siguen la misma regla: el interior abre una boca de 3 casillas en su borde inferior (la genera `tools/kanto-custom.mjs`, con el arte de puerta en el centro) y cualquiera de ellas saca al mismo punto delante de la puerta exterior, de modo que dentro también se pisa la última fila y se sale al chocar contra ella. Cuando el mapa no tiene borde alcanzable en ese sentido (la meseta de la Liga) se usa el corredor local de la coordenada. Las puertas de edificio conservan su entrada a una celda por encima de la puerta y su salida delante de la puerta. Las cuevas, la Liga y el Santuario usan `SPECIAL_WARPS`; las puertas se deduplican por celda.
+- **Senderos de conexión:** `OPEN_PATHS` en `tools/build-kanto.mjs` retira árboles/montañas de celdas concretas para que las dos salidas de una ruta queden en la misma zona transitable. Se aplican a Rutas 2, 4, 5, 6 y 10 y a Azafrán; el mapa guarda la lista en `open` y los senderos se ven como huecos de suelo, sin atravesar edificios ni agua.
+- **Eventos:** al no haber capa de objetos, los NPCs, entrenadores, carteles y escenas se colocan por datos (`SCRIPTED_NPCS`, `TRAINERS`, `SIGNS` en `src/game/story.js`) sobre coordenadas que se reajustan a la celda transitable más cercana. La colocación reserva warps, accesos a puertas, celdas `open` y su halo de 1 tile, y evita solaparse entre sí: ningún NPC puede cortar una transición ni el paso por un sendero.
+
+### 4.3 Mapas propios e interiores importados
+
+**Interiores:** los edificios usan los mapas reales de Rojo Fuego ([pret/pokefirered](https://github.com/pret/pokefirered)). `tools/build-firered.mjs` lee el `map.json` de cada interior (`PalletTown_ProfessorOaksLab`, `<Ciudad>_Gym`, `<Ciudad>_PokemonCenter_1F`, `<Ciudad>_Mart`, las casas de cada ciudad, `PokemonTower_1F`, `CinnabarIsland_PokemonLab_Entrance`), su layout (`data/layouts/<Layout>/map.bin`) y los tilesets GBA (`data/tilesets/primary|secondary/*`: `metatiles.bin`, `metatile_attributes.bin`, `tiles.png` y paletas JASC). Cada bloque es un metatil de 16×16 compuesto por 8 entradas de 16 bits (4 de la capa inferior y 4 de la superior, con giro y paleta); se compone, se escala ×2 y se emite una hoja PNG por mapa con los metatiles usados. La colisión sale de los bits 10-11 del bloque. El reparto puerta → mapa es por reglas (`pickFor` en el propio fichero): gimnasio → `<Ciudad>_Gym`, centro → `<Ciudad>_PokemonCenter_1F`, tienda → `<Ciudad>_Mart`, laboratorio → el del Prof. Oak o el de Canela, torre → `PokemonTower_1F`, y las casas de cada ciudad en orden, con casas de reserva para las fachadas que no tienen edificio propio. Los enlaces se guardan en `data/kanto/firered.json` y `FIRERED_DOORS` (`data/kanto/maps.js`): la puerta lleva a la celda libre delante del felpudo (no a la escalera) y **cada `warp_event` conserva su destino**. El conversor sigue el grafo de warps del decomp, así que las escaleras, ascensores y azoteas generan su propia planta (`PalletTown_PlayersHouse_2F`, `CeladonCity_DepartmentStore_2F`…`_Roof`, `PokemonTower_2F`…`7F`, `CinnabarIsland_PokemonLab_Lounge`/`_ResearchRoom`/`_ExperimentRoom`, `<Ciudad>_PokemonCenter_2F`): al pisarlas se llega al mapa enlazado en la casilla del warp de destino, y al volver a la planta baja se reutiliza la misma instancia `int:` del edificio (con sus NPC). Los salones de enlace multijugador (Union Room, Trade Center) se quedan fuera porque no tienen salida propia. El ascensor del centro comercial tampoco se convierte (el decomp no incluye el `tiles.png` de `gTileset_SilphCo`), pero su botón sí funciona: es una casilla sólida del muro que se activa al chocar con ella (`bump`), abre un selector de planta (1F-5F, sin la planta actual) y lleva a la misma casilla del ascensor en la planta elegida.
+
+**Personajes:** los NPC fijos (enfermera, dependiente, líder del gimnasio y el profesor/ayudante del laboratorio) se colocan en las coordenadas de los `object_events` del mapa del repo (`OBJ_EVENT_GFX_NURSE`, `_CLERK`, `_BROCK`…, `_PROF_OAK`), con su orientación, así que la enfermera queda detrás del mostrador y el líder al fondo de la sala. Para hablar con quien está tras un mostrador, `world.npcInFront()` mira una casilla más allá si la de enfrente es sólida. Si el mapa no trae ese personaje (casas, laboratorio de Canela), el NPC cae en el centro de la sala como antes.
+
+El resto de `object_events` se convierte también en NPC secundarios (ayudantes de Oak, viandantes de centros y tiendas, entrenadores de gimnasio): cada uno en su celda y con su orientación, con nombre, paleta y frase según su gráfico del decomp, y los que llevan `trainer_type` distinto de `NONE` son entrenadores combatibles con un Pokémon del equipo de su gimnasio. Los entrenadores genéricos de antes (`gt1`/`gt2`) solo se añaden si el repo no trae ninguno para ese gimnasio. `world.addExtraNpc()` coloca a cada secundario en su celda solo si no es un paso obligado (`isChokepoint`) y si todas las salidas siguen siendo alcanzables (`warpsReachable`, que cuenta también los teletransportes del gimnasio de Azafrán); si no, prueba la celda libre más cercana. Nunca se pone un NPC sobre un warp.
+
+**Plantillas propias:** cuando una puerta no tiene interior en el repo se usa la plantilla genérica. Las plantillas, las rutas 12/21/22/23, las cuevas y el Santuario se generan en formato Tiled con `tools/kanto-custom.mjs` (TMX + TSX + PNG propios, 32 px, mismo estilo). El arte se dibuja en una rejilla lógica de 16×16 y se escala ×2, igual que los tiles GBA del repositorio, para que interiores y cuevas tengan la misma densidad de píxel que el exterior: suelo de tabla larga, muro con zócalo verde, mostrador, puerta, felpudo en la boca de salida, mesa, planta y ventana (ventanas en el muro del fondo de cada sala):
+
+| Propios | Uso |
+| --- | --- |
+| `int_centro`, `int_tienda`, `int_casa`, `int_laboratorio`, `int_gimnasio`, `int_liga` | Plantillas de reserva para puertas sin interior en el repo |
+| `fr:<Mapa>` (77) | Interiores convertidos de `pret/pokefirered`: 52 edificios con puerta a la calle y sus plantas enlazadas, con sus personajes (principales y secundarios) en las celdas del repo |
+| `route12`, `route21n`, `route21s`, `route22`, `route23` | Rutas que faltan para conectar Fucsia, Canela e Indigo con el resto. La Ruta 21 son dos tramos de 24×50 encadenados, como `Route21_North`/`Route21_South` de `pret/pokefirered` |
+| `mtmoon`, `rocktunnel` | Cuevas opcionales con encuentros |
+| `santuario` | Altar del post-game |
+
+Las rutas propias reutilizan el tileset `Outside1 Spring` del repositorio; interiores y cuevas usan tilesets propios creados para esta integración.
+
+### 4.4 Geografía y encuentros
+
+| Zona | Mapas | Zona de encuentro |
+| --- | --- | --- |
+| Sur | Paleta, Ruta 1, Verde, Ruta 2 | ruta1 / bosque_verdoso |
+| Oeste | Plateada, Rutas 3–4, Monte Luna, Celeste | cueva_gris / ruta_costa |
+| Centro | Rutas 5–8, Carmín, Azulona, Azafrán, Lavanda | ruta_costa / ciudad_azulona / ruta_sombra |
+| Este | Rutas 9–11, Túnel Roca | ruta_ceniza / central_electrica / ruta_mar |
+| Sur profundo | Rutas 12 y 21, Fucsia, Canela | ruta_mar / isla_canela |
+| Liga | Rutas 22–23, Indigo | ruta_anil |
+| Post-game | Santuario | santuario_esmeralda |
+
+### 4.5 Sprites de personajes (pret/pokefirered)
+
+Los personajes del mundo salen de [pret/pokefirered](https://github.com/pret/pokefirered), descompilación de Pokémon Rojo Fuego. Antes de integrarlos se verificó la estructura real del repositorio:
+
+- **Gráficos:** `graphics/object_events/pics/people/` contiene **96 hojas PNG indexadas de 4 bits** con su paleta `PLTE` y transparencia `tRNS` incrustadas; los `.pal` de `graphics/object_events/palettes/` son variantes de paleta para PNJ genéricos, no hacen falta para leer las hojas.
+- **Tamaño:** fotogramas de **16×32 px** (los niños, 16×16), colocados en horizontal; las hojas miden entre 3 y 20 fotogramas.
+- **Tablas de fotogramas:** `src/data/object_events/object_event_pic_tables.h` define cada personaje con `overworld_frame(gObjectEventPic_X, w, h, frame)`; `object_event_graphics_info.h` fija `width`/`height` (16×32 o 16×16) y la animación. El orden de animación es: **0 abajo quieto, 1 arriba quieto, 2 oeste, 3/4 caminar abajo, 5/6 arriba, 7/8 oeste**; el este se obtiene reflejando el fotograma 2/7/8.
+- **Líderes de gimnasio y algunos PNJ** solo tienen 3 dibujos: su tabla repite `0,1,2` en las posiciones de caminar, así que no mueven las piernas. Se respeta ese comportamiento original.
+- **Licencia:** el repositorio **no incluye archivo `LICENSE`** y su README no declara licencia; los gráficos originales pertenecen a Nintendo, Game Freak y The Pokémon Company. El uso es de fan game sin ánimo de lucro, con crédito en `CREDITS.md`.
+
+**Pipeline propio.** `tools/build-characters.mjs` hace un único clon superficial (`git clone --depth 1 --filter=blob:none --sparse`) con checkout limitado a `graphics/object_events/pics/people/`, `graphics/object_events/palettes/`, `src/data/object_events/` y los encabezados `include/sprite.h` + `include/constants/event_objects.h` + `event_object_movement.h` (4,8 MB, sin ROM, música ni binarios); descarga el PNG, lo decodifica con `tools/png-decode.mjs` (soporta 4 bits indexado y filtros PNG), recorta los 9 fotogramas de animación según la tabla real, los compone en una hoja estándar de 9 columnas y escribe:
+
+- `assets/characters/<personaje>.png` — **65 hojas** de 9 fotogramas (144×32 o 144×16).
+- `assets/characters/characters-manifest.json` — hoja, tamaño de fotograma, escala y animaciones por dirección.
+- `assets/characters/characters-data.js` — el mismo manifiesto como módulo ES para que el juego no haga `fetch` ni enlace imágenes externas.
+
+**Escala y coherencia.** Los tiles del repositorio de Kanto son de **32 px** (arte GBA de 16 px ampliado ×2), así que los personajes se dibujan a **×2**: 32×64 px (32×32 los niños), exactamente dos tiles de alto como las puertas y edificios. El factor es entero y común a tiles y personajes; no hay remuestreo fraccional ni suavizado (`imageSmoothingEnabled = false`).
+
+**Reparto.** El jugador usa `red`; el rival Álex, `blue`; Malvo usa una **variante recoloreada por código de Giovanni** (tinte oscuro/púrpura) y el Capataz Umbral usa `rocket_m`.
+
+| Rol | Sprite(s) |
+| --- | --- |
+| Protagonista / rival | `red` / `blue` |
+| Villano / campeón | `malvo` (Giovanni recoloreado) |
+| Líderes | Brock `brock`, Misty `misty`, Surge `lt_surge`, Erika `erika`, Koga `koga`, Sabrina `sabrina`, Blaine `blaine`, Giovanni `giovanni` |
+| Alto Mando | Nívea `lorelei`, Marcial `bruno`, Espectra `agatha`, Drakon `lance` |
+| PNJ de pueblo | enfermera `nurse`, dependiente `clerk`, profesor `prof_oak`, mamá `mom`, ayudante `scientist`, vecino `man`, vecina `woman1`, niño `little_boy`, guardia `policeman`, maestro `erika` |
+| Cazabichos / Bicho | `bug_catcher` |
+| Joven / Colegiala / Aprendiz | `youngster` / `lass` / `camper` |
+| Montañés / Excavadora / Ingeniera / Bombera | `hiker` / `worker_f` / `worker_f` / `worker_f` |
+| Científico / Técnico | `scientist` / `worker_m` |
+| Pescador / Marinero / Nadadora / Sirena / Bañista | `fisher` / `sailor` / `swimmer_f_land` / `swimmer_f_land` / `beauty` |
+| Médium / Ladrón / Domador | `channeler` / `rocket_m` / `cooltrainer_m` |
+| Veterana / Vulcanóloga / ayudantes de gimnasio | `cooltrainer_f` / `cooltrainer_f` / `cooltrainer_m` |
+
+La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SCRIPT`, `BY_PALETTE`). Silvano y el Altar conservan su dibujo propio porque no son humanos. Si una hoja faltara o no hubiera cargado, `drawNpc`/`drawPlayer` vuelven automáticamente al sprite procedural anterior; no hay placeholders activos.
+
+## 5. Sistemas
+
+### 5.1 Combate
+
+- Fórmula de daño de la 6.ª generación, STAB ×1,5, críticos ×1,5, variación aleatoria 0,85–1, tabla completa de 18 tipos con Hada.
+- Estados: parálisis, sueño, congelación, quemadura, veneno, veneno grave, confusión, atracción (volátil), drenadoras, atrapamiento y bostezo.
+- Etapas de estadística de −6 a +6, precisión/evasión, prioridad, movimientos de carga en dos turnos y seminvulnerables (Vuelo, Excavar…), recarga y retroceso.
+- Habilidades implementadas: Espesura/Mar Llamas/Torrente/Enjambre, Sebo, Elec. Estática, Cuerpo Llama, Punto Tóxico, Ef. Espora, Piel Tosca, Hierro Espinoso, Robustez, Multiescala, Filtro/Sólido, Guardia Maravilla, Levitación, Absorbe Agua/Voltio/Fuego, Herbívoro, Colector, Imán, Ritmo Propio, Insomne, Velo Agua, Armadura Magma, Inmunidad, Flexibilidad, Niebla, Manto Frondoso, Aura Esmeralda, Aura Feérica/Siniestra/Quiebre, Megadisparo, Mandíbula Fuerte, Garra Dura, Puño Férreo, Audaz, Potencia, Adaptable, Experto, Perforador, Francotirador, Ojo Compuesto, Sin Guardia, Triunfo, Protección, Foco Interno, Entusiasmo, Veleta, y más de 40 en total.
+- Objetos: Restos, Bayas Sitrus/Oran/Lum, potenciadores de tipo, Garra Rápida, Cinta Focus, Megapiedras y Orbes.
+- IA: puntúa poder, efectividad, STAB y precisión; usa curación con PS bajos y estados al principio; 15 % de variación.
+- Captura: fórmula oficial con bonus de Ball y estado, cuatro sacudidas y animación.
+- EXP y niveles con tabla de crecimiento por especie, aprendizaje de movimientos (sustituye el más antiguo si hay 4), evolución por nivel, amistad, piedra o vínculo.
+
+### 5.2 Megaevoluciones
+
+- 48 Megaevoluciones oficiales de la 6.ª generación + Groudon y Kyogre primigenios.
+- Requiere el **Mega-Aro**, la Megapiedra equipada y, en el caso de Rayquaza, conocer **Ascenso Draco**.
+- Una por combate. Cambia tipos, habilidad y estadísticas al instante, ajusta los PS máximos y muestra un destello; se revierte al terminar.
+- Cada Megapiedra se puede equipar desde la mochila y se conserva entre combates.
+
+### 5.3 Silvano, el Skiddo legendario
+
+| Campo | Valor |
+| --- | --- |
+| Especie base | Skiddo (#672), sin evolución |
+| Nombre | Silvano |
+| Tipos | Planta / Hada |
+| Habilidad | Aura Esmeralda: potencia sus movimientos de Planta un 30 % y recupera 1/16 de PS al final de cada turno |
+| Movimiento exclusivo | Rama Primigenia: Planta, especial, 100 de potencia, 95 % de precisión, 10 PP, drena el 50 % del daño |
+| Estadísticas base | 110 / 100 / 100 / 120 / 105 / 105 (BST 640) |
+| Reclutamiento | Nivel 40, en la Ruta 23, tras la escena de vínculo |
+| Obediencia | Con vínculo < 120 puede desobedecer; el resto del equipo no original respeta el tope de medallas (10 + 8 por medalla) |
+
+Su sprite oficial se tiñe y rodea con un aura dorada-verde dibujada por código.
+
+## 6. Progresión
+
+- 8 medallas canónicas: Roca (Plateada), Cascada (Celeste), Trueno (Carmín), Hoja (Azulona), Alma (Fucsia), Mente (Azafrán), Llama (Canela) y Tierra (Verde).
+- Kanto es abierto: el jugador puede recorrer rutas y ciudades en el orden que permita la geografía; el Gimnasio de Verde (Giovanni) es el más duro y la Liga exige las ocho medallas.
+- Niveles recomendados: 5 (inicio), 12–15 (gimnasio 1), 18–24 (2–3), 24–32 (4–5), 36–44 (6–7), 45–50 (8), 48–57 (Liga).
+- Dinero inicial 3.000 ₽; recompensas de entrenadores y gimnasios; derrota = mitad del dinero y regreso al último Centro Pokémon.
+- Post-game: altar del Santuario con los 54 legendarios/míticos, repetible hasta capturarlos a todos.
+
+## 7. Interfaz
+
+- Pantalla de título, selección de nombre y estilo, HUD con dinero, medallas y mapa.
+- Diálogos con retrato de nombre, efecto de escritura, elecciones y estilo diferenciado para villanos y Silvano.
+- Menú: Pokédex (6 pestañas por generación), Mochila, Equipo con fichas completas, PC, Guardar, Música y Título.
+- Combate dibujado en canvas: plataformas, sprites, cajas de PS animadas, estados, texto y menús DOM accesibles.
+- Controles táctiles visibles en pantallas sin ratón.
+
+## 8. Dirección artística y sonora
+
+- Mapas de Kanto renderizados directamente desde Tiled: capas de tiles dibujadas sobre un lienzo pre-renderizado por mapa (caché LRU de 3 mapas) y sprites de personajes de pret/pokefirered encima.
+- Tilesets del repositorio para el exterior; tilesets propios de 32 px para interiores y cuevas.
+- Personajes de 16×32 (16×16 los niños) escalados ×2 a 32×64/32×32 para casar con los tiles de 32 px; cuatro direcciones y animación de caminar, con respaldo procedural si falta una hoja.
+- Paleta esmeralda y dorada en la interfaz; el arte del mundo respeta los colores originales del repositorio y de los sprites.
+- Música chiptune y efectos generados con WebAudio, sin archivos de audio.
+- Sprites de Pokémon locales (128×128) con placeholder procedural si faltara alguno.
+
+## 9. Limitaciones conocidas
+
+- Los repositorios de mapas y de sprites **no declaran licencia**; se usan con crédito y sin ánimo de lucro (ver `CREDITS.md`).
+- Los líderes de gimnasio y algunos PNJ no tienen fotogramas de caminar en el juego original: se muestran estáticos, como en Rojo Fuego.
+- El repositorio no incluye interiores, cuevas ni Liga: los mapas propios se generan en Tiled con tilesets propios y se marcan en `PROGRESS.md`.
+- Las puertas y transiciones son metadatos derivados (no venían en el repositorio); pueden requerir ajustes si se sustituyen los TMX originales.
+- Los intercambios se sustituyen por la **Piedra Vínculo**.
+- No hay clima persistente por ruta ni combates dobles; los movimientos de campo se simplifican.
+- Los movimientos de carga usan dos turnos; los de contraataque (Contraataque, Mismo Destino) no tienen efecto.
+- Los sprites de combate son estáticos (sin animación de combate); los del mundo caminan en cuatro direcciones.
+- La historia se cuenta con diálogos y escenas automáticas, no con cinemáticas.
+
+## 10. Futuro (no incluido en la 1.0)
+
+- Animaciones de sprites, clima por ruta, combates dobles, más música por ciudad y misiones secundarias.

@@ -1,0 +1,12 @@
+{
+  "name": "pokemon-senda-esmeralda",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fan game de Pokémon en Kanto con historia original (HTML5 + Canvas, sin dependencias).",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "data": "node tools/build-data.mjs",
+    "test": "node tools/test-battle.mjs"
+  }
+}

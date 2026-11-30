@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de progreso · Pokémon: La Senda Esmeralda</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3441;
+    --txt:#e6edf3; --dim:#8b98a5; --accent:#3fb950; --accent2:#58a6ff;
+    --warn:#d29922; --bad:#f85149; --pending:#6e7681; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#16301f 0%,transparent 60%),var(--bg);
+       color:var(--txt);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:16px}
+  h1{font-size:clamp(19px,3vw,28px);margin:0 0 2px;letter-spacing:.3px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:0 0 12px;font-weight:700}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+  .sub{color:var(--dim);font-size:13px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:6px;
+       box-shadow:0 0 0 0 rgba(63,185,80,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card .k{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:700}
+  .card .v{font-size:22px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+  .card .s{font-size:12px;color:var(--dim);margin-top:3px}
+  .hero{background:linear-gradient(135deg,#132a1b,#131a2a 70%);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .heroTop{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+  .big{font-size:clamp(32px,7vw,54px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .bar{height:16px;background:#0a0e13;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar>i{display:block;height:100%;width:0%;border-radius:99px;
+         background:linear-gradient(90deg,#2ea043,#3fb950,#58a6ff);transition:width .6s ease}
+  .phase{font-size:13px;color:var(--accent);font-weight:700}
+  section{margin-bottom:18px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .ms{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--pending);border-radius:12px;padding:12px 14px}
+  .ms.done{border-left-color:var(--accent)}
+  .ms.in_progress{border-left-color:var(--accent2)}
+  .ms.blocked{border-left-color:var(--bad)}
+  .msTop{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+  .msName{font-weight:700;font-size:14.5px}
+  .msName .id{color:var(--dim);font-weight:600;margin-right:6px}
+  .pill{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid}
+  .p-done{color:#3fb950;border-color:#2ea04355;background:#2ea04318}
+  .p-in_progress{color:#58a6ff;border-color:#58a6ff55;background:#58a6ff15}
+  .p-pending{color:#8b98a5;border-color:#6e768155;background:#6e768115}
+  .p-blocked{color:#f85149;border-color:#f8514955;background:#f8514915}
+  .msBar{height:7px;background:#0a0e13;border-radius:99px;overflow:hidden;margin:9px 0 8px}
+  .msBar>i{display:block;height:100%;background:linear-gradient(90deg,#2ea043,#58a6ff);border-radius:99px;transition:width .5s}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim)}
+  .meta b{color:var(--txt);font-weight:600}
+  .agentsOf{font-size:12px;color:var(--purple);margin-top:5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #232c37;font-size:13.5px}
+  .row:last-child{border-bottom:none}
+  .row .r{color:var(--dim);font-size:12px;white-space:nowrap}
+  .st-working{color:var(--accent2);font-weight:700}
+  .st-idle{color:var(--pending);font-weight:700}
+  .bug-open{border-left:3px solid var(--bad);padding-left:10px}
+  .bug-fixed{border-left:3px solid var(--accent);padding-left:10px}
+  .bug-fixed .t{text-decoration:line-through;color:var(--dim)}
+  .log{max-height:420px;overflow:auto}
+  .log .row{display:block}
+  .log time{color:var(--accent2);font-size:11.5px;font-variant-numeric:tabular-nums;margin-right:8px}
+  .warn{display:none;background:#3d2b06;border:1px solid #7d5a0a;color:#f0d79a;padding:12px 14px;border-radius:12px;margin-bottom:16px;font-size:13.5px}
+  .warn.show{display:block}
+  .warn button{margin-left:8px;background:#d29922;color:#1b1300;border:0;padding:6px 12px;border-radius:8px;font-weight:800;cursor:pointer}
+  .small{font-size:11.5px;color:var(--dim)}
+  footer{color:var(--dim);font-size:12px;text-align:center;padding:14px 0 6px}
+  .empty{color:var(--dim);font-size:13px;padding:8px 0}
+  .notice{border:1px solid #6b5a2a;background:#2a2412;color:#e8d9a8;border-radius:10px;padding:10px 12px;font-size:12.5px;margin:0 0 14px}
+  .notice b{color:#ffe9a8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pokémon: La Senda Esmeralda <span class="small">· panel de progreso</span></h1>
+      <div class="sub"><span class="dot"></span><span id="phase">Cargando…</span> · actualizado <span id="updated">—</span></div>
+    </div>
+    <div class="sub">Se recarga cada 10 s · <span id="clock">—</span></div>
+  </header>
+
+  <div class="warn" id="warn">
+    No se ha podido leer <code>progress.json</code> (puede pasar al abrir el archivo con <code>file://</code>).
+    Se muestran datos de ejemplo. Arranca el juego con <code>node tools/serve.mjs</code> o carga el JSON a mano.
+    <button id="pickBtn">Cargar progress.json</button>
+    <input type="file" id="picker" accept="application/json,.json" hidden>
+  </div>
+
+  <div class="notice">
+    <b>Mapas de Kanto:</b> 22 mapas y tilesets de <a href="https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps" target="_blank" rel="noopener">Shipairtime/Pokemon-Kanto-Tiled-Maps</a>.
+    El repositorio <b>no declara licencia</b>; se usan con crédito y sin ánimo de lucro. Los 13 mapas restantes (interiores, rutas 12/21/22/23, cuevas y Santuario) son propios y también están en formato Tiled.<br>
+    <b>Personajes:</b> hojas de <a href="https://github.com/pret/pokefirered" target="_blank" rel="noopener">pret/pokefirered</a> (65 personajes) con crédito a pret y a Nintendo / GAME FREAK / The Pokémon Company. Ese repositorio tampoco incluye archivo de licencia; uso sin ánimo de lucro.
+  </div>
+
+  <div class="hero">
+    <div class="heroTop">
+      <div>
+        <div class="k small" style="text-transform:uppercase;letter-spacing:1.2px;font-weight:700">Progreso global ponderado</div>
+        <div class="big"><span id="pct">0</span><span style="font-size:.5em;color:var(--dim)"> %</span></div>
+      </div>
+      <div class="phase" id="phaseBadge">—</div>
+    </div>
+    <div class="bar"><i id="globalBar"></i></div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Hitos completados</div><div class="v" id="msDone">0 / 0</div><div class="s" id="msDoing">—</div></div>
+    <div class="card"><div class="k">Tiempo transcurrido</div><div class="v" id="elapsed">—</div><div class="s">desde el inicio del proyecto</div></div>
+    <div class="card"><div class="k">Tiempo restante estimado</div><div class="v" id="remaining">—</div><div class="s">según estimaciones por hito</div></div>
+    <div class="card"><div class="k">Fin estimado (plan)</div><div class="v" id="etaPlan" style="font-size:16px">—</div><div class="s" id="etaPlanSub">—</div></div>
+    <div class="card"><div class="k">Fin estimado (ritmo real)</div><div class="v" id="etaPace" style="font-size:16px">—</div><div class="s" id="etaPaceSub">—</div></div>
+  </div>
+
+  <section>
+    <h2>Hitos</h2>
+    <div class="list" id="milestones"></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2>Subagentes</h2>
+      <div class="box" id="agents"></div>
+    </section>
+    <section>
+      <h2>Errores conocidos</h2>
+      <div class="box" id="bugs"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Registro de actividad</h2>
+    <div class="box log" id="log"></div>
+  </section>
+
+  <footer>Pokémon: La Senda Esmeralda · fan game sin ánimo de lucro · assets de pokemondb.net · Pokémon © Nintendo / Game Freak / The Pokémon Company</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SAMPLE = {
+    project: "Pokémon: La Senda Esmeralda (ejemplo)",
+    startedAt: new Date(Date.now() - 90 * 60000).toISOString(),
+    updatedAt: new Date().toISOString(),
+    phase: "Datos de ejemplo · arranca el servidor para ver el progreso real",
+    milestones: [
+      { id: 0, name: "Hito 0 · Diseño", status: "done", percent: 100, estimatedMinutes: 40,
+        startedAt: new Date(Date.now() - 90 * 60000).toISOString(), finishedAt: new Date(Date.now() - 50 * 60000).toISOString(),
+        agents: ["Arquitecto", "Guionista"], notes: "Ejemplo" },
+      { id: 1, name: "Hito 1 · Movimiento y mapa base", status: "in_progress", percent: 35, estimatedMinutes: 60,
+        startedAt: new Date(Date.now() - 40 * 60000).toISOString(), finishedAt: null, agents: ["Mundo y Mapas", "Arte y Audio"] },
+      { id: 2, name: "Hito 2 · Datos Pokémon, sprites y combate", status: "pending", percent: 0, estimatedMinutes: 90,
+        startedAt: null, finishedAt: null, agents: ["Datos Pokémon", "Sprites", "Motor de Combate"] }
+    ],
+    agents: [
+      { name: "Arquitecto", status: "idle", task: "Contrato de módulos entregado" },
+      { name: "Mundo y Mapas", status: "working", task: "Mapa base de Pueblo Lienzo" }
+    ],
+    bugs: [ { id: "B-01", text: "Ejemplo de fallo abierto", status: "open", owner: "QA" } ],
+    log: [ { time: new Date().toISOString(), text: "Panel abierto con datos de ejemplo." } ]
+  };
+
+  var data = null, lastGood = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(n) { return (typeof n === "number" && isFinite(n)) ? n : 0; }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso); if (isNaN(d)) return "—";
+    return d.toLocaleDateString("es-ES", { day: "2-digit", month: "short" }) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function fmtFull(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso); if (isNaN(d)) return "—";
+    return d.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function fmtDur(min) {
+    if (min == null || !isFinite(min)) return "—";
+    min = Math.max(0, Math.round(min));
+    if (min < 60) return min + " min";
+    var h = Math.floor(min / 60), m = min % 60;
+    return h + " h" + (m ? " " + m + " min" : "");
+  }
+  function countdown(iso) {
+    var t = new Date(iso).getTime(); if (!isFinite(t)) return null;
+    var diff = t - Date.now();
+    if (diff <= 0) return "vencido";
+    return fmtDur(diff / 60000);
+  }
+  var STATUS = { done: "hecho", in_progress: "en curso", pending: "pendiente", blocked: "bloqueado" };
+
+  function compute() {
+    var ms = data.milestones || [];
+    var totalW = 0, doneW = 0, totalEst = 0, remainEst = 0, doneCount = 0, doing = [];
+    ms.forEach(function (m) {
+      var w = Math.max(1, num(m.estimatedMinutes));
+      var p = Math.max(0, Math.min(100, num(m.percent)));
+      totalW += w; doneW += w * p / 100; totalEst += w;
+      remainEst += w * (1 - p / 100);
+      if (m.status === "done") doneCount++;
+      if (m.status === "in_progress") doing.push(m);
+    });
+    var globalPct = totalW ? doneW / totalW * 100 : 0;
+    var start = new Date(data.startedAt).getTime();
+    var elapsedMin = isFinite(start) ? Math.max(0, (Date.now() - start) / 60000) : 0;
+    return { globalPct: globalPct, totalEst: totalEst, remainEst: remainEst, doneCount: doneCount,
+             total: ms.length, doing: doing, elapsedMin: elapsedMin, start: start };
+  }
+
+  function render() {
+    if (!data) return;
+    var c = compute();
+
+    $("pct").textContent = c.globalPct.toFixed(1);
+    $("globalBar").style.width = c.globalPct.toFixed(1) + "%";
+    $("phase").textContent = data.phase || "—";
+    $("phaseBadge").textContent = data.phase || "—";
+    $("updated").textContent = fmtFull(data.updatedAt);
+    $("clock").textContent = new Date().toLocaleTimeString("es-ES");
+
+    $("msDone").textContent = c.doneCount + " / " + c.total;
+    $("msDoing").textContent = c.doing.length
+      ? "en curso: " + c.doing.map(function (m) { return m.name; }).join(", ")
+      : "ningún hito en curso";
+    $("elapsed").textContent = fmtDur(c.elapsedMin);
+    $("remaining").textContent = fmtDur(c.remainEst);
+
+    var now = Date.now();
+    var plan = new Date(now + c.remainEst * 60000);
+    $("etaPlan").textContent = fmtDate(plan.toISOString());
+    $("etaPlanSub").textContent = fmtDur(c.remainEst) + " restantes · " + plan.toLocaleDateString("es-ES", { weekday: "short", day: "2-digit", month: "short" });
+
+    if (c.globalPct > 0.5 && isFinite(c.start)) {
+      var totalByPace = c.elapsedMin / (c.globalPct / 100);
+      var paceEnd = new Date(c.start + totalByPace * 60000);
+      $("etaPace").textContent = fmtDate(paceEnd.toISOString());
+      $("etaPaceSub").textContent = c.globalPct >= 99.9 ? "proyecto prácticamente terminado" :
+        fmtDur(Math.max(0, (paceEnd.getTime() - now) / 60000)) + " restantes al ritmo actual";
+    } else {
+      $("etaPace").textContent = "—";
+      $("etaPaceSub").textContent = "sin datos de ritmo suficientes";
+    }
+
+    var msHtml = (data.milestones || []).map(function (m) {
+      var p = Math.max(0, Math.min(100, num(m.percent)));
+      var st = STATUS[m.status] ? m.status : "pending";
+      var extra = "";
+      if (st === "in_progress") {
+        var left = num(m.estimatedMinutes) * (1 - p / 100);
+        extra = " · restante <b>" + fmtDur(left) + "</b>";
+      } else if (st === "pending") {
+        extra = " · restante <b>" + fmtDur(num(m.estimatedMinutes)) + "</b>";
+      }
+      var agents = (m.agents && m.agents.length) ? '<div class="agentsOf">◇ ' + m.agents.map(esc).join(" · ") + "</div>" : "";
+      var notes = m.notes ? '<div class="small" style="margin-top:5px">' + esc(m.notes) + "</div>" : "";
+      return '<div class="ms ' + st + '">' +
+        '<div class="msTop"><div class="msName"><span class="id">' + esc(m.id) + ".</span>" + esc(m.name) + "</div>" +
+        '<span class="pill p-' + st + '">' + STATUS[st] + "</span></div>" +
+        '<div class="msBar"><i style="width:' + p + '%"></i></div>' +
+        '<div class="meta"><span>progreso <b>' + p + "%</b></span>" +
+        "<span>estimado <b>" + fmtDur(num(m.estimatedMinutes)) + "</b></span>" +
+        "<span>inicio <b>" + fmtDate(m.startedAt) + "</b></span>" +
+        "<span>fin <b>" + fmtDate(m.finishedAt) + "</b></span>" + extra + "</div>" +
+        agents + notes + "</div>";
+    }).join("");
+    $("milestones").innerHTML = msHtml || '<div class="empty">Sin hitos.</div>';
+
+    var agents = data.agents || [];
+    $("agents").innerHTML = agents.length ? agents.map(function (a) {
+      var st = a.status === "working" ? "working" : "idle";
+      return '<div class="row"><div><b>' + esc(a.name) + '</b><div class="r" style="white-space:normal">' + esc(a.task || "—") + "</div></div>" +
+        '<span class="st-' + st + '">' + (st === "working" ? "● trabajando" : "○ libre") + "</span></div>";
+    }).join("") : '<div class="empty">Ningún subagente activo.</div>';
+
+    var bugs = data.bugs || [];
+    var opens = bugs.filter(function (b) { return b.status !== "fixed"; });
+    var fixed = bugs.filter(function (b) { return b.status === "fixed"; });
+    $("bugs").innerHTML = bugs.length ? (
+      opens.map(function (b) {
+        return '<div class="row bug-open"><div><b>' + esc(b.id) + '</b> · <span class="t">' + esc(b.text) + '</span>' +
+          '<div class="r">responsable: ' + esc(b.owner || "—") + "</div></div><span style=\"color:var(--bad);font-weight:800\">abierto</span></div>";
+      }).join("") +
+      fixed.map(function (b) {
+        return '<div class="row bug-fixed"><div><b>' + esc(b.id) + '</b> · <span class="t">' + esc(b.text) + '</span>' +
+          '<div class="r">responsable: ' + esc(b.owner || "—") + "</div></div><span style=\"color:var(--accent);font-weight:800\">corregido</span></div>";
+      }).join("")
+    ) : '<div class="empty">Sin errores registrados.</div>';
+
+    var log = (data.log || []).slice().sort(function (a, b) {
+      return new Date(b.time).getTime() - new Date(a.time).getTime();
+    });
+    $("log").innerHTML = log.length ? log.map(function (e) {
+      return '<div class="row"><time>' + fmtFull(e.time) + "</time>" + esc(e.text) + "</div>";
+    }).join("") : '<div class="empty">Sin actividad registrada.</div>';
+  }
+
+  function useData(obj) {
+    if (!obj || !Array.isArray(obj.milestones)) throw new Error("JSON inválido");
+    data = obj; lastGood = obj;
+    $("warn").classList.remove("show");
+    render();
+  }
+  function useSample() {
+    if (!data) data = SAMPLE;
+    $("warn").classList.add("show");
+    render();
+  }
+
+  function load() {
+    fetch("progress.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(useData)
+      .catch(function () {
+        if (lastGood) { data = lastGood; render(); }
+        else useSample();
+      });
+  }
+
+  $("pickBtn").addEventListener("click", function () { $("picker").click(); });
+  $("picker").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try { useData(JSON.parse(fr.result)); } catch (e) { alert("No se pudo leer el JSON: " + e.message); }
+    };
+    fr.readAsText(f);
+  });
+
+  load();
+  setInterval(load, 10000);
+  setInterval(function () { if (data) render(); }, 30000);
+})();
+</script>
+</body>
+</html>

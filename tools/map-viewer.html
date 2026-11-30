@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Visor de mapas Kanto</title>
+<style>
+  html, body { margin: 0; background: #111; color: #ddd; font: 13px system-ui, sans-serif; }
+  header { padding: 8px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  canvas { display: block; image-rendering: pixelated; width: 100%; height: auto; }
+  select { padding: 4px 6px; }
+  #pos { opacity: .7; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Kanto · visor Tiled</strong>
+  <select id="sel"></select>
+  <label><input type="checkbox" id="solid"> colisiones</label>
+  <label><input type="checkbox" id="grid"> rejilla</label>
+  <span id="pos"></span>
+</header>
+<canvas id="cv"></canvas>
+<script type="module">
+const data = await (await fetch('/data/kanto/maps.json')).json();
+const sel = document.getElementById('sel');
+for (const m of data.maps) sel.append(new Option(`${m.id} · ${m.name}`, m.id));
+const params = new URLSearchParams(location.search);
+sel.value = params.get('id') || 'pallet';
+document.getElementById('solid').checked = params.get('solid') === '1';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const imgs = new Map();
+await Promise.all(data.maps.map(m => m.tilesets.map(t => t.image)).flat().filter((v,i,a)=>a.indexOf(v)===i).map(src => new Promise(res => {
+  const im = new Image(); im.onload = () => { imgs.set(src, im); res(); }; im.onerror = res; im.src = src;
+})));
+function render() {
+  const m = data.maps.find(x => x.id === sel.value);
+  const S = 32;
+  cv.width = m.w * S; cv.height = m.h * S;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  for (const layer of m.layers) {
+    for (let i = 0; i < m.w * m.h; i++) {
+      const gid = layer.data[i]; if (!gid) continue;
+      const ts = [...m.tilesets].reverse().find(t => gid >= t.firstgid); if (!ts) continue;
+      const id = gid - ts.firstgid, sx = (id % ts.columns) * ts.tilewidth, sy = Math.floor(id / ts.columns) * ts.tileheight;
+      const im = imgs.get(ts.image); if (!im) continue;
+      ctx.drawImage(im, sx, sy, ts.tilewidth, ts.tileheight, (i % m.w) * S, Math.floor(i / m.w) * S, S, S);
+    }
+  }
+  if (document.getElementById('solid').checked) {
+    ctx.fillStyle = 'rgba(255,0,0,.35)';
+    for (let i = 0; i < m.w * m.h; i++) if (m.solid[i] === '1') ctx.fillRect((i % m.w) * S, Math.floor(i / m.w) * S, S, S);
+  }
+  if (document.getElementById('grid').checked) {
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    for (let x = 0; x <= m.w; x++) { ctx.beginPath(); ctx.moveTo(x*S,0); ctx.lineTo(x*S,cv.height); ctx.stroke(); }
+    for (let y = 0; y <= m.h; y++) { ctx.beginPath(); ctx.moveTo(0,y*S); ctx.lineTo(cv.width,y*S); ctx.stroke(); }
+  }
+  document.getElementById('pos').textContent = `${m.id} · ${m.w}×${m.h} · ${m.layers.map(l=>l.name).join(', ')}`;
+}
+sel.onchange = () => { history.replaceState(null, '', '?id=' + sel.value); render(); };
+document.getElementById('solid').onchange = render;
+document.getElementById('grid').onchange = render;
+render();
+</script>
+</body>
+</html>

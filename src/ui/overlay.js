@@ -1,0 +1,402 @@
+// Interfaz DOM: diálogos, menús, equipo, mochila, Pokédex y avisos.
+import { species, move as moveData, item as itemData, megaForm, typeName, spritePath } from "../data/index.js";
+import { monImgTag } from "../core/images.js";
+import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf } from "../game/pokemon.js";
+import { TYPE_COLORS } from "../game/types.js";
+import { Audio } from "../core/audio.js";
+
+const $ = sel => document.querySelector(sel);
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+class UIEngine {
+  constructor() {
+    this.root = null;
+    this.busy = false;
+    this.stack = [];
+    this.modal = null;
+    this.typer = null;
+    this.speaker = null;
+    this.advance = null;
+    this.textEl = null;
+    this.fullText = "";
+    this.onKeyBound = this.onKey.bind(this);
+  }
+  init() {
+    this.root = $("#ui");
+    window.addEventListener("keydown", this.onKeyBound);
+  }
+  get currentModal() { return this.stack[this.stack.length - 1] || null; }
+
+  onKey(e) {
+    if (!this.busy) return;
+    const modal = this.currentModal;
+    if (!modal) return;
+    const k = e.code;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "KeyC", "KeyZ", "KeyX", "Escape", "Backspace"].includes(k)) e.preventDefault();
+    if (modal.type === "dialog") {
+      if (["Enter", "KeyC", "NumpadEnter"].includes(k)) { e.stopPropagation(); this.dialogAdvance(); }
+      else if (["KeyX", "Escape"].includes(k)) { e.stopPropagation(); this.dialogAdvance(true); }
+      return;
+    }
+    if (modal.type === "choice") {
+      const opts = modal.options;
+      if (k === "ArrowUp" || k === "ArrowDown") {
+        modal.index = (modal.index + (k === "ArrowDown" ? 1 : opts.length - 1)) % opts.length;
+        this.paintChoice(modal);
+        Audio.sfx("click");
+      } else if (["Enter", "KeyC", "NumpadEnter"].includes(k)) {
+        e.stopPropagation(); this.pickChoice(modal.index);
+      } else if (["KeyX", "Escape", "Backspace"].includes(k)) {
+        e.stopPropagation(); this.pickChoice(-1);
+      }
+      return;
+    }
+    if (modal.type === "menu") {
+      if (k === "Escape" || k === "KeyX" || k === "Backspace") { e.stopPropagation(); this.closeMenu(); return; }
+      if (["Enter", "NumpadEnter", "KeyC"].includes(k)) {
+        const el = document.activeElement;
+        if (el && modal.el.contains(el) && el.tagName === "BUTTON" && !el.disabled) { e.stopPropagation(); el.click(); }
+        return;
+      }
+      const focusables = [...modal.el.querySelectorAll("button:not(:disabled),input,select")].filter(n => n.offsetParent !== null);
+      if (!focusables.length) return;
+      const cur = focusables.indexOf(document.activeElement);
+      if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); focusables[(cur + 1 + focusables.length) % focusables.length].focus(); }
+      else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); focusables[(cur - 1 + focusables.length) % focusables.length].focus(); }
+    }
+  }
+
+  // ---------------- Diálogo ----------------
+  async say(lines, opts = {}) {
+    for (const item of lines) {
+      const [speaker, text] = Array.isArray(item) ? item : [null, item];
+      await this.message(text, { speaker, ...opts });
+    }
+  }
+  message(text, opts = {}) {
+    return new Promise(resolve => {
+      this.busy = true;
+      const wrap = h("div", "dialogue");
+      const box = h("div", "box");
+      const sp = h("div", "speaker", opts.speaker || "");
+      const cls = opts.speakerClass || (opts.speaker === "Malvo" || /Umbral|Capataz/.test(opts.speaker || "") ? "villain" : opts.speaker === "Silvano" ? "legend" : "");
+      if (cls) sp.classList.add(cls);
+      if (!opts.speaker) sp.style.display = "none";
+      const tx = h("div", "text");
+      const nx = h("div", "next", "▼");
+      box.append(sp, tx, nx);
+      wrap.append(box);
+      this.root.append(wrap);
+      this.fullText = text;
+      this.textEl = tx;
+      this.advance = resolve;
+      this.typing = true;
+      this.typed = 0;
+      this.typer = setInterval(() => {
+        this.typed += 2;
+        tx.textContent = text.slice(0, this.typed);
+        if (this.typed >= text.length) { clearInterval(this.typer); this.typer = null; this.typing = false; }
+      }, 16);
+      const clickHandler = () => this.dialogAdvance();
+      box.addEventListener("click", clickHandler);
+      this.stack.push({ type: "dialog", el: wrap, cleanup: () => { box.removeEventListener("click", clickHandler); wrap.remove(); } });
+    });
+  }
+  dialogAdvance(cancel = false) {
+    const modal = this.currentModal;
+    if (!modal || modal.type !== "dialog") return;
+    if (this.typing) {
+      clearInterval(this.typer); this.typer = null; this.typing = false;
+      this.textEl.textContent = this.fullText;
+      return;
+    }
+    Audio.sfx("click");
+    const resolve = this.advance;
+    this.advance = null;
+    this.finishModal(modal);
+    resolve();
+  }
+  finishModal(modal) {
+    const i = this.stack.lastIndexOf(modal);
+    if (i >= 0) this.stack.splice(i, 1);
+    modal.cleanup?.();
+    this.busy = this.stack.length > 0;
+    if (!this.busy) this.root.innerHTML = "";
+  }
+
+  // ---------------- Elección ----------------
+  async ask(question, options) {
+    return new Promise(resolve => {
+      this.busy = true;
+      const wrap = h("div", "dialogue");
+      const box = h("div", "box", `<div class="text">${question}</div>`);
+      wrap.append(box);
+      const panel = h("div", "choices");
+      const modal = { type: "choice", el: panel, options, index: 0, resolve };
+      options.forEach((opt, i) => {
+        const b = h("button", "choice");
+        b.innerHTML = `${opt.label}${opt.sub ? `<span class="sub">${opt.sub}</span>` : ""}`;
+        b.addEventListener("click", () => this.pickChoice(i));
+        b.addEventListener("pointerenter", () => { modal.index = i; this.paintChoice(modal); });
+        panel.append(b);
+      });
+      this.root.append(wrap, panel);
+      this.stack.push(modal);
+      modal.wrap = wrap;
+      modal.cleanup = () => { wrap.remove(); panel.remove(); };
+      this.paintChoice(modal);
+    });
+  }
+  paintChoice(modal) {
+    [...modal.el.querySelectorAll(".choice")].forEach((b, i) => b.classList.toggle("sel", i === modal.index));
+  }
+  pickChoice(i) {
+    const modal = this.currentModal;
+    if (!modal || modal.type !== "choice") return;
+    Audio.sfx(i < 0 ? "cancel" : "select");
+    const resolve = modal.resolve;
+    this.finishModal(modal);
+    resolve(i);
+  }
+
+  // ---------------- Menú genérico ----------------
+  openMenu({ title, body, footer, onClose }) {
+    this.busy = true;
+    const wrap = h("div", "menuWrap");
+    const menu = h("div", "menu");
+    const head = h("div", "menuHead", `<span>${title}</span>`);
+    const close = h("button", "close", "Cerrar (X)");
+    head.append(close);
+    const bodyEl = h("div", "menuBody");
+    if (typeof body === "string") bodyEl.innerHTML = body;
+    else if (body) bodyEl.append(body);
+    menu.append(head, bodyEl);
+    if (footer) { const f = h("div", "menuHead"); f.style.borderTop = "1px solid var(--line)"; f.style.borderBottom = "0"; f.innerHTML = footer; menu.append(f); }
+    wrap.append(menu);
+    this.root.append(wrap);
+    const modal = { type: "menu", el: wrap, cleanup: () => wrap.remove(), onClose };
+    this.stack.push(modal);
+    close.addEventListener("click", () => this.closeMenu());
+    wrap.addEventListener("pointerdown", e => { if (e.target === wrap) this.closeMenu(); });
+    setTimeout(() => { const b = bodyEl.querySelector("button,input"); b?.focus(); }, 30);
+    return { close: () => this.closeMenu(), bodyEl, modal };
+  }
+  closeMenu() {
+    const modal = this.currentModal;
+    if (!modal || modal.type !== "menu") return;
+    Audio.sfx("cancel");
+    const cb = modal.onClose;
+    this.finishModal(modal);
+    cb?.();
+  }
+  replaceBody(bodyEl, node) { bodyEl.innerHTML = ""; bodyEl.append(node); }
+
+  toast(text, ms = 2200) {
+    const t = h("div", "toast", text);
+    (this.root || document.body).append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+
+  // ---------------- Equipo ----------------
+  partyScreen(game, opts = {}) {
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = v => { if (settled) return; settled = true; resolve(v); };
+      const body = h("div");
+      const render = () => {
+        body.innerHTML = "";
+        game.party.forEach((p, i) => {
+          const sp = species(p.species);
+          const max = maxHpOf(p);
+          const pct = Math.max(0, Math.round(p.hp / max * 100));
+          const row = h("button", "partyRow");
+          row.type = "button";
+          row.innerHTML = `${monImgTag(p)}<div style="flex:1">
+            <div class="pname">${nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+            <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+            <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
+          row.addEventListener("click", () => {
+            if (opts.onSelect) { Audio.sfx("select"); finish(i); this.closeMenu(); }
+            else { this.closeMenu(); setTimeout(() => this.summary(game, i), 40); }
+          });
+          body.append(row);
+        });
+        if (!game.party.length) body.innerHTML = '<p class="emptyPad">No tienes Pokémon.</p>';
+      };
+      render();
+      this.openMenu({ title: opts.title || "Equipo", body, onClose: () => finish(null) });
+    });
+  }
+  summary(game, index, onBack) {
+    const p = game.party[index];
+    const sp = species(p.species);
+    const st = statsFor(p);
+    const ab = abilityOf(p);
+    const nat = natureInfo(p.nature);
+    const body = h("div");
+    const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
+    body.innerHTML = `<div class="detail">
+      <div><div class="sprite">${monImgTag(p)}</div>
+        <div style="text-align:center;margin-top:6px;font-weight:800">${nameOf(p)}</div>
+        <div style="text-align:center;font-size:11px;color:var(--dim)">${sp.name} · Nv. ${p.level}</div></div>
+      <div>
+        <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          ${typesOf(p).map(t => `<span class="pill" style="color:${TYPE_COLORS[t]};border-color:${TYPE_COLORS[t]}88;background:${TYPE_COLORS[t]}18">${typeName(t)}</span>`).join("")}
+          <span class="pill" style="color:#9ab3a4;border-color:#9ab3a466">${p.nature}</span>
+        </div>
+        <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
+        <div class="small muted">PS ${p.hp}/${maxHpOf(p)} · EXP ${p.exp}</div>
+        <div style="margin-top:8px">
+          ${["hp", "atk", "def", "spa", "spd", "spe"].map(k => `<div class="statLine"><span>${({ hp: "PS", atk: "Ataque", def: "Defensa", spa: "At. Esp.", spd: "Def. Esp.", spe: "Velocidad" })[k]}</span><span class="ln"><i style="width:${Math.min(100, st[k] / 2)}%"></i></span><b>${st[k]}</b></div>`).join("")}
+        </div>
+      </div></div>
+      <div style="margin-top:10px">
+        ${p.moves.map(m => { const md = moveData(m.key); const col = TYPE_COLORS[md?.type] || "#999"; return `<div class="partyRow" style="cursor:default;margin-bottom:6px"><span class="pill" style="color:${col};border-color:${col}88;background:${col}18;min-width:66px;text-align:center">${typeName(md?.type)}</span><div style="flex:1"><b>${md?.name || m.key}</b><div class="meta"><span>${md?.category === "physical" ? "Físico" : md?.category === "special" ? "Especial" : "Estado"}</span><span>Poder ${md?.power || "-"}</span><span>Prec. ${md?.accuracy ?? "-"}</span><span>PP ${m.pp}/${m.maxPp}</span></div></div></div>`; }).join("")}
+      </div>
+      ${mega.length ? `<p class="small muted" style="margin-top:8px">Megaevolución: ${mega.map(m => m.name + " (" + (m.stoneName || "Ascenso Draco") + ")").join(", ")}</p>` : ""}`;
+    const footer = h("div", "rowBtns");
+    footer.style.marginTop = "10px";
+    const back = h("button", "bigBtn ghost", "Volver");
+    back.addEventListener("click", () => { this.closeMenu(); onBack?.(); });
+    footer.append(back);
+    body.append(footer);
+    this.openMenu({ title: "Ficha de " + nameOf(p), body, onClose: () => onBack?.() });
+  }
+
+  // ---------------- Mochila ----------------
+  bagScreen(game, opts = {}) {
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = v => { if (settled) return; settled = true; resolve(v); };
+      const body = h("div");
+      const cats = { ball: "Balls", heal: "Curación", status: "Estados", pp: "PP", held: "Objetos equipados", key: "Objetos clave", mega: "Megapiedras", stat: "Vitaminas", stone: "Piedras evolutivas" };
+      const entries = Object.entries(game.bag).filter(([k, n]) => n > 0 && itemData(k));
+      if (!entries.length) body.innerHTML = '<p class="emptyPad">La mochila está vacía.</p>';
+      const ordered = entries.sort((a, b) => (cats[itemData(a[0]).category] || "Z").localeCompare(cats[itemData(b[0]).category] || "Z"));
+      let lastCat = null;
+      for (const [key, count] of ordered) {
+        const it = itemData(key);
+        if (it.category !== lastCat) { lastCat = it.category; body.append(h("div", "menuHead", cats[it.category] || "Objetos")); }
+        const b = h("button", "menuItem");
+        b.innerHTML = `<span class="ico">${it.category === "ball" ? "◓" : it.category === "heal" ? "✚" : it.category === "key" ? "★" : "◆"}</span><span style="flex:1">${it.name}<small>${it.desc || ""}</small></span><b>×${count}</b>`;
+        b.addEventListener("click", () => {
+          if (opts.onUse) { Audio.sfx("select"); finish(key); this.closeMenu(); }
+          else if (it.category === "heal" || it.category === "status" || it.category === "pp") { this.menuUseItem(game, key); }
+          else this.toast(it.desc || it.name);
+        });
+        body.append(b);
+      }
+      const footer = opts.onUse ? "" : "Los objetos de curación se usan desde aquí. En combate, úsalos desde el menú Mochila.";
+      this.openMenu({ title: "Mochila", body, footer, onClose: () => finish(null) });
+    });
+  }
+  menuUseItem(game, key, onDone) {
+    const back = () => { if (onDone) onDone(); };
+    const it = itemData(key);
+    const body = h("div");
+    game.party.forEach((p, i) => {
+      const max = maxHpOf(p);
+      const pct = Math.round(p.hp / max * 100);
+      const row = h("button", "partyRow");
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta"><span>Nv. ${p.level}</span><span>${p.hp}/${max} PS</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}</div><div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
+      row.addEventListener("click", () => {
+        const e = it.effect || {};
+        let used = false;
+        if (e.revive) { if (isFainted(p)) { p.hp = Math.max(1, Math.floor(max * e.revive)); used = true; } }
+        else if (e.heal) { if (!isFainted(p) && p.hp < max) { p.hp = Math.min(max, p.hp + e.heal); used = true; } }
+        if (e.cure) {
+          if (e.cure === "all") { p.status = null; used = true; }
+          else if (p.status === e.cure) { p.status = null; used = true; }
+        }
+        if (e.pp) { for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp); used = true; } }
+        if (!used) { this.toast("No tendría efecto ahora mismo."); return; }
+        game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
+        Audio.sfx("heal");
+        this.toast(`${it.name} usado en ${nameOf(p)}.`);
+        this.closeMenu();
+      });
+      body.append(row);
+    });
+    this.openMenu({ title: it.name, body, onClose: back });
+  }
+
+  // ---------------- Pokédex ----------------
+  dexScreen(game) {
+    const body = h("div");
+    const tabs = h("div", "tabs");
+    const grid = h("div", "dexGrid");
+    const gens = [[1, 151, "Kanto"], [152, 251, "Johto"], [252, 386, "Hoenn"], [387, 493, "Sinnoh"], [494, 649, "Unova"], [650, 721, "Kalos"]];
+    let current = 0;
+    const draw = () => {
+      const [a, b] = gens[current];
+      grid.innerHTML = "";
+      for (let id = a; id <= b; id++) {
+        const sp = species(id);
+        if (!sp) continue;
+        const seen = game.dexSeen.has(id), caught = game.dexCaught.has(id);
+        const cell = h("div", "dexCell" + (caught ? " caught" : "") + (seen ? "" : " unknown"));
+        cell.innerHTML = `<div class="num">#${String(id).padStart(3, "0")}</div><img src="${spritePath(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div>${seen ? sp.name : "???"}</div>`;
+        if (seen) cell.addEventListener("click", () => this.dexEntry(game, id));
+        grid.append(cell);
+      }
+      [...tabs.children].forEach((t, i) => t.classList.toggle("active", i === current));
+    };
+    gens.forEach((g, i) => {
+      const t = h("button", "tab", g[2]);
+      t.addEventListener("click", () => { current = i; Audio.sfx("click"); draw(); });
+      tabs.append(t);
+    });
+    body.append(tabs, grid);
+    const seen = game.dexSeen.size, caught = game.dexCaught.size;
+    this.openMenu({ title: `Pokédex · vistos ${seen} · capturados ${caught}`, body });
+    draw();
+  }
+  dexEntry(game, id) {
+    const sp = species(id);
+    const st = sp.baseStats;
+    const body = h("div");
+    body.innerHTML = `<div class="detail"><div><div class="sprite"><img src="${spritePath(id)}" alt=""></div><div style="text-align:center;font-size:11px;color:var(--dim)">#${String(id).padStart(3, "0")}</div></div>
+      <div><h3 style="margin:0">${sp.name}</h3><p class="small muted" style="margin:4px 0">${sp.genus}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${sp.types.map(t => `<span class="pill" style="color:${TYPE_COLORS[t]};border-color:${TYPE_COLORS[t]}88;background:${TYPE_COLORS[t]}18">${typeName(t)}</span>`).join("")}</div>
+      <div class="small">PS ${st.hp} · At ${st.atk} · Df ${st.def}<br>At.E ${st.spa} · Df.E ${st.spd} · Vel ${st.spe} <b>(Total ${sp.bst})</b></div>
+      <div class="small muted" style="margin-top:6px">Habilidades: ${sp.abilities.map(a => a.name).join(", ")}</div>
+      <div class="small muted">Ratio de captura: ${sp.captureRate}/255 · ${sp.isLegendary ? "Legendario" : sp.isMythical ? "Mítico" : "Común"}</div>
+      <div class="small muted" style="margin-top:6px">${(sp.mega || []).length ? "Megaevoluciones: " + sp.mega.map(k => megaForm(k)?.name).join(", ") : ""}</div></div></div>`;
+    this.openMenu({ title: "Pokédex", body });
+  }
+
+  // ---------------- Tienda ----------------
+  shopScreen(game, stock) {
+    const body = h("div");
+    const draw = () => {
+      body.innerHTML = `<p class="small muted" style="margin:0 0 8px">Dinero: <b style="color:var(--accent2)">${game.money} ₽</b></p>`;
+      for (const key of stock) {
+        const it = itemData(key);
+        if (!it) continue;
+        const b = h("button", "menuItem");
+        b.innerHTML = `<span class="ico">◆</span><span style="flex:1">${it.name}<small>${it.desc}</small></span><b>${it.price} ₽</b>`;
+        b.disabled = game.money < it.price;
+        b.addEventListener("click", () => {
+          if (game.money < it.price) return;
+          game.money -= it.price;
+          game.bag[key] = (game.bag[key] || 0) + 1;
+          Audio.sfx("select");
+          this.toast(`Compraste ${it.name}.`);
+          draw();
+        });
+        body.append(b);
+      }
+    };
+    draw();
+    this.openMenu({ title: "Tienda Pokémon", body, footer: "Compra con las flechas y A. X para salir." });
+  }
+
+  hud(game) {
+    let el = $("#hud");
+    if (!el) { el = h("div", "hud"); el.id = "hud"; this.root.parentElement.append(el); }
+    const badges = game.badges.map(() => '<span class="badgeDot on"></span>').join("") + Array.from({ length: 8 - game.badges.length }, () => '<span class="badgeDot"></span>').join("");
+    el.innerHTML = `<div class="chip">💰 ${game.money} ₽</div><div class="chip">${badges}</div><div class="chip">${game.mapName || ""}</div>`;
+  }
+}
+
+export const UI = new UIEngine();

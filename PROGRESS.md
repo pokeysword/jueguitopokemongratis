@@ -1,0 +1,97 @@
+# PROGRESS · Pokémon: La Senda Esmeralda
+
+Estado: **versión 1.0 completa y jugable** (25 de noviembre de 2026).
+
+## Hitos
+
+| Hito | Estado | Entregado |
+| --- | --- | --- |
+| 0 · Diseño | ✅ | GDD, arquitectura de módulos, historia, `progress.json` y `progreso.html` |
+| 1 · Movimiento y mapa | ✅ | Kanto Tiled (22 mapas del repo) + 14 mapas propios, cámara, colisiones derivadas, puertas, warps, audio |
+| 2 · Datos, sprites y combate | ✅ | 721 especies, 350 relaciones de evolución, 595 movimientos, 111 objetos, 771 sprites, motor de turnos |
+| 3 · Captura y equipo | ✅ | Balls, equipo de 6, PC, Pokédex, EXP, niveles, evolución |
+| 4 · Primeras ciudades | ✅ | Pueblo Paleta, Ruta 1, Ciudad Verde, Ruta 2, Ciudad Plateada y gimnasio de Brock |
+| 5 · Historia y NPCs | ✅ | Tejo, rival, Team Umbral, Malvo, escenas, tiendas y Centros |
+| 6 · Megaevoluciones | ✅ | 48 + 2 formas, Mega-Aro, una por combate, tipos/habilidad/stats y FX |
+| 7 · Silvano | ✅ | Skiddo legendario Planta/Hada, aura, Rama Primigenia, vínculo |
+| 8 · Liga y post-game | ✅ | 8 gimnasios canónicos, Alto Mando, Campeón, Santuario con 54 legendarios |
+| 9 · QA y pulido | ✅ | Pruebas de combate, sprites, navegador, guardado y documentación |
+
+## Mapas de Kanto: repositorio y propios
+
+Base: [Shipairtime/Pokemon-Kanto-Tiled-Maps](https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps) — 22 `.tmx` (11 ciudades, 11 rutas), tileset exterior `Outside1 Spring` (4.544 tiles, 32 px), sin capas de objetos, colisiones ni puertas, y **sin licencia declarada**.
+
+### Del repositorio (22)
+
+`pallet`, `viridian`, `pewter`, `cerulean`, `vermilion`, `celadon`, `lavender`, `fuchsia`, `saffron`, `cinnabar`, `indigo`, `route1` … `route11`.
+
+### Interiores importados de pret/pokefirered (77)
+
+52 edificios con puerta a la calle más sus 25 plantas enlazadas, convertidos desde los layouts y tilesets GBA del decomp con `tools/build-firered.mjs`: `PalletTown_ProfessorOaksLab`, `CinnabarIsland_PokemonLab_Entrance` (y sus salas), los 8 gimnasios (`<Ciudad>_Gym`), los 10 centros (`<Ciudad>_PokemonCenter_1F` y `_2F`), las 9 tiendas (`<Ciudad>_Mart`, con `CeladonCity_DepartmentStore_1F` a `_Roof`), las casas de cada ciudad (con su 2F), `PokemonTower_1F` a `_7F` y casas de reserva.
+
+Los NPC se colocan en las coordenadas de los `object_events` del decomp: el principal de cada edificio (enfermera `NURSE` detrás del mostrador, `CLERK` en las tiendas, `BROCK`/`MISTY`/`LT_SURGE`/`ERIKA`/`KOGA`/`SABRINA`/`BLAINE`/`GIOVANNI` al fondo de cada gimnasio, `PROF_OAK` en el laboratorio) y **también los secundarios** (ayudantes, viandantes y los 37 entrenadores de gimnasio del repo, con un Pokémon del equipo de su gimnasio), cada uno en su celda y orientación. Se habla a través del mostrador cuando la casilla de enfrente es sólida. Ningún NPC se coloca sobre un warp ni en un paso obligado, y `warpsReachable` comprueba tras cada colocación que todas las salidas y escaleras siguen siendo alcanzables; si no, se mueve a la celda libre más próxima. Los entrenadores genéricos antiguos solo aparecen en gimnasios sin entrenadores en el repo.
+
+Cada `warp_event` conserva su destino: la puerta de la calle devuelve al frente de la puerta del pueblo y cada escalera/ascensor lleva a la planta enlazada en la casilla de su warp, de modo que entrar en una casa deja al jugador delante del felpudo y subir las escaleras abre la habitación de arriba. El reparto puerta → mapa y el grafo de warps están en `data/kanto/firered.json` y `FIRERED_DOORS`. El ascensor del centro comercial no necesita mapa propio: su botón (casilla sólida) abre un selector de planta y lleva a la casilla del ascensor de la planta elegida, así que no quedan casillas muertas. Sin convertir: solo los salones de enlace multijugador (Union Room, Trade Center).
+
+### Propios (14, formato Tiled)
+
+| Mapa | Tipo | Motivo |
+| --- | --- | --- |
+| `int_centro`, `int_tienda`, `int_casa`, `int_laboratorio`, `int_gimnasio`, `int_liga` | Plantillas | Reserva para puertas sin interior en el repo |
+| `route12`, `route21n`, `route21s`, `route22`, `route23` | Rutas | Conectan Fucsia, Canela e Indigo con la red del repo (la 21 en dos tramos de 24×50, como el repo) |
+| `mtmoon`, `rocktunnel` | Cuevas | Dungeons opcionales |
+| `santuario` | Post-game | Altar de legendarios |
+
+Los interiores y cuevas usan tilesets propios (`assets/maps/custom/interiores.tsx`, `cueva.tsx`); las rutas propias reutilizan el tileset exterior del repositorio. Generación: `node tools/build-kanto.mjs`.
+
+## Automatizaciones de contenido
+
+- `tools/build-data.mjs` genera la base de datos desde los CSV de PokéAPI en `tools/pokeapi/`:
+  - 721 especies, 54 legendarios/míticos, 50 formas mega/primigenias.
+  - 668 especies repartidas en 11 zonas; las 508 restantes (no legendarias) aparecen en los 6 pools rotativos del Parque Nacional.
+  - Mapa explícito de Megapiedras con nombres en español; ninguna mega queda sin piedra.
+- `tools/fetch-sprites.mjs` descarga los 771 sprites del set *bank* de pokemondb.net a 1,2 s por petición, con User-Agent identificable, reanudación y reporte en `assets/sprites/download-report.json`.
+- `tools/build-kanto.mjs` importa los TMX del repositorio de Kanto, deriva colisiones/puertas, convierte los interiores de Rojo Fuego y sus plantas (`tools/build-firered.mjs`, con caché en `tools/.firered/`, siguiendo el grafo de `warp_events` del decomp) y genera los 14 mapas propios en Tiled (`tools/kanto-custom.mjs`).
+- `tools/build-characters.mjs` lee las tablas y PNG de `tools/pokefirered`, recorta los 9 fotogramas de cada personaje y genera `assets/characters/` (65 hojas) con `characters-manifest.json` y `characters-data.js`.
+
+## Verificación realizada
+
+| Prueba | Resultado |
+| --- | --- |
+| `node tools/build-data.mjs` | 721 especies · 350 evoluciones · 595 movimientos · 111 objetos · 50 formas · megas sin piedra: ninguna |
+| `node tools/test-battle.mjs` | 40/40 combates simulados sin errores |
+| Integridad de sprites | 771 PNG válidos (firma PNG y tamaño > 500 B) |
+| `node tools/build-kanto.mjs` | 36 mapas (22 del repo + 14 propios), 3 tilesets, puertas derivadas y enlaces verificados sin celdas sólidas |
+| Auditoría de conectividad, puertas e interiores | 99 mapas cargados (29 exteriores + 70 interiores): 0 warps duplicados, 0 warps sobre celdas sólidas, 0 NPCs sobre warps, 0 componentes de salida separados y 0 NPCs que corten el paso. Las 70 puertas de edificio tienen su interior con una boca de 3 casillas transitables en el borde inferior y salida al chocar contra él desde cualquiera de ellas; al salir se aterriza en la celda justo delante de la puerta exterior y al entrar se aparece una celda por encima de la puerta interior. Los 29 enlaces de ruta/ciudad anclan el warp al borde del mapa y cubren todo el hueco transitable del pasillo (195 celdas de borde con salida al chocar contra el límite, más 6 del corredor local de la Liga y el Santuario; 2–8 por boca), de modo que no hay que acertar un cuadrado concreto: las últimas casillas se pueden pisar y el cambio salta al chocar contra el borde; al llegar se aterriza en una celda interior libre junto al warp de destino (nunca sobre el warp), mirando hacia el interior, sin pasar por encima de NPCs ni de otras transiciones. Si dos carreteras comparten boca, el hueco se reparte en tramos contiguos. La Liga se entra por su puerta de Meseta Añil y comparte la misma regla. Los tejados se dibujan por encima del personaje y los carteles bloquean |
+| Puertas y vallas en navegador | Entrada pisando la puerta de una casa de Paleta y salida a la calle; colisión de vallas, cancelas y carteles comprobada en los mapas afectados |
+| Partida en navegador | Paleta renderizado, enlace Paleta→Ruta 1, puerta del laboratorio, gimnasio de Plateada con Brock (Medalla Roca), Hiedra con Mega-Aro, guardia y Malvo en la Liga, guardado y carga |
+| Menús | Pokédex (151 celdas en Kanto, 6 pestañas), Equipo, Mochila, PC, Tienda, Guardar |
+| Control de medallas | La Liga exige las 8 medallas; el guardia activa `liga_open` y Malvo inicia el Alto Mando |
+| Scripts | Hiedra entrega Mega-Aro y Venusaurita; Silvano se une en Ruta 23; guardia y Malvo abren el Alto Mando en la Liga |
+| Sprites de personajes | 65 hojas de pret/pokefirered, 9 fotogramas cada una, 0 fotogramas vacíos; 50 con animación de piernas y 15 estáticos por diseño del original |
+| Sprites en navegador | Jugador (Red) camina abajo/arriba/derecha/izquierda; Brock visible en su gimnasio; Alto Mando y Malvo en la Sala de la Liga; PNJ y entrenadores con su clase |
+
+## Incidencias y decisiones
+
+- **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
+- **B-02** Los menús de equipo y mochila resolvían la promesa con `null` al cerrar antes de seleccionar → corregido con guardas de resolución.
+- **B-03** Pyroar usaba el slug `pyroar-male` (404) → se descargó `pyroar.png` como `668.png`.
+- **B-04** Una megaevolución imposible podía repetir el menú en bucle → ahora el botón desaparece y el turno continúa.
+- La descarga de sprites se interrumpió en 660/771 tras reiniciarse el entorno; se reanudó con el mismo script y terminó con 771 archivos válidos.
+- No se usan dependencias externas ni build: solo `node` para servir y regenerar datos.
+
+## Limitaciones
+
+- Sin combates dobles, clima persistente ni animaciones de sprites de combate.
+- Intercambios sustituidos por la Piedra Vínculo.
+- Los sprites de combate son estáticos y algunos movimientos de contraataque se simplifican.
+- Los líderes de gimnasio y algunos PNJ no tienen ciclo de caminar en pret/pokefirered: se muestran estáticos, como en el original. La asignación de clases es una tabla curada, no un volcado automático de todo el repositorio.
+
+## Cómo comprobar
+
+```bash
+node tools/build-data.mjs
+node tools/test-battle.mjs
+node tools/serve.mjs
+# Abrir http://127.0.0.1:8080/ y http://127.0.0.1:8080/progreso.html
+```

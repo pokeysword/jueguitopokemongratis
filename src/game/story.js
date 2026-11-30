@@ -1,0 +1,262 @@
+// Datos de la aventura: mapas, gimnasios, entrenadores, Alto Mando y guion.
+import { createPokemon } from "./pokemon.js";
+
+// Kanto real: los 22 mapas del repositorio más rutas/cuevas/Liga propios.
+// Las conexiones viven en src/game/kanto-links.js.
+export const MAPS = [
+  { id: "pallet", name: "Pueblo Paleta", kind: "town", nurse: true },
+  { id: "route1", name: "Ruta 1", kind: "route", zone: "ruta1" },
+  { id: "viridian", name: "Ciudad Verde", kind: "town", nurse: true },
+  { id: "route2", name: "Ruta 2", kind: "route", zone: "bosque_verdoso" },
+  { id: "pewter", name: "Ciudad Plateada", kind: "town", nurse: true, gym: "pewter" },
+  { id: "route3", name: "Ruta 3", kind: "route", zone: "cueva_gris" },
+  { id: "route4", name: "Ruta 4", kind: "route", zone: "cueva_gris" },
+  { id: "cerulean", name: "Ciudad Celeste", kind: "town", nurse: true, gym: "cerulean" },
+  { id: "route5", name: "Ruta 5", kind: "route", zone: "ruta_costa" },
+  { id: "vermilion", name: "Ciudad Carmín", kind: "town", nurse: true, gym: "vermilion" },
+  { id: "route6", name: "Ruta 6", kind: "route", zone: "ruta_costa" },
+  { id: "saffron", name: "Ciudad Azafrán", kind: "town", nurse: true, gym: "saffron" },
+  { id: "route7", name: "Ruta 7", kind: "route", zone: "ciudad_azulona" },
+  { id: "celadon", name: "Ciudad Azulona", kind: "town", nurse: true, gym: "celadon" },
+  { id: "route8", name: "Ruta 8", kind: "route", zone: "ruta_sombra" },
+  { id: "lavender", name: "Pueblo Lavanda", kind: "town", nurse: true },
+  { id: "route9", name: "Ruta 9", kind: "route", zone: "ruta_ceniza" },
+  { id: "route10", name: "Ruta 10", kind: "route", zone: "central_electrica" },
+  { id: "route11", name: "Ruta 11", kind: "route", zone: "ruta_mar" },
+  { id: "route12", name: "Ruta 12", kind: "route", zone: "ruta_mar" },
+  { id: "fuchsia", name: "Ciudad Fucsia", kind: "town", nurse: true, gym: "fuchsia" },
+  { id: "route21n", name: "Ruta 21 (norte)", kind: "route", zone: "ruta_mar" },
+  { id: "route21s", name: "Ruta 21 (sur)", kind: "route", zone: "ruta_mar" },
+  { id: "cinnabar", name: "Isla Canela", kind: "town", nurse: true, gym: "cinnabar" },
+  { id: "route22", name: "Ruta 22", kind: "route", zone: "ruta_anil" },
+  { id: "route23", name: "Ruta 23", kind: "route", zone: "ruta_anil" },
+  { id: "indigo", name: "Meseta Añil", kind: "town", league: true },
+  { id: "mtmoon", name: "Monte Luna", kind: "cave", zone: "cueva_gris" },
+  { id: "rocktunnel", name: "Túnel Roca", kind: "cave", zone: "central_electrica" },
+  { id: "santuario", name: "Santuario Esmeralda", kind: "sanctuary", zone: "santuario_esmeralda" }
+];
+export const MAP_BY_ID = Object.fromEntries(MAPS.map(m => [m.id, m]));
+export const MAP_INDEX = Object.fromEntries(MAPS.map((m, i) => [m.id, i]));
+
+// Líderes canónicos de Kanto, en el orden que permite la geografía importada.
+export const GYMS = {
+  pewter: { leader: "Brock", cls: "Líder de Gimnasio", type: "rock", badge: "roca", badgeName: "Medalla Roca", town: "pewter", reward: "piedra-dura",
+    team: [[74, 12], [95, 14]], intro: "¡Así que eres el nuevo reto! La montaña no perdona a los impacientes.", win: "¡Tu constancia ha movido la roca! Toma la Medalla Roca." },
+  cerulean: { leader: "Misty", cls: "Líder de Gimnasio", type: "water", badge: "cascada", badgeName: "Medalla Cascada", town: "cerulean", reward: "agua-mistica",
+    team: [[120, 18], [121, 21]], intro: "Mi equipo fluye como el río: no intentes detenerlo.", win: "Has sabido nadar contracorriente. Toma la Medalla Cascada." },
+  vermilion: { leader: "Teniente Surge", cls: "Líder de Gimnasio", type: "electric", badge: "trueno", badgeName: "Medalla Trueno", town: "vermilion", reward: "iman",
+    team: [[100, 21], [25, 24]], intro: "¡Chispas! ¿Has venido a que te dé una descarga?", win: "¡Impresionante! Te has conectado a la victoria." },
+  celadon: { leader: "Erika", cls: "Líder de Gimnasio", type: "grass", badge: "hoja", badgeName: "Medalla Hoja", town: "celadon", reward: "semilla-milagro",
+    team: [[70, 24], [114, 29]], intro: "Todo jardín necesita paciencia. ¿La tienes tú?", win: "¡Qué floración tan bonita! La Medalla Hoja es tuya." },
+  fuchsia: { leader: "Koga", cls: "Líder de Gimnasio", type: "poison", badge: "alma", badgeName: "Medalla Alma", town: "fuchsia", reward: "punta-veneno",
+    team: [[109, 37], [89, 39], [110, 43]], intro: "El veneno enseña a los débiles que nada es eterno.", win: "Has resistido el veneno. Medalla Alma para ti." },
+  saffron: { leader: "Sabrina", cls: "Líder de Gimnasio", type: "psychic", badge: "mente", badgeName: "Medalla Mente", town: "saffron", reward: "cuchara-torcida",
+    team: [[64, 38], [122, 40], [65, 43]], intro: "Ya sé por qué vienes. La pregunta es si sabes por qué luchas.", win: "Tu voluntad es nítida. La Medalla Mente te pertenece." },
+  cinnabar: { leader: "Blaine", cls: "Líder de Gimnasio", type: "fire", badge: "llama", badgeName: "Medalla Llama", town: "cinnabar", reward: "carbon",
+    team: [[58, 42], [78, 45], [59, 47]], intro: "El fuego purifica. ¡Demuéstrame que ardes con fuerza!", win: "¡Ese ardor merece la Medalla Llama!" },
+  viridian: { leader: "Giovanni", cls: "Líder de Gimnasio", type: "ground", badge: "tierra", badgeName: "Medalla Tierra", town: "viridian", reward: "arena-fina",
+    team: [[111, 45], [51, 46], [112, 50]], intro: "Bajo nuestros pies duerme Kanto entero. ¡Hazme temblar!", win: "¡El suelo ha temblado con tu fuerza! Medalla Tierra." }
+};
+
+export const E4 = [
+  { name: "Nívea", cls: "Alto Mando", type: "ice", team: [[87, 48], [131, 49], [460, 50], [478, 51]] },
+  { name: "Marcial", cls: "Alto Mando", type: "fighting", team: [[107, 49], [214, 50], [297, 51], [448, 53]] },
+  { name: "Espectra", cls: "Alto Mando", type: "ghost", team: [[94, 50], [354, 51], [356, 52], [477, 53]] },
+  { name: "Drakon", cls: "Alto Mando", type: "dragon", team: [[373, 51], [334, 52], [306, 53], [149, 55]] }
+];
+export const CHAMPION = {
+  name: "Malvo", cls: "Campeón de Kanto", type: "dark",
+  team: [[248, 54], [625, 54], [262, 55], [359, 55, "houndoominite"], [635, 56], [229, 57, "houndoominite"]],
+  intro: "Has llegado hasta aquí persiguiendo una mentira piadosa. Kanto no necesita un bosque que sueña: necesita músculo, orden… y alguien que no tema al vacío.",
+  megaLine: "Lía… esto es por ti. ¡Megaevoluciona, Houndoom!",
+  win: "…El Ánima no era un arma. Era un recuerdo. Mi hermana lo sabía y yo preferí no escucharla."
+};
+
+// Entrenadores repartidos por rutas y gimnasios.
+export const TRAINERS = {
+  route1: [
+    { name: "Leo", cls: "Joven", team: [[16, 4], [19, 5]], reward: 120 },
+    { name: "Marta", cls: "Colegiala", team: [[10, 4], [13, 5]], reward: 130 }
+  ],
+  route2: [
+    { name: "Iker", cls: "Bicho", team: [[11, 6], [14, 7]], reward: 190 },
+    { name: "Sara", cls: "Cazabichos", team: [[265, 6], [266, 7], [268, 8]], reward: 210 }
+  ],
+  route3: [
+    { name: "Roc", cls: "Montañés", team: [[74, 11], [74, 12]], reward: 300 }
+  ],
+  route4: [
+    { name: "Nuria", cls: "Excavadora", team: [[95, 12], [41, 13]], reward: 320 },
+    { name: "Teo", cls: "Científico", team: [[81, 13], [100, 14]], reward: 340 }
+  ],
+  route5: [
+    { name: "Iván", cls: "Pescador", team: [[118, 15], [119, 16]], reward: 380 },
+    { name: "Lola", cls: "Bañista", team: [[54, 15], [60, 16]], reward: 360 }
+  ],
+  route6: [
+    { name: "Gael", cls: "Marinero", team: [[98, 17], [120, 18]], reward: 420 }
+  ],
+  route7: [
+    { name: "Brais", cls: "Domador", team: [[58, 20], [58, 21]], reward: 500 },
+    { name: "Candela", cls: "Bombera", team: [[37, 20], [126, 22]], reward: 520 }
+  ],
+  route8: [
+    { name: "Uxía", cls: "Médium", team: [[92, 22], [200, 23]], reward: 620 },
+    { name: "Damián", cls: "Ladrón", team: [[198, 22], [261, 23], [262, 24]], reward: 660 }
+  ],
+  route9: [
+    { name: "Ainhoa", cls: "Sirena", team: [[116, 25], [222, 26]], reward: 700 }
+  ],
+  route10: [
+    { name: "Chispa", cls: "Técnico", team: [[81, 27], [82, 28]], reward: 760 },
+    { name: "Volta", cls: "Ingeniera", team: [[100, 27], [125, 29]], reward: 800 }
+  ],
+  route11: [
+    { name: "Tizo", cls: "Aprendiz", team: [[37, 29], [38, 30]], reward: 820 }
+  ],
+  route12: [
+    { name: "Ígnea", cls: "Vulcanóloga", team: [[126, 33], [219, 34]], reward: 900 }
+  ],
+  route21n: [
+    { name: "Marina", cls: "Nadadora", team: [[116, 34], [131, 35]], reward: 940 }
+  ],
+  route22: [
+    { name: "Álex", cls: "Rival", team: [[18, 38], [65, 39], [59, 40], [9, 41]], reward: 2000, rival: true }
+  ],
+  route23: [
+    { name: "Vera", cls: "Veterana", team: [[128, 40], [142, 41], [130, 42]], reward: 1200 }
+  ],
+  mtmoon: [
+    { name: "Roc", cls: "Montañés", team: [[74, 12], [41, 13]], reward: 340 }
+  ],
+  rocktunnel: [
+    { name: "Nuria", cls: "Excavadora", team: [[95, 28], [42, 29]], reward: 780 }
+  ]
+};
+
+// NPCs con guion propio. kind: sign / item / npc.
+export const SCRIPTED_NPCS = {
+  pallet: [
+    { id: "prof_tejo", name: "Prof. Tejo", x: 18, y: 12, script: "intro" },
+    { id: "mama", name: "Mamá", x: 16, y: 12, script: "mama" }
+  ],
+  route3: [
+    { id: "hiedra", name: "Maestra Hiedra", x: 10, y: 10, script: "hiedra" }
+  ],
+  route4: [
+    { id: "silvano_avistamiento", name: "Silvano", x: 20, y: 26, script: "silvano_avistamiento" }
+  ],
+  celadon: [
+    { id: "malvo1", name: "Malvo", x: 14, y: 30, script: "carmin_malvo" }
+  ],
+  saffron: [
+    { id: "umbral_jefe", name: "Capataz Umbral", x: 35, y: 22, script: "azafran_umbral" }
+  ],
+  route23: [
+    { id: "silvano_union", name: "Silvano", x: 11, y: 20, script: "anil_silvano" }
+  ],
+  santuario: [
+    { id: "altar", name: "Altar Esmeralda", x: 7, y: 2, script: "altar" }
+  ]
+};
+
+export const SIGNS = {};
+
+// ---------- Guion ----------
+export const SCRIPTS = {
+  intro: [
+    { say: [["Prof. Tejo", "¡Ah, por fin llegas! Soy el Profesor Tejo, estudioso del Ánima de Kanto."]] },
+    { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece."]] },
+    { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
+    { ask: { q: "Elige a tu primer compañero:", options: [
+      { label: "Bulbasaur", sub: "Planta / Veneno", steps: [{ giveMon: [1, 5] }, { flag: "starter_bulbasaur" }] },
+      { label: "Charmander", sub: "Fuego", steps: [{ giveMon: [4, 5] }, { flag: "starter_charmander" }] },
+      { label: "Squirtle", sub: "Agua", steps: [{ giveMon: [7, 5] }, { flag: "starter_squirtle" }] }
+    ] } },
+    { give: ["pokeball", 10] }, { give: ["pocion", 3] },
+    { setItem: ["pokedex", 1] }, { setItem: ["mapa", 1] },
+    { flag: "has_starter" }, { flag: "intro_done" },
+    { say: [["Prof. Tejo", "Ahí fuera te espera la Ruta 1. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
+  ],
+  mama: [
+    { say: [["Mamá", "¿Ya te vas? Lleva pociones y no te metas en hierba alta sin Pokémon.\nY saluda a la Maestra Hiedra si pasas por el bosque."]] },
+    { ifFlag: "intro_done", say: [["Mamá", "Tu ropa está limpia, tu mochila llena… y mi corazón un poco inquieto."]] }
+  ],
+  umbral_verde: [
+    { ifFlag: "umbral_verde_done", say: [["Grunge Umbral", "El pozo está seco… por ahora. Malvo no tardará en abrir otro.", "villain"]] },
+    { ifNotFlag: "umbral_verde_done", say: [["Grunge Umbral", "¡Alto! Este pozo pertenece al Team Umbral.\nEl Ánima de Kanto nos pertenece a nosotros, no a un ciervo viejo.", "villain"]] },
+    { ifNotFlag: "umbral_verde_done", battle: { trainer: "Grunge", cls: "Team Umbral", team: [[41, 9], [109, 10]], reward: 260, winFlag: "umbral_verde_win" } },
+    { ifNotFlag: "umbral_verde_done", say: [["Grunge Umbral", "Tsk… Esto no ha terminado. Malvo sabrá qué hacer contigo.", "villain"]] },
+    { ifNotFlag: "umbral_verde_done", flag: "umbral_verde_done" }
+  ],
+  hiedra: [
+    { say: [["Maestra Hiedra", "Detente, entrenador. El bosque te ha dejado pasar, así que te reconoceré."]] },
+    { ifFlag: "hiedra_done", say: [["Maestra Hiedra", "El Mega-Aro ya es tuyo. Úsalo con respeto: una megaevolución por combate."]] },
+    { ifNotFlag: "hiedra_done", say: [["Maestra Hiedra", "Toma el Mega-Aro. Con él podrás despertar la forma verdadera de un Pokémon que lleve su Megapiedra."]] },
+    { ifNotFlag: "hiedra_done", give: ["megapiedra-aro", 1] },
+    { ifNotFlag: "hiedra_done", grantStarterStone: true },
+    { ifNotFlag: "hiedra_done", flag: "hiedra_done" },
+    { ifNotFlag: "hiedra_blessing", flag: "hiedra_blessing" },
+    { say: [["Maestra Hiedra", "Silvano lleva siglos protegiendo este bosque.\nSi el Team Umbral lo encuentra antes que tú, Kanto perderá su último sueño."]] }
+  ],
+  silvano_avistamiento: [
+    { say: [["Narrador", "Un resplandor verde cruza la ceniza. Un Skiddo de cuernos dorados te observa desde la colina."]] },
+    { say: [["Silvano", "Hueles a bosque… pero también a prisa.\nLos humanos siempre tenéis prisa por llegar antes que vuestra propia sombra.", "legend"]] },
+    { say: [["Silvano", "Cuando tu vínculo sea más fuerte que tu ambición, volveremos a hablar.", "legend"]] },
+    { flag: "silvano_seen" }
+  ],
+  carmin_malvo: [
+    { ifFlag: "malvo_carmin_done", say: [["Malvo", "Nos veremos en la Liga. Allí no habrá bosque que te salve.", "villain"]] },
+    { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "Así que tú eres quien deshace mis pozos de Ánima.\nTejo te habrá contado que soy un monstruo. Es lo que haría él.", "villain"]] },
+    { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "Mi hija Lía lleva tres años en coma. El Ánima es la única medicina que queda.\nSi Kanto debe dormir para que ella despierte, Kanto dormirá.", "villain"]] },
+    { ifNotFlag: "malvo_carmin_done", battle: { trainer: "Malvo", cls: "Team Umbral", team: [[262, 32], [229, 34]], reward: 1500, winFlag: "malvo_carmin_win" } },
+    { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "…Interesante. Aún no comprendes lo que estás protegiendo.\nNos veremos en la Liga. Allí no habrá bosque que te salve.", "villain"]] },
+    { ifNotFlag: "malvo_carmin_done", flag: "malvo_carmin_done" }
+  ],
+  azafran_umbral: [
+    { ifFlag: "umbral_azafran_done", say: [["Capataz Umbral", "La torre está apagada. El jefe está en la Liga… y no piensa rendirse.", "villain"]] },
+    { ifNotFlag: "umbral_azafran_done", say: [["Capataz Umbral", "¡La torre ya está llena! El Ánima de Azafrán alimenta nuestras Megapiedras artificiales.", "villain"]] },
+    { ifNotFlag: "umbral_azafran_done", battle: { trainer: "Capataz", cls: "Team Umbral", team: [[110, 36], [89, 37], [169, 38]], reward: 900, winFlag: "umbral_azafran_win" } },
+    { ifNotFlag: "umbral_azafran_done", say: [["Capataz Umbral", "El jefe está en la Liga. Y el ciervo… el ciervo ya no os ayudará.", "villain"]] },
+    { ifNotFlag: "umbral_azafran_done", flag: "umbral_azafran_done" }
+  ],
+  anil_silvano: [
+    { ifFlag: "silvano_joined", say: [["Silvano", "El bosque te acompaña. No lo olvides en la Liga.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Has llegado lejos. He visto tus combates: no luchas para dominar, luchas para sostener.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Pero Malvo no es el vacío que crees. Es un padre con el corazón agrietado.\nEl Ánima responde al dolor, y el suyo es inmenso.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Acepta mi vínculo. No seré tu arma: seré tu compañero.\nY si tus medallas no bastan para merecer mi respeto, te desobedeceré.", "legend"]] },
+    { ifNotFlag: "silvano_joined", joinSilvano: true },
+    { ifNotFlag: "silvano_joined", flag: "silvano_joined" },
+    { say: [["Silvano", "Vamos. La Liga espera y el bosque aún respira.", "legend"]] }
+  ],
+  liga_guardia: [
+    { say: [["Guardia de la Liga", "Para cruzar necesitas las ocho medallas de Kanto.\nCuando las tengas, el Alto Mando te recibirá."]] },
+    { ifBadges: 8, say: [["Guardia de la Liga", "Ocho medallas… Adelante. Malvo ya está dentro, y no parece él mismo."]] },
+    { ifBadges: 8, flag: "liga_open" }
+  ],
+  meseta_malvo: [
+    { ifFlag: "liga_open", say: [["Malvo", "Bienvenido al último escalón. He despertado el Ánima del subsuelo.\nKanto entero se apagará esta noche, y Lía despertará mañana.", "villain"]] },
+    { ifNotFlag: "liga_open", say: [["Malvo", "Vuelve cuando tengas las ocho medallas. No negocio con turistas.", "villain"]] },
+    { ifFlag: "liga_open", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nDemuéstrame que tu vínculo vale más que mi dolor.", "villain"]] },
+    { ifFlag: "liga_open", ifNotFlag: "champion_win", league: true },
+    { ifFlag: "champion_win", say: [["Malvo", "…Lía ha abierto los ojos. Y el bosque sigue verde.\nQuizá el Ánima no quería ser robada, sino compartida."]] },
+    { ifFlag: "champion_win", say: [["Prof. Tejo", "¡Lo has conseguido! Kanto respira, y Silvano ha recuperado su brillo.\nEl Santuario Esmeralda se ha abierto al sur de la Liga. Allí te esperan los legendarios."]] },
+    { ifFlag: "champion_win", flag: "postgame" }
+  ],
+  altar: [
+    { say: [["Narrador", "El Altar Esmeralda palpita. Los Pokémon legendarios de todas las regiones han acudido al llamado del bosque."]] },
+    { ifNotFlag: "altar_done", say: [["Silvano", "Aquí no hay dueños, solo invitados. Enfréntate a ellos si tu corazón aguanta el peso de su mirada.", "legend"]] },
+    { ifNotFlag: "altar_done", flag: "altar_done" },
+    { altar: true }
+  ]
+};
+
+export function buildTeam(defs) {
+  return defs.map(d => createPokemon(d[0], d[1], { heldItem: d[2] || null }));
+}
+
+export const ZONE_MUSIC = { cave: "cave", route: "route", forest: "forest" };
+
+export const NICKS = {
+  silvano: "Silvano"
+};

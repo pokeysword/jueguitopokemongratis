@@ -1,0 +1,986 @@
+// Mundo: generación de mapas, movimiento por casillas, encuentros y dibujo.
+import { D } from "../data/index.js";
+import { seeded, randInt, chance, pick, clamp } from "../core/rng.js";
+import { MAPS, MAP_BY_ID, GYMS, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
+import { createPokemon } from "./pokemon.js";
+import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
+import { characterFor, characterHeight, drawCharacterSprite } from "./characters.js";
+
+export const TILE = 32;
+export const T = {
+  FLOOR: 0, TALL: 1, TREE: 2, WATER: 3, ROAD: 4, BUILD: 5, DOOR: 6,
+  SIGN: 7, ROCK: 8, SAND: 9, WALL: 10, CARPET: 11, COUNTER: 12, STATUE: 13, ALTAR: 14
+};
+const WALKABLE = new Set([T.FLOOR, T.TALL, T.ROAD, T.DOOR, T.SAND, T.CARPET]);
+const SOLID = new Set([T.TREE, T.WATER, T.BUILD, T.ROCK, T.WALL, T.COUNTER, T.STATUE, T.ALTAR, T.SIGN]);
+
+// Aspecto y frase de los NPC secundarios que vienen del repo (por su gráfico
+// del decomp): nombre, paleta y una línea genérica.
+const FR_LOOK = [
+  [/SCIENTIST|WORKER/, ["Científico", "special", "El Profesor lleva toda la noche con sus notas."]],
+  [/CHANNELER|MEDIUM|PSYCHIC|HEX/, ["Médium", "villager2", "Los nombres de los que se fueron siguen aquí."]],
+  [/GENTLEMAN|BALDING|OLD_MAN|GRAMPS|EXPERT/, ["Señor", "villager", "En mis tiempos Kanto era más tranquilo."]],
+  [/WOMAN|GIRL|LADY|BEAUTY|LASS|NURSE/, ["Chica", "villager2", "Dicen que el Team Umbral compra terrenos en secreto."]],
+  [/BOY|YOUNGSTER|SCHOOL|TWIN|GBA_KID|CAMPER|PICNICKER/, ["Chico", "kid", "¡Mi Pokémon es el más rápido del barrio!"]],
+  [/COOLTRAINER|HIKER|FISHER|SWIMMER|SAILOR|BLACKBELT|TAMER|GAMER|ROCKER|JUGGLER|BUG/, ["Entrenador", "trainer", "Entreno aquí todos los días antes de abrir."]],
+  [/GYM_GUY/, ["Experto", "special", "Este gimnasio tiene su truco: fíjate bien en el suelo."]],
+  [/^BLUE$|RIVAL/, ["Rival", "trainer", "Siempre llegas tarde, ¿eh?"]]
+];
+export const isWalkableTile = t => WALKABLE.has(t);
+
+const GENERIC_LINES = [
+  "El Ánima fluye bajo las ciudades. Dicen que si escuchas de noche, se oye respirar al bosque.",
+  "Mi abuela plantaba bayas aquí antes de que el Team Umbral levantara sus torres.",
+  "Los Pokémon de otras regiones llegaron con los barcos. Ahora Kanto es su casa también.",
+  "Una megaevolución por combate, ¿eh? El Mega-Aro elige a su portador.",
+  "Si tu Pokémon no te obedece, entrena más o gana medallas. El respeto no se compra.",
+  "El Parque Nacional cambia de inquilinos cada día. ¡Nunca sabes qué verás!",
+  "Petra dice que la roca enseña paciencia. Yo sigo esperando a que me enseñe a cocinar.",
+  "Vi un Skiddo con cuernos de oro en la Ruta Ceniza. Luego parpadeé y ya no estaba."
+];
+
+export class World {
+  constructor() {
+    this.cache = new Map();
+    this.interiors = new Map();
+    this.map = null;
+    this.player = { x: 9, y: 12, dir: "down", px: 9 * TILE, py: 12 * TILE, moving: false, tx: 9, ty: 12, sx: 0, sy: 0, step: 0, walking: 0, style: "hero" };
+    this.steps = 0;
+    this.time = 0;
+    this.encounterCooldown = 0;
+    this.flowers = [];
+  }
+
+  get(id) {
+    if (this.cache.has(id)) return this.cache.get(id);
+    if (KANTO_BY_ID[id] && !id.startsWith("int:")) {
+      const map = buildKantoMap(id);
+      this.attachNpcs(map);
+      // Plantas de un edificio a las que se llega por dentro (2F, 3F...):
+      // mantienen los NPC del tipo de edificio (enfermera, dependiente, líder).
+      if (map.kind === "interior" && map.interiorType && !map.filled) {
+        this.fillKantoInterior(map);
+        map.filled = true;
+      }
+      this.cache.set(id, map);
+      return map;
+    }
+    const def = MAP_BY_ID[id];
+    if (!def) throw new Error("Mapa desconocido: " + id);
+    const map = def.kind === "town" ? this.buildTown(def) : def.kind === "route" || def.kind === "cave" ? this.buildRoute(def) : this.buildSanctuary(def);
+    this.cache.set(id, map);
+    return map;
+  }
+
+  // NPCs de guion, entrenadores y carteles sobre un mapa Tiled.
+  attachNpcs(map) {
+    // Reservado: nunca poner un NPC sobre un warp, sobre el acceso a una puerta
+    // ni sobre un sendero de conexión abierto por el importador.
+    const reserved = new Set();
+    const key = (x, y) => x + "," + y;
+    for (const [x, y] of map.tiled?.open || []) {
+      reserved.add(key(x, y));
+      // Tampoco en las bocas del sendero: un NPC ahí volvería a cortarlo.
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) reserved.add(key(x + dx, y + dy));
+    }
+    for (const w of map.warps) {
+      reserved.add(key(w.x, w.y));
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) reserved.add(key(w.x + dx, w.y + dy));
+    }
+    const occupied = (x, y) => map.npcs.some(n => n.x === x && n.y === y);
+    const freeCell = (x, y, skipReserved = true) =>
+      map.tiles[y]?.[x] === T.FLOOR && !occupied(x, y) && (!skipReserved || !reserved.has(key(x, y)));
+    const claim = (x, y) => {
+      if (freeCell(x, y)) return { x, y };
+      for (let r = 1; r <= 30; r++) {
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          if (freeCell(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+        }
+      }
+      // Último recurso: cualquier celda transitable libre, aunque esté reservada.
+      for (let yy = 1; yy < map.h - 1; yy++) for (let xx = 1; xx < map.w - 1; xx++) {
+        if (freeCell(xx, yy, false)) return { x: xx, y: yy };
+      }
+      return nearWalkable(map, x, y);
+    };
+    if (map.kind === "town" && map.id !== "indigo") {
+      const cx = Math.floor(map.w / 2), cy = Math.floor(map.h / 2);
+      for (const [dx, dy, pal] of [[-4, 3, "villager"], [5, 1, "villager2"], [1, 6, "kid"]]) {
+        const p = claim(cx + dx, cy + dy);
+        map.npcs.push({ id: "vecino" + dx + dy, x: p.x, y: p.y, dir: "down", kind: "npc", name: "Vecino",
+          lines: [pick(GENERIC_LINES)], palette: pal });
+      }
+    }
+    for (const s of SIGNS[map.id] || []) {
+      const p = claim(s.x, s.y);
+      map.tiles[p.y][p.x] = T.SIGN;
+      map.npcs.push({ id: "sign" + p.x + p.y, x: p.x, y: p.y, kind: "sign", name: "Cartel", text: s.text });
+    }
+    for (const s of SCRIPTED_NPCS[map.id] || []) {
+      const p = claim(s.x, s.y);
+      map.npcs.push({ ...s, x: p.x, y: p.y, kind: "script", dir: "down",
+        palette: s.id.includes("malvo") ? "villain" : s.id.includes("silvano") ? "legend" : "special" });
+    }
+    (TRAINERS[map.id] || []).forEach((tr, i) => {
+      const p = claim(Math.floor(map.w / 2) + (i % 2 ? 4 : -4), Math.floor(map.h / 2) + i * 2);
+      map.npcs.push({ id: "tr" + i, x: p.x, y: p.y, dir: "down", kind: "trainer", name: tr.name,
+        cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer",
+        flag: "trainer_" + map.id + "_" + i });
+    });
+    // Ningún NPC debe tapar una puerta o transición.
+    for (const n of map.npcs) {
+      if (!map.warps.some(w => w.x === n.x && w.y === n.y)) continue;
+      let best = null;
+      for (let r = 1; r < 8 && !best; r++) {
+        for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const nx = n.x + dx, ny = n.y + dy;
+          if (nx < 0 || ny < 0 || nx >= map.w || ny >= map.h) continue;
+          if (map.tiles[ny][nx] !== T.FLOOR) continue;
+          if (map.warps.some(w => w.x === nx && w.y === ny)) continue;
+          if (map.npcs.some(o => o !== n && o.x === nx && o.y === ny)) continue;
+          best = { x: nx, y: ny }; break;
+        }
+      }
+      if (best) { n.x = best.x; n.y = best.y; }
+    }
+    map.music = map.kind === "cave" ? "cave" : map.kind === "route" ? "route" : "town";
+    if (map.kind === "sanctuary") map.music = "legendary";
+  }
+
+  // ---------------- Generación ----------------
+  blank(w, h, fill = T.FLOOR) {
+    const tiles = [];
+    for (let y = 0; y < h; y++) { const row = []; for (let x = 0; x < w; x++) row.push(x === 0 || y === 0 || x === w - 1 || y === h - 1 ? T.TREE : fill); tiles.push(row); }
+    return tiles;
+  }
+
+  buildTown(def) {
+    const w = 20, h = 16;
+    const tiles = this.blank(w, h, T.FLOOR);
+    const rng = seeded(def.id + "-town");
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      if (y === 8 || x === 9 || (y >= 9 && y <= 10)) tiles[y][x] = T.ROAD;
+    }
+    // Plaza y macizos de flores.
+    for (let y = 9; y <= 12; y++) for (let x = 6; x <= 12; x++) tiles[y][x] = T.ROAD;
+    const buildings = [];
+    const addBuilding = (type, x, y, bw, bh, extra = {}) => {
+      for (let yy = y; yy < y + bh; yy++) for (let xx = x; xx < x + bw; xx++) tiles[yy][xx] = T.BUILD;
+      const doorX = x + Math.floor(bw / 2);
+      tiles[y + bh - 1][doorX] = T.DOOR;
+      buildings.push({ type, x, y, w: bw, h: bh, doorX, doorY: y + bh - 1, ...extra });
+    };
+    addBuilding("center", 2, 2, 4, 3);
+    addBuilding("shop", 14, 2, 4, 3);
+    if (def.gym) addBuilding("gym", 13, 9, 4, 3, { gym: def.gym });
+    else addBuilding("house", 13, 9, 4, 3, { lock: true });
+    // Vallas decorativas.
+    for (let x = 2; x <= 17; x++) if (tiles[13][x] === T.FLOOR && rng() < 0.5) tiles[13][x] = T.TREE;
+    tiles[13][9] = T.ROAD;
+    tiles[h - 1][9] = T.ROAD;
+    tiles[0][9] = T.ROAD;
+    const warps = [];
+    if (def.prev) warps.push({ x: 9, y: h - 1, to: def.prev, tx: 9, ty: MAP_BY_ID[def.prev].kind === "town" ? 14 : 15, dir: "down", edge: true });
+    if (def.next) warps.push({ x: 9, y: 0, to: def.next, tx: 9, ty: 14, dir: "up", gate: def.gym || null, edge: true });
+    if (def.branch) {
+      tiles[8][18] = T.ROAD; tiles[8][19] = T.ROAD;
+      tiles[9][18] = T.ROAD;
+      warps.push({ x: 19, y: 8, to: def.branch, tx: 3, ty: 8, dir: "right" });
+    }
+    buildings.forEach((b, i) => {
+      warps.push({ x: b.doorX, y: b.doorY, to: "int:" + def.id + ":" + i, tx: 6, ty: 7, dir: "up", interior: b });
+    });
+    const npcs = [];
+    const generic = GENERIC_LINES.slice(0, 4);
+    npcs.push({ id: "vecino1", x: 7, y: 10, dir: "down", name: "Vecino", lines: [pick(generic)], palette: "villager" });
+    npcs.push({ id: "vecino2", x: 11, y: 10, dir: "left", name: "Vecina", lines: [pick(generic)], palette: "villager2" });
+    npcs.push({ id: "nino", x: 10, y: 12, dir: "down", name: "Niño", lines: ["¡Mi Pokémon favorito es Skiddo! ¿El tuyo?"], palette: "kid" });
+    for (const s of SIGNS[def.id] || []) {
+      if (tiles[s.y] && (tiles[s.y][s.x] === T.FLOOR || tiles[s.y][s.x] === T.ROAD)) { tiles[s.y][s.x] = T.SIGN; npcs.push({ id: "sign" + s.x + s.y, x: s.x, y: s.y, kind: "sign", name: "Cartel", text: s.text }); }
+    }
+    for (const s of SCRIPTED_NPCS[def.id] || []) {
+      const ny = s.y, nx = s.x;
+      if (tiles[ny] && tiles[ny][nx] !== T.BUILD && tiles[ny][nx] !== T.DOOR) { tiles[ny][nx] = T.FLOOR; }
+      npcs.push({ ...s, kind: "script", dir: "down", palette: s.id.includes("malvo") ? "villain" : s.id.includes("silvano") ? "legend" : "special" });
+    }
+    return { id: def.id, name: def.name, kind: "town", w, h, tiles, npcs, warps, buildings, music: def.music, zone: null, def };
+  }
+
+  buildRoute(def) {
+    const cave = def.kind === "cave" || def.id === "central_electrica";
+    const forest = def.id === "bosque_verdoso";
+    const w = 22, h = 18;
+    const tiles = this.blank(w, h, cave ? T.ROCK : T.FLOOR);
+    const rng = seeded(def.id + "-route");
+    // Camino serpenteante de sur a norte.
+    let x = 10;
+    const path = [];
+    for (let y = h - 2; y >= 1; y--) {
+      if (rng() < 0.34) x = clamp(x + (rng() < 0.5 ? -1 : 1), 4, w - 5);
+      for (let dx = -1; dx <= 1; dx++) tiles[y][x + dx] = T.ROAD;
+      path.push([x, y]);
+    }
+    // Laguna / zonas de agua en los laterales.
+    if (!cave) {
+      const lakeY = 5 + Math.floor(rng() * 5), lakeX = rng() < 0.5 ? 3 : w - 4;
+      for (let y = lakeY; y < lakeY + 4; y++) for (let xx = lakeX - 2; xx <= lakeX + 2; xx++) {
+        if (xx > 1 && xx < w - 2 && y < h - 2) tiles[y][xx] = T.WATER;
+      }
+      for (let y = lakeY - 1; y < lakeY + 5; y++) for (let xx = lakeX - 3; xx <= lakeX + 3; xx++) {
+        if (tiles[y]?.[xx] === T.FLOOR) tiles[y][xx] = T.SAND;
+      }
+    }
+    // Rocas y árboles decorativos.
+    for (let y = 2; y < h - 2; y++) for (let xx = 2; xx < w - 2; xx++) {
+      if (tiles[y][xx] !== T.FLOOR) continue;
+      const r = rng();
+      if (cave && r < 0.1) tiles[y][xx] = T.ROCK;
+      else if (!cave && r < (forest ? 0.24 : 0.16)) tiles[y][xx] = T.TREE;
+    }
+    // Hierba alta.
+    for (let y = 2; y < h - 2; y++) for (let xx = 2; xx < w - 2; xx++) {
+      if (tiles[y][xx] !== T.FLOOR) continue;
+      if (rng() < (cave ? 0.1 : 0.34)) tiles[y][xx] = T.TALL;
+    }
+    // Aseguramos que el camino y las entradas sean transitables.
+    for (const [px, py] of path) for (let dx = -1; dx <= 1; dx++) tiles[py][px + dx] = T.ROAD;
+    // Corredor central transitable de norte a sur (además del camino serpenteante).
+    for (let yy = 1; yy < h - 1; yy++) { tiles[yy][9] = T.ROAD; tiles[yy][10] = T.ROAD; }
+    // Despeje de las bocas de entrada para que nunca haya un árbol bloqueando.
+    for (const yy of [1, 2, 3, h - 2, h - 3]) for (let xx = 8; xx <= 11; xx++) tiles[yy][xx] = T.ROAD;
+    tiles[h - 1][10] = T.ROAD; tiles[h - 1][9] = T.ROAD;
+    tiles[0][10] = T.ROAD; tiles[0][9] = T.ROAD;
+    tiles[8][10] = T.ROAD;
+
+    const warps = [];
+    if (def.prev) for (const wx of [9, 10]) warps.push({ x: wx, y: h - 1, to: def.prev, tx: 9, ty: 1, dir: "down", edge: true });
+    if (def.next) for (const wx of [9, 10]) warps.push({ x: wx, y: 0, to: def.next, tx: 9, ty: 14, dir: "up", edge: true });
+
+    const npcs = [];
+    // Entrenadores de la ruta, colocados junto al camino.
+    (TRAINERS[def.id] || []).forEach((tr, i) => {
+      const idx = Math.floor(path.length * (0.25 + i * 0.3));
+      const [cx, cy] = path[Math.min(path.length - 1, idx)] || [10, 6];
+      const spots = [[cx + 2, cy], [cx - 2, cy], [cx + 2, cy + 1], [cx - 2, cy - 1], [cx + 3, cy + 1], [cx - 3, cy - 1]];
+      let placed = null;
+      for (const [sx, sy] of spots) {
+        if (sx === 9 || sx === 10) continue;
+        if (sy > 1 && sy < h - 2 && sx > 1 && sx < w - 2 && tiles[sy]?.[sx] !== T.WATER && tiles[sy]?.[sx] !== T.TREE && !npcs.some(n => n.x === sx && n.y === sy)) { placed = [sx, sy]; break; }
+      }
+      if (!placed) placed = [cx + 1, cy];
+      tiles[placed[1]][placed[0]] = T.ROAD;
+      npcs.push({ id: "tr" + i, x: placed[0], y: placed[1], dir: "down", kind: "trainer", name: tr.name, cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer", flag: "trainer_" + def.id + "_" + i });
+    });
+    for (const s of SCRIPTED_NPCS[def.id] || []) {
+      if (tiles[s.y]?.[s.x] === T.WATER || tiles[s.y]?.[s.x] === T.TREE) tiles[s.y][s.x] = T.ROAD;
+      npcs.push({ ...s, kind: "script", dir: "down", palette: s.id.includes("silvano") ? "legend" : "special" });
+    }
+    // Carteles y objetos en el suelo.
+    if (tiles[8][12] !== T.WATER && tiles[8][12] !== T.TREE) {
+      tiles[8][12] = T.SIGN;
+      npcs.push({ id: "sign_route", x: 12, y: 8, kind: "sign", name: "Cartel", text: `${def.name.toUpperCase()}\nZona de Pokémon salvajes.` });
+    }
+    const items = [];
+    const loot = [["pocion", 0.32], ["superball", 0.62]];
+    loot.forEach(([key, frac], i) => {
+      const idx = Math.floor(path.length * frac);
+      const [cx, cy] = path[Math.min(path.length - 1, idx)] || [10, 8];
+      const spot = [[cx + 2, cy], [cx - 2, cy], [cx, cy]].find(([sx, sy]) =>
+        sy > 0 && sy < h - 1 && sx > 0 && sx < w - 1 && !npcs.some(n => n.x === sx && n.y === sy) && [T.FLOOR, T.ROAD, T.TALL].includes(tiles[sy][sx]));
+      if (spot) items.push({ key, x: spot[0], y: spot[1], flag: `item_${def.id}_${i}` });
+    });
+    return { id: def.id, name: def.name, kind: "route", w, h, tiles, npcs, warps, music: def.music, zone: def.zone, def, items };
+  }
+
+  buildSanctuary(def) {
+    const w = 20, h = 16;
+    const tiles = this.blank(w, h, T.FLOOR);
+    const rng = seeded(def.id);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      if (x < 3 || x > w - 4 || y < 2) tiles[y][x] = T.TREE;
+      else if (rng() < 0.18) tiles[y][x] = T.TALL;
+    }
+    for (let y = 4; y <= 12; y++) for (let x = 7; x <= 12; x++) tiles[y][x] = T.ROAD;
+    for (let x = 7; x <= 12; x++) tiles[3][x] = T.STATUE;
+    tiles[3][9] = T.ALTAR;
+    tiles[h - 1][9] = T.ROAD;
+    const warps = def.prev ? [{ x: 9, y: h - 1, to: def.prev, tx: 9, ty: 12, dir: "down", edge: true }] : [];
+    const npcs = [];
+    for (const s of SCRIPTED_NPCS[def.id] || []) {
+      if (tiles[s.y][s.x] !== T.ALTAR) tiles[s.y][s.x] = T.ROAD;
+      npcs.push({ ...s, kind: "script", dir: "down", palette: "legend" });
+    }
+    return { id: def.id, name: def.name, kind: "sanctuary", w, h, tiles, npcs, warps, music: def.music, zone: def.zone, def };
+  }
+
+  interior(id) {
+    if (this.interiors.has(id)) return this.interiors.get(id);
+    const itype = id.split(":")[2];
+    if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre"].includes(itype)) {
+      const map = buildKantoInterior(id);
+      if (map) {
+        this.fillKantoInterior(map);
+        this.interiors.set(id, map);
+        return map;
+      }
+    }
+    const [, townId, idx] = id.split(":");
+    const town = this.get(townId);
+    const b = town.buildings[+idx] || { type: "house" };
+    const w = 13, h = 9;
+    const tiles = this.blank(w, h, T.CARPET);
+    for (let x = 1; x < w - 1; x++) tiles[1][x] = T.WALL;
+    for (let y = 1; y < h - 1; y++) { tiles[y][0] = T.WALL; tiles[y][w - 1] = T.WALL; }
+    for (let x = 3; x <= 9; x++) tiles[2][x] = T.COUNTER;
+    tiles[h - 1][6] = T.DOOR;
+    const npcs = [];
+    let name = "Casa";
+    if (b.type === "center") {
+      name = "Centro Pokémon";
+      npcs.push({ id: "nurse", x: 6, y: 4, dir: "down", kind: "nurse", name: "Enfermera", lines: ["¡Bienvenido al Centro Pokémon! ¿Quieres que cuidemos de tu equipo?"], palette: "nurse" });
+    } else if (b.type === "shop") {
+      name = "Tienda Pokémon";
+      npcs.push({ id: "clerk", x: 6, y: 4, dir: "down", kind: "clerk", name: "Dependiente", lines: ["¡Hola! ¿Qué te llevas hoy?"], palette: "clerk" });
+    } else if (b.type === "gym") {
+      const gym = GYMS[b.gym];
+      name = "Gimnasio Pokémon";
+      npcs.push({ id: "leader", x: 6, y: 4, dir: "down", kind: "leader", name: gym.leader, gym: b.gym, palette: "leader" });
+      npcs.push({ id: "gt1", x: 3, y: 6, dir: "right", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(0, 1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_1" });
+      npcs.push({ id: "gt2", x: 9, y: 6, dir: "left", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(-1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_2" });
+    } else {
+      npcs.push({ id: "house_npc", x: 6, y: 4, dir: "down", kind: "npc", name: "Vecino", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" });
+    }
+    const map = { id, name, kind: "interior", w, h, tiles, npcs, warps: [{ x: 6, y: h - 1, to: townId, tx: b.doorX ?? 6, ty: (b.doorY ?? 6) + 1, dir: "down" }], music: b.type === "gym" ? "gym" : "town", zone: null, interiorOf: townId, b };
+    this.interiors.set(id, map);
+    return map;
+  }
+
+  // ¿La casilla (x, y) es el único paso entre dos zonas? (poner un NPC ahí
+  // cortaría el camino).
+  isChokepoint(map, x, y) {
+    const W = map.w, H = map.h;
+    const free = (ax, ay) => ax >= 0 && ay >= 0 && ax < W && ay < H && map.tiles[ay][ax] === 0 &&
+      !map.npcs.some(n => n.x === ax && n.y === ay);
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy]).filter(([ax, ay]) => free(ax, ay));
+    if (nb.length < 2) return false;
+    const seen = new Set([nb[0][0] + "," + nb[0][1]]);
+    const q = [nb[0]];
+    while (q.length) {
+      const [cx, cy] = q.pop();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ax = cx + dx, ay = cy + dy, k = ax + "," + ay;
+        if ((ax === x && ay === y) || seen.has(k) || !free(ax, ay)) continue;
+        seen.add(k); q.push([ax, ay]);
+      }
+    }
+    return nb.some(([ax, ay]) => !seen.has(ax + "," + ay));
+  }
+
+  // ¿Siguen siendo alcanzables todas las salidas y escaleras con los NPC que
+  // hay ahora? (los warps sobre casilla sólida se activan desde una vecina).
+  warpsReachable(map) {
+    const W = map.w, H = map.h;
+    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || map.tiles[y][x] !== 0;
+    const taken = (x, y) => map.npcs.some(n => n.x === x && n.y === y && n.kind !== "sign");
+    const entry = map.tiled?.entry || { x: Math.floor(W / 2), y: H - 2 };
+    let start = null;
+    for (let r = 0; r <= 6 && !start; r++) for (let dy = -r; dy <= r && !start; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = entry.x + dx, y = entry.y + dy;
+      if (!solid(x, y) && !taken(x, y)) { start = { x, y }; break; }
+    }
+    if (!start) return false;
+    // Teletransportes dentro del mapa (placas del gimnasio de Azafrán) cuentan
+    // como conexión al comprobar que todo sigue siendo alcanzable.
+    const pads = new Map();
+    for (const w of map.warps) if (w.to === map.id && w.tx != null) pads.set(w.x + "," + w.y, { x: w.tx, y: w.ty });
+    const seen = new Set([start.x + "," + start.y]);
+    const q = [start];
+    while (q.length) {
+      const c = q.pop();
+      const pad = pads.get(c.x + "," + c.y);
+      if (pad && !solid(pad.x, pad.y) && !taken(pad.x, pad.y) && !seen.has(pad.x + "," + pad.y)) {
+        seen.add(pad.x + "," + pad.y); q.push(pad);
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = c.x + dx, y = c.y + dy, k = x + "," + y;
+        if (seen.has(k) || solid(x, y) || taken(x, y)) continue;
+        seen.add(k); q.push({ x, y });
+      }
+    }
+    return map.warps.every(w => seen.has(w.x + "," + w.y) ||
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has((w.x + dx) + "," + (w.y + dy))));
+  }
+
+  // Coloca un NPC secundario del repo en su celda; si esa celda corta un paso o
+  // deja una salida inalcanzable, se prueba la más cercana libre.
+  addExtraNpc(map, ex) {
+    const look = FR_LOOK.find(([re]) => re.test(ex.gfx));
+    const [name, palette, line] = look ? look[1] : ["Vecino", "villager", "Bonito sitio, ¿verdad?"];
+    const key = (map.tiled?.pretName || map.id) + "_" + ex.x + "_" + ex.y;
+    const gym = GYMS[map.interiorOf];
+    const team = ex.kind === "trainer" && gym?.team?.length
+      ? [gym.team[map.npcs.filter(n => n.kind === "trainer").length % gym.team.length]]
+      : null;
+    const isTrainer = !!team?.length;
+    const npc = {
+      id: "fr_" + key, name, dir: ex.dir || "down", palette,
+      kind: isTrainer ? "trainer" : "npc",
+      lines: [isTrainer ? "¡Este es el gimnasio! ¡Demuéstrame lo que sabes!" : line]
+    };
+    if (isTrainer) {
+      npc.cls = "Entrenador"; npc.team = team; npc.reward = 320; npc.flag = "frtr_" + key;
+    }
+    const entry = map.tiled?.entry;
+    const okCell = (x, y) => x > 0 && y > 0 && x < map.w - 1 && y < map.h - 1 &&
+      map.tiles[y][x] === 0 &&
+      !map.npcs.some(n => n.x === x && n.y === y) &&
+      !map.warps.some(w => w.x === x && w.y === y) &&
+      !(entry && entry.x === x && entry.y === y);
+    const cands = [[ex.x, ex.y]];
+    for (let r = 1; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === r) cands.push([ex.x + dx, ex.y + dy]);
+    }
+    for (const [x, y] of cands) {
+      if (!okCell(x, y) || this.isChokepoint(map, x, y)) continue;
+      map.npcs.push({ ...npc, x, y });
+      if (this.warpsReachable(map)) return;
+      map.npcs.pop();
+    }
+  }
+
+  fillKantoInterior(map) {
+    const city = map.interiorOf, type = map.interiorType, w = map.w, h = map.h;
+    const extras = map.tiled?.frNpcs || [];
+    const put = (x, y) => nearWalkable(map, x, y);
+    const add = (npc, x, y) => { const p = put(x, y); map.npcs.push({ ...npc, x: p.x, y: p.y }); };
+    // Sitio del personaje en el mapa del repo (object_events). Si el mapa no
+    // trae uno, el NPC cae en el centro de la sala como antes.
+    const spot = map.tiled?.frNpc;
+    const fixed = spot && !map.warps.some(w => w.x === spot.x && w.y === spot.y) ? spot : null;
+    const main = (npc, x, y) => fixed
+      ? add({ ...npc, dir: fixed.dir || npc.dir }, fixed.x, fixed.y)
+      : add(npc, x, y);
+    if (type === "centro") main({ id: "nurse", kind: "nurse", name: "Enfermera", dir: "down", lines: ["¡Bienvenido al Centro Pokémon! ¿Quieres que cuidemos de tu equipo?"], palette: "nurse" }, Math.floor(w / 2), 3);
+    else if (type === "tienda") main({ id: "clerk", kind: "clerk", name: "Dependiente", dir: "down", lines: ["¡Hola! ¿Qué te llevas hoy?"], palette: "clerk" }, Math.floor(w / 2), 3);
+    else if (type === "gimnasio" || type === "torre") {
+      const gym = GYMS[city];
+      if (gym) {
+        main({ id: "leader", kind: "leader", name: gym.leader, gym: city, dir: "down", palette: "leader" }, Math.floor(w / 2), 3);
+        // Los entrenadores actuales solo se mantienen si el repo no trae los
+        // suyos para este gimnasio.
+        if (!extras.some(e => e.kind === "trainer")) {
+          add({ id: "gt1", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(0, 1), reward: 300, palette: "trainer", flag: "gymtr_" + city + "_1", dir: "right" }, 3, 5);
+          add({ id: "gt2", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(-1), reward: 300, palette: "trainer", flag: "gymtr_" + city + "_2", dir: "left" }, w - 4, 5);
+        }
+      } else {
+        main({ id: "ghost", kind: "npc", name: "Médium", dir: "down", lines: ["La torre guarda nombres que el viento ya no recuerda."], palette: "villager2" }, Math.floor(w / 2), 4);
+      }
+    } else if (type === "liga") {
+      add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2), 7);
+      add({ id: "malvo_final", kind: "script", script: "meseta_malvo", name: "Malvo", dir: "down", palette: "villain" }, Math.floor(w / 2), 3);
+      for (const [id, name, sprite, x] of [
+        ["nivea", "Nívea", "lorelei", 2], ["marcial", "Marcial", "bruno", 4],
+        ["espectra", "Espectra", "agatha", 8], ["drakon", "Drakon", "lance", 10]
+      ]) add({ id, kind: "npc", name, sprite, dir: "down",
+        lines: [`${name} te observa en silencio. El siguiente combate se libra en la sala central.`] }, x, 4);
+    } else if (type === "laboratorio") {
+      main({ id: "ayudante", kind: "npc", name: "Ayudante", dir: "down", lines: ["El Profesor Tejo estudia el Ánima. Dice que Kanto respira bajo nuestros pies."], palette: "scientist" }, Math.floor(w / 2), 4);
+    } else if (!extras.length) {
+      // Casa sin personajes en el repo: se mantiene el vecino de siempre.
+      add({ id: "house_npc", kind: "npc", name: "Vecino", dir: "down", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" }, Math.floor(w / 2), 4);
+    }
+    // Personajes secundarios del repo (ayudantes, viandantes, entrenadores).
+    for (const ex of extras) this.addExtraNpc(map, ex);
+    map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";
+    // Nunca un NPC encima de una puerta, escalera o ascensor: bloquearía el paso.
+    map.npcs = map.npcs.filter(n => !map.warps.some(w => w.x === n.x && w.y === n.y));
+  }
+
+  // ---------------- Entrada / posición ----------------
+  enter(id, fromDir = "south", spawn = null, arriveDir = null) {
+    const map = id.startsWith("int:") ? this.interior(id) : this.get(id);
+    this.map = map;
+    let sx = spawn?.x, sy = spawn?.y;
+    if (sx == null) {
+      if (map.kind === "interior") { sx = Math.floor(map.w / 2); sy = map.h - 2; }
+      else if (KANTO_BY_ID[map.id]) { const sp = spawnFor(map.id); sx = sp.x; sy = sp.y; }
+      else if (fromDir === "north") { sx = map.id === "parque_nacional" ? 3 : 9; sy = 2; }
+      else { sx = 9; sy = map.kind === "town" ? 14 : map.h - 3; }
+    }
+    const arrival = this.arrivalSpawn(map, sx, sy, arriveDir);
+    const safe = arrival || this.safeSpawn(map, sx, sy);
+    this.placePlayer(safe.x, safe.y);
+    // Al cruzar una ruta o la puerta de una ciudad, mira hacia el interior del
+    // mapa al que acaba de llegar (y al salir de un edificio, hacia la calle).
+    if (arriveDir) this.player.dir = arriveDir;
+    this.map.visited = true;
+    return map;
+  }
+
+  // Punto de llegada al mapa. Los enlaces de ruta/ciudad suelen tener el warp
+  // en la misma celda de llegada (o a una casilla del borde); para que el
+  // cambio de mapa no deje al jugador "encima" del teleport, se busca una celda
+  // interior libre, preferentemente en el sentido de la marcha y hacia el
+  // centro del mapa. Los interiores de edificio ya traen una celda interior y
+  // conservan su posición exacta.
+  arrivalSpawn(map, x, y, dir = null) {
+    const inBounds = (ax, ay) => ax >= 0 && ay >= 0 && ax < map.w && ay < map.h;
+    const walkable = (ax, ay) => inBounds(ax, ay) && isWalkableTile(map.tiles[ay][ax]);
+    const free = (ax, ay) => walkable(ax, ay) && !map.npcs.some(n => n.x === ax && n.y === ay);
+    const warpAt = (ax, ay) => map.warps.some(w => w.x === ax && w.y === ay);
+    if (!warpAt(x, y) && free(x, y)) return { x, y };
+
+    const cx = (map.w - 1) / 2, cy = (map.h - 1) / 2;
+    const centerFrom = (ax, ay) => Math.abs(ax - cx) + Math.abs(ay - cy);
+    const anchorCenter = centerFrom(x, y);
+    const dv = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir] || null;
+    let best = null, bestScore = null;
+    for (let r = 1; r <= 8; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const ax = x + dx, ay = y + dy;
+        if (!free(ax, ay) || warpAt(ax, ay)) continue;
+        const inward = centerFrom(ax, ay) < anchorCenter ? 0 : 1;
+        const along = dv && dx === dv[0] && dy === dv[1] ? 0 : 1;
+        const score = [inward, r, along, centerFrom(ax, ay), Math.abs(dx) + Math.abs(dy)];
+        const better = !bestScore || score.some((v, i) => {
+          for (let j = 0; j < i; j++) if (score[j] !== bestScore[j]) return false;
+          return v < bestScore[i];
+        });
+        if (better) {
+          best = { x: ax, y: ay }; bestScore = score;
+        }
+      }
+      if (best) return best;
+    }
+    return { x, y };
+  }
+
+  safeSpawn(map, x, y) {
+    const ok = (ax, ay) => ax > 0 && ay > 0 && ax < map.w - 1 && ay < map.h - 1 &&
+      isWalkableTile(map.tiles[ay][ax]) && !map.npcs.some(n => n.x === ax && n.y === ay);
+    if (ok(x, y)) return { x, y };
+    for (let r = 1; r <= 10; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        if (ok(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+      }
+    }
+    return { x: 9, y: 9 };
+  }
+
+  placePlayer(x, y) {
+    const p = this.player;
+    p.x = x; p.y = y; p.tx = x; p.ty = y; p.px = x * TILE; p.py = y * TILE;
+    p.moving = false; p.dir = "down"; p.walking = 0;
+  }
+
+  tileAt(x, y) {
+    if (!this.map) return T.TREE;
+    if (y < 0 || y >= this.map.h || x < 0 || x >= this.map.w) return T.TREE;
+    return this.map.tiles[y][x];
+  }
+  npcAt(x, y) { return this.map?.npcs.find(n => n.x === x && n.y === y) || null; }
+  // Los warps `edge` ocupan la última casilla del mapa y se activan al chocar
+  // contra el borde (su dirección de salida apunta fuera del mapa), no al
+  // pisarlos: así las últimas casillas se pueden usar con normalidad.
+  warpAt(x, y) {
+    return this.map?.warps.find(w => w.x === x && w.y === y && !w.edge) || null;
+  }
+  edgeWarpAt(x, y, dir) {
+    return this.map?.warps.find(w => w.edge && w.x === x && w.y === y && w.dir === dir) || null;
+  }
+  blocked(x, y) {
+    if (!isWalkableTile(this.tileAt(x, y))) return true;
+    const n = this.npcAt(x, y);
+    return !!n && n.kind !== "sign";
+  }
+
+  // NPC al que se habla: el de la casilla de enfrente o, si esa casilla es un
+  // mostrador (sólida) y hay alguien detrás, el de detrás. Así se habla a
+  // través del mostrador, como en Rojo Fuego, sin mover a la enfermera ni al
+  // dependiente de su sitio.
+  npcInFront() {
+    const p = this.player;
+    const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir];
+    const fx = p.x + d[0], fy = p.y + d[1];
+    const front = this.npcAt(fx, fy);
+    if (front) return front;
+    if (!this.blocked(fx, fy)) return null;
+    return this.npcAt(fx + d[0], fy + d[1]);
+  }
+
+  facingTile() {
+    const p = this.player;
+    const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir];
+    return { x: p.x + d[0], y: p.y + d[1] };
+  }
+
+  // ---------------- Actualización ----------------
+  update(dt, input) {
+    const p = this.player;
+    this.time += dt;
+    if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
+    if (p.moving) {
+      const speed = 0.16; // casillas por fotograma de 16 ms aprox.
+      const step = speed * (dt / 16);
+      p.walking += dt;
+      const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+        p.px = p.tx * TILE; p.py = p.ty * TILE; p.x = p.tx; p.y = p.ty;
+        p.moving = false;
+        return { stepped: true, tile: this.tileAt(p.x, p.y) };
+      }
+      p.px += Math.sign(dx) * Math.min(Math.abs(dx), TILE * step);
+      p.py += Math.sign(dy) * Math.min(Math.abs(dy), TILE * step);
+      return null;
+    }
+    const dirs = [];
+    if (input.isDown("up")) dirs.push("up");
+    if (input.isDown("down")) dirs.push("down");
+    if (input.isDown("left")) dirs.push("left");
+    if (input.isDown("right")) dirs.push("right");
+    if (!dirs.length) { p.walking = 0; return null; }
+    const dir = dirs[0];
+    p.dir = dir;
+    const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+    const nx = p.x + d[0], ny = p.y + d[1];
+    if (!this.map || nx < 0 || ny < 0 || nx >= this.map.w || ny >= this.map.h) {
+      // Chocar contra el borde del mapa: si la casilla del límite es la boca de
+      // un enlace, se pasa al mapa siguiente.
+      const w = this.edgeWarpAt(p.x, p.y, dir);
+      return w ? { warp: w } : { bump: true };
+    }
+    if (this.blocked(nx, ny)) {
+      const w = this.warpAt(nx, ny);
+      return w?.bump ? { bump: true, warp: w } : { bump: true };
+    }
+    p.tx = nx; p.ty = ny; p.moving = true;
+    p.walking = 1;
+    return null;
+  }
+
+  finishStep() {
+    const p = this.player;
+    const w = this.warpAt(p.x, p.y);
+    if (w) return { warp: w };
+    return null;
+  }
+
+  encounter(map = this.map) {
+    if (!map?.zone) return null;
+    const zone = D.zones[map.zone];
+    if (!zone?.encounters?.length) return null;
+    let pool = zone.encounters;
+    if (zone.pools) {
+      const day = Math.floor(Date.now() / 86400000) % 6;
+      pool = (zone.pools["pool" + (day + 1)] || []).map(id => zone.encounters.find(e => e.species === id)).filter(Boolean);
+      if (!pool.length) pool = zone.encounters;
+    }
+    const total = pool.reduce((a, e) => a + (e.weight || 1), 0);
+    let roll = Math.random() * total;
+    let entry = pool[0];
+    for (const e of pool) { roll -= (e.weight || 1); if (roll <= 0) { entry = e; break; } }
+    const level = randInt(entry.min, entry.max);
+    const poke = createPokemon(entry.species, level, { original: false });
+    return { poke, zone: zone.name };
+  }
+
+  // ---------------- Dibujo ----------------
+  draw(ctx, W, H, time) {
+    const map = this.map;
+    if (!map) return;
+    const cam = this.camera(W, H);
+    if (map.tiled) {
+      drawKantoMap(ctx, map, cam, W, H);
+      for (const it of map.items || []) {
+        const bob = Math.sin(time / 380 + it.x) * 2;
+        drawBall(ctx, it.x * TILE + 16, it.y * TILE + 18 + bob);
+      }
+      const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
+      actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
+      ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+      for (const a of actors) { if (a.isNpc) this.drawNpc(ctx, a, time); else this.drawPlayer(ctx, time); }
+      ctx.restore();
+      // Tejados por encima de los personajes para dar profundidad.
+      drawKantoRoof(ctx, map, cam, W, H);
+      this.drawMapName(ctx, W, map);
+      return;
+    }
+    ctx.save();
+    ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+    const x0 = Math.max(0, Math.floor(cam.x / TILE) - 1), x1 = Math.min(map.w - 1, Math.ceil((cam.x + W) / TILE) + 1);
+    const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1), y1 = Math.min(map.h - 1, Math.ceil((cam.y + H) / TILE) + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.drawTile(ctx, map, x, y, time);
+    for (const it of map.items || []) {
+      const bob = Math.sin(time / 380 + it.x) * 2;
+      drawBall(ctx, it.x * TILE + 16, it.y * TILE + 18 + bob);
+    }
+    const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
+    actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
+    for (const a of actors) {
+      if (a.isNpc) this.drawNpc(ctx, a, time);
+      else this.drawPlayer(ctx, time);
+    }
+    // Hierba delante del jugador para dar profundidad.
+    this.drawGrassOverlay(ctx, map, x0, x1, y0, y1);
+    ctx.restore();
+    this.drawMapName(ctx, W, map);
+  }
+
+  camera(W, H) {
+    const map = this.map, p = this.player;
+    const cw = map.w * TILE, ch = map.h * TILE;
+    const cx = cw <= W ? (cw - W) / 2 : clamp(p.px + TILE / 2 - W / 2, 0, cw - W);
+    const cy = ch <= H ? (ch - H) / 2 : clamp(p.py + TILE / 2 - H / 2, 0, ch - H);
+    return { x: cx, y: cy };
+  }
+
+  drawTile(ctx, map, x, y, time) {
+    const t = map.tiles[y][x];
+    const sx = x * TILE, sy = y * TILE;
+    const seedN = (x * 73856093) ^ (y * 19349663);
+    const rnd = ((seedN >>> 0) % 1000) / 1000;
+    const cave = map.kind === "route" && (map.def?.kind === "cave" || map.id === "central_electrica");
+    // Base.
+    if (map.kind === "interior") {
+      ctx.fillStyle = t === T.WALL ? "#1c2b24" : (x + y) % 2 ? "#243b2e" : "#22382c";
+      ctx.fillRect(sx, sy, TILE, TILE);
+      if (t === T.CARPET) { ctx.fillStyle = "#2f5240"; ctx.fillRect(sx + 2, sy + 2, TILE - 4, TILE - 4); }
+      if (t === T.COUNTER) { ctx.fillStyle = "#3d6b52"; ctx.fillRect(sx, sy + 4, TILE, TILE - 10); ctx.fillStyle = "#8ff0b4"; ctx.fillRect(sx, sy + 3, TILE, 3); }
+      if (t === T.WALL) { ctx.fillStyle = "#101c16"; ctx.fillRect(sx, sy, TILE, 8); }
+      if (t === T.DOOR) { ctx.fillStyle = "#3a2a1c"; ctx.fillRect(sx + 4, sy, TILE - 8, TILE); }
+      return;
+    }
+    if (cave) {
+      ctx.fillStyle = rnd < 0.5 ? "#2a2622" : "#332d28";
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#1c1917";
+      if (rnd < 0.3) { ctx.beginPath(); ctx.arc(sx + 10 + rnd * 10, sy + 12 + rnd * 8, 3, 0, 7); ctx.fill(); }
+    } else {
+      ctx.fillStyle = (x + y) % 2 === 0 ? "#2f6b41" : "#2d6740";
+      ctx.fillRect(sx, sy, TILE, TILE);
+    }
+    if (t === T.TALL) {
+      ctx.fillStyle = cave ? "#3d4a2f" : "#3f8a4a";
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = cave ? "#6d7a44" : "#63b567";
+      for (let i = 0; i < 5; i++) {
+        const bx = sx + 4 + ((rnd * 20 + i * 5) % 22);
+        const by = sy + 20 + ((i * 7) % 8);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 3, by - 12); ctx.lineTo(bx + 6, by); ctx.closePath(); ctx.fill();
+      }
+    } else if (t === T.TREE) {
+      ctx.fillStyle = "#1f4d32";
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#4a2f1c";
+      ctx.fillRect(sx + 13, sy + 20, 6, 10);
+      ctx.fillStyle = "#2e7d4f";
+      ctx.beginPath(); ctx.arc(sx + 16, sy + 14, 13, 0, 7); ctx.fill();
+      ctx.fillStyle = "#3f9c62";
+      ctx.beginPath(); ctx.arc(sx + 11, sy + 10, 8, 0, 7); ctx.fill();
+    } else if (t === T.WATER) {
+      const wave = Math.sin(time / 320 + x + y) * 3;
+      ctx.fillStyle = "#1f5f8a"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#2d7fae"; ctx.fillRect(sx, sy + 6 + wave, TILE, 5);
+      ctx.fillStyle = "#59b6d9"; ctx.fillRect(sx + 6, sy + 18 - wave, 12, 3);
+    } else if (t === T.SAND) {
+      ctx.fillStyle = "#c9b47a"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#b9a268"; ctx.fillRect(sx + 6, sy + 8, 4, 3);
+    } else if (t === T.ROAD) {
+      ctx.fillStyle = cave ? "#4a433c" : "#8f7d55";
+      ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = cave ? "#57504a" : "#9c8a61";
+      if (rnd < 0.5) ctx.fillRect(sx + 6, sy + 10, 12, 6);
+    } else if (t === T.BUILD) {
+      ctx.fillStyle = "#6b3f33"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#8c5140"; ctx.fillRect(sx, sy, TILE, 10);
+      ctx.fillStyle = "#3b241e"; ctx.fillRect(sx + 4, sy + 14, 8, 10);
+    } else if (t === T.DOOR) {
+      ctx.fillStyle = "#8f7d55"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#3a2a1c"; ctx.fillRect(sx + 3, sy, TILE - 6, TILE);
+      ctx.fillStyle = "#f7d060"; ctx.fillRect(sx + 22, sy + 16, 3, 3);
+    } else if (t === T.SIGN) {
+      ctx.fillStyle = (x + y) % 2 ? "#2f6b41" : "#2d6740"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#5a3f24"; ctx.fillRect(sx + 14, sy + 14, 4, 16);
+      ctx.fillStyle = "#d8c08a"; ctx.fillRect(sx + 4, sy + 4, 24, 14);
+      ctx.fillStyle = "#3a2a1c"; ctx.fillRect(sx + 7, sy + 8, 18, 2); ctx.fillRect(sx + 7, sy + 12, 12, 2);
+    } else if (t === T.ROCK) {
+      ctx.fillStyle = "#4a413a"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#5f554b"; ctx.beginPath(); ctx.arc(sx + 16, sy + 18, 12, 0, 7); ctx.fill();
+      ctx.fillStyle = "#766a5d"; ctx.beginPath(); ctx.arc(sx + 12, sy + 14, 5, 0, 7); ctx.fill();
+    } else if (t === T.WALL) {
+      ctx.fillStyle = "#1b2b22"; ctx.fillRect(sx, sy, TILE, TILE);
+    } else if (t === T.STATUE) {
+      ctx.fillStyle = "#2f6b41"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#8b8f7a"; ctx.fillRect(sx + 8, sy + 4, 16, 26);
+      ctx.fillStyle = "#c9cfae"; ctx.beginPath(); ctx.arc(sx + 16, sy + 10, 6, 0, 7); ctx.fill();
+    } else if (t === T.ALTAR) {
+      ctx.fillStyle = "#2f6b41"; ctx.fillRect(sx, sy, TILE, TILE);
+      ctx.fillStyle = "#3f7a55"; ctx.fillRect(sx + 2, sy + 6, 28, 24);
+      ctx.fillStyle = "#8ff0b4"; ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 7, 0, 7); ctx.fill();
+      ctx.globalAlpha = 0.4 + Math.sin(time / 300) * 0.2;
+      ctx.fillStyle = "#fff6c8"; ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 11, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  drawGrassOverlay(ctx, map, x0, x1, y0, y1) {
+    const p = this.player;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (map.tiles[y][x] !== T.TALL) continue;
+      if (y * TILE < p.py) continue;
+      const sx = x * TILE, sy = y * TILE;
+      ctx.fillStyle = "#3f8a4a";
+      ctx.fillRect(sx, sy + 20, TILE, 6);
+      ctx.fillStyle = "#63b567";
+      for (let i = 0; i < 3; i++) { const bx = sx + 6 + i * 9; ctx.beginPath(); ctx.moveTo(bx, sy + 26); ctx.lineTo(bx + 3, sy + 12); ctx.lineTo(bx + 6, sy + 26); ctx.fill(); }
+    }
+  }
+
+  drawPlayer(ctx, time) {
+    const p = this.player;
+    const bob = p.moving ? Math.sin(p.walking / 60) * 2 : 0;
+    const frame = p.moving ? Math.floor(p.walking / 110) % 2 : 0;
+    if (drawCharacterSprite(ctx, "red", p.px + 16, p.py + 32 + bob, p.dir, p.moving, frame)) return;
+    drawTrainer(ctx, p.px + 16, p.py + 24 + bob, p.dir, p.style, frame);
+  }
+
+  drawNpc(ctx, n, time) {
+    const bob = n.kind === "script" && (n.id.includes("silvano") || n.id === "altar") ? Math.sin(time / 400) * 2 : 0;
+    if (n.id.includes("silvano")) drawSilvano(ctx, n.x * TILE + 16, n.y * TILE + 26 + bob, time);
+    else {
+      const key = characterFor(n);
+      const drawn = key && drawCharacterSprite(ctx, key, n.x * TILE + 16, n.y * TILE + 32 + bob, n.dir || "down", false, 0);
+      if (!drawn) drawTrainer(ctx, n.x * TILE + 16, n.y * TILE + 26 + bob, n.dir || "down", n.palette || "villager", 0);
+    }
+    if (n.kind === "script" || n.kind === "trainer") {
+      const key = characterFor(n);
+      const top = n.y * TILE + 32 - (characterHeight(key) || 36) - 10 + bob;
+      ctx.fillStyle = "#0a1510cc";
+      const label = n.name;
+      ctx.font = "bold 9px ui-monospace, monospace";
+      const w = ctx.measureText(label).width + 10;
+      ctx.fillRect(n.x * TILE + 16 - w / 2, top, w, 13);
+      ctx.fillStyle = "#d9f2e3";
+      ctx.textAlign = "center";
+      ctx.fillText(label, n.x * TILE + 16, top + 10);
+      ctx.textAlign = "left";
+    }
+  }
+
+  drawMapName(ctx, W, map) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "#08120dcc";
+    ctx.fillRect(8, 8, Math.min(220, ctx.measureText(map.name).width + 60), 24);
+    ctx.fillStyle = "#bfe8ce";
+    ctx.font = "bold 12px ui-sans-serif, system-ui";
+    ctx.fillText(map.name, 18, 24);
+    ctx.restore();
+  }
+}
+
+// ---------------- Sprites procedurales ----------------
+const PALETTES = {
+  hero: { skin: "#f0c8a0", shirt: "#3fbf72", pants: "#24425c", cap: "#e04b4b" },
+  heroine: { skin: "#f5cfae", shirt: "#f07aa0", pants: "#2b3a55", cap: "#f7d060" },
+  villager: { skin: "#e8bd94", shirt: "#7a8fa8", pants: "#3a3a44", cap: "#6b4a2f" },
+  villager2: { skin: "#d9a97c", shirt: "#c98fb0", pants: "#4a3a2a", cap: "#3b6b4a" },
+  kid: { skin: "#f2cba6", shirt: "#f7d060", pants: "#3f5a7a", cap: "#4b8fe0" },
+  trainer: { skin: "#eec39a", shirt: "#d8d8d8", pants: "#37406b", cap: "#c0392b" },
+  special: { skin: "#e8c7a0", shirt: "#2e6f5e", pants: "#1f3329", cap: "#8ff0b4" },
+  villain: { skin: "#d8b294", shirt: "#3b2b4a", pants: "#241a2e", cap: "#7a2f8a" },
+  legend: { skin: "#e8f3d8", shirt: "#2f6b41", pants: "#1d3b2a", cap: "#f7d060" },
+  nurse: { skin: "#f4d3b4", shirt: "#f7f7f7", pants: "#e88ba8", cap: "#f7f7f7" },
+  clerk: { skin: "#ecc7a2", shirt: "#3f7fc0", pants: "#2a3a55", cap: "#28527a" },
+  leader: { skin: "#e8bc94", shirt: "#c9a227", pants: "#3b2a1c", cap: "#f7d060" }
+};
+
+export function drawTrainer(ctx, cx, cy, dir, palName = "hero", frame = 0) {
+  const pal = PALETTES[palName] || PALETTES.hero;
+  const s = 1;
+  const legOffset = frame === 1 ? 2 : 0;
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Sombra.
+  ctx.fillStyle = "#00000033";
+  ctx.beginPath(); ctx.ellipse(0, 2, 10, 4, 0, 0, 7); ctx.fill();
+  // Piernas.
+  ctx.fillStyle = pal.pants;
+  ctx.fillRect(-7, -10 + legOffset, 6, 11 - legOffset);
+  ctx.fillRect(1, -10 - legOffset, 6, 11 + legOffset);
+  // Cuerpo.
+  ctx.fillStyle = pal.shirt;
+  ctx.fillRect(-9, -24, 18, 15);
+  ctx.fillStyle = "#00000022";
+  ctx.fillRect(-9, -12, 18, 3);
+  // Brazos.
+  ctx.fillStyle = pal.skin;
+  if (dir !== "up") { ctx.fillRect(-11, -21, 3, 9); ctx.fillRect(8, -21, 3, 9); }
+  // Cabeza.
+  ctx.fillStyle = pal.skin;
+  ctx.beginPath(); ctx.arc(0, -29, 8, 0, 7); ctx.fill();
+  // Pelo / gorra.
+  ctx.fillStyle = pal.cap;
+  ctx.beginPath(); ctx.arc(0, -31, 8, Math.PI, 0); ctx.fill();
+  ctx.fillRect(-8, -32, 16, 3);
+  if (dir === "down") { ctx.fillRect(-8, -33, 16, 2); }
+  // Ojos.
+  if (dir === "down") {
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(-4, -29, 2, 3); ctx.fillRect(2, -29, 2, 3);
+  } else if (dir === "left") {
+    ctx.fillStyle = "#1a1a1a"; ctx.fillRect(-5, -29, 2, 3);
+  } else if (dir === "right") {
+    ctx.fillStyle = "#1a1a1a"; ctx.fillRect(3, -29, 2, 3);
+  }
+  ctx.restore();
+}
+
+export function drawSilvano(ctx, cx, cy, time) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Aura dorada-verde procedural.
+  const r = 20 + Math.sin(time / 300) * 3;
+  const g = ctx.createRadialGradient(0, -12, 4, 0, -12, r);
+  g.addColorStop(0, "rgba(255,246,200,.85)");
+  g.addColorStop(0.45, "rgba(143,240,180,.35)");
+  g.addColorStop(1, "rgba(143,240,180,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, -12, r, 0, 7); ctx.fill();
+  // Cuerpo de Skiddo.
+  ctx.fillStyle = "#8fd6a6";
+  ctx.beginPath(); ctx.ellipse(0, -12, 15, 11, 0, 0, 7); ctx.fill();
+  // Patas.
+  ctx.fillStyle = "#5c8f6b";
+  ctx.fillRect(-9, -4, 3, 8); ctx.fillRect(-3, -4, 3, 8); ctx.fillRect(4, -4, 3, 8); ctx.fillRect(9, -4, 3, 8);
+  // Cabeza y cuernos dorados.
+  ctx.fillStyle = "#d7f0c4";
+  ctx.beginPath(); ctx.arc(0, -22, 8, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#f7d060"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-5, -28); ctx.quadraticCurveTo(-13, -36, -9, -42); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, -28); ctx.quadraticCurveTo(13, -36, 9, -42); ctx.stroke();
+  // Hoja en la frente.
+  ctx.fillStyle = "#2f9a5c";
+  ctx.beginPath(); ctx.ellipse(0, -27, 3, 5, 0.3, 0, 7); ctx.fill();
+  // Ojos.
+  ctx.fillStyle = "#1f4d32";
+  ctx.beginPath(); ctx.arc(-4, -22, 1.8, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(4, -22, 1.8, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+export function drawBall(ctx, cx, cy) {
+  ctx.save();
+  ctx.fillStyle = "#e04b4b";
+  ctx.beginPath(); ctx.arc(cx, cy, 7, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#f7f7f7";
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI); ctx.fill();
+  ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy); ctx.stroke();
+  ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, 7); ctx.fill();
+  ctx.restore();
+}

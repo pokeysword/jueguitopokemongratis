@@ -1,0 +1,576 @@
+// Convierte los interiores de pret/pokefirered a mapas del juego.
+//
+// El repositorio guarda cada interior como bloques de 16 px (map.bin: id de
+// metatil + colisión + elevación) más los tilesets GBA (metatiles.bin con 8
+// entradas de 16 bits por metatil: 4 de la capa inferior y 4 de la superior,
+// con giro horizontal/vertical y número de paleta). Aquí se compone cada
+// metatil en 16x16, se escala x2 (32 px, como el resto del juego) y se emite
+// una hoja PNG por mapa con los metatiles usados, más la entrada de datos que
+// consume `src/game/kanto.js`.
+//
+// Las descargas se cachean en tools/.firered/cache.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deflateSync } from "node:zlib";
+import { decodePng } from "./png-decode.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CACHE = join(HERE, ".firered", "cache");
+const warnings = [];
+const RAW = "https://raw.githubusercontent.com/pret/pokefirered/master/";
+const SCALE = 2;          // bloque GBA de 16 px -> 32 px del juego
+const BLOCK = 16 * SCALE; // lado del bloque final
+const PRIMARY_METATILES = 640; // metatiles del tileset primario en FRLG
+
+mkdirSync(CACHE, { recursive: true });
+
+// --------------------------------- Red ---------------------------------
+const bufCache = new Map();
+async function get(rel) {
+  if (bufCache.has(rel)) return bufCache.get(rel);
+  const file = join(CACHE, rel.replace(/[\\/]+/g, "__"));
+  let buf;
+  if (existsSync(file)) buf = readFileSync(file);
+  else {
+    const res = await fetch(RAW + rel);
+    if (!res.ok) throw new Error(`${res.status} ${rel}`);
+    buf = Buffer.from(await res.arrayBuffer());
+    writeFileSync(file, buf);
+  }
+  bufCache.set(rel, buf);
+  return buf;
+}
+const getJson = async rel => JSON.parse((await get(rel)).toString("utf8"));
+
+// --------------------------------- PNG ---------------------------------
+const CRC_TABLE = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = -1;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ -1) >>> 0;
+}
+function chunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([len, body, crc]);
+}
+function encodePng(w, h, rgba) {
+  const stride = w * 4;
+  const raw = Buffer.alloc((stride + 1) * h);
+  for (let y = 0; y < h; y++) rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))
+  ]);
+}
+// PNG indexado de pret -> valores de índice (0..15), sin pasar por colores.
+function decodeIndexed(buf) {
+  const png = decodePng(buf);
+  const plte = png.palette;
+  const lut = new Map();
+  for (let i = 0; i * 3 < plte.length; i++) lut.set(plte[i * 3] * 65536 + plte[i * 3 + 1] * 256 + plte[i * 3 + 2], i);
+  const data = new Uint8Array(png.width * png.height);
+  for (let i = 0; i < data.length; i++) {
+    const key = png.rgba[i * 4] * 65536 + png.rgba[i * 4 + 1] * 256 + png.rgba[i * 4 + 2];
+    data[i] = lut.get(key) ?? 0;
+  }
+  return { w: png.width, h: png.height, data };
+}
+function parsePal(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  const n = parseInt(lines[2], 10) || 16;
+  const pal = new Uint8Array(16 * 4);
+  for (let i = 0; i < n; i++) {
+    const [r, g, b] = lines[3 + i].trim().split(/\s+/).map(Number);
+    pal[i * 4] = r; pal[i * 4 + 1] = g; pal[i * 4 + 2] = b; pal[i * 4 + 3] = 255;
+  }
+  return pal;
+}
+
+// ------------------------------ Tilesets -------------------------------
+const tileCache = new Map();
+async function tileset(kind, dir) {
+  const key = kind + "/" + dir;
+  if (tileCache.has(key)) return tileCache.get(key);
+  const base = `data/tilesets/${kind}/${dir}/`;
+  const ts = {
+    base,
+    meta: await get(base + "metatiles.bin"),
+    attrs: await get(base + "metatile_attributes.bin"),
+    tiles: decodeIndexed(await get(base + "tiles.png")),
+    pals: new Map()
+  };
+  tileCache.set(key, ts);
+  return ts;
+}
+async function palette(ts, i) {
+  if (ts.pals.has(i)) return ts.pals.get(i);
+  let pal = null;
+  try { pal = parsePal((await get(`${ts.base}palettes/${String(i).padStart(2, "0")}.pal`)).toString("utf8")); } catch { pal = null; }
+  ts.pals.set(i, pal);
+  return pal;
+}
+
+// Compone un metatil en un búfer 16x16 RGBA (sin escalar).
+// El índice de tile es global al par de tilesets: 0..PRIMARY_TILES-1 son del
+// primario y el resto del secundario. La paleta se elige por ranura: las 6
+// primeras son del tileset primario y de la 6 en adelante del secundario.
+function paintMetatile(dst, pTs, sTs, ts, id, primaryTiles) {
+  const off = id * 16;
+  if (off + 16 > ts.meta.length) return;
+  for (let j = 0; j < 8; j++) {
+    const v = ts.meta.readUInt16LE(off + j * 2);
+    const tile = v & 0x3ff, hf = v & 0x400 ? 1 : 0, vf = v & 0x800 ? 1 : 0, p = (v >> 12) & 0xf;
+    const sheet = tile < primaryTiles ? pTs.tiles : sTs.tiles;
+    const local = tile < primaryTiles ? tile : tile - primaryTiles;
+    if (local * 8 >= sheet.w * sheet.h / 8 * 8) continue;
+    const pal = p < 6 ? pTs.pals.get(p) : sTs.pals.get(p);
+    if (!pal) continue;
+    const dx = (j % 2) * 8, dy = (Math.floor(j / 2) % 2) * 8;
+    for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) {
+      const sx = (local % 16) * 8 + (hf ? 7 - px : px);
+      const sy = Math.floor(local / 16) * 8 + (vf ? 7 - py : py);
+      if (sx >= sheet.w || sy >= sheet.h) continue;
+      const pix = sheet.data[sy * sheet.w + sx];
+      if (!pix) continue;
+      const di = ((dy + py) * 16 + (dx + px)) * 4;
+      dst[di] = pal[pix * 4]; dst[di + 1] = pal[pix * 4 + 1]; dst[di + 2] = pal[pix * 4 + 2]; dst[di + 3] = 255;
+    }
+  }
+}
+
+// ------------------------------- Layouts -------------------------------
+let layoutsTable = null;
+async function layouts() {
+  if (!layoutsTable) layoutsTable = (await getJson("data/layouts/layouts.json")).layouts.filter(l => l && l.id);
+  return layoutsTable;
+}
+let treePathsCache = null;
+// Listado de ficheros del repositorio (cacheado en tools/.firered/tree.json).
+async function treePaths() {
+  if (treePathsCache) return treePathsCache;
+  const local = join(HERE, ".firered", "tree.json");
+  if (existsSync(local)) treePathsCache = JSON.parse(readFileSync(local, "utf8")).tree.map(x => x.path);
+  else {
+    const res = await fetch("https://api.github.com/repos/pret/pokefirered/git/trees/master?recursive=1");
+    if (!res.ok) throw new Error(`tree ${res.status}`);
+    treePathsCache = (await res.json()).tree.map(x => x.path);
+  }
+  return treePathsCache;
+}
+
+let tree = null;
+async function tilesetDirs() {
+  if (tree) return tree;
+  const paths = await treePaths();
+  tree = new Map();
+  for (const p of paths) {
+    const m = /^data\/tilesets\/(primary|secondary)\/([^/]+)\/metatiles\.bin$/.exec(p);
+    if (m) tree.set(m[2].replace(/[^a-z0-9]/gi, "").toLowerCase(), { kind: m[1], dir: m[2] });
+  }
+  return tree;
+}
+
+// ------------------------------- Mapas ---------------------------------
+function labelFor(type) {
+  return {
+    centro: "Centro Pokémon", tienda: "Tienda Pokémon", gimnasio: "Gimnasio Pokémon",
+    laboratorio: "Laboratorio Pokémon", torre: "Torre Pokémon", casa: "Casa", liga: "Sala de la Liga"
+  }[type] || "Interior";
+}
+
+// --------------------- Nombres y constantes del decomp -------------------
+// map.json guarda los destinos como constantes (`MAP_PALLET_TOWN`); aquí se
+// traducen al nombre de carpeta del mapa para poder encadenarlos.
+function constOf(name) {
+  return "MAP_" + name
+    .replace(/(?<=[a-z])([A-Z])/g, "_$1")
+    .replace(/(?<=[A-Za-z])([0-9])/g, "_$1")
+    .toUpperCase();
+}
+let mapTable = null;
+async function mapNames() {
+  if (mapTable) return mapTable;
+  const local = join(HERE, ".firered", "maps.txt");
+  let names;
+  if (existsSync(local)) names = readFileSync(local, "utf8").split(/\r?\n/).filter(Boolean);
+  else {
+    names = (await treePaths()).map(p => /^data\/maps\/([^/]+)\/map\.json$/.exec(p)?.[1]).filter(Boolean);
+    writeFileSync(local, names.join("\n"));
+  }
+  const exact = new Map(), loose = new Map();
+  for (const n of names) {
+    exact.set(constOf(n), n);
+    loose.set(n.replace(/_/g, "").toLowerCase(), n);
+  }
+  mapTable = { exact, loose };
+  return mapTable;
+}
+function resolveMapName(table, constant) {
+  if (!constant) return null;
+  if (table.exact.has(constant)) return table.exact.get(constant);
+  const clean = constant.replace(/^MAP_/, "");
+  return table.loose.get(clean.replace(/_/g, "").toLowerCase()) || null;
+}
+
+// Tipo de interior a partir del nombre del mapa (para la etiqueta y los NPC).
+function typeOfName(name) {
+  if (/PokemonCenter/.test(name)) return "centro";
+  if (/_Gym$/.test(name)) return "gimnasio";
+  if (/_Mart$/.test(name) || /DepartmentStore/.test(name)) return "tienda";
+  if (/_Lab|ProfessorOaksLab/.test(name)) return "laboratorio";
+  if (/PokemonTower/.test(name)) return "torre";
+  return "casa";
+}
+
+// Salas que no forman parte del edificio en un juego de un jugador: los salones
+// de enlace (Union Room / Trade Center) no tienen salida propia al mapa, así que
+// se quedan fuera para no dejar al jugador encerrado.
+const LINK_ROOMS = /^(UnionRoom|TradeCenter|CableClub|BattleColosseum)/;
+
+// El ascensor del centro comercial no se puede convertir (el decomp no trae el
+// tiles.png de gTileset_SilphCo), pero sus casillas sí: cada planta que lleva al
+// ascensor se enlaza con un selector de planta en el juego.
+const ELEVATOR = /_Elevator$/;
+
+// Un destino es interior si su layout usa el tileset de edificios.
+const interiorFlag = new Map();
+async function isInteriorMap(name) {
+  if (interiorFlag.has(name)) return interiorFlag.get(name);
+  let ok = false;
+  try {
+    const mj = await getJson(`data/maps/${name}/map.json`);
+    const l = (await layouts()).find(x => x.id === mj.layout);
+    ok = !!l && l.primary_tileset === "gTileset_Building";
+  } catch { ok = false; }
+  interiorFlag.set(name, ok);
+  return ok;
+}
+
+// Genera un interior a partir del nombre de mapa del repositorio.
+// `interiorNames` son los mapas del repositorio que también se convierten: un
+// warp hacia uno de ellos es una escalera o una puerta interior, no la calle.
+async function buildInterior(pretName, type, outDir, interiorNames) {
+  const mj = await getJson(`data/maps/${pretName}/map.json`);
+  const layout = (await layouts()).find(l => l.id === mj.layout);
+  if (!layout) throw new Error(`layout ${mj.layout} no encontrado para ${pretName}`);
+  const w = layout.width, h = layout.height;
+  const bin = await get(layout.blockdata_filepath);
+
+  const dirs = await tilesetDirs();
+  const resolve = ref => {
+    const norm = ref.replace(/^gTileset_/, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const hit = dirs.get(norm);
+    if (!hit) throw new Error(`tileset ${ref} no encontrado`);
+    return hit;
+  };
+  const pRef = resolve(layout.primary_tileset), sRef = resolve(layout.secondary_tileset);
+  const pTs = await tileset(pRef.kind, pRef.dir);
+  const sTs = await tileset(sRef.kind, sRef.dir);
+
+  // Bloques: id de metatil, colisión (bits 10-11) y elevación.
+  // En Rojo Fuego el tileset primario ocupa 640 metatiles; a partir de ahí
+  // empieza el secundario del mapa.
+  const used = new Map(); // "p:123" -> { ts, id }
+  const cells = [];
+  for (let i = 0; i < w * h; i++) {
+    const v = bin.readUInt16LE(i * 2);
+    const raw = v & 0x3ff;
+    const ts = raw < PRIMARY_METATILES ? pTs : sTs;
+    const id = raw < PRIMARY_METATILES ? raw : raw - PRIMARY_METATILES;
+    const key = (ts === pTs ? "p" : "s") + ":" + id;
+    if (!used.has(key)) used.set(key, { ts, id, key });
+    cells.push({ key, solid: ((v >> 10) & 3) !== 0 });
+  }
+
+  // Paletas que usan de verdad esos metatiles.
+  const primaryTiles = pTs.tiles.w * pTs.tiles.h / 64;
+  for (const { ts, id } of used.values()) {
+    if (id * 16 + 16 > ts.meta.length) {
+      warnings.push(`${pretName}: metatil ${id} fuera de rango (${ts.base} tiene ${ts.meta.length / 16})`);
+      continue;
+    }
+    for (let j = 0; j < 8; j++) {
+      const v = ts.meta.readUInt16LE(id * 16 + j * 2);
+      const slot = (v >> 12) & 0xf;
+      await palette(slot < 6 ? pTs : sTs, slot);
+    }
+  }
+
+  // Hoja de metatiles usados, 16 por fila, ya escalada x2.
+  const keys = [...used.keys()];
+  const gidOf = new Map(keys.map((k, i) => [k, i + 1]));
+  const cols = Math.min(16, keys.length);
+  const rows = Math.ceil(keys.length / cols);
+  const sheetW = cols * BLOCK, sheetH = rows * BLOCK;
+  const sheet = Buffer.alloc(sheetW * sheetH * 4);
+  const tmp = Buffer.alloc(16 * 16 * 4);
+  keys.forEach((key, i) => {
+    const { ts, id } = used.get(key);
+    tmp.fill(0);
+    paintMetatile(tmp, pTs, sTs, ts, id, primaryTiles);
+    const ox = (i % cols) * BLOCK, oy = Math.floor(i / cols) * BLOCK;
+    for (let y = 0; y < BLOCK; y++) for (let x = 0; x < BLOCK; x++) {
+      const si = ((y / SCALE | 0) * 16 + (x / SCALE | 0)) * 4;
+      if (!tmp[si + 3]) continue;
+      const di = ((oy + y) * sheetW + ox + x) * 4;
+      sheet[di] = tmp[si]; sheet[di + 1] = tmp[si + 1]; sheet[di + 2] = tmp[si + 2]; sheet[di + 3] = 255;
+    }
+  });
+
+  const file = `${pretName}.png`;
+  writeFileSync(join(outDir, file), encodePng(sheetW, sheetH, sheet));
+
+  const data = cells.map(c => gidOf.get(c.key));
+  const solid = cells.map(c => (c.solid ? "1" : "0")).join("");
+
+  // Warps del mapa del repo, cada uno con su destino. La puerta a la calle es
+  // el warp que no lleva a otro interior; la entrada se coloca delante de ella
+  // (no del centro del mapa, que puede ser una escalera).
+  const table = await mapNames();
+  const warps = (mj.warp_events || []).map((e, i) => ({
+    id: i, x: e.x, y: e.y, destId: e.dest_warp_id,
+    dest: resolveMapName(table, e.dest_map)
+  }));
+  if (!warps.length) warnings.push(`${pretName}: sin warps en el repo`);
+  // Objetos del mapa: se usan para colocar a la enfermera, el dependiente, el
+  // líder del gimnasio y el profesor en su sitio exacto de Rojo Fuego.
+  const objects = (mj.object_events || []).map(e => ({
+    gfx: String(e.graphics_id || ""),
+    script: String(e.script || ""),
+    trainer: String(e.trainer_type || ""),
+    x: e.x, y: e.y,
+    dir: /FACE_(UP|DOWN|LEFT|RIGHT)/.exec(e.movement_type || "")?.[1].toLowerCase() || null
+  }));
+  const street = warps.filter(c => !c.dest || !interiorNames.has(c.dest));
+  const doorGroup = street.length ? street : warps;
+  const door = doorGroup[Math.floor(doorGroup.length / 2)] || { x: Math.floor(w / 2), y: h - 2 };
+  let entry = { x: door.x, y: door.y };
+  for (let y = door.y - 1; y >= 0 && door.y - y <= 3; y--) {
+    if (solid[y * w + door.x] === "0") { entry = { x: door.x, y }; break; }
+  }
+
+  return {
+    entry: {
+      id: "fr:" + pretName, pretName, name: labelFor(type),
+      file: `/assets/maps/firered/${file}`,
+      w, h, tilewidth: BLOCK, tileheight: BLOCK, kind: "interior", zone: null,
+      tilesets: [{
+        firstgid: 1, name: `${pretName} tiles`, tilewidth: BLOCK, tileheight: BLOCK,
+        columns: cols, tilecount: keys.length, image: `/assets/maps/firered/${file}`,
+        imagewidth: sheetW, imageheight: sheetH
+      }],
+      layers: [{ name: "Ground", data }],
+      solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry
+    },
+    w, h, door: { x: door.x, y: door.y }, warps, objects
+  };
+}
+
+// Personaje principal del edificio en el decomp: a quién representa el NPC
+// (enfermera, dependiente, líder, profesor) y dónde está.
+const LEADER_GFX = /(BROCK|MISTY|LT_SURGE|SURGE|ERIKA|KOGA|SABRINA|BLAINE|GIOVANNI)/;
+function mainObject(objects, type) {
+  if (!objects?.length) return null;
+  if (type === "centro") return objects.find(o => /NURSE/.test(o.gfx)) || null;
+  if (type === "tienda") return objects.find(o => /CLERK|MART_EMPLOYEE|RECEPTIONIST|WORKER_F/.test(o.gfx)) || null;
+  if (type === "gimnasio") return objects.find(o => LEADER_GFX.test(o.gfx))
+    || objects.find(o => LEADER_GFX.test(o.script)) || null;
+  if (type === "laboratorio") return objects.find(o => /PROF_OAK/.test(o.gfx))
+    || objects.find(o => /SCIENTIST/.test(o.gfx)) || null;
+  if (type === "torre") return objects.find(o => /CHANNELER|MEDIUM/.test(o.gfx)) || null;
+  return null;
+}
+
+// Objetos que no son personas (objetos del suelo, muebles, carteles...).
+const PROP_GFX = /ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|TV|CUSHION|FLOWER|ROCK|TREE|DOOR|STATUE|SEA|DECORATION|NOTEBOOK|CLIPBOARD/;
+
+// El resto de personas del mapa (ayudantes, viandantes, entrenadores del
+// gimnasio), sin el personaje principal, para poblar los interiores.
+function secondaryObjects(objects, main) {
+  if (!objects?.length) return [];
+  return objects
+    .filter(o => o !== main && o.gfx && !PROP_GFX.test(o.gfx))
+    .map(o => ({
+      kind: /TRAINER_TYPE_(?!NONE)/.test(o.trainer) ? "trainer" : "npc",
+      gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""),
+      x: o.x, y: o.y, dir: o.dir
+    }));
+}
+
+// ------------------------- Reparto puerta -> mapa ----------------------
+const TOWN = {
+  pallet: "PalletTown", viridian: "ViridianCity", pewter: "PewterCity", cerulean: "CeruleanCity",
+  vermilion: "VermilionCity", celadon: "CeladonCity", lavender: "LavenderTown",
+  fuchsia: "FuchsiaCity", saffron: "SaffronCity", cinnabar: "CinnabarIsland"
+};
+const HOUSES = {
+  pallet: ["PalletTown_PlayersHouse_1F", "PalletTown_RivalsHouse"],
+  viridian: ["ViridianCity_House"],
+  pewter: ["PewterCity_House1", "PewterCity_House2"],
+  cerulean: ["CeruleanCity_House1", "CeruleanCity_House2", "CeruleanCity_House3", "CeruleanCity_House4", "CeruleanCity_House5"],
+  vermilion: ["VermilionCity_House1", "VermilionCity_House2", "VermilionCity_House3"],
+  celadon: ["CeladonCity_House1"],
+  lavender: ["LavenderTown_House1", "LavenderTown_House2", "LavenderTown_VolunteerPokemonHouse"],
+  fuchsia: ["FuchsiaCity_House1", "FuchsiaCity_House2", "FuchsiaCity_House3", "FuchsiaCity_WardensHouse"],
+  saffron: ["SaffronCity_House", "SaffronCity_MrPsychicsHouse", "SaffronCity_CopycatsHouse_1F"],
+  cinnabar: []
+};
+// Casas de reserva para las fachadas que no tienen edificio propio en el repo.
+const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House1", "CeladonCity_House1", "Route16_House"];
+
+function pickFor(town, type, index) {
+  const t = TOWN[town];
+  if (!t) return null;
+  if (type === "centro") return `${t}_PokemonCenter_1F`;
+  if (type === "gimnasio") return `${t}_Gym`;
+  if (type === "tienda") return town === "celadon" ? "CeladonCity_DepartmentStore_1F" : `${t}_Mart`;
+  if (type === "laboratorio") return town === "pallet" ? "PalletTown_ProfessorOaksLab"
+    : town === "cinnabar" ? "CinnabarIsland_PokemonLab_Entrance" : null;
+  if (type === "torre") return "PokemonTower_1F";
+  const pool = HOUSES[town] || [];
+  return pool[index] ?? SPARE[index % SPARE.length];
+}
+
+export async function generateFirered(outDir, dataDir, towns) {
+  mkdirSync(outDir, { recursive: true });
+  const doors = {};                       // "ciudad:x,y" -> nombre del repo
+  const townOf = new Map();               // nombre -> { town, x, y } de su puerta
+  const wanted = new Map();               // nombre -> tipo (para la etiqueta)
+  for (const town of towns) {
+    let houseIndex = 0;
+    for (const d of town.doors || []) {
+      const type = d.type || "casa";
+      const name = pickFor(town.id, type, houseIndex);
+      if (!name) continue;
+      if (type === "casa") houseIndex++;
+      doors[`${town.id}:${d.x},${d.y}`] = name;
+      if (!wanted.has(name)) wanted.set(name, type === "casa" && name.includes("PlayersHouse") ? "casa" : type);
+      if (!townOf.has(name)) townOf.set(name, { town: town.id, x: d.x, y: d.y });
+    }
+  }
+
+  // Grafo de interiores: cada escalera, ascensor o puerta interior del repo
+  // lleva a otro mapa (2F, 3F, azotea...). Se recorren todos los destinos para
+  // que cada salida tenga su propio mapa y no se salga al pueblo por ellas.
+  const MAX_INTERIORS = 120;
+  const queue = [...wanted.keys()];
+  const seen = new Set(queue);
+  const repoWarps = new Map();            // nombre -> warps del repo
+  while (queue.length) {
+    const name = queue.shift();
+    const mj = await getJson(`data/maps/${name}/map.json`);
+    const table = await mapNames();
+    const warps = (mj.warp_events || []).map((e, i) => ({
+      id: i, x: e.x, y: e.y, destId: e.dest_warp_id,
+      dest: resolveMapName(table, e.dest_map)
+    }));
+    repoWarps.set(name, warps);
+    for (const w of warps) {
+      if (!w.dest || seen.has(w.dest)) continue;
+      if (LINK_ROOMS.test(w.dest)) continue;
+      if (!(await isInteriorMap(w.dest))) continue;
+      if (seen.size >= MAX_INTERIORS) {
+        if (!warnings.includes("límite de interiores")) warnings.push("límite de interiores");
+        continue;
+      }
+      seen.add(w.dest);
+      if (!wanted.has(w.dest)) wanted.set(w.dest, typeOfName(w.dest));
+      queue.push(w.dest);
+    }
+  }
+
+  const interiorNames = new Set(wanted.keys());
+  const built = new Map();
+  const failed = new Set();
+  for (const [name, type] of wanted) {
+    try {
+      built.set(name, await buildInterior(name, type, outDir, interiorNames));
+    } catch (err) {
+      failed.add(name);
+      warnings.push(`${name}: ${err.message}`);
+    }
+  }
+
+  // Plantas que llegan al mismo ascensor (cada una con su casilla de botón).
+  const elevatorCells = new Map();
+  for (const [name, b] of built) for (const w of b.warps) {
+    if (!w.dest || !ELEVATOR.test(w.dest)) continue;
+    if (!elevatorCells.has(w.dest)) elevatorCells.set(w.dest, []);
+    elevatorCells.get(w.dest).push({ map: name, x: w.x, y: w.y });
+  }
+
+  const entries = [];
+  const meta = {};
+  for (const [name, b] of built) {
+    const where = townOf.get(name) || null;
+    const frWarps = [];
+    for (const w of b.warps) {
+      // Warp dentro del mismo mapa (las placas del gimnasio de Azafrán): no es
+      // una salida, es un teletransporte a otra placa.
+      if (w.dest === name) {
+        const self = built.get(name);
+        const tw = self?.warps[w.destId];
+        if (tw) frWarps.push({ x: w.x, y: w.y, to: "self", tx: tw.x, ty: tw.y });
+        continue;
+      }
+      const target = w.dest && w.dest !== name ? built.get(w.dest) : null;
+      if (target) {
+        const tw = target.warps[w.destId] || null;
+        frWarps.push({
+          x: w.x, y: w.y, to: "fr:" + w.dest,
+          tx: tw ? tw.x : target.entry.entry.x, ty: tw ? tw.y : target.entry.entry.y
+        });
+      } else if (w.dest && ELEVATOR.test(w.dest)) {
+        const cells = (elevatorCells.get(w.dest) || []).filter(c => c.map !== name);
+        if (cells.length) {
+          const floors = cells
+            .map(c => ({
+              label: (/(\d+F)$/.exec(c.map) || [c.map])[1],
+              to: "fr:" + c.map, tx: c.x, ty: c.y
+            }))
+            .sort((a, b) => parseInt(a.label, 10) - parseInt(b.label, 10));
+          frWarps.push({ x: w.x, y: w.y, to: "elevator", floors });
+        }
+      } else if (w.dest && (failed.has(w.dest) || interiorFlag.get(w.dest) === true || LINK_ROOMS.test(w.dest))) {
+        // Destino interior que no se convierte (salas de enlace multijugador
+        // con tilesets que no están en el repositorio): sin warp, pero la
+        // casilla sigue siendo pisable para no cortar el paso.
+        continue;
+      } else {
+        frWarps.push({ x: w.x, y: w.y, to: "town" });
+      }
+    }
+    const mainObj = mainObject(b.objects, wanted.get(name));
+    b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
+    b.entry.frNpcs = where ? secondaryObjects(b.objects, mainObj) : [];
+    b.entry.frWarps = frWarps;
+    // Solo la planta de la puerta recibe NPC (enfermera, dependiente, líder) y
+    // el pueblo de salida; las plantas altas se llegan por dentro.
+    b.entry.frType = where ? wanted.get(name) : null;
+    b.entry.frTown = where ? where.town : null;
+    b.entry.frDoor = where ? { x: where.x, y: where.y } : null;
+    entries.push(b.entry);
+    meta[name] = {
+      entry: b.entry.entry, label: b.entry.name, type: b.entry.frType,
+      town: b.entry.frTown, door: b.entry.frDoor, warps: frWarps,
+      npc: b.entry.frNpc, npcs: b.entry.frNpcs
+    };
+  }
+  writeFileSync(join(dataDir, "firered.json"), JSON.stringify({ generatedAt: new Date().toISOString(), doors, maps: meta }, null, 1));
+  if (warnings.length) console.warn("Avisos:\n  " + warnings.slice(0, 12).join("\n  "));
+  return { entries, doors, meta };
+}

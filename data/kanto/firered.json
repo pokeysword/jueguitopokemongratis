@@ -1,0 +1,4048 @@
+{
+ "generatedAt": "2026-11-30T12:34:04.135Z",
+ "doors": {
+  "celadon:11,36": "CeladonCity_Gym",
+  "celadon:37,35": "CeladonCity_House1",
+  "celadon:41,35": "Route12_FishingHouse",
+  "celadon:49,35": "VermilionCity_House1",
+  "celadon:34,27": "CeladonCity_House1",
+  "celadon:27,24": "CeladonCity_PokemonCenter_1F",
+  "celadon:11,21": "Route16_House",
+  "celadon:15,21": "SaffronCity_House",
+  "celadon:20,17": "Route12_FishingHouse",
+  "celadon:22,17": "VermilionCity_House1",
+  "celadon:48,17": "CeladonCity_House1",
+  "celadon:48,27": "CeladonCity_DepartmentStore_1F",
+  "cerulean:23,28": "CeruleanCity_House1",
+  "cerulean:29,28": "CeruleanCity_PokemonCenter_1F",
+  "cerulean:31,21": "CeruleanCity_Gym",
+  "cerulean:22,19": "CeruleanCity_House2",
+  "cerulean:15,17": "CeruleanCity_House3",
+  "cerulean:10,11": "CeruleanCity_House4",
+  "cerulean:17,11": "CeruleanCity_House5",
+  "cerulean:30,11": "CeruleanCity_Mart",
+  "cinnabar:20,11": "CinnabarIsland_Gym",
+  "cinnabar:25,11": "SaffronCity_House",
+  "cinnabar:11,9": "Route12_FishingHouse",
+  "cinnabar:26,4": "CinnabarIsland_PokemonCenter_1F",
+  "cinnabar:12,3": "VermilionCity_House1",
+  "cinnabar:14,4": "CinnabarIsland_PokemonLab_Entrance",
+  "fuchsia:9,33": "FuchsiaCity_Gym",
+  "fuchsia:25,32": "FuchsiaCity_PokemonCenter_1F",
+  "fuchsia:27,17": "FuchsiaCity_House1",
+  "fuchsia:11,16": "FuchsiaCity_Mart",
+  "fuchsia:24,6": "FuchsiaCity_House2",
+  "lavender:5,16": "LavenderTown_House1",
+  "lavender:10,16": "LavenderTown_House2",
+  "lavender:20,15": "LavenderTown_VolunteerPokemonHouse",
+  "lavender:10,11": "LavenderTown_Mart",
+  "lavender:18,6": "PokemonTower_1F",
+  "lavender:6,4": "LavenderTown_PokemonCenter_1F",
+  "pallet:22,13": "PalletTown_ProfessorOaksLab",
+  "pallet:12,7": "PalletTown_PlayersHouse_1F",
+  "pallet:21,7": "PalletTown_RivalsHouse",
+  "pewter:13,36": "PewterCity_Mart",
+  "pewter:21,31": "PewterCity_PokemonCenter_1F",
+  "pewter:32,24": "PewterCity_House1",
+  "pewter:19,22": "PewterCity_House2",
+  "pewter:37,17": "VermilionCity_House1",
+  "pewter:21,13": "PewterCity_Gym",
+  "saffron:24,39": "SaffronCity_House",
+  "saffron:43,39": "SaffronCity_MrPsychicsHouse",
+  "saffron:27,22": "SaffronCity_CopycatsHouse_1F",
+  "saffron:40,22": "CeladonCity_House1",
+  "saffron:47,22": "Route16_House",
+  "saffron:22,15": "SaffronCity_Gym",
+  "saffron:46,13": "SaffronCity_House",
+  "saffron:50,12": "Route12_FishingHouse",
+  "saffron:35,8": "SaffronCity_PokemonCenter_1F",
+  "saffron:62,29": "SaffronCity_Mart",
+  "vermilion:19,25": "VermilionCity_Gym",
+  "vermilion:33,24": "VermilionCity_House1",
+  "vermilion:17,17": "VermilionCity_House2",
+  "vermilion:24,17": "VermilionCity_House3",
+  "vermilion:34,17": "CeladonCity_House1",
+  "vermilion:14,6": "Route16_House",
+  "vermilion:20,6": "VermilionCity_PokemonCenter_1F",
+  "vermilion:32,6": "VermilionCity_Mart",
+  "viridian:26,26": "ViridianCity_PokemonCenter_1F",
+  "viridian:36,19": "ViridianCity_House",
+  "viridian:25,18": "ViridianCity_Mart",
+  "viridian:25,11": "Route12_FishingHouse",
+  "viridian:36,10": "ViridianCity_Gym"
+ },
+ "maps": {
+  "CeladonCity_Gym": {
+   "entry": {
+    "x": 6,
+    "y": 17
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "celadon",
+   "door": {
+    "x": 11,
+    "y": 36
+   },
+   "warps": [
+    {
+     "x": 5,
+     "y": 18,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 18,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 18,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 6,
+    "y": 4,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "LASS",
+     "x": 3,
+     "y": 11,
+     "dir": "right"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BEAUTY",
+     "x": 9,
+     "y": 10,
+     "dir": "left"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "PICNICKER",
+     "x": 10,
+     "y": 7,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BEAUTY",
+     "x": 2,
+     "y": 6,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BEAUTY",
+     "x": 5,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "LASS",
+     "x": 7,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_F",
+     "x": 8,
+     "y": 7,
+     "dir": "left"
+    }
+   ]
+  },
+  "CeladonCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 37,
+    "y": 35
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_2",
+     "x": 5,
+     "y": 2,
+     "dir": "down"
+    }
+   ]
+  },
+  "Route12_FishingHouse": {
+   "entry": {
+    "x": 3,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 41,
+    "y": 35
+   },
+   "warps": [
+    {
+     "x": 2,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 4,
+     "y": 4,
+     "dir": "down"
+    }
+   ]
+  },
+  "VermilionCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 49,
+    "y": 35
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 4,
+     "y": 5,
+     "dir": "down"
+    }
+   ]
+  },
+  "CeladonCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "celadon",
+   "door": {
+    "x": 27,
+    "y": 24
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CeladonCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 4,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 10,
+     "y": 6,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 12,
+     "y": 5,
+     "dir": "down"
+    }
+   ]
+  },
+  "Route16_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 11,
+    "y": 21
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 4,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "FEAROW",
+     "x": 9,
+     "y": 3,
+     "dir": null
+    }
+   ]
+  },
+  "SaffronCity_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 15,
+    "y": 21
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "PIDGEY",
+     "x": 0,
+     "y": 5,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 4,
+     "y": 4,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 6,
+     "y": 2,
+     "dir": "down"
+    }
+   ]
+  },
+  "CeladonCity_DepartmentStore_1F": {
+   "entry": {
+    "x": 9,
+    "y": 14
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "celadon",
+   "door": {
+    "x": 48,
+    "y": 27
+   },
+   "warps": [
+    {
+     "x": 1,
+     "y": 15,
+     "to": "town"
+    },
+    {
+     "x": 2,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 15,
+     "to": "town"
+    },
+    {
+     "x": 9,
+     "y": 15,
+     "to": "town"
+    },
+    {
+     "x": 10,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 11,
+     "y": 15,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
+    },
+    {
+     "x": 4,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_2F",
+     "tx": 3,
+     "ty": 2
+    }
+   ],
+   "npc": {
+    "x": 6,
+    "y": 10,
+    "dir": "down"
+   },
+   "npcs": []
+  },
+  "CeruleanCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cerulean",
+   "door": {
+    "x": 23,
+    "y": 28
+   },
+   "warps": [
+    {
+     "x": 2,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 6,
+     "y": 5,
+     "dir": "right"
+    }
+   ]
+  },
+  "CeruleanCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "cerulean",
+   "door": {
+    "x": 29,
+    "y": 28
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CeruleanCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 12,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 4,
+     "y": 8,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 3,
+     "y": 3,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 2,
+     "y": 1,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 3,
+     "y": 1,
+     "dir": null
+    }
+   ]
+  },
+  "CeruleanCity_Gym": {
+   "entry": {
+    "x": 8,
+    "y": 17
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "cerulean",
+   "door": {
+    "x": 31,
+    "y": 21
+   },
+   "warps": [
+    {
+     "x": 7,
+     "y": 18,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 18,
+     "to": "town"
+    },
+    {
+     "x": 9,
+     "y": 18,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 8,
+    "y": 6,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "SWIMMER_M_WATER",
+     "x": 10,
+     "y": 12,
+     "dir": "left"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "PICNICKER",
+     "x": 4,
+     "y": 7,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 7,
+     "y": 16,
+     "dir": "down"
+    }
+   ]
+  },
+  "CeruleanCity_House2": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cerulean",
+   "door": {
+    "x": 22,
+    "y": 19
+   },
+   "warps": [
+    {
+     "x": 2,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "HIKER",
+     "x": 1,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 7,
+     "y": 6,
+     "dir": null
+    }
+   ]
+  },
+  "CeruleanCity_House3": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cerulean",
+   "door": {
+    "x": 15,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 2,
+     "y": 2,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "OLD_WOMAN",
+     "x": 7,
+     "y": 5,
+     "dir": "left"
+    }
+   ]
+  },
+  "CeruleanCity_House4": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cerulean",
+   "door": {
+    "x": 10,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 5,
+     "y": 3,
+     "dir": "up"
+    }
+   ]
+  },
+  "CeruleanCity_House5": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cerulean",
+   "door": {
+    "x": 17,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_2",
+     "x": 7,
+     "y": 4,
+     "dir": "right"
+    }
+   ]
+  },
+  "CeruleanCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "cerulean",
+   "door": {
+    "x": 30,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 9,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 1,
+     "y": 7,
+     "dir": "up"
+    }
+   ]
+  },
+  "CinnabarIsland_Gym": {
+   "entry": {
+    "x": 25,
+    "y": 22
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "cinnabar",
+   "door": {
+    "x": 20,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 24,
+     "y": 23,
+     "to": "town"
+    },
+    {
+     "x": 25,
+     "y": 23,
+     "to": "town"
+    },
+    {
+     "x": 26,
+     "y": 23,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 5,
+    "y": 4,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "POKE_MANIAC",
+     "x": 25,
+     "y": 11,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "SCIENTIST",
+     "x": 25,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "SCIENTIST",
+     "x": 17,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "POKE_MANIAC",
+     "x": 16,
+     "y": 11,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "SCIENTIST",
+     "x": 16,
+     "y": 18,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "POKE_MANIAC",
+     "x": 4,
+     "y": 19,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "SCIENTIST",
+     "x": 4,
+     "y": 11,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 24,
+     "y": 20,
+     "dir": "down"
+    }
+   ]
+  },
+  "CinnabarIsland_PokemonCenter_1F": {
+   "entry": {
+    "x": 6,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "cinnabar",
+   "door": {
+    "x": 26,
+    "y": 4
+   },
+   "warps": [
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CinnabarIsland_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 2,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 9,
+     "y": 7,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 14,
+     "y": 6,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 2,
+     "y": 1,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 3,
+     "y": 1,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "BILL",
+     "x": 11,
+     "y": 5,
+     "dir": "down"
+    }
+   ]
+  },
+  "CinnabarIsland_PokemonLab_Entrance": {
+   "entry": {
+    "x": 4,
+    "y": 8
+   },
+   "label": "Laboratorio Pokémon",
+   "type": "laboratorio",
+   "town": "cinnabar",
+   "door": {
+    "x": 14,
+    "y": 4
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 13,
+     "y": 5,
+     "to": "fr:CinnabarIsland_PokemonLab_Lounge",
+     "tx": 7,
+     "ty": 9
+    },
+    {
+     "x": 19,
+     "y": 5,
+     "to": "fr:CinnabarIsland_PokemonLab_ResearchRoom",
+     "tx": 7,
+     "ty": 9
+    },
+    {
+     "x": 25,
+     "y": 5,
+     "to": "fr:CinnabarIsland_PokemonLab_ExperimentRoom",
+     "tx": 7,
+     "ty": 9
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 4,
+    "dir": null
+   },
+   "npcs": []
+  },
+  "FuchsiaCity_Gym": {
+   "entry": {
+    "x": 7,
+    "y": 20
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "fuchsia",
+   "door": {
+    "x": 9,
+    "y": 33
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 21,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 21,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 21,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 13,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "MAN",
+     "x": 13,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "trainer",
+     "gfx": "MAN",
+     "x": 4,
+     "y": 6,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 11,
+     "y": 19,
+     "dir": "down"
+    }
+   ]
+  },
+  "FuchsiaCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "fuchsia",
+   "door": {
+    "x": 25,
+    "y": 32
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:FuchsiaCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "MAN",
+     "x": 12,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 13,
+     "y": 3,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 4,
+     "y": 8,
+     "dir": null
+    }
+   ]
+  },
+  "FuchsiaCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "fuchsia",
+   "door": {
+    "x": 27,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 7,
+     "y": 4,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_2",
+     "x": 1,
+     "y": 2,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_BOY",
+     "x": 2,
+     "y": 5,
+     "dir": null
+    }
+   ]
+  },
+  "FuchsiaCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "fuchsia",
+   "door": {
+    "x": 11,
+    "y": 16
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 6,
+     "y": 3,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 9,
+     "y": 5,
+     "dir": null
+    }
+   ]
+  },
+  "FuchsiaCity_House2": {
+   "entry": {
+    "x": 4,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "fuchsia",
+   "door": {
+    "x": 24,
+    "y": 6
+   },
+   "warps": [
+    {
+     "x": 2,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 6,
+     "y": 5,
+     "dir": "right"
+    }
+   ]
+  },
+  "LavenderTown_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "lavender",
+   "door": {
+    "x": 5,
+    "y": 16
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 4,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "CUBONE",
+     "x": 8,
+     "y": 6,
+     "dir": null
+    }
+   ]
+  },
+  "LavenderTown_House2": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "lavender",
+   "door": {
+    "x": 10,
+    "y": 16
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 4,
+     "y": 4,
+     "dir": "down"
+    }
+   ]
+  },
+  "LavenderTown_VolunteerPokemonHouse": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "lavender",
+   "door": {
+    "x": 20,
+    "y": 15
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "MR_FUJI",
+     "x": 3,
+     "y": 3,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "NIDORINO",
+     "x": 1,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "PSYDUCK",
+     "x": 9,
+     "y": 6,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_BOY",
+     "x": 9,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 3,
+     "y": 5,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_GIRL",
+     "x": 7,
+     "y": 2,
+     "dir": null
+    }
+   ]
+  },
+  "LavenderTown_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "lavender",
+   "door": {
+    "x": 10,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 6,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 9,
+     "y": 5,
+     "dir": "left"
+    }
+   ]
+  },
+  "PokemonTower_1F": {
+   "entry": {
+    "x": 11,
+    "y": 17
+   },
+   "label": "Torre Pokémon",
+   "type": "torre",
+   "town": "lavender",
+   "door": {
+    "x": 18,
+    "y": 6
+   },
+   "warps": [
+    {
+     "x": 10,
+     "y": 19,
+     "to": "town"
+    },
+    {
+     "x": 11,
+     "y": 18,
+     "to": "town"
+    },
+    {
+     "x": 12,
+     "y": 19,
+     "to": "town"
+    },
+    {
+     "x": 18,
+     "y": 9,
+     "to": "fr:PokemonTower_2F",
+     "tx": 18,
+     "ty": 10
+    }
+   ],
+   "npc": {
+    "x": 18,
+    "y": 7,
+    "dir": "left"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WORKER_F",
+     "x": 18,
+     "y": 13,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_2",
+     "x": 15,
+     "y": 6,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_3",
+     "x": 7,
+     "y": 8,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 8,
+     "y": 12,
+     "dir": null
+    }
+   ]
+  },
+  "LavenderTown_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "lavender",
+   "door": {
+    "x": 6,
+    "y": 4
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:LavenderTown_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 9,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 5,
+     "y": 6,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 2,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 14,
+     "y": 6,
+     "dir": "left"
+    }
+   ]
+  },
+  "PalletTown_ProfessorOaksLab": {
+   "entry": {
+    "x": 7,
+    "y": 11
+   },
+   "label": "Laboratorio Pokémon",
+   "type": "laboratorio",
+   "town": "pallet",
+   "door": {
+    "x": 22,
+    "y": 13
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 12,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 12,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 6,
+    "y": 3,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 3,
+     "y": 11,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "WORKER_F",
+     "x": 2,
+     "y": 10,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 11,
+     "y": 10,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "BLUE",
+     "x": 5,
+     "y": 4,
+     "dir": "down"
+    }
+   ]
+  },
+  "PalletTown_PlayersHouse_1F": {
+   "entry": {
+    "x": 4,
+    "y": 7
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "pallet",
+   "door": {
+    "x": 12,
+    "y": 7
+   },
+   "warps": [
+    {
+     "x": 5,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 10,
+     "y": 2,
+     "to": "fr:PalletTown_PlayersHouse_2F",
+     "tx": 10,
+     "ty": 2
+    },
+    {
+     "x": 3,
+     "y": 9,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "MOM",
+     "x": 8,
+     "y": 4,
+     "dir": "left"
+    }
+   ]
+  },
+  "PalletTown_RivalsHouse": {
+   "entry": {
+    "x": 5,
+    "y": 7
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "pallet",
+   "door": {
+    "x": 21,
+    "y": 7
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "DAISY",
+     "x": 10,
+     "y": 6,
+     "dir": null
+    }
+   ]
+  },
+  "PewterCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "pewter",
+   "door": {
+    "x": 13,
+    "y": 36
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 8,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "BOY",
+     "x": 6,
+     "y": 4,
+     "dir": null
+    }
+   ]
+  },
+  "PewterCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "pewter",
+   "door": {
+    "x": 21,
+    "y": 31
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:PewterCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "JIGGLYPUFF",
+     "x": 2,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 4,
+     "y": 8,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 1,
+     "y": 2,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 13,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GBA_KID",
+     "x": 10,
+     "y": 7,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GBA_KID",
+     "x": 14,
+     "y": 6,
+     "dir": "left"
+    }
+   ]
+  },
+  "PewterCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "pewter",
+   "door": {
+    "x": 32,
+    "y": 24
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 1,
+     "y": 2,
+     "dir": "up"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_BOY",
+     "x": 5,
+     "y": 3,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "NIDORAN_M",
+     "x": 6,
+     "y": 3,
+     "dir": "left"
+    }
+   ]
+  },
+  "PewterCity_House2": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "pewter",
+   "door": {
+    "x": 19,
+    "y": 22
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 3,
+     "y": 3,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_BOY",
+     "x": 5,
+     "y": 3,
+     "dir": "down"
+    }
+   ]
+  },
+  "PewterCity_Gym": {
+   "entry": {
+    "x": 6,
+    "y": 13
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "pewter",
+   "door": {
+    "x": 21,
+    "y": 13
+   },
+   "warps": [
+    {
+     "x": 5,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 14,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 6,
+    "y": 5,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "CAMPER",
+     "x": 3,
+     "y": 8,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 7,
+     "y": 12,
+     "dir": "down"
+    }
+   ]
+  },
+  "SaffronCity_MrPsychicsHouse": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "saffron",
+   "door": {
+    "x": 43,
+    "y": 39
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 7,
+     "y": 4,
+     "dir": "left"
+    }
+   ]
+  },
+  "SaffronCity_CopycatsHouse_1F": {
+   "entry": {
+    "x": 4,
+    "y": 7
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "saffron",
+   "door": {
+    "x": 27,
+    "y": 22
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 10,
+     "y": 2,
+     "to": "fr:SaffronCity_CopycatsHouse_2F",
+     "tx": 10,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 8,
+     "y": 4,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_3",
+     "x": 3,
+     "y": 3,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "CHANSEY",
+     "x": 4,
+     "y": 4,
+     "dir": null
+    }
+   ]
+  },
+  "SaffronCity_Gym": {
+   "entry": {
+    "x": 14,
+    "y": 22
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "saffron",
+   "door": {
+    "x": 22,
+    "y": 15
+   },
+   "warps": [
+    {
+     "x": 13,
+     "y": 23,
+     "to": "town"
+    },
+    {
+     "x": 14,
+     "y": 23,
+     "to": "town"
+    },
+    {
+     "x": 15,
+     "y": 23,
+     "to": "town"
+    },
+    {
+     "x": 18,
+     "y": 20,
+     "to": "self",
+     "tx": 28,
+     "ty": 23
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "to": "self",
+     "tx": 20,
+     "ty": 7
+    },
+    {
+     "x": 0,
+     "y": 7,
+     "to": "self",
+     "tx": 18,
+     "ty": 15
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "to": "self",
+     "tx": 28,
+     "ty": 15
+    },
+    {
+     "x": 0,
+     "y": 15,
+     "to": "self",
+     "tx": 8,
+     "ty": 7
+    },
+    {
+     "x": 0,
+     "y": 20,
+     "to": "self",
+     "tx": 28,
+     "ty": 7
+    },
+    {
+     "x": 0,
+     "y": 23,
+     "to": "self",
+     "tx": 16,
+     "ty": 7
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "to": "self",
+     "tx": 16,
+     "ty": 4
+    },
+    {
+     "x": 8,
+     "y": 7,
+     "to": "self",
+     "tx": 0,
+     "ty": 15
+    },
+    {
+     "x": 8,
+     "y": 12,
+     "to": "self",
+     "tx": 12,
+     "ty": 7
+    },
+    {
+     "x": 8,
+     "y": 15,
+     "to": "self",
+     "tx": 8,
+     "ty": 23
+    },
+    {
+     "x": 8,
+     "y": 20,
+     "to": "self",
+     "tx": 20,
+     "ty": 23
+    },
+    {
+     "x": 8,
+     "y": 23,
+     "to": "self",
+     "tx": 8,
+     "ty": 15
+    },
+    {
+     "x": 12,
+     "y": 4,
+     "to": "self",
+     "tx": 20,
+     "ty": 15
+    },
+    {
+     "x": 12,
+     "y": 7,
+     "to": "self",
+     "tx": 8,
+     "ty": 12
+    },
+    {
+     "x": 16,
+     "y": 4,
+     "to": "self",
+     "tx": 8,
+     "ty": 4
+    },
+    {
+     "x": 16,
+     "y": 7,
+     "to": "self",
+     "tx": 0,
+     "ty": 23
+    },
+    {
+     "x": 18,
+     "y": 15,
+     "to": "self",
+     "tx": 0,
+     "ty": 7
+    },
+    {
+     "x": 20,
+     "y": 4,
+     "to": "self",
+     "tx": 20,
+     "ty": 12
+    },
+    {
+     "x": 20,
+     "y": 7,
+     "to": "self",
+     "tx": 0,
+     "ty": 4
+    },
+    {
+     "x": 20,
+     "y": 12,
+     "to": "self",
+     "tx": 20,
+     "ty": 4
+    },
+    {
+     "x": 20,
+     "y": 15,
+     "to": "self",
+     "tx": 12,
+     "ty": 4
+    },
+    {
+     "x": 20,
+     "y": 20,
+     "to": "self",
+     "tx": 28,
+     "ty": 4
+    },
+    {
+     "x": 20,
+     "y": 23,
+     "to": "self",
+     "tx": 8,
+     "ty": 20
+    },
+    {
+     "x": 28,
+     "y": 4,
+     "to": "self",
+     "tx": 20,
+     "ty": 20
+    },
+    {
+     "x": 28,
+     "y": 7,
+     "to": "self",
+     "tx": 0,
+     "ty": 20
+    },
+    {
+     "x": 28,
+     "y": 12,
+     "to": "self",
+     "tx": 28,
+     "ty": 20
+    },
+    {
+     "x": 28,
+     "y": 15,
+     "to": "self",
+     "tx": 0,
+     "ty": 12
+    },
+    {
+     "x": 28,
+     "y": 20,
+     "to": "self",
+     "tx": 28,
+     "ty": 12
+    },
+    {
+     "x": 28,
+     "y": 23,
+     "to": "self",
+     "tx": 18,
+     "ty": 20
+    }
+   ],
+   "npc": {
+    "x": 14,
+    "y": 11,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 24,
+     "y": 18,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 24,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 4,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "CHANNELER",
+     "x": 14,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "CHANNELER",
+     "x": 4,
+     "y": 10,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "CHANNELER",
+     "x": 4,
+     "y": 18,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 24,
+     "y": 10,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 15,
+     "y": 20,
+     "dir": "down"
+    }
+   ]
+  },
+  "SaffronCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "saffron",
+   "door": {
+    "x": 35,
+    "y": 8
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:SaffronCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 14,
+     "y": 6,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_3",
+     "x": 4,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 9,
+     "y": 6,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 2,
+     "y": 1,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 3,
+     "y": 1,
+     "dir": null
+    }
+   ]
+  },
+  "SaffronCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "saffron",
+   "door": {
+    "x": 62,
+    "y": 29
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 1,
+     "y": 7,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 9,
+     "y": 5,
+     "dir": null
+    }
+   ]
+  },
+  "VermilionCity_Gym": {
+   "entry": {
+    "x": 5,
+    "y": 18
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "vermilion",
+   "door": {
+    "x": 19,
+    "y": 25
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 19,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 19,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 19,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 5,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "BALDING_MAN",
+     "x": 2,
+     "y": 11,
+     "dir": null
+    },
+    {
+     "kind": "trainer",
+     "gfx": "SAILOR",
+     "x": 8,
+     "y": 13,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 4,
+     "y": 17,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "GENTLEMAN",
+     "x": 7,
+     "y": 8,
+     "dir": "left"
+    }
+   ]
+  },
+  "VermilionCity_House2": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "vermilion",
+   "door": {
+    "x": 17,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_GIRL",
+     "x": 4,
+     "y": 4,
+     "dir": "up"
+    }
+   ]
+  },
+  "VermilionCity_House3": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "vermilion",
+   "door": {
+    "x": 24,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BOY",
+     "x": 7,
+     "y": 4,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "PIDGEY",
+     "x": 2,
+     "y": 5,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 2,
+     "y": 4,
+     "dir": "down"
+    }
+   ]
+  },
+  "VermilionCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "vermilion",
+   "door": {
+    "x": 20,
+    "y": 6
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:VermilionCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "MAN",
+     "x": 4,
+     "y": 8,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "HIKER",
+     "x": 12,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 14,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 6,
+     "y": 4,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 2,
+     "y": 1,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "0",
+     "x": 3,
+     "y": 1,
+     "dir": null
+    }
+   ]
+  },
+  "VermilionCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "vermilion",
+   "door": {
+    "x": 32,
+    "y": 6
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 4,
+     "y": 2,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 9,
+     "y": 4,
+     "dir": null
+    }
+   ]
+  },
+  "ViridianCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "viridian",
+   "door": {
+    "x": 26,
+    "y": 26
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:ViridianCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 12,
+     "y": 5,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "BOY",
+     "x": 4,
+     "y": 7,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 2,
+     "y": 3,
+     "dir": null
+    }
+   ]
+  },
+  "ViridianCity_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "viridian",
+   "door": {
+    "x": 36,
+    "y": 19
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 7,
+     "y": 4,
+     "dir": "left"
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_GIRL",
+     "x": 2,
+     "y": 5,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "SPEAROW",
+     "x": 6,
+     "y": 6,
+     "dir": null
+    }
+   ]
+  },
+  "ViridianCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "viridian",
+   "door": {
+    "x": 25,
+    "y": 18
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 6,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 9,
+     "y": 5,
+     "dir": null
+    }
+   ]
+  },
+  "ViridianCity_Gym": {
+   "entry": {
+    "x": 17,
+    "y": 21
+   },
+   "label": "Gimnasio Pokémon",
+   "type": "gimnasio",
+   "town": "viridian",
+   "door": {
+    "x": 36,
+    "y": 10
+   },
+   "warps": [
+    {
+     "x": 16,
+     "y": 22,
+     "to": "town"
+    },
+    {
+     "x": 17,
+     "y": 22,
+     "to": "town"
+    },
+    {
+     "x": 18,
+     "y": 22,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 10,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 12,
+     "y": 10,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 11,
+     "y": 14,
+     "dir": "up"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "MAN",
+     "x": 10,
+     "y": 10,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "MAN",
+     "x": 2,
+     "y": 21,
+     "dir": "right"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 3,
+     "y": 11,
+     "dir": "left"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 6,
+     "y": 8,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "COOLTRAINER_M",
+     "x": 13,
+     "y": 7,
+     "dir": "right"
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 16,
+     "y": 20,
+     "dir": "down"
+    }
+   ]
+  },
+  "CeladonCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CeladonCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeladonCity_DepartmentStore_2F": {
+   "entry": {
+    "x": 3,
+    "y": 2
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 1,
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_1F",
+     "tx": 4,
+     "ty": 2
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_3F",
+     "tx": 9,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeruleanCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CeruleanCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CinnabarIsland_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CinnabarIsland_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CinnabarIsland_PokemonLab_Lounge": {
+   "entry": {
+    "x": 7,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 7,
+     "y": 9,
+     "to": "fr:CinnabarIsland_PokemonLab_Entrance",
+     "tx": 13,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CinnabarIsland_PokemonLab_ResearchRoom": {
+   "entry": {
+    "x": 7,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 7,
+     "y": 9,
+     "to": "fr:CinnabarIsland_PokemonLab_Entrance",
+     "tx": 19,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CinnabarIsland_PokemonLab_ExperimentRoom": {
+   "entry": {
+    "x": 7,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 7,
+     "y": 9,
+     "to": "fr:CinnabarIsland_PokemonLab_Entrance",
+     "tx": 25,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "FuchsiaCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:FuchsiaCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_2F": {
+   "entry": {
+    "x": 18,
+    "y": 9
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 4,
+     "y": 10,
+     "to": "fr:PokemonTower_3F",
+     "tx": 4,
+     "ty": 10
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "to": "fr:PokemonTower_1F",
+     "tx": 18,
+     "ty": 9
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "LavenderTown_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:LavenderTown_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PalletTown_PlayersHouse_2F": {
+   "entry": {
+    "x": 10,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 10,
+     "y": 2,
+     "to": "fr:PalletTown_PlayersHouse_1F",
+     "tx": 10,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PewterCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:PewterCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SaffronCity_CopycatsHouse_2F": {
+   "entry": {
+    "x": 10,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 10,
+     "y": 2,
+     "to": "fr:SaffronCity_CopycatsHouse_1F",
+     "tx": 10,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SaffronCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:SaffronCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "VermilionCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:VermilionCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "ViridianCity_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:ViridianCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeladonCity_DepartmentStore_3F": {
+   "entry": {
+    "x": 9,
+    "y": 2
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 1,
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_2F",
+     "tx": 9,
+     "ty": 2
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_4F",
+     "tx": 3,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_3F": {
+   "entry": {
+    "x": 18,
+    "y": 9
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 4,
+     "y": 10,
+     "to": "fr:PokemonTower_2F",
+     "tx": 4,
+     "ty": 10
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "to": "fr:PokemonTower_4F",
+     "tx": 18,
+     "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeladonCity_DepartmentStore_4F": {
+   "entry": {
+    "x": 3,
+    "y": 2
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 1,
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_3F",
+     "tx": 3,
+     "ty": 2
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_5F",
+     "tx": 9,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_4F": {
+   "entry": {
+    "x": 18,
+    "y": 9
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 4,
+     "y": 10,
+     "to": "fr:PokemonTower_5F",
+     "tx": 4,
+     "ty": 10
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "to": "fr:PokemonTower_3F",
+     "tx": 18,
+     "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeladonCity_DepartmentStore_5F": {
+   "entry": {
+    "x": 9,
+    "y": 2
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 1,
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_4F",
+     "tx": 9,
+     "ty": 2
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "to": "fr:CeladonCity_DepartmentStore_Roof",
+     "tx": 15,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_5F": {
+   "entry": {
+    "x": 18,
+    "y": 9
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 4,
+     "y": 10,
+     "to": "fr:PokemonTower_4F",
+     "tx": 4,
+     "ty": 10
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "to": "fr:PokemonTower_6F",
+     "tx": 18,
+     "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "CeladonCity_DepartmentStore_Roof": {
+   "entry": {
+    "x": 15,
+    "y": 5
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 15,
+     "y": 6,
+     "to": "fr:CeladonCity_DepartmentStore_5F",
+     "tx": 3,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_6F": {
+   "entry": {
+    "x": 18,
+    "y": 9
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 11,
+     "y": 16,
+     "to": "fr:PokemonTower_7F",
+     "tx": 11,
+     "ty": 16
+    },
+    {
+     "x": 18,
+     "y": 10,
+     "to": "fr:PokemonTower_5F",
+     "tx": 18,
+     "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonTower_7F": {
+   "entry": {
+    "x": 11,
+    "y": 15
+   },
+   "label": "Torre Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 11,
+     "y": 16,
+     "to": "fr:PokemonTower_6F",
+     "tx": 11,
+     "ty": 16
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  }
+ }
+}

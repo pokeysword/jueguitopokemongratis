@@ -1,0 +1,71 @@
+// Conexiones del Kanto importado. El repositorio no trae capa de objetos,
+// así que las transiciones se declaran aquí con coordenadas verificadas sobre
+// las celdas transitables de cada mapa (documentado en GDD.md).
+export const LINKS = [
+  { from: "pallet", x: 18, y: 0, to: "route1", tx: 18, ty: 38, dir: "up" },
+  { from: "route1", x: 17, y: 0, to: "viridian", tx: 23, ty: 38, dir: "up" },
+  { from: "viridian", x: 20, y: 0, to: "route2", tx: 22, ty: 78, dir: "up" },
+  { from: "route2", x: 24, y: 0, to: "pewter", tx: 25, ty: 44, dir: "up" },
+
+  { from: "pewter", x: 51, y: 27, to: "route3", tx: 1, ty: 10, dir: "right" },
+  { from: "route3", x: 70, y: 0, to: "route4", tx: 20, ty: 32, dir: "up" },
+  // La Ruta 4 entra en Celeste por el oeste: borde este de la ruta y borde
+  // oeste de la ciudad (antes apuntaba a dos celdas interiores del mismo lado
+  // que el enlace con la Ruta 9).
+  { from: "route4", x: 117, y: 17, to: "cerulean", tx: 0, ty: 20, dir: "right" },
+  { from: "cerulean", x: 0, y: 20, to: "route4", tx: 117, ty: 17, dir: "left" },
+  { from: "cerulean", x: 20, y: 39, to: "route5", tx: 20, ty: 1, dir: "down" },
+  { from: "route5", x: 28, y: 39, to: "vermilion", tx: 27, ty: 1, dir: "down" },
+  { from: "vermilion", x: 27, y: 0, to: "route6", tx: 26, ty: 39, dir: "up" },
+  { from: "route6", x: 26, y: 0, to: "saffron", tx: 30, ty: 55, dir: "up" },
+
+  { from: "saffron", x: 0, y: 30, to: "route7", tx: 26, ty: 23, dir: "left" },
+  { from: "route7", x: 0, y: 17, to: "celadon", tx: 59, ty: 19, dir: "left" },
+  { from: "saffron", x: 65, y: 30, to: "route8", tx: 0, ty: 13, dir: "right" },
+  { from: "route8", x: 72, y: 14, to: "lavender", tx: 1, ty: 10, dir: "right" },
+
+  { from: "cerulean", x: 47, y: 18, to: "route9", tx: 0, ty: 11, dir: "right" },
+  { from: "route9", x: 0, y: 11, to: "cerulean", tx: 47, ty: 18, dir: "left" },
+  { from: "route9", x: 71, y: 14, to: "route10", tx: 1, ty: 14, dir: "right" },
+  { from: "route10", x: 10, y: 84, to: "lavender", tx: 10, ty: 1, dir: "down" },
+
+  { from: "vermilion", x: 52, y: 18, to: "route11", tx: 1, ty: 30, dir: "right" },
+  { from: "route11", x: 71, y: 30, to: "route12", tx: 1, ty: 10, dir: "right" },
+  { from: "route12", x: 23, y: 14, to: "fuchsia", tx: 1, ty: 19, dir: "right" },
+
+  // Ruta 21 en dos tramos de 24x50, como Route21_North / Route21_South del
+  // repositorio: Paleta baja al norte, y el sur desemboca en Isla Canela.
+  { from: "pallet", x: 10, y: 19, to: "route21n", tx: 12, ty: 1, dir: "down" },
+  { from: "route21n", x: 12, y: 49, to: "route21s", tx: 12, ty: 1, dir: "down" },
+  { from: "route21s", x: 12, y: 49, to: "cinnabar", tx: 19, ty: 1, dir: "down" },
+
+  { from: "viridian", x: 0, y: 17, to: "route22", tx: 21, ty: 10, dir: "left" },
+  { from: "route22", x: 11, y: 0, to: "route23", tx: 11, ty: 28, dir: "up" },
+  { from: "route23", x: 11, y: 0, to: "indigo", tx: 13, ty: 11, dir: "up" },
+  { from: "indigo", x: 11, y: 13, to: "santuario", tx: 7, ty: 12, dir: "down" }
+];
+
+// Puertas: coordenada del alero inferior del edificio y tipo de interior.
+// Las puertas detectadas no listadas se abren como casa.
+export const DOOR_TYPES = {
+  pallet: { "22,13": "laboratorio" },
+  viridian: { "36,10": "gimnasio", "26,26": "centro", "25,18": "tienda" },
+  pewter: { "21,13": "gimnasio", "21,31": "centro", "13,36": "tienda" },
+  cerulean: { "31,21": "gimnasio", "29,28": "centro", "30,11": "tienda" },
+  vermilion: { "19,25": "gimnasio", "20,6": "centro", "32,6": "tienda" },
+  celadon: { "11,36": "gimnasio", "27,24": "centro", "48,27": "tienda" },
+  lavender: { "18,6": "torre", "6,4": "centro", "10,11": "tienda" },
+  fuchsia: { "9,33": "gimnasio", "25,32": "centro", "11,16": "tienda" },
+  saffron: { "22,15": "gimnasio", "35,8": "centro", "62,29": "tienda" },
+  cinnabar: { "19,11": "gimnasio", "14,4": "laboratorio", "26,4": "centro" }
+};
+
+// Entradas especiales (cuevas, Liga y Santuario).
+export const SPECIAL_WARPS = [
+  { from: "route4", x: 30, y: 20, to: "mtmoon", tx: 11, ty: 14, dir: "up" },
+  { from: "mtmoon", x: 11, y: 14, to: "route4", tx: 30, ty: 21, dir: "down" },
+  { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 11, ty: 14, dir: "up" },
+  { from: "rocktunnel", x: 11, y: 14, to: "route10", tx: 10, ty: 47, dir: "down" },
+  { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 7, ty: 9, dir: "up", fixed: true },
+  { from: "santuario", x: 7, y: 12, to: "indigo", tx: 11, ty: 13, dir: "up" }
+];

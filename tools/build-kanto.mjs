@@ -1,0 +1,417 @@
+// Importa los mapas de Shipairtime/Pokemon-Kanto-Tiled-Maps a assets/maps/kanto
+// y genera data/kanto/maps.json con capas, tilesets y colisiones derivadas.
+// Uso: node tools/build-kanto.mjs
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
+import { join, dirname, basename, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { generateFirered } from "./build-firered.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(ROOT, "tools", "kanto", "Pokemon-Kanto-Tiled-Maps-main");
+const OUT = join(ROOT, "assets", "maps", "kanto");
+const DATA = join(ROOT, "data", "kanto");
+mkdirSync(DATA, { recursive: true });
+mkdirSync(OUT, { recursive: true });
+
+if (!existsSync(SRC)) {
+  console.error("Falta el repositorio descargado en tools/kanto/Pokemon-Kanto-Tiled-Maps-main");
+  process.exit(1);
+}
+// Copiamos conservando rutas relativas: los .tmx apuntan a ../../../Tilesets/*.tsx
+for (const dir of ["Kanto maps", "Tilesets"]) cpSync(join(SRC, dir), join(OUT, dir), { recursive: true });
+
+const read = p => readFileSync(p, "utf8");
+const attr = (tag, name) => {
+  const m = tag.match(new RegExp(name + '="([^"]*)"'));
+  return m ? m[1] : null;
+};
+const slugify = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Nombres e identificadores estables para el juego.
+const IDS = {
+  "Pallet Town Spring.tmx": ["pallet", "Pueblo Paleta"],
+  "Viridian City Spring.tmx": ["viridian", "Ciudad Verde"],
+  "Peweter City Spring.tmx": ["pewter", "Ciudad Plateada"],
+  "Cerulean City Spring.tmx": ["cerulean", "Ciudad Celeste"],
+  "Vermilion City Spring.tmx": ["vermilion", "Ciudad Carmín"],
+  "Celadon City Spring.tmx": ["celadon", "Ciudad Azulona"],
+  "Lavender Town Spring.tmx": ["lavender", "Pueblo Lavanda"],
+  "Fuchsia City Spring.tmx": ["fuchsia", "Ciudad Fucsia"],
+  "Saffron City Spring.tmx": ["saffron", "Ciudad Azafrán"],
+  "Cinnabar Island Spring.tmx": ["cinnabar", "Isla Canela"],
+  "Indigo Plateau Spring.tmx": ["indigo", "Meseta Añil"],
+  "Kanto Route 1 Spring.tmx": ["route1", "Ruta 1"],
+  "Kanto Route 2.tmx": ["route2", "Ruta 2"],
+  "Kanto Route 3.tmx": ["route3", "Ruta 3"],
+  "Kanto Route 4 Spring.tmx": ["route4", "Ruta 4"],
+  "Kanto Route 5 Spring.tmx": ["route5", "Ruta 5"],
+  "Kanto Route 6 Spring.tmx": ["route6", "Ruta 6"],
+  "Kanto Route 7 Spring.tmx": ["route7", "Ruta 7"],
+  "Kanto Route 8 Spring.tmx": ["route8", "Ruta 8"],
+  "Kanto Route 9 Spring.tmx": ["route9", "Ruta 9"],
+  "Kanto Route 10 Spring.tmx": ["route10", "Ruta 10"],
+  "Kanto Route 11 Spring.tmx": ["route11", "Ruta 11"]
+};
+
+// Zonas salvajes por mapa (ids de especie reales ya presentes en data/zones.json).
+const ZONES = {
+  route1: "ruta1", route2: "bosque_verdoso", route3: "cueva_gris", route4: "cueva_gris",
+  route5: "ruta_costa", route6: "ruta_costa", route7: "ciudad_azulona", route8: "ruta_sombra",
+  route9: "ruta_ceniza", route10: "central_electrica", route11: "ruta_mar",
+  viridian: "ruta1", pewter: "cueva_gris", cerulean: "ruta_costa", vermilion: "ruta_mar",
+  celadon: "ciudad_azulona", lavender: "ruta_sombra", fuchsia: "ruta_mar",
+  saffron: "ruta_sombra", cinnabar: "isla_canela", indigo: "ruta_anil", pallet: null
+};
+
+// Capas que bloquean el paso (se derivan de los tiles, no hay objetos en el repo).
+const SOLID_LAYERS = new Set(["Buildings", "Building", "Trees", "Mountains", "Mountain", "Water", "Arch"]);
+const GRASS_LAYERS = new Set(["Grass"]);
+
+// Vallas del layer Objects (railings metálicos, vallas de madera y setos).
+// No se marcan todos los Objects: flores, carteles, alfombras y caminos siguen
+// siendo decorativos. Estos GIDs son los tramos/postes usados en los mapas.
+const isFenceGid = gid =>
+  (gid >= 1351 && gid <= 1734) || (gid >= 2369 && gid <= 2393) || gid === 951;
+const isSignGid = gid => gid === 1305 || gid === 1306 || gid === 1307;
+// Buzones de correos junto a las casas: son props con volumen, no decoración
+// de suelo, así que también bloquean el paso.
+const isMailboxGid = gid => gid === 1323 || gid === 1324;
+
+// Tiles de puerta (arte de la fachada). Se usan para no colocar el warp en una
+// ventana o en el hueco entre dos edificios. Los huecos de las tiendas grandes
+// se detectan aparte cuando la fachada no contiene ninguno de estos tiles.
+const DOOR_GIDS = new Set([
+  1778, 1810, 1846, 1875, 1962, 2039, 2114, 2132, 2365, 2598, 2659,
+  2721, 2722, 2746, 2786, 2860, 2995, 3027, 3188, 3300, 3476,
+  3541, 3900
+]);
+const DOOR_EXCLUDE = {
+  // La tienda de bicis no tiene puerta en la fachada; sus dos huecos son
+  // soportes del toldo, no entradas.
+  cerulean: new Set(["12,29", "15,29"]),
+  fuchsia: new Set(["30,17"]),
+  indigo: new Set(["11,6", "16,6"]),
+  saffron: new Set(["35,54", "42,39"])
+};
+
+// Tramos de bosque/montaña que se abren para que todas las salidas de una ruta
+// pertenezcan a la misma zona transitable. Se eligen celdas de Trees/Mountains:
+// al quitar el tile superior queda el suelo del mapa y se forma un sendero.
+// (Auditoría de conectividad: tools/audit-kanto-mapas.mjs)
+const OPEN_PATHS = {
+  route2: [[29, 40], [29, 41], [29, 42], [29, 43], [29, 44], [29, 45], [29, 46], [29, 47], [29, 48]],
+  route4: [[32, 22], [33, 22], [34, 22], [35, 22], [36, 22], [37, 22], [38, 22], [39, 22]],
+  route5: [[28, 35], [28, 36], [28, 37], [28, 38], [28, 39]],
+  route6: [[23, 0], [23, 1], [23, 2], [23, 3], [23, 4], [23, 5], [23, 6], [24, 0]],
+  route10: [[1, 51], [1, 52], [1, 53], [1, 54], [1, 55], [2, 55], [3, 55], [3, 56], [3, 57], [3, 58], [3, 59], [3, 60], [3, 61], [3, 62]],
+  saffron: [[31, 47], [31, 48], [31, 49], [31, 50], [31, 51], [31, 52], [31, 53]]
+};
+
+// Aberturas en las vallas: celdas donde el mapa necesita un acceso (cancelas).
+// El resto de vallas del layer Objects sí bloquea.
+const OPEN_GATES = {
+  route5: [[28, 34]],
+  route7: [[23, 21], [19, 20]],
+  route8: [[4, 16], [5, 16], [6, 16], [0, 11], [8, 11], [9, 11]],
+  celadon: [[30, 26], [30, 27]],
+  route9: [[6, 11]],
+  route10: [[17, 35]],
+  saffron: [[31, 54], [32, 47], [61, 30], [62, 30], [63, 30], [64, 30], [65, 30], [6, 30], [5, 30], [14, 24], [57, 30], [58, 30], [59, 30], [60, 30], [32, 55]]
+};
+
+function parseTilesets(tmx, mapPath) {
+  const out = [];
+  for (const m of tmx.matchAll(/<tileset[^>]*>/g)) {
+    const src = attr(m[0], "source"), first = attr(m[0], "firstgid");
+    if (!src || !first) continue;
+    const tsxPath = join(dirname(mapPath), src);
+    const tsx = read(tsxPath);
+    const head = tsx.match(/<tileset[^>]*>/)[0];
+    const image = tsx.match(/<image[^>]*>/)[0];
+    const relImg = join(dirname(tsxPath), attr(image, "source"));
+    out.push({
+      firstgid: +first,
+      name: attr(head, "name"),
+      tilewidth: +attr(head, "tilewidth"),
+      tileheight: +attr(head, "tileheight"),
+      columns: +attr(head, "columns"),
+      tilecount: +attr(head, "tilecount"),
+      image: "/" + relative(ROOT, join(OUT, relative(SRC, relImg))).split("\\").join("/"),
+      imagewidth: +attr(image, "width"),
+      imageheight: +attr(image, "height")
+    });
+  }
+  return out;
+}
+
+function findMaps(dir, acc = []) {
+  for (const e of require("node:fs").readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) findMaps(p, acc);
+    else if (e.name.endsWith(".tmx")) acc.push(p);
+  }
+  return acc;
+}
+import { createRequire } from "node:module";
+import { generateCustom } from "./kanto-custom.mjs";
+import { DOOR_TYPES, LINKS } from "../src/game/kanto-links.js";
+const require = createRequire(import.meta.url);
+
+const maps = [];
+for (const file of findMaps(join(SRC, "Kanto maps"))) {
+  const xml = read(file);
+  const head = xml.match(/<map[^>]*>/)[0];
+  const w = +attr(head, "width"), h = +attr(head, "height");
+  const tw = +attr(head, "tilewidth"), th = +attr(head, "tileheight");
+  const base = basename(file);
+  const [id, name] = IDS[base] || [slugify(base.replace(".tmx", "")), base.replace(".tmx", "")];
+  const tilesets = parseTilesets(xml, file);
+  const layers = [];
+  for (const lm of xml.matchAll(/<layer[^>]*>([\s\S]*?)<\/layer>/g)) {
+    const open = lm[0].match(/<layer[^>]*>/)[0];
+    const dataM = lm[1].match(/<data[^>]*>([\s\S]*?)<\/data>/);
+    if (!dataM) continue;
+    const data = dataM[1].split(",").map(n => +n.trim());
+    layers.push({ name: attr(open, "name"), data });
+  }
+  // Senderos de conexión: quita árboles/montañas en las celdas auditadas.
+  for (const [x, y] of OPEN_PATHS[id] || []) {
+    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    const i = y * w + x;
+    for (const l of layers) if (/^(Trees|Mountains|Mountain)$/.test(l.name)) l.data[i] = 0;
+  }
+  // Cancelas: quita el tile de valla para dejar el paso abierto.
+  for (const [x, y] of OPEN_GATES[id] || []) {
+    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    const i = y * w + x;
+    for (const l of layers) if (l.name === "Objects") l.data[i] = 0;
+  }
+  // Colisión derivada: sólido si la capa superior con contenido es de edificios,
+  // árboles, montaña o agua. Hierba alta = encuentros.
+  const solid = new Array(w * h).fill(false);
+  const grass = new Array(w * h).fill(false);
+  for (const layer of layers) {
+    for (let i = 0; i < w * h; i++) {
+      const g = layer.data[i];
+      if (!g) continue;
+      if (SOLID_LAYERS.has(layer.name)) solid[i] = true;
+      if (layer.name === "Objects" && (isFenceGid(g) || isSignGid(g) || isMailboxGid(g))) solid[i] = true;
+      if (GRASS_LAYERS.has(layer.name)) grass[i] = true;
+    }
+  }
+  // Puertas: cada fachada se detecta por su fila inferior. No se parte del
+  // centro de un componente conexo porque dos casas pegadas pueden compartir
+  // tejado y el centro cae en el hueco entre ambas.
+  const doors = [];
+  const occ = new Array(w * h).fill(0);
+  const roof = new Array(w * h).fill(0);
+  for (const l of layers) if (l.name === "Buildings" || l.name === "Building") for (let i = 0; i < w * h; i++) if (l.data[i]) occ[i] = 1;
+  const isOcc = (x, y) => x >= 0 && y >= 0 && x < w && y < h && occ[y * w + x] === 1;
+  const buildingGid = (x, y) => {
+    const l = layers.find(l => (l.name === "Buildings" || l.name === "Building") && l.data[y * w + x]);
+    return l ? l.data[y * w + x] : 0;
+  };
+  // Tejados: todo tile de edificio que tenga otro edificio debajo. La fila
+  // superior sigue siendo transitable (así no se pierde la corrección anterior).
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (isOcc(x, y) && isOcc(x, y + 1)) roof[y * w + x] = 1;
+  const seen = new Set();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i0 = y * w + x;
+    if (!occ[i0] || seen.has(i0)) continue;
+    const stack = [[x, y]], cells = []; seen.add(i0);
+    while (stack.length) {
+      const [cx, cy] = stack.pop(); cells.push([cx, cy]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const ni = ny * w + nx;
+        if (occ[ni] && !seen.has(ni)) { seen.add(ni); stack.push([nx, ny]); }
+      }
+    }
+    if (cells.length < 12) continue;
+    const y0 = Math.min(...cells.map(c => c[1]));
+    // El tejado tenía una fila de colisión de más: se libera la fila superior.
+    for (const [cx, cy] of cells) if (cy === y0) solid[cy * w + cx] = false;
+  }
+
+  // Fachadas: tramos de la fila inferior de edificios. Un hueco de 1 tile con
+  // edificio encima es una puerta de tienda/portal, no una separación entre
+  // casas; por eso primero se agrupan los tramos vecinos.
+  const facadeGroups = [];
+  for (let y = 0; y < h; y++) {
+    let start = -1;
+    for (let x = 0; x <= w; x++) {
+      const edge = x < w && isOcc(x, y) && !isOcc(x, y + 1);
+      if (edge && start < 0) start = x;
+      if (!edge && start >= 0) { facadeGroups.push({ y, x0: start, x1: x - 1 }); start = -1; }
+    }
+  }
+  facadeGroups.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+  const merged = [];
+  for (const g of facadeGroups) {
+    const last = merged[merged.length - 1];
+    if (last && last.y === g.y && g.x0 - last.x1 <= 2) {
+      let todoEdificio = true;
+      for (let x = last.x1 + 1; x < g.x0; x++) if (!isOcc(x, g.y - 1)) todoEdificio = false;
+      if (todoEdificio) { last.x1 = g.x1; continue; }
+    }
+    merged.push({ ...g });
+  }
+  for (const g of merged) {
+    const tiles = [], gaps = [];
+    for (let x = g.x0; x <= g.x1; x++) {
+      if (isOcc(x, g.y)) tiles.push(x);
+      else if (isOcc(x, g.y - 1)) gaps.push(x);
+    }
+    const doorTiles = tiles.filter(x => DOOR_GIDS.has(buildingGid(x, g.y)));
+    const chosen = [];
+    if (doorTiles.length) {
+      // Una puerta doble puede ocupar dos tiles de arte: se unifica en el
+      // derecho, que es la celda que usa el warp.
+      for (const x of doorTiles) {
+        if (chosen.length && x === chosen[chosen.length - 1] + 1) chosen[chosen.length - 1] = x;
+        else chosen.push(x);
+      }
+    } else if (gaps.length) {
+      // Portales de tiendas departamentales: cada hueco es una entrada.
+      let run = [gaps[0]];
+      for (const x of gaps.slice(1)) {
+        if (x === run[run.length - 1] + 1) run.push(x);
+        else { chosen.push(run[Math.floor(run.length / 2)]); run = [x]; }
+      }
+      chosen.push(run[Math.floor(run.length / 2)]);
+    } else {
+      // Último recurso: una puerta/alfombra de entrada única en el frente.
+      const paths = layers.find(l => l.name === "Paths");
+      if (paths) {
+        const fronts = tiles.map(x => paths.data[(g.y + 1) * w + x] || 0);
+        const counts = new Map();
+        for (const p of fronts) if (p) counts.set(p, (counts.get(p) || 0) + 1);
+        const unique = tiles.find((x, i) => fronts[i] && counts.get(fronts[i]) === 1);
+        if (unique != null) chosen.push(unique);
+      }
+    }
+    for (const x of chosen) doors.push({ x, y: g.y, w: g.x1 - g.x0 + 1, h: 1, area: g.x1 - g.x0 + 1 });
+  }
+
+  // Descarta cornisas falsas: si la misma columna (o una contigua) ya tiene
+  // una puerta una o dos filas más abajo, la entrada buena es la inferior.
+  if (DOOR_EXCLUDE[id]) {
+    for (let i = doors.length - 1; i >= 0; i--) if (DOOR_EXCLUDE[id].has(`${doors[i].x},${doors[i].y}`)) doors.splice(i, 1);
+  }
+  const keptDoors = [];
+  doors.sort((a, b) => b.y - a.y || a.x - b.x);
+  for (const d of doors) {
+    if (keptDoors.some(k => k.y >= d.y && k.y <= d.y + 2 && Math.abs(k.x - d.x) <= 1)) continue;
+    keptDoors.push(d);
+  }
+  doors.splice(0, doors.length, ...keptDoors);
+
+  // Conserva el tipo de interior de DOOR_TYPES asignándolo a la puerta real más
+  // cercana de la misma fachada. Si la coordenada curada ya no existe, se mueve
+  // al tramo de fachada más próximo.
+  for (const [coords, type] of Object.entries(DOOR_TYPES[id] || {})) {
+    const [kx, ky] = coords.split(",").map(Number);
+    let best = null, bestD = Infinity;
+    for (const d of doors) {
+      if (d.y !== ky) continue;
+      const dist = Math.abs(d.x - kx);
+      if (dist < bestD) { bestD = dist; best = d; }
+    }
+    if (best && bestD <= 4) best.type = type;
+    else if (kx >= 0 && ky >= 0 && kx < w && ky < h) doors.push({ x: kx, y: ky, w: 1, h: 1, area: 1, type });
+  }
+  // Solo la puerta queda transitable; el resto de la fachada sigue sólido.
+  for (const d of doors) solid[d.y * w + d.x] = false;
+  // La puerta necesita un acceso: si justo delante hay una valla, se abre una
+  // cancela de fachada (el resto de la valla sigue bloqueando).
+  for (const d of doors) {
+    const fx = d.x, fy = d.y + 1;
+    if (fx < 0 || fy < 0 || fx >= w || fy >= h) continue;
+    const i = fy * w + fx;
+    const obj = layers.find(l => l.name === "Objects");
+    if (obj && isFenceGid(obj.data[i])) {
+      obj.data[i] = 0;
+      solid[i] = false;
+    }
+  }
+  // Puertas sin acceso real (frente de agua, edificio o cartel) no se crean:
+  // sería un warp inalcanzable.
+  for (let i = doors.length - 1; i >= 0; i--) {
+    const d = doors[i], fy = d.y + 1;
+    if (fy >= h || solid[fy * w + d.x]) doors.splice(i, 1);
+  }
+  // Una puerta solo sirve si su celda pertenece a la calle principal del mapa.
+  // Las que quedan en patios cerrados se omiten para no crear un bucle.
+  const comp = new Int32Array(w * h).fill(-1);
+  const comps = [];
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = yy * w + xx;
+    if (comp[i] >= 0 || solid[i]) continue;
+    const st = [i]; comp[i] = comps.length;
+    while (st.length) {
+      const c = st.pop(), cx = c % w, cy = Math.floor(c / w);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (comp[j] < 0 && !solid[j]) { comp[j] = comps.length; st.push(j); }
+      }
+    }
+    comps.push(i);
+  }
+  const votes = new Map();
+  for (const l of LINKS) for (const [lid, lx, ly] of [[l.from, l.x, l.y], [l.to, l.tx, l.ty]]) {
+    if (lid !== id) continue;
+    const c = comp[ly * w + lx];
+    if (c >= 0) votes.set(c, (votes.get(c) || 0) + 1);
+  }
+  let main = 0;
+  if (votes.size) main = [...votes.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  else {
+    const sizes = new Map();
+    for (let i = 0; i < comp.length; i++) if (comp[i] >= 0) sizes.set(comp[i], (sizes.get(comp[i]) || 0) + 1);
+    main = [...sizes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+  }
+  for (let i = doors.length - 1; i >= 0; i--) {
+    if (comp[doors[i].y * w + doors[i].x] !== main) doors.splice(i, 1);
+  }
+  // Bordes: nunca sólidos en las celdas de salida (se abren en el cargador si hay enlace).
+  maps.push({
+    id, name, file: "/" + relative(ROOT, join(OUT, relative(SRC, file))).split("\\").join("/"),
+    w, h, tilewidth: tw, tileheight: th, kind: id.startsWith("route") ? "route" : "town",
+    zone: ZONES[id] || null, tilesets, layers, doors,
+    open: OPEN_PATHS[id] || [],
+    roof: roof.map(Number).join(""),
+    solid: solid.map(Number).join(""),
+    grass: grass.map(Number).join("")
+  });
+}
+const custom = generateCustom(OUT, DATA);
+maps.push(...custom);
+
+// Interiores reales de pret/pokefirered: cada puerta del juego apunta al mapa
+// del repositorio que le corresponde (laboratorio del Prof. Oak, gimnasios,
+// centros, tiendas, casas...).
+const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"));
+maps.push(...firered.entries);
+const fireredDoors = {};
+for (const [key, name] of Object.entries(firered.doors)) fireredDoors[key] = { name, entry: firered.meta[name].entry };
+
+maps.sort((a, b) => (a.kind === b.kind ? a.id.localeCompare(b.id) : a.kind === "town" ? -1 : 1));
+
+const meta = {
+  source: "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
+  license: null,
+  licenseNote: "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
+  importedAt: new Date().toISOString(),
+  tileSize: 32,
+  mapCount: maps.length,
+  objectLayers: 0
+};
+writeFileSync(join(DATA, "maps.json"), JSON.stringify({ meta, maps }, null, 1));
+writeFileSync(join(DATA, "maps.js"), `// Generado por tools/build-kanto.mjs — no editar a mano.\nexport const KANTO_MAPS = ${JSON.stringify(maps)};\nexport const KANTO_META = ${JSON.stringify(meta)};\nexport const FIRERED_DOORS = ${JSON.stringify(fireredDoors)};\n`);
+console.log(`Kanto: ${maps.length} mapas · repo: ${maps.filter(m => !m.interiorType && !m.file.includes("/custom/")).length} · propios: ${maps.filter(m => m.file.includes("/custom/")).length}`);
+console.log(`Tilesets: ${[...new Set(maps.flatMap(m => m.tilesets.map(t => t.name)))].join(", ")}`);
+for (const m of maps) console.log(` ${m.id.padEnd(9)} ${m.w}x${m.h} capas=${m.layers.length} solidos=${[...m.solid].filter(c => c === "1").length} hierba=${[...m.grass].filter(c => c === "1").length}`);

@@ -1,0 +1,14 @@
+# Caché del conversor de interiores (se vuelve a descargar de pret/pokefirered)
+tools/.firered/cache/
+tools/.firered/tree.json
+tools/.firered/layouts.json
+tools/.firered/maps.txt
+tools/.firered/00.pal
+tools/.firered/tiles.png
+
+# Artefactos locales
+.serve.log
+*.log
+node_modules/
+.freebuff/
+tools/pokefirered/
