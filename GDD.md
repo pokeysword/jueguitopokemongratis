@@ -168,6 +168,8 @@ La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SC
 
 Su sprite oficial se tiñe y rodea con un aura dorada-verde dibujada por código.
 
+El hilo del Skiddo sostiene la trama de punta a punta, así que los diálogos lo nombran siempre que toca: Tejo abre el juego con que, si el Ánima se apaga, Silvano se apaga con ella (la urgencia de la aventura es esa); Hiedra cuenta que el Mega-Aro se talla de una rama que el guardián deja caer, mientras las Megapiedras del Team Umbral se arrancan del Ánima; el avistamiento de la Ruta 4 reconoce ese Aro y dice que los pozos le duelen «en las raíces»; Malvo confiesa en Carmín que el ciervo guarda lo único que puede despertar a Lía; el Capataz de Azafrán amenaza con que el ciervo ya no ayudará; en la Ruta 23 Silvano explica por qué arrancado no despierta a nadie y comparte su Rama Primigenia; y en la Liga Malvo admite que el Ánima no quería ser robada, sino compartida, antes de que el Altar Esmeralda reciba a los legendarios como invitados del bosque.
+
 ## 6. Progresión
 
 - 8 medallas canónicas: Roca (Plateada), Cascada (Celeste), Trueno (Carmín), Hoja (Azulona), Alma (Fucsia), Mente (Azafrán), Llama (Canela) y Tierra (Verde).

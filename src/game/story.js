@@ -174,8 +174,9 @@ export const SIGNS = {};
 export const SCRIPTS = {
   intro: [
     { say: [["Prof. Tejo", "¡Ah, por fin llegas! Soy el Profesor Tejo, estudioso del Ánima de Kanto."]] },
-    { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece."]] },
+    { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
+    { say: [["Prof. Tejo", "Si se apaga del todo, Silvano se apagará con ella.\nY sin guardián, el bosque se quedará quieto para siempre."]] },
     { ask: { q: "Elige a tu primer compañero:", options: [
       { label: "Bulbasaur", sub: "Planta / Veneno", steps: [{ giveMon: [1, 5] }, { flag: "starter_bulbasaur" }] },
       { label: "Charmander", sub: "Fuego", steps: [{ giveMon: [4, 5] }, { flag: "starter_charmander" }] },
@@ -199,6 +200,8 @@ export const SCRIPTS = {
   ],
   hiedra: [
     { say: [["Maestra Hiedra", "Detente, entrenador. El bosque te ha dejado pasar, así que te reconoceré."]] },
+    { say: [["Maestra Hiedra", "El Mega-Aro lo talló el bosque con una rama que Silvano dejó caer.\nPor eso despierta lo que ya dormía en tu Pokémon, sin arrancárselo."]] },
+    { say: [["Maestra Hiedra", "Las Megapiedras del Team Umbral no se tallan: se arrancan del Ánima.\nCada una que veas fuera es un trozo de bosque que ya no respira."]] },
     { ifFlag: "hiedra_done", say: [["Maestra Hiedra", "El Mega-Aro ya es tuyo. Úsalo con respeto: una megaevolución por combate."]] },
     { ifNotFlag: "hiedra_done", say: [["Maestra Hiedra", "Toma el Mega-Aro. Con él podrás despertar la forma verdadera de un Pokémon que lleve su Megapiedra."]] },
     { ifNotFlag: "hiedra_done", give: ["megapiedra-aro", 1] },
@@ -209,14 +212,15 @@ export const SCRIPTS = {
   ],
   silvano_avistamiento: [
     { say: [["Narrador", "Un resplandor verde cruza la ceniza. Un Skiddo de cuernos dorados te observa desde la colina."]] },
-    { say: [["Silvano", "Hueles a bosque… pero también a prisa.\nLos humanos siempre tenéis prisa por llegar antes que vuestra propia sombra.", "legend"]] },
+    { say: [["Silvano", "Hueles a bosque… y al Aro de Hiedra. Pero también hueles a prisa.\nLos humanos siempre tenéis prisa por llegar antes que vuestra propia sombra.", "legend"]] },
+    { say: [["Silvano", "Los pozos de los hombres grises me duelen en las raíces.\nY alguien llora muy lejos, creyendo que el bosque es su enemigo.", "legend"]] },
     { say: [["Silvano", "Cuando tu vínculo sea más fuerte que tu ambición, volveremos a hablar.", "legend"]] },
     { flag: "silvano_seen" }
   ],
   carmin_malvo: [
     { ifFlag: "malvo_carmin_done", say: [["Malvo", "Nos veremos en la Liga. Allí no habrá bosque que te salve.", "villain"]] },
     { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "Así que tú eres quien deshace mis pozos de Ánima.\nTejo te habrá contado que soy un monstruo. Es lo que haría él.", "villain"]] },
-    { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "Mi hija Lía lleva tres años en coma. El Ánima es la única medicina que queda.\nSi Kanto debe dormir para que ella despierte, Kanto dormirá.", "villain"]] },
+    { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "Mi hija Lía lleva tres años en coma. El ciervo guarda lo único que puede despertarla,\ny no pienso pedírselo de rodillas. Si Kanto debe dormir para que ella despierte, Kanto dormirá.", "villain"]] },
     { ifNotFlag: "malvo_carmin_done", battle: { trainer: "Malvo", cls: "Team Umbral", team: [[262, 32], [229, 34]], reward: 1500, winFlag: "malvo_carmin_win" } },
     { ifNotFlag: "malvo_carmin_done", say: [["Malvo", "…Interesante. Aún no comprendes lo que estás protegiendo.\nNos veremos en la Liga. Allí no habrá bosque que te salve.", "villain"]] },
     { ifNotFlag: "malvo_carmin_done", flag: "malvo_carmin_done" }
@@ -231,8 +235,10 @@ export const SCRIPTS = {
   anil_silvano: [
     { ifFlag: "silvano_joined", say: [["Silvano", "El bosque te acompaña. No lo olvides en la Liga.", "legend"]] },
     { ifNotFlag: "silvano_joined", say: [["Silvano", "Has llegado lejos. He visto tus combates: no luchas para dominar, luchas para sostener.", "legend"]] },
-    { ifNotFlag: "silvano_joined", say: [["Silvano", "Pero Malvo no es el vacío que crees. Es un padre con el corazón agrietado.\nEl Ánima responde al dolor, y el suyo es inmenso.", "legend"]] },
-    { ifNotFlag: "silvano_joined", say: [["Silvano", "Acepta mi vínculo. No seré tu arma: seré tu compañero.\nY si tus medallas no bastan para merecer mi respeto, te desobedeceré.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Sé lo que busca Malvo. Su hija duerme y él cree que mi Ánima es una medicina.\nEl Ánima responde al dolor, y el suyo pesa más que el de todo Kanto.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Pero arrancada no despierta a nadie: solo deja el bosque sin voz.\nPor eso he esperado a alguien que llegara hasta aquí sin llevarse nada.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Acepta mi vínculo. No seré tu arma: seré tu compañero.\nMi Rama Primigenia aún recuerda el primer bosque; la compartiré contigo.", "legend"]] },
+    { ifNotFlag: "silvano_joined", say: [["Silvano", "Y si tus medallas no bastan para merecer mi respeto, te desobedeceré.\nAsí lo manda el bosque, no mi orgullo.", "legend"]] },
     { ifNotFlag: "silvano_joined", joinSilvano: true },
     { ifNotFlag: "silvano_joined", flag: "silvano_joined" },
     { say: [["Silvano", "Vamos. La Liga espera y el bosque aún respira.", "legend"]] }
@@ -245,7 +251,7 @@ export const SCRIPTS = {
   meseta_malvo: [
     { ifFlag: "liga_open", say: [["Malvo", "Bienvenido al último escalón. He despertado el Ánima del subsuelo.\nKanto entero se apagará esta noche, y Lía despertará mañana.", "villain"]] },
     { ifNotFlag: "liga_open", say: [["Malvo", "Vuelve cuando tengas las ocho medallas. No negocio con turistas.", "villain"]] },
-    { ifFlag: "liga_open", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nDemuéstrame que tu vínculo vale más que mi dolor.", "villain"]] },
+    { ifFlag: "liga_open", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nSi el bosque te ha prestado algo, que se note ahora: demuéstrame que ese vínculo vale más que mi dolor.", "villain"]] },
     { ifFlag: "liga_open", ifNotFlag: "champion_win", league: true },
     { ifFlag: "champion_win", say: [["Malvo", "…Lía ha abierto los ojos. Y el bosque sigue verde.\nQuizá el Ánima no quería ser robada, sino compartida."]] },
     { ifFlag: "champion_win", say: [["Prof. Tejo", "¡Lo has conseguido! Kanto respira, y Silvano ha recuperado su brillo.\nEl Santuario Esmeralda se ha abierto al sur de la Liga. Allí te esperan los legendarios."]] },
