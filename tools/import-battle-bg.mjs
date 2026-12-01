@@ -31,9 +31,12 @@ const entryAt = (map, row, col) => {
 
 mkdirSync("assets/battle", { recursive: true });
 for (const terrain of TERRAINS) {
-  const [png, bin] = await Promise.all([
+  const [png, bin, pal, animPng, animBin] = await Promise.all([
     get(`${RAW}/${terrain}/terrain.png`),
-    get(`${RAW}/${terrain}/terrain.bin`)
+    get(`${RAW}/${terrain}/terrain.bin`),
+    get(`${RAW}/${terrain}/terrain.pal`),
+    get(`${RAW}/${terrain}/anim.png`),
+    get(`${RAW}/${terrain}/anim.bin`)
   ]);
   if (!png || !bin) {
     console.log(`${terrain}: falta en el decomp, se omite`);
@@ -53,7 +56,12 @@ for (const terrain of TERRAINS) {
   }
   writeFileSync(`assets/battle/${terrain}.png`, png);
   writeFileSync(`assets/battle/${terrain}.map`, out);
-  const pal = await get(`${RAW}/${terrain}/terrain.pal`);
+  // La capa animada es la banda de primer plano (olas, rocas, matojos): sprite
+  // de 8x8 y tilemap de 32x14, que se pinta encima del campo.
+  if (animPng && animBin) {
+    writeFileSync(`assets/battle/${terrain}-anim.png`, animPng);
+    writeFileSync(`assets/battle/${terrain}-anim.map`, animBin);
+  }
   if (pal) writeFileSync(`assets/battle/${terrain}.pal`, pal);
   const variants = [];
   for (const name of VARIANTS[terrain] || []) {
@@ -65,6 +73,7 @@ for (const terrain of TERRAINS) {
   }
   console.log(
     `${terrain}: ${png.length} B png, ${out.length} B mapa, ${flips} casillas giradas, ${empty} vacías` +
+    `${animPng ? `, capa animada ${animPng.length} B` : ""}` +
     `${pal ? ", paleta propia" : ""}${variants.length ? ", paletas " + variants.join("/") : ""}`
   );
 }

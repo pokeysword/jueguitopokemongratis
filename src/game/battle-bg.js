@@ -9,6 +9,17 @@ const TILE = 8, COLS = 30, ROWS = 14;
 export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
 const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
 
+// La capa animada del decomp (anim.png/anim.bin) es la banda de primer plano del
+// campo: olas en el agua, rocas en la cueva, matojos en la hierba. Se mueve
+// meciéndose, con amplitud en casillas de 8 px y periodo en ms.
+const ANIM = {
+  water: { axis: "x", amp: 12, ms: 3000 },
+  sand: { axis: "x", amp: 5, ms: 5600 },
+  grass: { axis: "x", amp: 3, ms: 5200 },
+  longgrass: { axis: "x", amp: 4, ms: 4600 },
+  cave: { axis: "y", amp: 1, ms: 3800 }
+};
+
 // Fondo de combate según el mapa y la casilla donde empieza el combate: los
 // gimnasios y la Liga tienen sus paletas (como en el original, sobre el terreno
 // de edificio/interior) y en las rutas manda la zona y el suelo que se pisa.
@@ -65,13 +76,36 @@ function reColor(src, from, to) {
   return cv;
 }
 
+// Pinta un tilemap en un lienzo (30x14 el campo, 32x14 la capa animada).
+function compose(img, banks, map, cols, rows) {
+  const cv = document.createElement("canvas");
+  cv.width = cols * TILE; cv.height = rows * TILE;
+  const c = cv.getContext("2d");
+  c.imageSmoothingEnabled = false;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const e = map[row * cols + col];
+      const idx = e & 0x3ff;
+      if (!idx) continue;
+      const src = banks[Math.min(2, Math.max(0, ((e >> 12) & 0xf) - 2))];
+      c.save();
+      c.translate(col * TILE + TILE / 2, row * TILE + TILE / 2);
+      if (e & 0x800) c.scale(1, -1);
+      if (e & 0x400) c.scale(-1, 1);
+      c.drawImage(src, (idx % 8) * TILE, Math.floor(idx / 8) * TILE, TILE, TILE, -TILE / 2, -TILE / 2, TILE, TILE);
+      c.restore();
+    }
+  }
+  return cv;
+}
+
 // Compone el campo de combate una sola vez por terreno+paleta y lo cachea.
 export function battleBg(key) {
   const [terrain, variant] = String(key || "grass").split(":");
   const tiles = TERRAINS.includes(terrain) ? terrain : "grass";
   const skin = variant ? `${tiles}-${variant}` : tiles;
   if (cache.has(skin)) return cache.get(skin);
-  const rec = { ready: false, canvas: null, sky: "#123a2c", ground: "#2e6b47" };
+  const rec = { ready: false, canvas: null, anim: null, animStyle: null, sky: "#123a2c", ground: "#2e6b47" };
   cache.set(skin, rec);
   (async () => {
     const [img, buf, palText] = await Promise.all([
@@ -90,24 +124,8 @@ export function battleBg(key) {
     const base = pal.slice(0, 16);
     const banks = [0, 1, 2].map(k => k === 0 || !pal[k * 16] ? img : reColor(img, base, pal.slice(k * 16, k * 16 + 16)));
 
-    const cv = document.createElement("canvas");
-    cv.width = BATTLE_W; cv.height = BATTLE_H;
+    const cv = compose(img, banks, map, COLS, ROWS);
     const c = cv.getContext("2d");
-    c.imageSmoothingEnabled = false;
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        const e = map[row * COLS + col];
-        const idx = e & 0x3ff;
-        if (!idx) continue;
-        const src = banks[Math.min(2, Math.max(0, ((e >> 12) & 0xf) - 2))];
-        c.save();
-        c.translate(col * TILE + TILE / 2, row * TILE + TILE / 2);
-        if (e & 0x800) c.scale(1, -1);
-        if (e & 0x400) c.scale(-1, 1);
-        c.drawImage(src, (idx % 8) * TILE, Math.floor(idx / 8) * TILE, TILE, TILE, -TILE / 2, -TILE / 2, TILE, TILE);
-        c.restore();
-      }
-    }
     // Colores para los bordes que quedan fuera de la escena original.
     const px = (x, y) => {
       const d = c.getImageData(x, y, 1, 1).data;
@@ -117,6 +135,15 @@ export function battleBg(key) {
     rec.ground = px(BATTLE_W - 3, BATTLE_H - 3);
     rec.canvas = cv;
     rec.ready = true;
+
+    // Capa animada (32x14 casillas, 256x112 px: 16 px de más para mecerse).
+    const animPng = await loadImage(`assets/battle/${tiles}-anim.png`).catch(() => null);
+    const animMap = await fetch(`assets/battle/${tiles}-anim.map`)
+      .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    if (animPng && animMap) {
+      rec.anim = compose(animPng, banks, new Uint16Array(animMap), COLS + 2, ROWS);
+      rec.animStyle = ANIM[tiles] || null;
+    }
   })().catch(() => { /* si falla se queda el fondo pintado a mano */ });
   return rec;
 }

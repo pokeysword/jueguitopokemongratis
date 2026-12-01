@@ -808,6 +808,26 @@ function drawBattle() {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(bg.canvas, 0, 12, W, 224);
     ctx.imageSmoothingEnabled = true;
+    // Capa animada del terreno (olas, rocas, matojos) meciéndose despacio. Va
+    // encima del campo y debajo de los Pokémon.
+    if (bg.anim) {
+      const style = bg.animStyle;
+      let dx = 0, dy = 0;
+      if (style) {
+        const wave = Math.sin((t / style.ms) * Math.PI * 2);
+        // La capa mide 256 px (16 de más que el campo): se mece sin dejar hueco.
+        if (style.axis === "x") dx = -(style.amp * 2) * (wave + 1) / 2;
+        else dy = Math.round(wave * style.amp * 2);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 12, W, 224);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bg.anim, dx, 12 + dy, 512, 224);
+      ctx.imageSmoothingEnabled = true;
+      ctx.restore();
+    }
   } else {
     const sky = ctx.createLinearGradient(0, 0, 0, 210);
     sky.addColorStop(0, "#123a2c");
