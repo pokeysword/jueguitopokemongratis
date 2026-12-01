@@ -197,6 +197,34 @@ async function interact() {
   if (w.map.kind === "sanctuary" && t === 14) return runScript("altar");
 }
 
+// Entrenador de cada sala del cuestionario de Canela: el más cercano a las dos
+// placas de esa puerta, sin repetir a nadie (cada sala tiene el suyo, como en el
+// original). Se calcula una vez por mapa y queda en `map.puzzle.trainers`.
+function quizRoomTrainer(w, door) {
+  const p = w.map?.puzzle;
+  if (p?.kind !== "quiz") return null;
+  if (!p.trainers) {
+    const trainers = w.map.npcs.filter(n => n.kind === "trainer" && n.team?.length);
+    const pairs = [];
+    for (let d = 0; d < p.doors.length; d++) {
+      const plaques = p.plaques.filter(pl => pl.door === d);
+      if (!plaques.length) continue;
+      const cx = plaques.reduce((s, pl) => s + pl.x, 0) / plaques.length;
+      const cy = plaques.reduce((s, pl) => s + pl.y, 0) / plaques.length;
+      for (const n of trainers) pairs.push({ door: d, npc: n, dist: Math.abs(n.x - cx) + Math.abs(n.y - cy) });
+    }
+    pairs.sort((a, b) => a.dist - b.dist);
+    p.trainers = new Map();
+    const used = new Set();
+    for (const { door: d, npc } of pairs) {
+      if (p.trainers.has(d) || used.has(npc.id)) continue;
+      p.trainers.set(d, npc);
+      used.add(npc.id);
+    }
+  }
+  return p.trainers.get(door) || null;
+}
+
 // Cuestionario del gimnasio de Canela (Blaine) y valla eléctrica del de Carmín
 // (Teniente Surge). Acertar la pregunta abre la puerta correspondiente; el cubo
 // con interruptor apaga el haz eléctrico.
@@ -216,6 +244,13 @@ async function gymPuzzle(w, node) {
       p.opened.add(node.door);
       Audio.sfx("select");
       return UI.say([[null, "¡Respuesta correcta! La puerta se abre."]]);
+    }
+    // Como en Rojo Fuego, fallar hace que el entrenador de esa sala te rete; la
+    // puerta sigue cerrada aunque le ganes.
+    const trainer = quizRoomTrainer(w, node.door);
+    if (trainer && !game.flags[trainer.flag]) {
+      await UI.say([[null, "Respuesta incorrecta. La puerta sigue cerrada… y el entrenador de la sala se acerca."]]);
+      return trainerBattle(trainer);
     }
     return UI.say([[null, "Respuesta incorrecta. La puerta sigue cerrada."]]);
   }
