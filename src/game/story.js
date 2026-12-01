@@ -183,9 +183,9 @@ export const SCRIPTS = {
     { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
     { say: [["Prof. Tejo", "Si se apaga del todo, Silvano se apagará con ella.\nY sin guardián, el bosque se quedará quieto para siempre."]] },
-    { say: [["Narrador", "Tejo saca del laboratorio una bandeja con tres Poké Balls.\nDentro, un medidor zumba y su aguja cae de golpe."]] },
+    { say: [["Narrador", "Tejo abre un cajón de su mesa y saca una bandeja con tres Poké Balls.\nAl lado, un medidor zumba y su aguja cae de golpe."]] },
     { say: [["Prof. Tejo", "¿Lo oyes? El Ánima acaba de encogerse otra vez… y mira esto:\nlas tres llevan aquí semanas y nunca habían brillado así."]] },
-    { say: [["Narrador", "Por la calle cruza una sombra de cuernos dorados, demasiado rápida para ser un Pokémon cualquiera."]] },
+    { say: [["Narrador", "Al otro lado de la ventana del laboratorio cruza una sombra de cuernos dorados, demasiado rápida para ser un Pokémon cualquiera."]] },
     { say: [["Prof. Tejo", "Silvano ha venido a verte… y a ver cómo eliges.\nUno de estos tres se irá contigo esta noche. Elige bien: ellos ya te han elegido a ti."]] },
     { ask: { q: "Elige a tu primer compañero:", options: [
       { label: "Bulbasaur", sub: "Planta / Veneno", steps: [{ giveMon: [1, 5] }, { flag: "starter_bulbasaur" }] },
@@ -195,7 +195,7 @@ export const SCRIPTS = {
     { give: ["pokeball", 10] }, { give: ["pocion", 3] },
     { setItem: ["pokedex", 1] }, { setItem: ["mapa", 1] },
     { flag: "has_starter" }, { flag: "intro_done" },
-    { say: [["Prof. Tejo", "Ahí fuera te espera la Ruta 1. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
+    { say: [["Prof. Tejo", "Cuando salgas, la Ruta 1 sube al norte del pueblo. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
   ],
   mama: [
     { ifFlag: "intro_done", say: [["Mamá", "¿Ya te vas? Lleva pociones y no te metas en hierba alta sin Pokémon.\nY saluda a la Maestra Hiedra si pasas por el bosque."]] },
