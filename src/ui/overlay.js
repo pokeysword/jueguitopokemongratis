@@ -12,6 +12,33 @@ const $ = sel => document.querySelector(sel);
 const fmtTime = s => { const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60); return `${hh}h ${String(mm).padStart(2, "0")}m`; };
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+// Foco con las cuatro flechas: lleva el foco al botón más cercano en esa
+// dirección mirando dónde está cada uno en pantalla, así vale igual para la
+// rejilla del menú de pausa que para una lista de una columna.
+function moveFocus(wrap, dir) {
+  const list = [...wrap.querySelectorAll("button:not(:disabled),input,select")].filter(n => n.offsetParent !== null);
+  if (!list.length) return;
+  if (!list.includes(document.activeElement)) {
+    (wrap.querySelector(".menuBody button:not(:disabled)") || list[0]).focus();
+    return;
+  }
+  const cur = document.activeElement;
+  const cr = cur.getBoundingClientRect();
+  const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+  let best = null, bestScore = Infinity;
+  for (const el of list) {
+    if (el === cur) continue;
+    const r = el.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+    const along = dir === "left" ? -dx : dir === "right" ? dx : dir === "up" ? -dy : dy;
+    if (along <= 2) continue;
+    const across = dir === "left" || dir === "right" ? Math.abs(dy) : Math.abs(dx);
+    const score = along + across * 2.5;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (best) best.focus();
+}
+
 class UIEngine {
   constructor() {
     this.root = null;
@@ -44,8 +71,9 @@ class UIEngine {
     }
     if (modal.type === "choice") {
       const opts = modal.options;
-      if (k === "ArrowUp" || k === "ArrowDown") {
-        modal.index = (modal.index + (k === "ArrowDown" ? 1 : opts.length - 1)) % opts.length;
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[k];
+      if (step) {
+        modal.index = (modal.index + step + opts.length) % opts.length;
         this.paintChoice(modal);
         Audio.sfx("click");
       } else if (["Enter", "KeyC", "NumpadEnter"].includes(k)) {
@@ -62,11 +90,8 @@ class UIEngine {
         if (el && modal.el.contains(el) && el.tagName === "BUTTON" && !el.disabled) { e.stopPropagation(); el.click(); }
         return;
       }
-      const focusables = [...modal.el.querySelectorAll("button:not(:disabled),input,select")].filter(n => n.offsetParent !== null);
-      if (!focusables.length) return;
-      const cur = focusables.indexOf(document.activeElement);
-      if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); focusables[(cur + 1 + focusables.length) % focusables.length].focus(); }
-      else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); focusables[(cur - 1 + focusables.length) % focusables.length].focus(); }
+      const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[k];
+      if (dir) { e.preventDefault(); moveFocus(modal.el, dir); }
     }
   }
 

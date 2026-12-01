@@ -1,24 +1,14 @@
 // Fondos de combate del decomp de pret/pokefirered. Cada terreno se guarda como
 // sus tiles (assets/battle/<terreno>.png), el trozo de tilemap que se ve en el
-// combate (assets/battle/<terreno>.map, 30x14 casillas de 8x8 = 240x112 px) y su
-// paleta (assets/battle/<terreno>.pal o <terreno>-<variante>.pal cuando el juego
-// repinta el mismo terreno para gimnasios, líderes o la Liga).
+// combate (assets/battle/<terreno>.map, 30x20 casillas de 8x8 = 240x160 px, la
+// pantalla entera del GBA) y su paleta (assets/battle/<terreno>.pal o
+// <terreno>-<variante>.pal cuando el juego repinta el mismo terreno para
+// gimnasios, líderes o la Liga).
 import { T } from "./world.js";
 
-const TILE = 8, COLS = 30, ROWS = 14;
+const TILE = 8, COLS = 30, ROWS = 20;
 export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
 const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
-
-// La capa animada del decomp (anim.png/anim.bin) es la banda de primer plano del
-// campo: olas en el agua, rocas en la cueva, matojos en la hierba. Se mueve
-// meciéndose, con amplitud en casillas de 8 px y periodo en ms.
-const ANIM = {
-  water: { axis: "x", amp: 12, ms: 3000 },
-  sand: { axis: "x", amp: 5, ms: 5600 },
-  grass: { axis: "x", amp: 3, ms: 5200 },
-  longgrass: { axis: "x", amp: 4, ms: 4600 },
-  cave: { axis: "y", amp: 1, ms: 3800 }
-};
 
 // Fondo de combate según el mapa y la casilla donde empieza el combate: los
 // gimnasios y la Liga tienen sus paletas (como en el original, sobre el terreno
@@ -45,11 +35,6 @@ export function terrainFor(map, x, y, foe = null) {
 }
 
 const cache = new Map();
-// assets/battle/index.json lo escribe tools/import-battle-bg.mjs: terrenos que
-// tienen capa animada en el decomp.
-const animIndex = fetch("assets/battle/index.json")
-  .then(r => (r.ok ? r.json() : []))
-  .catch(() => []);
 const loadImage = src => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -83,7 +68,7 @@ function reColor(src, from, to) {
   return cv;
 }
 
-// Pinta un tilemap en un lienzo (30x14 el campo, 32x14 la capa animada).
+// Pinta el tilemap del campo (30x20 casillas) en un lienzo.
 function compose(img, banks, map, cols, rows) {
   const cv = document.createElement("canvas");
   cv.width = cols * TILE; cv.height = rows * TILE;
@@ -112,7 +97,7 @@ export function battleBg(key) {
   const tiles = TERRAINS.includes(terrain) ? terrain : "grass";
   const skin = variant ? `${tiles}-${variant}` : tiles;
   if (cache.has(skin)) return cache.get(skin);
-  const rec = { ready: false, canvas: null, anim: null, animStyle: null, sky: "#123a2c", ground: "#2e6b47" };
+  const rec = { ready: false, canvas: null };
   cache.set(skin, rec);
   (async () => {
     const [img, buf, palText] = await Promise.all([
@@ -139,27 +124,8 @@ export function battleBg(key) {
       return !to.length || same(to) ? img : reColor(img, from, to);
     });
 
-    const cv = compose(img, banks, map, COLS, ROWS);
-    const c = cv.getContext("2d");
-    // Colores para los bordes que quedan fuera de la escena original.
-    const px = (x, y) => {
-      const d = c.getImageData(x, y, 1, 1).data;
-      return `rgb(${d[0]},${d[1]},${d[2]})`;
-    };
-    rec.sky = px(1, 1);
-    rec.ground = px(BATTLE_W - 3, BATTLE_H - 3);
-    rec.canvas = cv;
+    rec.canvas = compose(img, banks, map, COLS, ROWS);
     rec.ready = true;
-
-    // Capa animada (32x14 casillas, 256x112 px: 16 px de más para mecerse).
-    const hasAnim = (await animIndex).includes(tiles);
-    const animPng = hasAnim ? await loadImage(`assets/battle/${tiles}-anim.png`).catch(() => null) : null;
-    const animMap = hasAnim ? await fetch(`assets/battle/${tiles}-anim.map`)
-      .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
-    if (animPng && animMap) {
-      rec.anim = compose(animPng, banks, new Uint16Array(animMap), COLS + 2, ROWS);
-      rec.animStyle = ANIM[tiles] || null;
-    }
   })().catch(() => { /* si falla se queda el fondo pintado a mano */ });
   return rec;
 }

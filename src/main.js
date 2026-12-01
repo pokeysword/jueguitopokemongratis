@@ -881,38 +881,13 @@ function drawBattle() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!b) return;
   const W = canvas.width, H = canvas.height;
-  const t = performance.now();
-  // Fondo. Si el del repo ya está compuesto, es el campo de 240x112 del GBA al
-  // doble, encajado entre la franja de cielo de arriba y la caja de texto.
+  // Fondo. Si el del repo ya está compuesto, es el campo de 240x160 del GBA al
+  // doble: cubre la pantalla entera y la caja de texto se pinta encima.
   const bg = battleBg(game.battleTerrain || "grass");
   if (bg.ready) {
-    ctx.fillStyle = bg.sky;
-    ctx.fillRect(0, 0, W, 12);
-    ctx.fillStyle = bg.ground;
-    ctx.fillRect(0, 236, W, H - 236);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(bg.canvas, 0, 12, W, 224);
+    ctx.drawImage(bg.canvas, 0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
-    // Capa animada del terreno (olas, rocas, matojos) meciéndose despacio. Va
-    // encima del campo y debajo de los Pokémon.
-    if (bg.anim) {
-      const style = bg.animStyle;
-      let dx = 0, dy = 0;
-      if (style) {
-        const wave = Math.sin((t / style.ms) * Math.PI * 2);
-        // La capa mide 256 px (16 de más que el campo): se mece sin dejar hueco.
-        if (style.axis === "x") dx = -(style.amp * 2) * (wave + 1) / 2;
-        else dy = Math.round(wave * style.amp * 2);
-      }
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 12, W, 224);
-      ctx.clip();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(bg.anim, dx, 12 + dy, 512, 224);
-      ctx.imageSmoothingEnabled = true;
-      ctx.restore();
-    }
   } else {
     const sky = ctx.createLinearGradient(0, 0, 0, 210);
     sky.addColorStop(0, "#123a2c");
@@ -1032,11 +1007,12 @@ function drawHpBox(b, side) {
 function drawBattleText(b) {
   const text = game.battleText || "";
   const menuOpen = UI.root.querySelector(".battleMenu,.menuWrap");
-  const y = 236;
+  // La caja arranca justo donde acaba el campo (224 px): así no queda costura.
+  const y = 224;
   ctx.save();
   ctx.fillStyle = "rgba(8,18,13,.94)";
   ctx.strokeStyle = "#3b6a51"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(10, y, 460, 74, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(10, y, 460, 94, 10); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#e8f4ec";
   ctx.font = "13px ui-sans-serif, system-ui";
   const lines = wrap(ctx, text, 428).slice(0, 3);
