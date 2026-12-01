@@ -1,5 +1,5 @@
 // Mundo: generación de mapas, movimiento por casillas, encuentros y dibujo.
-import { D } from "../data/index.js";
+import { D, species } from "../data/index.js";
 import { seeded, randInt, chance, pick, clamp } from "../core/rng.js";
 import { MAPS, MAP_BY_ID, GYMS, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
 import { createPokemon } from "./pokemon.js";
@@ -28,6 +28,24 @@ const FR_LOOK = [
   [/^BLUE$|RIVAL/, ["Rival", "trainer", "Siempre llegas tarde, ¿eh?"]]
 ];
 export const isWalkableTile = t => WALKABLE.has(t);
+
+// Especies que puede llevar la tropa de un gimnasio: Pokémon de Kanto del tipo
+// del gimnasio, sin legendarios, sin crías ni capullos inútiles y sin nada
+// demasiado fuerte para su nivel. Las especies del líder van delante, para que
+// su gimnasio siga teniendo su seña.
+const GYM_POOL = new Map();
+function gymSpeciesPool(type, cap, base = []) {
+  const key = type + "|" + cap;
+  let ids = GYM_POOL.get(key);
+  if (!ids) {
+    ids = D.dex
+      .filter(s => s.id <= 151 && !s.isLegendary && !s.isMythical && s.bst >= 300 && s.bst <= cap && s.types[0] === type)
+      .map(s => s.id)
+      .sort((a, b) => a - b);
+    GYM_POOL.set(key, ids);
+  }
+  return [...new Set([...base, ...ids])];
+}
 
 const GENERIC_LINES = [
   "El Ánima fluye bajo las ciudades. Dicen que si escuchas de noche, se oye respirar al bosque.",
@@ -415,6 +433,35 @@ export class World {
     return this.warpsReachable(map) && (map.leaderLocked || this.leaderReachable(map));
   }
 
+  // Equipo de un entrenador de gimnasio. El líder pelea con `gym.team`
+  // ([[especie, nivel], ...]); sus entrenadores llevan dos Pokémon distintos del
+  // tipo del gimnasio, con el nivel escalonado según su posición (el más flojo
+  // junto a la puerta, el más duro junto al líder) y siempre por debajo del
+  // Pokémon más flojo del líder, para no desequilibrar el gimnasio.
+  gymTrainerTeam(map, gym, ex) {
+    const low = Math.min(...gym.team.map(t => t[1]));
+    const entry = map.tiled?.entry || { x: Math.floor(map.w / 2), y: map.h - 2 };
+    const trainers = (map.tiled?.frNpcs || []).filter(e => e.kind === "trainer");
+    const depth = e => Math.abs(e.x - entry.x) + Math.abs(e.y - entry.y);
+    const order = trainers.slice().sort((a, b) => depth(a) - depth(b));
+    const rank = Math.max(0, order.indexOf(ex));
+    const step = order.length > 1 ? rank / (order.length - 1) : 1;
+    const level = low - 4 + Math.round(step * 3);
+    const pool = gymSpeciesPool(gym.type, 300 + 10 * low, gym.team.map(t => t[0]));
+    const bstOf = id => species(id)?.bst || 0;
+    const a = pool[(rank * 2) % pool.length];
+    // El segundo Pokémon se busca cerca del primero en fuerza, para no juntar
+    // un Bulbasaur con un Venusaur (ni al revés) en el mismo equipo.
+    let b = a;
+    for (let i = 1; i < pool.length; i++) {
+      const cand = pool[(pool.indexOf(a) + i) % pool.length];
+      if (cand === a || Math.abs(bstOf(cand) - bstOf(a)) > 120) continue;
+      b = cand; break;
+    }
+    const second = Math.min(level + 1, low - 1);
+    return b === a ? [[a, level]] : [[a, level], [b, second]];
+  }
+
   // Coloca un NPC secundario del repo en su celda; si esa celda corta un paso o
   // deja una salida inalcanzable, se prueba la más cercana libre.
   addExtraNpc(map, ex) {
@@ -425,7 +472,7 @@ export class World {
     const key = (map.tiled?.pretName || map.id) + "_" + ex.x + "_" + ex.y;
     const gym = GYMS[map.interiorOf];
     const team = ex.kind === "trainer" && gym?.team?.length
-      ? [gym.team[map.npcs.filter(n => n.kind === "trainer").length % gym.team.length]]
+      ? this.gymTrainerTeam(map, gym, ex)
       : null;
     const isTrainer = !!team?.length;
     const npc = {
