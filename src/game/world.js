@@ -358,30 +358,10 @@ export class World {
     return map;
   }
 
-  // ¿La casilla (x, y) es el único paso entre dos zonas? (poner un NPC ahí
-  // cortaría el camino).
-  isChokepoint(map, x, y) {
-    const W = map.w, H = map.h;
-    const free = (ax, ay) => ax >= 0 && ay >= 0 && ax < W && ay < H && map.tiles[ay][ax] === 0 &&
-      !map.npcs.some(n => n.x === ax && n.y === ay);
-    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy]).filter(([ax, ay]) => free(ax, ay));
-    if (nb.length < 2) return false;
-    const seen = new Set([nb[0][0] + "," + nb[0][1]]);
-    const q = [nb[0]];
-    while (q.length) {
-      const [cx, cy] = q.pop();
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const ax = cx + dx, ay = cy + dy, k = ax + "," + ay;
-        if ((ax === x && ay === y) || seen.has(k) || !free(ax, ay)) continue;
-        seen.add(k); q.push([ax, ay]);
-      }
-    }
-    return nb.some(([ax, ay]) => !seen.has(ax + "," + ay));
-  }
-
-  // ¿Siguen siendo alcanzables todas las salidas y escaleras con los NPC que
-  // hay ahora? (los warps sobre casilla sólida se activan desde una vecina).
-  warpsReachable(map) {
+  // Casillas alcanzables andando desde la entrada con los NPC actuales. Los
+  // teletransportes dentro del mismo mapa (placas del gimnasio de Azafrán)
+  // cuentan como conexión.
+  reachableCells(map) {
     const W = map.w, H = map.h;
     const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || map.tiles[y][x] !== 0;
     const taken = (x, y) => map.npcs.some(n => n.x === x && n.y === y && n.kind !== "sign");
@@ -391,12 +371,11 @@ export class World {
       const x = entry.x + dx, y = entry.y + dy;
       if (!solid(x, y) && !taken(x, y)) { start = { x, y }; break; }
     }
-    if (!start) return false;
-    // Teletransportes dentro del mapa (placas del gimnasio de Azafrán) cuentan
-    // como conexión al comprobar que todo sigue siendo alcanzable.
+    const seen = new Set();
+    if (!start) return seen;
     const pads = new Map();
     for (const w of map.warps) if (w.to === map.id && w.tx != null) pads.set(w.x + "," + w.y, { x: w.tx, y: w.ty });
-    const seen = new Set([start.x + "," + start.y]);
+    seen.add(start.x + "," + start.y);
     const q = [start];
     while (q.length) {
       const c = q.pop();
@@ -410,8 +389,29 @@ export class World {
         seen.add(k); q.push({ x, y });
       }
     }
+    return seen;
+  }
+
+  // ¿Siguen siendo alcanzables todas las salidas con los NPC que hay ahora?
+  // (los warps sobre casilla sólida se activan desde una vecina).
+  warpsReachable(map) {
+    const seen = this.reachableCells(map);
     return map.warps.every(w => seen.has(w.x + "," + w.y) ||
       [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has((w.x + dx) + "," + (w.y + dy))));
+  }
+
+  // ¿Se llega a alguna casilla desde la que hablar con el líder? (su propia
+  // casilla la ocupa él).
+  leaderReachable(map) {
+    const seen = this.reachableCells(map);
+    const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen.has((x + dx) + "," + (y + dy)));
+    return map.npcs.filter(n => n.kind === "leader").every(l => near(l.x, l.y));
+  }
+
+  // Recorrido completo: las salidas y —salvo que el líder esté detrás del
+  // enigma del gimnasio— también el líder.
+  pathsReachable(map) {
+    return this.warpsReachable(map) && (map.leaderLocked || this.leaderReachable(map));
   }
 
   // Coloca un NPC secundario del repo en su celda; si esa celda corta un paso o
@@ -440,13 +440,16 @@ export class World {
       !map.warps.some(w => w.x === x && w.y === y) &&
       !(entry && entry.x === x && entry.y === y);
     const cands = [[ex.x, ex.y]];
-    for (let r = 1; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) === r) cands.push([ex.x + dx, ex.y + dy]);
     }
     for (const [x, y] of cands) {
-      if (!okCell(x, y) || this.isChokepoint(map, x, y)) continue;
+      if (!okCell(x, y)) continue;
       map.npcs.push({ ...npc, x, y });
-      if (this.warpsReachable(map)) return;
+      // Se queda en la primera celda desde la que el gimnasio sigue siendo
+      // recorrible de principio a fin: el criterio de "paso estrecho" anterior
+      // descartaba entrenadores del repo en los laberintos de Azulona y Fucsia.
+      if (this.pathsReachable(map)) return;
       map.npcs.pop();
     }
   }
@@ -492,6 +495,10 @@ export class World {
       // Casa sin personajes en el repo: se mantiene el vecino de siempre.
       add({ id: "house_npc", kind: "npc", name: "Vecino", dir: "down", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" }, Math.floor(w / 2), 4);
     }
+    // Gimnasios con enigma (cuestionario de Canela, valla de Carmín): hasta
+    // resolverlo no se llega al líder, así que no se exige para colocar al
+    // resto de personajes del repo.
+    map.leaderLocked = !this.leaderReachable(map);
     // Personajes secundarios del repo (ayudantes, viandantes, entrenadores).
     for (const ex of extras) this.addExtraNpc(map, ex);
     map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";

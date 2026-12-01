@@ -396,7 +396,9 @@ function mainObject(objects, type) {
 }
 
 // Objetos que no son personas (objetos del suelo, muebles, carteles...).
-const PROP_GFX = /ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|TV|CUSHION|FLOWER|ROCK|TREE|DOOR|STATUE|SEA|DECORATION|NOTEBOOK|CLIPBOARD/;
+// Los nombres van anclados a guion bajo: sin anclar, /ROCK/ se comía a los
+// ROCKER y a los ROCKET_M (y /SEA/ a SEAGALLOP), que sí son personas.
+const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|TV|CUSHION|FLOWER|ROCK|TREE|DOOR|STATUE|SEA|DECORATION|NOTEBOOK|CLIPBOARD)(_|$)/;
 
 // El resto de personas del mapa (ayudantes, viandantes, entrenadores del
 // gimnasio), sin el personaje principal, para poblar los interiores.

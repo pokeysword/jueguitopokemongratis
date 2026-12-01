@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-11-30T12:34:04.152Z",
+  "importedAt": "2026-12-01T07:30:58.051Z",
   "tileSize": 32,
   "mapCount": 113,
   "objectLayers": 0
@@ -406711,6 +406711,20 @@
      "x": 5,
      "y": 2,
      "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKET_M",
+     "x": 2,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKET_M",
+     "x": 8,
+     "y": 4,
+     "dir": null
     }
    ],
    "frWarps": [
@@ -408776,6 +408790,13 @@
     },
     {
      "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 5,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 4,
      "y": 8,
@@ -410837,6 +410858,27 @@
    "frNpcs": [
     {
      "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 12,
+     "y": 16,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 2,
+     "y": 9,
+     "dir": "left"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 11,
+     "y": 11,
+     "dir": "right"
+    },
+    {
+     "kind": "trainer",
      "gfx": "MAN",
      "x": 13,
      "y": 4,
@@ -410848,6 +410890,13 @@
      "x": 4,
      "y": 6,
      "dir": null
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 2,
+     "y": 16,
+     "dir": "down"
     },
     {
      "kind": "npc",
@@ -425729,6 +425778,13 @@
      "kind": "npc",
      "gfx": "BALDING_MAN",
      "x": 6,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 9,
      "y": 2,
      "dir": null
     },

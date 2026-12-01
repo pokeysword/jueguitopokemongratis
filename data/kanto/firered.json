@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T12:34:04.135Z",
+ "generatedAt": "2026-12-01T07:30:58.004Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -195,6 +195,20 @@
      "x": 5,
      "y": 2,
      "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKET_M",
+     "x": 2,
+     "y": 4,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKET_M",
+     "x": 8,
+     "y": 4,
+     "dir": null
     }
    ]
   },
@@ -626,6 +640,13 @@
      "x": 12,
      "y": 5,
      "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 5,
+     "y": 4,
+     "dir": null
     },
     {
      "kind": "npc",
@@ -1198,6 +1219,27 @@
    "npcs": [
     {
      "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 12,
+     "y": 16,
+     "dir": "down"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 2,
+     "y": 9,
+     "dir": "left"
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 11,
+     "y": 11,
+     "dir": "right"
+    },
+    {
+     "kind": "trainer",
      "gfx": "MAN",
      "x": 13,
      "y": 4,
@@ -1209,6 +1251,13 @@
      "x": 4,
      "y": 6,
      "dir": null
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKER",
+     "x": 2,
+     "y": 16,
+     "dir": "down"
     },
     {
      "kind": "npc",
@@ -1635,6 +1684,13 @@
      "kind": "npc",
      "gfx": "BALDING_MAN",
      "x": 6,
+     "y": 2,
+     "dir": null
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 9,
      "y": 2,
      "dir": null
     },
