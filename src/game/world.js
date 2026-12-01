@@ -570,8 +570,12 @@ export class World {
     } else if (type === "laboratorio") {
       // En Rojo Fuego el personaje de esta sala es el profesor (object_event de
       // PROF_OAK, en su mesa del laboratorio): aquí es el Prof. Tejo, que usa su
-      // mismo sprite.
-      main({ id: "prof_tejo", kind: "npc", name: "Prof. Tejo", sprite: "prof_oak", dir: "down", lines: ["El Ánima de Kanto late bajo nuestras ciudades. Mi trabajo es escucharla, no romperla."] }, Math.floor(w / 2), 4);
+      // mismo sprite. En Pueblo Paleta tiene guion propio.
+      main({ id: "prof_tejo", kind: city === "pallet" ? "script" : "npc", script: city === "pallet" ? "tejo_lab" : undefined, name: "Prof. Tejo", sprite: "prof_oak", dir: "down", lines: ["El Ánima de Kanto late bajo nuestras ciudades. Mi trabajo es escucharla, no romperla."] }, Math.floor(w / 2), 4);
+    } else if (city === "pallet" && type === "casa" && map.doorX === 12) {
+      // Casa del jugador: la mamá del repo recibe (más abajo pasa a guion) y,
+      // mientras no hayas empezado, el profesor espera sentado para presentarse.
+      if (!this.flagsRef?.intro_done) add({ id: "tejo_casa", kind: "script", script: "intro", name: "Prof. Tejo", sprite: "prof_oak", dir: "right" }, Math.floor(w / 2) + 2, 4);
     } else if (!extras.length) {
       // Casa sin personajes en el repo: se mantiene el vecino de siempre.
       add({ id: "house_npc", kind: "npc", name: "Vecino", dir: "down", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" }, Math.floor(w / 2), 4);
@@ -582,6 +586,14 @@ export class World {
     map.leaderLocked = !this.leaderReachable(map);
     // Personajes secundarios del repo (ayudantes, viandantes, entrenadores).
     for (const ex of extras) this.addExtraNpc(map, ex);
+    // La mamá que trae el repo en la casa del jugador pasa a tener guion propio
+    // (y nombre en español) en vez de su frase genérica.
+    if (city === "pallet" && type === "casa" && map.doorX === 12) {
+      for (const n of map.npcs) if (/^(mom|mamá|mama)$/i.test(n.name || "")) {
+        n.name = "Mamá"; n.kind = "script"; n.script = "mama"; n.sprite = "mom";
+        n.lines = []; // el repo la trae con una frase en inglés; manda el guion
+      }
+    }
     map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";
     // Nunca un NPC encima de una puerta, escalera o ascensor: bloquearía el paso.
     map.npcs = map.npcs.filter(n => !map.warps.some(w => w.x === n.x && w.y === n.y));

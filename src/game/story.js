@@ -144,10 +144,8 @@ export const TRAINERS = {
 
 // NPCs con guion propio. kind: sign / item / npc.
 export const SCRIPTED_NPCS = {
-  pallet: [
-    { id: "prof_tejo", name: "Prof. Tejo", x: 21, y: 14, script: "intro" },
-    { id: "mama", name: "Mamá", x: 12, y: 17, script: "mama" }
-  ],
+  // Tejo vive en el laboratorio y Mamá en casa: ninguno se queda en la calle.
+  pallet: [],
   route3: [
     { id: "hiedra", name: "Maestra Hiedra", x: 10, y: 10, script: "hiedra" }
   ],
@@ -173,7 +171,15 @@ export const SIGNS = {};
 // ---------- Guion ----------
 export const SCRIPTS = {
   intro: [
-    { say: [["Prof. Tejo", "¡Ah, por fin llegas! Soy el Profesor Tejo, estudioso del Ánima de Kanto."]] },
+    // En casa: Mamá presenta al profesor y él te lleva al laboratorio.
+    { say: [["Mamá", "Fer, mira quién ha venido a casa. El profesor Tejo lleva toda la mañana preguntando por ti."]] },
+    { say: [["Prof. Tejo", "¡Ah, por fin! Soy Tejo, el profesor de Pueblo Paleta: estudio el Ánima de Kanto.\nTu madre dice que no le tienes miedo al bosque, y eso es justo lo que necesito."]] },
+    { say: [["Mamá", "Dice que un chico como tú debería llevar un Pokémon al lado. Y yo también lo creo."]] },
+    { say: [["Prof. Tejo", "Ven conmigo al laboratorio. Allí te lo explico con calma y eliges compañero."]] },
+    { say: [["Mamá", "Anda, ve con él. Y no vuelvas tarde."]] },
+    { warp: ["int:pallet:laboratorio:22:13"] },
+    { say: [["Narrador", "El profesor Tejo te lleva calle abajo, hasta el laboratorio de Pueblo Paleta."]] },
+    { say: [["Prof. Tejo", "Bienvenido a mi laboratorio. Lo que voy a contarte no sale en los periódicos, así que escucha."]] },
     { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
     { say: [["Prof. Tejo", "Si se apaga del todo, Silvano se apagará con ella.\nY sin guardián, el bosque se quedará quieto para siempre."]] },
@@ -192,7 +198,7 @@ export const SCRIPTS = {
     { say: [["Prof. Tejo", "Ahí fuera te espera la Ruta 1. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
   ],
   mama: [
-    { say: [["Mamá", "¿Ya te vas? Lleva pociones y no te metas en hierba alta sin Pokémon.\nY saluda a la Maestra Hiedra si pasas por el bosque."]] },
+    { ifFlag: "intro_done", say: [["Mamá", "¿Ya te vas? Lleva pociones y no te metas en hierba alta sin Pokémon.\nY saluda a la Maestra Hiedra si pasas por el bosque."]] },
     { ifFlag: "intro_done", say: [["Mamá", "Tu ropa está limpia, tu mochila llena… y mi corazón un poco inquieto."]] }
   ],
   umbral_verde: [
@@ -214,6 +220,11 @@ export const SCRIPTS = {
     { ifNotFlag: "hiedra_done", flag: "hiedra_done" },
     { ifNotFlag: "hiedra_blessing", flag: "hiedra_blessing" },
     { say: [["Maestra Hiedra", "Silvano lleva siglos protegiendo este bosque.\nSi el Team Umbral lo encuentra antes que tú, Kanto perderá su último sueño."]] }
+  ],
+  tejo_lab: [
+    { ifNotFlag: "intro_done", say: [["Prof. Tejo", "Ven, que aquí fuera no se puede hablar de esto."]] },
+    { ifFlag: "intro_done", say: [["Prof. Tejo", "El Ánima de Kanto late bajo nuestras ciudades. Mi trabajo es escucharla, no romperla."]] },
+    { ifFlag: "intro_done", ifNotFlag: "silvano_seen", say: [["Prof. Tejo", "Si ves un Skiddo de cuernos dorados, no lo persigas: déjale que te mire él a ti."]] }
   ],
   silvano_avistamiento: [
     { say: [["Narrador", "Un resplandor verde cruza la ceniza. Un Skiddo de cuernos dorados te observa desde la colina."]] },

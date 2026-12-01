@@ -122,7 +122,9 @@ function newGame() {
   game.playSeconds = 0; game.megaAllowed = false;
   game.mode = "world";
   game.world = new World();
-  enterMap("pallet", "south");
+  game.world.flagsRef = game.flags;
+  // La aventura empieza en casa, con Mamá y el profesor esperando.
+  enterMap("int:pallet:casa:12:7", "south");
   UI.hud(game);
   Audio.startMusic("town");
   setTimeout(() => runScript("intro").catch(err => console.error("intro", err)), 350);
@@ -449,8 +451,20 @@ async function runStep(step) {
     game.dexSeen.add(sid); game.dexCaught.add(sid);
     Audio.sfx("catch");
     await UI.say([[null, `¡${species(sid).name} se une a tu equipo!`]]);
+  } else if (step.warp) {
+    const [mapId, wx, wy] = step.warp;
+    enterMap(mapId, "south");
+    await new Promise(r => setTimeout(r, 500));
+    if (wx != null) {
+      const pl = game.world.player;
+      pl.x = wx; pl.y = wy; pl.tx = wx; pl.ty = wy; pl.px = wx * 32; pl.py = wy * 32; pl.dir = "up";
+      await new Promise(r => setTimeout(r, 200));
+    }
   } else if (step.flag) {
     game.flags[step.flag] = true;
+    // Los interiores se cachean: al terminar el prólogo la casa se reconstruye
+    // sin el profesor, que ya está en el laboratorio.
+    if (step.flag === "intro_done") game.world.interiors = new Map();
   } else if (step.battle) {
     await trainerScriptBattle(step.battle);
   } else if (step.joinSilvano) {
