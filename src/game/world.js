@@ -108,19 +108,23 @@ export class World {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) reserved.add(key(w.x + dx, w.y + dy));
     }
     const occupied = (x, y) => map.npcs.some(n => n.x === x && n.y === y);
-    const freeCell = (x, y, skipReserved = true) =>
-      map.tiles[y]?.[x] === T.FLOOR && !occupied(x, y) && (!skipReserved || !reserved.has(key(x, y)));
-    const claim = (x, y) => {
-      if (freeCell(x, y)) return { x, y };
+    // `walkable` permite colocar a alguien sobre el camino o la hierba alta
+    // (rutas largas), no solo sobre suelo liso.
+    const freeCell = (x, y, skipReserved = true, walkable = false) => {
+      const t = map.tiles[y]?.[x];
+      return (walkable ? isWalkableTile(t) : t === T.FLOOR) && !occupied(x, y) && (!skipReserved || !reserved.has(key(x, y)));
+    };
+    const claim = (x, y, walkable = false) => {
+      if (freeCell(x, y, true, walkable)) return { x, y };
       for (let r = 1; r <= 30; r++) {
         for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
           if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-          if (freeCell(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+          if (freeCell(x + dx, y + dy, true, walkable)) return { x: x + dx, y: y + dy };
         }
       }
       // Último recurso: cualquier celda transitable libre, aunque esté reservada.
       for (let yy = 1; yy < map.h - 1; yy++) for (let xx = 1; xx < map.w - 1; xx++) {
-        if (freeCell(xx, yy, false)) return { x: xx, y: yy };
+        if (freeCell(xx, yy, false, walkable)) return { x: xx, y: yy };
       }
       return nearWalkable(map, x, y);
     };
@@ -143,7 +147,11 @@ export class World {
         palette: s.id.includes("malvo") ? "villain" : s.id.includes("silvano") ? "legend" : "special" });
     }
     (TRAINERS[map.id] || []).forEach((tr, i) => {
-      const p = claim(Math.floor(map.w / 2) + (i % 2 ? 4 : -4), Math.floor(map.h / 2) + i * 2);
+      // Coordenadas propias cuando la ruta es larga (para repartirlos por el
+      // camino); si no, junto al centro del mapa.
+      const p = tr.x != null && tr.y != null
+        ? claim(tr.x, tr.y, true)
+        : claim(Math.floor(map.w / 2) + (i % 2 ? 4 : -4), Math.floor(map.h / 2) + i * 2);
       map.npcs.push({ id: "tr" + i, x: p.x, y: p.y, dir: "down", kind: "trainer", name: tr.name,
         cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer",
         flag: "trainer_" + map.id + "_" + i });

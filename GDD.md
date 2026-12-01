@@ -77,7 +77,7 @@ El resto de `object_events` se convierte también en NPC secundarios (ayudantes 
 | --- | --- |
 | `int_centro`, `int_tienda`, `int_casa`, `int_laboratorio`, `int_gimnasio`, `int_liga` | Plantillas de reserva para puertas sin interior en el repo |
 | `fr:<Mapa>` (77) | Interiores convertidos de `pret/pokefirered`: 52 edificios con puerta a la calle y sus plantas enlazadas, con sus personajes (principales y secundarios) en las celdas del repo |
-| `route12`, `route21n`, `route21s`, `route22`, `route23` | Rutas que faltan para conectar Fucsia, Canela e Indigo con el resto. La Ruta 21 son dos tramos de 24×50 encadenados, como `Route21_North`/`Route21_South` de `pret/pokefirered` |
+| `route12`, `route21n`, `route21s`, `route22`, `route23` | Rutas que faltan para conectar Fucsia, Canela e Indigo con el resto. La Ruta 21 son dos tramos de 24×50 encadenados, como `Route21_North`/`Route21_South` de `pret/pokefirered`, y cada tramo serpentea con curvas de dos casillas entre lagunas y salientes de roca (opciones `waypoints`, `lakes` y `cliffs` de `route()` en `tools/kanto-custom.mjs`), con entrenadores repartidos por el camino |
 | `mtmoon`, `rocktunnel` | Cuevas opcionales con encuentros |
 | `santuario` | Altar del post-game |
 

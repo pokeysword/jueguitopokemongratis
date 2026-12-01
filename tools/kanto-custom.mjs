@@ -304,7 +304,11 @@ export function generateCustom(OUT, DATA) {
     image: "/assets/maps/kanto/Tilesets/Outside1 Spring.png", imagewidth: 256, imageheight: 18176
   };
   const G = { ground: 242, path: 347, grass: 247, tree: 682, water: 21, mountain: 1069, shore: 1010 };
-  function route({ id, name, w, h, edges, pond = null, cave = false, zone = "ruta1", rocks = false }) {
+  // `waypoints` dibuja un sendero serpenteante de dos casillas de ancho entre
+  // los puntos dados (en vez del pasillo recto central), `lakes` son zonas de
+  // agua y `cliffs` salientes de roca que estrechan el paso: así una ruta larga
+  // no es un corredor vacío.
+  function route({ id, name, w, h, edges, pond = null, cave = false, zone = "ruta1", rocks = false, waypoints = null, lakes = null, cliffs = null }) {
     const ground = grid(w, h, G.ground), paths = grid(w, h, 0), grass = grid(w, h, 0), trees = grid(w, h, 0), water = grid(w, h, 0), mountains = grid(w, h, 0);
     const at = (arr, x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) arr[y * w + x] = v; };
     for (let x = 0; x < w; x++) { at(trees, x, 0, 1); at(trees, x, h - 1, 1); }
@@ -317,12 +321,28 @@ export function generateCustom(OUT, DATA) {
       if (e.side === "w") { for (let x = 0; x <= e.x + 4; x++) at(paths, x, e.y, 1); at(trees, 0, e.y, 0); }
       if (e.side === "e") { for (let x = e.x - 4; x < w; x++) at(paths, x, e.y, 1); at(trees, w - 1, e.y, 0); }
     }
-    // conexión central
-    for (let y = 2; y < h - 2; y++) at(paths, cx, y, 1);
-    for (const e of edges) {
-      if (e.side === "w" || e.side === "e") {
-        const y0 = Math.min(e.y, Math.floor(h / 2)), y1 = Math.max(e.y, Math.floor(h / 2));
-        for (let y = y0; y <= y1; y++) at(paths, cx, y, 1);
+    if (waypoints) {
+      // Sendero serpenteante: cada tramo avanza en recto y el camino se marca
+      // con la casilla y su vecina perpendicular, para que quepa gente al lado.
+      const mark = (x, y) => { if (x > 0 && y > 0 && x < w - 1 && y < h - 1) at(paths, x, y, 1); };
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        let [x, y] = waypoints[i];
+        const [x1, y1] = waypoints[i + 1];
+        const dx = Math.sign(x1 - x), dy = Math.sign(y1 - y);
+        for (let guard = 0; guard <= w * h; guard++) {
+          mark(x, y); mark(x + (dy ? 1 : 0), y + (dx ? 1 : 0));
+          if (x === x1 && y === y1) break;
+          if (x !== x1) x += dx; else y += dy;
+        }
+      }
+    } else {
+      // conexión central
+      for (let y = 2; y < h - 2; y++) at(paths, cx, y, 1);
+      for (const e of edges) {
+        if (e.side === "w" || e.side === "e") {
+          const y0 = Math.min(e.y, Math.floor(h / 2)), y1 = Math.max(e.y, Math.floor(h / 2));
+          for (let y = y0; y <= y1; y++) at(paths, cx, y, 1);
+        }
       }
     }
     // hierba
@@ -335,6 +355,12 @@ export function generateCustom(OUT, DATA) {
     }
     if (rocks) for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) {
       if (!paths[y * w + x] && ((x * 5 + y * 3) % 17) < 2) at(mountains, x, y, 1);
+    }
+    for (const lk of lakes || []) for (let y = lk.y; y < lk.y + lk.h; y++) for (let x = lk.x; x < lk.x + lk.w; x++) {
+      if (x > 1 && x < w - 2 && y > 1 && y < h - 2 && !paths[y * w + x] && !trees[y * w + x]) { at(water, x, y, 1); at(ground, x, y, 0); }
+    }
+    for (const rc of cliffs || []) for (let y = rc.y; y < rc.y + rc.h; y++) for (let x = rc.x; x < rc.x + rc.w; x++) {
+      if (x > 1 && x < w - 2 && y > 1 && y < h - 2 && !paths[y * w + x] && !water[y * w + x]) at(mountains, x, y, 1);
     }
     const remap = (arr, gid) => arr.map(v => v ? gid : 0);
     const layers = [
@@ -353,8 +379,23 @@ export function generateCustom(OUT, DATA) {
   maps.push(route({ id: "route12", name: "Ruta 12", w: 24, h: 28, zone: "ruta_mar", pond: { x: 3, y: 4, w: 6, h: 5 }, edges: [{ side: "w", x: 0, y: 10 }, { side: "e", x: 23, y: 14 }] }));
   // Ruta 21 como en pret/pokefirered: dos tramos de 24x50 (Route21_North y
   // Route21_South) encadenados por su borde, no un único mapa corto.
-  maps.push(route({ id: "route21n", name: "Ruta 21 (norte)", w: 24, h: 50, zone: "ruta_mar", pond: { x: 2, y: 8, w: 7, h: 16 }, edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }] }));
-  maps.push(route({ id: "route21s", name: "Ruta 21 (sur)", w: 24, h: 50, zone: "ruta_mar", pond: { x: 2, y: 12, w: 7, h: 20 }, edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }] }));
+  // La Ruta 21 son dos tramos de 24x50 unidos por el borde. En vez del pasillo
+  // recto, cada tramo serpentea entre lagunas y salientes de roca, para que el
+  // viaje tenga curvas, agua y obstáculos que sortear.
+  maps.push(route({
+    id: "route21n", name: "Ruta 21 (norte)", w: 24, h: 50, zone: "ruta_mar",
+    waypoints: [[12, 0], [12, 9], [19, 9], [19, 20], [6, 20], [6, 31], [13, 31], [13, 41], [12, 41], [12, 49]],
+    lakes: [{ x: 2, y: 12, w: 6, h: 7 }, { x: 2, y: 33, w: 7, h: 7 }, { x: 16, y: 32, w: 6, h: 6 }],
+    cliffs: [{ x: 8, y: 22, w: 5, h: 4 }, { x: 15, y: 11, w: 3, h: 4 }],
+    edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }]
+  }));
+  maps.push(route({
+    id: "route21s", name: "Ruta 21 (sur)", w: 24, h: 50, zone: "ruta_mar",
+    waypoints: [[12, 0], [12, 7], [5, 7], [5, 17], [18, 17], [18, 28], [5, 28], [5, 38], [12, 38], [12, 49]],
+    lakes: [{ x: 14, y: 9, w: 8, h: 6 }, { x: 2, y: 19, w: 7, h: 7 }, { x: 10, y: 30, w: 9, h: 6 }],
+    cliffs: [{ x: 13, y: 19, w: 4, h: 5 }, { x: 8, y: 8, w: 4, h: 4 }],
+    edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }]
+  }));
   maps.push(route({ id: "route22", name: "Ruta 22", w: 22, h: 20, zone: "ruta_anil", rocks: true, edges: [{ side: "e", x: 21, y: 10 }, { side: "n", x: 11, y: 0 }] }));
   maps.push(route({ id: "route23", name: "Ruta 23", w: 22, h: 30, zone: "ruta_anil", rocks: true, edges: [{ side: "s", x: 11, y: 29 }, { side: "n", x: 11, y: 0 }] }));
 

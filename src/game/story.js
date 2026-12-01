@@ -118,7 +118,13 @@ export const TRAINERS = {
     { name: "Ígnea", cls: "Vulcanóloga", team: [[126, 33], [219, 34]], reward: 900 }
   ],
   route21n: [
-    { name: "Marina", cls: "Nadadora", team: [[116, 34], [131, 35]], reward: 940 }
+    { name: "Marina", cls: "Nadadora", x: 12, y: 19, team: [[116, 34], [131, 35]], reward: 940 }
+  ],
+  // El tramo sur reparte a sus entrenadores por las curvas del camino.
+  route21s: [
+    { name: "Brisa", cls: "Nadadora", x: 10, y: 16, team: [[120, 35], [119, 36]], reward: 980 },
+    { name: "Remo", cls: "Pescador", x: 12, y: 27, team: [[118, 36], [129, 37]], reward: 1000 },
+    { name: "Coral", cls: "Bañista", x: 10, y: 37, team: [[98, 37], [121, 38]], reward: 1020 }
   ],
   route22: [
     { name: "Álex", cls: "Rival", team: [[18, 38], [65, 39], [59, 40], [9, 41]], reward: 2000, rival: true }

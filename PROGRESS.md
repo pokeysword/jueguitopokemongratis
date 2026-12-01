@@ -52,6 +52,8 @@ Cada `warp_event` conserva su destino: la puerta de la calle devuelve al frente 
 
 Los interiores y cuevas usan tilesets propios (`assets/maps/custom/interiores.tsx`, `cueva.tsx`); las rutas propias reutilizan el tileset exterior del repositorio. Generación: `node tools/build-kanto.mjs`.
 
+La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serpenteante de dos casillas (`waypoints`), con lagunas (`lakes`) y salientes de roca (`cliffs`) que estrechan el paso, y sus entrenadores van repartidos por el camino (coordenadas propias en `TRAINERS`: Marina en el tramo norte; Brisa, Remo y Coral en el sur). Cada uno sigue conectando las bocas de arriba y abajo: pallet ↔ norte ↔ sur ↔ Canela.
+
 ## Automatizaciones de contenido
 
 - `tools/build-data.mjs` genera la base de datos desde los CSV de PokéAPI en `tools/pokeapi/`:
