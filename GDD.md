@@ -150,8 +150,9 @@ La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SC
 
 - 48 Megaevoluciones oficiales de la 6.ª generación + Groudon y Kyogre primigenios.
 - Requiere el **Mega-Aro**, la Megapiedra equipada y, en el caso de Rayquaza, conocer **Ascenso Draco**.
-- Una por combate. Cambia tipos, habilidad y estadísticas al instante, ajusta los PS máximos y muestra un destello; se revierte al terminar.
+- Una por combate. **No gasta el turno**: el Pokémon se transforma y elige movimiento en ese mismo turno, y ataca ya con los tipos, la habilidad y las estadísticas de la mega (el daño se calcula con `statsOf`, que aplica el override). Ajusta los PS máximos y muestra un destello; la forma se mantiene todo el combate, incluso al cambiar de Pokémon y volver, y solo se pierde al debilitarse o al terminar la batalla.
 - Cada Megapiedra se puede equipar desde la mochila y se conserva entre combates.
+- Al salir del campo (`switchOut`) se limpian etapas y estados volátiles, pero no la megaevolución.
 
 ### 5.3 Silvano, el Skiddo legendario
 

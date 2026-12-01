@@ -136,9 +136,11 @@ export class Battle {
       }
       const ok = await this.tryMega(this.p);
       if (!ok) { this.megaFailed = true; return this.doTurn(); }
-      await this.foeAct();
-      await this.endTurn();
-      return;
+      // La megaevolución no gasta el turno: se elige movimiento y se ataca ya
+      // con los stats, tipos y habilidad de la mega. La forma dura todo el
+      // combate (solo se limpia al terminar la batalla).
+      const idx = await this.ui.moves(this);
+      return idx == null ? this.doTurn() : this.fight(idx);
     }
     if (cmd.type === "move") return this.fight(cmd.index);
   }
@@ -218,6 +220,15 @@ export class Battle {
   }
 
   // ===================== ACCIONES =====================
+  // Al salir del campo se pierden las etapas y los estados volátiles, pero no
+  // la megaevolución: esa forma dura todo el combate.
+  async switchOut(poke) {
+    const side = this.st(poke);
+    side.stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 };
+    side.vol = {};
+    side.protectCount = 0;
+  }
+
   async playerSwitch(index) {
     const next = this.playerTeam[index];
     if (!next || isFainted(next)) { await this.msg("Ese Pokémon no puede combatir."); return; }
@@ -865,6 +876,8 @@ export class Battle {
           await this.replaceFoe();
         }
       } else {
+        // La forma mega dura hasta que el Pokémon cae.
+        if (poke.battleMega) poke.battleMega = null;
         await this.playerFaint();
       }
       await this.sync();
