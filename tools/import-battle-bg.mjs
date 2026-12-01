@@ -1,0 +1,70 @@
+// Importa los fondos de combate de pret/pokefirered: el decomp guarda cada
+// terreno como tiles sueltos (terrain.png, 8x8) + un tilemap (terrain.bin) que
+// el motor coloca sobre el campo de 240x112 px. La paleta va aparte
+// (terrain.pal, tres paletas de 16 colores que el tilemap alterna) y algunos
+// terrenos se repintan con otras paletas para gimnasios, líderes y la Liga.
+//
+// Aquí se descarga todo y el tilemap se recorta a la ventana visible (30x14
+// casillas, la esquina superior izquierda) para no arrastrar los 4 KB enteros.
+//
+//   node tools/import-battle-bg.mjs
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
+// Paletas alternativas que el juego usa sobre los tiles de ese terreno.
+const VARIANTS = { building: ["gym"], indoor: ["1", "2", "champion"] };
+const RAW = "https://raw.githubusercontent.com/pret/pokefirered/master/graphics/battle_terrain";
+const W = 30, H = 14;
+
+const get = async url => {
+  const r = await fetch(url);
+  if (!r.ok) return null;
+  return new Uint8Array(await r.arrayBuffer());
+};
+
+// El BG del combate es de 64x32 casillas repartidas en dos bloques de pantalla
+// de 32x32; la escena que se ve ocupa las 30 columnas y 14 filas de la esquina.
+const entryAt = (map, row, col) => {
+  const i = col < 32 ? row * 32 + col : 1024 + row * 32 + (col - 32);
+  return map[i * 2] | (map[i * 2 + 1] << 8);
+};
+
+mkdirSync("assets/battle", { recursive: true });
+for (const terrain of TERRAINS) {
+  const [png, bin] = await Promise.all([
+    get(`${RAW}/${terrain}/terrain.png`),
+    get(`${RAW}/${terrain}/terrain.bin`)
+  ]);
+  if (!png || !bin) {
+    console.log(`${terrain}: falta en el decomp, se omite`);
+    continue;
+  }
+  const out = new Uint8Array(W * H * 2);
+  let flips = 0, empty = 0;
+  for (let row = 0; row < H; row++) {
+    for (let col = 0; col < W; col++) {
+      const e = entryAt(bin, row, col);
+      const i = (row * W + col) * 2;
+      out[i] = e & 0xff;
+      out[i + 1] = e >> 8;
+      if (e & 0xc00) flips++;
+      if (!(e & 0x3ff)) empty++;
+    }
+  }
+  writeFileSync(`assets/battle/${terrain}.png`, png);
+  writeFileSync(`assets/battle/${terrain}.map`, out);
+  const pal = await get(`${RAW}/${terrain}/terrain.pal`);
+  if (pal) writeFileSync(`assets/battle/${terrain}.pal`, pal);
+  const variants = [];
+  for (const name of VARIANTS[terrain] || []) {
+    // Las paletas alternativas (gimnasio, líder, Liga) viven todas en indoor/.
+    const vpal = await get(`${RAW}/indoor/${name}.pal`);
+    if (!vpal) continue;
+    writeFileSync(`assets/battle/${terrain}-${name}.pal`, vpal);
+    variants.push(name);
+  }
+  console.log(
+    `${terrain}: ${png.length} B png, ${out.length} B mapa, ${flips} casillas giradas, ${empty} vacías` +
+    `${pal ? ", paleta propia" : ""}${variants.length ? ", paletas " + variants.join("/") : ""}`
+  );
+}

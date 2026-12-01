@@ -63,6 +63,7 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 - `tools/fetch-sprites.mjs` descarga los 771 sprites del set *bank* de pokemondb.net a 1,2 s por petición, con User-Agent identificable, reanudación y reporte en `assets/sprites/download-report.json`.
 - `tools/build-kanto.mjs` importa los TMX del repositorio de Kanto, deriva colisiones/puertas, convierte los interiores de Rojo Fuego y sus plantas (`tools/build-firered.mjs`, con caché en `tools/.firered/`, siguiendo el grafo de `warp_events` del decomp) y genera los 14 mapas propios en Tiled (`tools/kanto-custom.mjs`).
 - `tools/build-characters.mjs` lee las tablas y PNG de `tools/pokefirered`, recorta los 9 fotogramas de cada personaje y genera `assets/characters/` (65 hojas) con `characters-manifest.json` y `characters-data.js`.
+- `tools/import-battle-bg.mjs` trae los fondos de combate de `graphics/battle_terrain` del decomp: los tiles de cada terreno, la ventana de 30×14 casillas que se ve de su tilemap (64×32 en dos bloques) y las paletas JASC (la propia del terreno y las alternativas de gimnasio, interior y Liga), todo en `assets/battle/`.
 
 ## Verificación realizada
 
@@ -80,6 +81,7 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 | Scripts | Hiedra entrega Mega-Aro y Venusaurita; Silvano se une en Ruta 23; guardia y Malvo abren el Alto Mando en la Liga |
 | Sprites de personajes | 65 hojas de pret/pokefirered, 9 fotogramas cada una, 0 fotogramas vacíos; 50 con animación de piernas y 15 estáticos por diseño del original |
 | Sprites en navegador | Jugador (Red) camina abajo/arriba/derecha/izquierda; Brock visible en su gimnasio; Alto Mando y Malvo en la Sala de la Liga; PNJ y entrenadores con su clase |
+| Fondos de combate | 10 terrenos/paletas compuestos sin huecos (hierba, hierba alta, cueva, agua, arena, edificio de gimnasio, interior 1/2 y Liga); en un combate salvaje real en Ruta 1 (`longgrass`) el píxel de pantalla coincide con el del fondo compuesto, y `terrainFor` elige bien en gimnasio, Liga, casa, cueva, mar, hierba alta y arena |
 
 ## Incidencias y decisiones
 

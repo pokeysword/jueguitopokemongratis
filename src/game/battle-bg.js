@@ -1,0 +1,122 @@
+// Fondos de combate del decomp de pret/pokefirered. Cada terreno se guarda como
+// sus tiles (assets/battle/<terreno>.png), el trozo de tilemap que se ve en el
+// combate (assets/battle/<terreno>.map, 30x14 casillas de 8x8 = 240x112 px) y su
+// paleta (assets/battle/<terreno>.pal o <terreno>-<variante>.pal cuando el juego
+// repinta el mismo terreno para gimnasios, líderes o la Liga).
+import { T } from "./world.js";
+
+const TILE = 8, COLS = 30, ROWS = 14;
+export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
+const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
+
+// Fondo de combate según el mapa y la casilla donde empieza el combate: los
+// gimnasios y la Liga tienen sus paletas (como en el original, sobre el terreno
+// de edificio/interior) y en las rutas manda la zona y el suelo que se pisa.
+export function terrainFor(map, x, y) {
+  const id = map?.id || "";
+  if (map?.kind === "interior" || id.startsWith("int:")) {
+    const type = id.split(":")[2];
+    if (type === "gimnasio") return "building:gym";
+    if (type === "liga") return "indoor:champion";
+    if (type === "torre") return "indoor:2";
+    return "indoor:1";
+  }
+  const zone = map?.zone || map?.def?.zone || "";
+  if (zone === "cueva_gris") return "cave";
+  if (zone === "ruta_mar") return "water";
+  if (zone === "ruta_costa") return "sand";
+  const tile = map?.tiles?.[y]?.[x];
+  if (tile === T.SAND) return "sand";
+  if (tile === T.TALL) return "longgrass";
+  return "grass";
+}
+
+const cache = new Map();
+const loadImage = src => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = reject;
+  img.src = src;
+});
+
+// terrain.pal es una JASC-PAL: cabecera de tres líneas y luego triples RGB.
+const parsePal = text => text.trim().split(/\r?\n/).slice(3)
+  .map(line => line.split(/\s+/).map(Number).slice(0, 3));
+
+// Copia de los tiles con los colores de otro banco de la paleta: el tilemap del
+// combate alterna paletas (el suelo y la plataforma del jugador van con una más
+// oscura que el resto del campo).
+function reColor(src, from, to) {
+  const cv = document.createElement("canvas");
+  cv.width = src.width; cv.height = src.height;
+  const c = cv.getContext("2d");
+  c.drawImage(src, 0, 0);
+  const data = c.getImageData(0, 0, cv.width, cv.height);
+  const px = data.data;
+  const index = new Map(from.map((rgb, i) => [rgb.join(","), i]));
+  for (let i = 0; i < px.length; i += 4) {
+    if (!px[i + 3]) continue;
+    const at = index.get(`${px[i]},${px[i + 1]},${px[i + 2]}`);
+    const dst = at === undefined ? null : to[at];
+    if (!dst) continue;
+    px[i] = dst[0]; px[i + 1] = dst[1]; px[i + 2] = dst[2];
+  }
+  c.putImageData(data, 0, 0);
+  return cv;
+}
+
+// Compone el campo de combate una sola vez por terreno+paleta y lo cachea.
+export function battleBg(key) {
+  const [terrain, variant] = String(key || "grass").split(":");
+  const tiles = TERRAINS.includes(terrain) ? terrain : "grass";
+  const skin = variant ? `${tiles}-${variant}` : tiles;
+  if (cache.has(skin)) return cache.get(skin);
+  const rec = { ready: false, canvas: null, sky: "#123a2c", ground: "#2e6b47" };
+  cache.set(skin, rec);
+  (async () => {
+    const [img, buf, palText] = await Promise.all([
+      loadImage(`assets/battle/${tiles}.png`),
+      fetch(`assets/battle/${tiles}.map`).then(r => {
+        if (!r.ok) throw new Error(`sin mapa de combate: ${tiles}`);
+        return r.arrayBuffer();
+      }),
+      fetch(`assets/battle/${skin}.pal`).then(r => {
+        if (!r.ok) throw new Error(`sin paleta de combate: ${skin}`);
+        return r.text();
+      })
+    ]);
+    const map = new Uint16Array(buf);
+    const pal = parsePal(palText);
+    const base = pal.slice(0, 16);
+    const banks = [0, 1, 2].map(k => k === 0 || !pal[k * 16] ? img : reColor(img, base, pal.slice(k * 16, k * 16 + 16)));
+
+    const cv = document.createElement("canvas");
+    cv.width = BATTLE_W; cv.height = BATTLE_H;
+    const c = cv.getContext("2d");
+    c.imageSmoothingEnabled = false;
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const e = map[row * COLS + col];
+        const idx = e & 0x3ff;
+        if (!idx) continue;
+        const src = banks[Math.min(2, Math.max(0, ((e >> 12) & 0xf) - 2))];
+        c.save();
+        c.translate(col * TILE + TILE / 2, row * TILE + TILE / 2);
+        if (e & 0x800) c.scale(1, -1);
+        if (e & 0x400) c.scale(-1, 1);
+        c.drawImage(src, (idx % 8) * TILE, Math.floor(idx / 8) * TILE, TILE, TILE, -TILE / 2, -TILE / 2, TILE, TILE);
+        c.restore();
+      }
+    }
+    // Colores para los bordes que quedan fuera de la escena original.
+    const px = (x, y) => {
+      const d = c.getImageData(x, y, 1, 1).data;
+      return `rgb(${d[0]},${d[1]},${d[2]})`;
+    };
+    rec.sky = px(1, 1);
+    rec.ground = px(BATTLE_W - 3, BATTLE_H - 3);
+    rec.canvas = cv;
+    rec.ready = true;
+  })().catch(() => { /* si falla se queda el fondo pintado a mano */ });
+  return rec;
+}

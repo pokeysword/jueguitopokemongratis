@@ -6,6 +6,7 @@ import { UI } from "./ui/overlay.js";
 import { BattleUI } from "./ui/battle-ui.js";
 import { World, drawTrainer, drawSilvano } from "./game/world.js";
 import { Battle } from "./game/battle.js";
+import { battleBg, terrainFor } from "./game/battle-bg.js";
 import {
   createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp,
   evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke
@@ -536,6 +537,7 @@ async function startBattle(cfg) {
     if (i > 0) { const [p] = game.party.splice(i, 1); game.party.unshift(p); }
   }
   game.mode = "battle";
+  game.battleTerrain = terrainFor(game.world.map, game.world.player.x, game.world.player.y);
   UI.busy = true;
   document.getElementById("hud")?.classList.add("hidden");
   for (const p of cfg.team || []) game.dexSeen.add(p.species);
@@ -795,38 +797,47 @@ function drawBattle() {
   if (!b) return;
   const W = canvas.width, H = canvas.height;
   const t = performance.now();
-  // Fondo.
-  const sky = ctx.createLinearGradient(0, 0, 0, 210);
-  sky.addColorStop(0, "#123a2c");
-  sky.addColorStop(0.55, "#1e5d43");
-  sky.addColorStop(1, "#2b7a55");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, 214);
-  // Colinas.
-  ctx.fillStyle = "#1b4d39";
-  ctx.beginPath(); ctx.ellipse(90, 190, 180, 90, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = "#205a42";
-  ctx.beginPath(); ctx.ellipse(420, 180, 200, 100, 0, 0, 7); ctx.fill();
-  // Suelo de combate.
-  ctx.fillStyle = "#2e6b47";
-  ctx.fillRect(0, 190, W, H - 190);
-  ctx.fillStyle = "#357a51";
-  ctx.fillRect(0, 196, W, H - 196);
-  // Plataformas.
-  ctx.fillStyle = "#3e8b5c";
-  ctx.beginPath(); ctx.ellipse(352, 178, 92, 22, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = "#4a9c68";
-  ctx.beginPath(); ctx.ellipse(352, 174, 82, 17, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = "#3e8b5c";
-  ctx.beginPath(); ctx.ellipse(118, 252, 108, 26, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = "#4a9c68";
-  ctx.beginPath(); ctx.ellipse(118, 247, 96, 20, 0, 0, 7); ctx.fill();
+  // Fondo. Si el del repo ya está compuesto, es el campo de 240x112 del GBA al
+  // doble, encajado entre la franja de cielo de arriba y la caja de texto.
+  const bg = battleBg(game.battleTerrain || "grass");
+  if (bg.ready) {
+    ctx.fillStyle = bg.sky;
+    ctx.fillRect(0, 0, W, 12);
+    ctx.fillStyle = bg.ground;
+    ctx.fillRect(0, 236, W, H - 236);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(bg.canvas, 0, 12, W, 224);
+    ctx.imageSmoothingEnabled = true;
+  } else {
+    const sky = ctx.createLinearGradient(0, 0, 0, 210);
+    sky.addColorStop(0, "#123a2c");
+    sky.addColorStop(0.55, "#1e5d43");
+    sky.addColorStop(1, "#2b7a55");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 214);
+    ctx.fillStyle = "#1b4d39";
+    ctx.beginPath(); ctx.ellipse(90, 190, 180, 90, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#205a42";
+    ctx.beginPath(); ctx.ellipse(420, 180, 200, 100, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2e6b47";
+    ctx.fillRect(0, 190, W, H - 190);
+    ctx.fillStyle = "#357a51";
+    ctx.fillRect(0, 196, W, H - 196);
+    ctx.fillStyle = "#3e8b5c";
+    ctx.beginPath(); ctx.ellipse(352, 178, 92, 22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#4a9c68";
+    ctx.beginPath(); ctx.ellipse(352, 174, 82, 17, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3e8b5c";
+    ctx.beginPath(); ctx.ellipse(154, 252, 108, 26, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#4a9c68";
+    ctx.beginPath(); ctx.ellipse(154, 247, 96, 20, 0, 0, 7); ctx.fill();
+  }
 
   const shake = b.fx && b.fx.kind === "hit" && b.fx.t < 260 ? Math.sin(b.fx.t / 18) * 4 : 0;
   ctx.save();
   ctx.translate(shake, 0);
   drawMonSprite(b, "f", 352, 132, 112);
-  drawMonSprite(b, "p", 118, 214, 128, true);
+  drawMonSprite(b, "p", 154, 214, 128, true);
   ctx.restore();
 
   // Destello de megaevolución.
