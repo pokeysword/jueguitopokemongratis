@@ -136,20 +136,21 @@ export class BattleUI {
       const canMega = this.canMega(battle, p);
       let off = null;
       const finish = v => { off?.(); wrap.remove(); resolve(v); };
-      const mk = (label, sub, fn, cls = "", disabled = false) => {
-        const b = h("button", cls, `${label}${sub ? `<span style="display:block;font-size:10.5px;color:#9ab3a4;font-weight:600">${sub}</span>` : ""}`);
+      // Cada orden lleva su icono, no una descripción debajo.
+      const mk = (icon, label, fn, cls = "", disabled = false) => {
+        const b = h("button", cls, `<span class="bIco" aria-hidden="true">${icon}</span><span>${label}</span>`);
         b.disabled = disabled;
         b.addEventListener("click", () => { Audio.sfx("select"); finish(fn()); });
         return b;
       };
       grid.append(
-        mk("Luchar", "Elige movimiento", () => ({ type: "fight" }), ""),
-        mk("Mochila", "Objetos", () => ({ type: "bag" })),
-        mk("Equipo", "Cambiar Pokémon", () => ({ type: "party" })),
-        mk("Huir", battle.isWild ? "Escapar" : "No disponible", () => ({ type: "run" }), "", !battle.isWild)
+        mk("⚔️", "Luchar", () => ({ type: "fight" }), ""),
+        mk("🎒", "Mochila", () => ({ type: "bag" })),
+        mk("🔄", "Equipo", () => ({ type: "party" })),
+        mk("🏃", "Huir", () => ({ type: "run" }), "", !battle.isWild)
       );
       if (canMega) {
-        const mega = mk("✦ Megaevolucionar", "Una vez por combate · consume el turno", () => ({ type: "mega" }), "mega");
+        const mega = mk("✨", "Megaevolucionar", () => ({ type: "mega" }), "mega");
         mega.style.gridColumn = "1 / -1";
         grid.append(mega);
       }
@@ -186,7 +187,11 @@ export class BattleUI {
       battle.p.moves.forEach((slot, i) => {
         const md = moveData(slot.key);
         const col = TYPE_COLORS[md?.type] || "#7a8a80";
-        const b = h("button", "", `<span style="color:${col}">${md?.name || slot.key}</span> <span class="pp">PP ${slot.pp}/${slot.maxPp}</span><span style="display:block;font-size:10px;color:#9ab3a4;font-weight:600">${typeName(md?.type)} · ${md?.category === "status" ? "Estado" : md?.category === "physical" ? "Físico" : "Especial"} · Poder ${md?.power || "-"} · Prec. ${md?.accuracy ?? "-"}</span>`);
+        // Iconos en vez de la definición del movimiento: tipo, clase, poder,
+        // precisión y PP, cada uno con su símbolo.
+        const clase = md?.category === "status" ? "◌" : md?.category === "physical" ? "⚔" : "✦";
+        const claseTxt = md?.category === "status" ? "Estado" : md?.category === "physical" ? "Físico" : "Especial";
+        const b = h("button", "", `<span style="color:${col}">${md?.name || slot.key}</span> <span class="pp">PP ${slot.pp}/${slot.maxPp}</span><span class="mIco"><span class="chip" style="color:${col};border-color:${col}88;background:${col}18">${typeName(md?.type)}</span><span title="${claseTxt}">${clase}</span><span title="Poder">◆ ${md?.power || "-"}</span><span title="Precisión">◎ ${md?.accuracy ?? "-"}</span></span>`);
         b.disabled = slot.pp <= 0;
         b.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
         grid.append(b);
