@@ -58,14 +58,16 @@ export const GYMS = {
     team: [[111, 45], [51, 46], [112, 50]], intro: "Bajo nuestros pies duerme Kanto entero. ¡Hazme temblar!", win: "¡El suelo ha temblado con tu fuerza! Medalla Tierra." }
 };
 
+// `palette` es el repintado del terreno de combate en graphics/battle_terrain/
+// indoor del decomp: cada miembro del Alto Mando pelea con el suyo.
 export const E4 = [
-  { name: "Nívea", cls: "Alto Mando", type: "ice", team: [[87, 48], [131, 49], [460, 50], [478, 51]] },
-  { name: "Marcial", cls: "Alto Mando", type: "fighting", team: [[107, 49], [214, 50], [297, 51], [448, 53]] },
-  { name: "Espectra", cls: "Alto Mando", type: "ghost", team: [[94, 50], [354, 51], [356, 52], [477, 53]] },
-  { name: "Drakon", cls: "Alto Mando", type: "dragon", team: [[373, 51], [334, 52], [306, 53], [149, 55]] }
+  { name: "Nívea", palette: "lorelei", cls: "Alto Mando", type: "ice", team: [[87, 48], [131, 49], [460, 50], [478, 51]] },
+  { name: "Marcial", palette: "bruno", cls: "Alto Mando", type: "fighting", team: [[107, 49], [214, 50], [297, 51], [448, 53]] },
+  { name: "Espectra", palette: "agatha", cls: "Alto Mando", type: "ghost", team: [[94, 50], [354, 51], [356, 52], [477, 53]] },
+  { name: "Drakon", palette: "lance", cls: "Alto Mando", type: "dragon", team: [[373, 51], [334, 52], [306, 53], [149, 55]] }
 ];
 export const CHAMPION = {
-  name: "Malvo", cls: "Campeón de Kanto", type: "dark",
+  name: "Malvo", palette: "champion", cls: "Campeón de Kanto", type: "dark",
   team: [[248, 54], [625, 54], [262, 55], [359, 55, "houndoominite"], [635, 56], [229, 57, "houndoominite"]],
   intro: "Has llegado hasta aquí persiguiendo una mentira piadosa. Kanto no necesita un bosque que sueña: necesita músculo, orden… y alguien que no tema al vacío.",
   megaLine: "Lía… esto es por ti. ¡Megaevoluciona, Houndoom!",

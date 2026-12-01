@@ -537,7 +537,9 @@ async function startBattle(cfg) {
     if (i > 0) { const [p] = game.party.splice(i, 1); game.party.unshift(p); }
   }
   game.mode = "battle";
-  game.battleTerrain = terrainFor(game.world.map, game.world.player.x, game.world.player.y);
+  // En la Liga, cada miembro del Alto Mando (y el Campeón) pelea con su paleta.
+  const leagueFoe = [CHAMPION, ...E4].find(e => e.name === cfg.trainer) || null;
+  game.battleTerrain = terrainFor(game.world.map, game.world.player.x, game.world.player.y, leagueFoe);
   UI.busy = true;
   document.getElementById("hud")?.classList.add("hidden");
   for (const p of cfg.team || []) game.dexSeen.add(p.species);

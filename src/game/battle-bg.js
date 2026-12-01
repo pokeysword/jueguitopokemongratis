@@ -23,12 +23,14 @@ const ANIM = {
 // Fondo de combate según el mapa y la casilla donde empieza el combate: los
 // gimnasios y la Liga tienen sus paletas (como en el original, sobre el terreno
 // de edificio/interior) y en las rutas manda la zona y el suelo que se pisa.
-export function terrainFor(map, x, y) {
+// `foe` es el rival del Alto Mando (`palette` en story.js): en la Liga cada
+// miembro pelea con su repintado del terreno de interior.
+export function terrainFor(map, x, y, foe = null) {
   const id = map?.id || "";
   if (map?.kind === "interior" || id.startsWith("int:")) {
     const type = id.split(":")[2];
     if (type === "gimnasio") return "building:gym";
-    if (type === "liga") return "indoor:champion";
+    if (type === "liga") return foe?.palette ? `indoor:${foe.palette}` : "indoor:champion";
     if (type === "torre") return "indoor:2";
     return "indoor:1";
   }
@@ -43,6 +45,11 @@ export function terrainFor(map, x, y) {
 }
 
 const cache = new Map();
+// assets/battle/index.json lo escribe tools/import-battle-bg.mjs: terrenos que
+// tienen capa animada en el decomp.
+const animIndex = fetch("assets/battle/index.json")
+  .then(r => (r.ok ? r.json() : []))
+  .catch(() => []);
 const loadImage = src => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
@@ -121,8 +128,16 @@ export function battleBg(key) {
     ]);
     const map = new Uint16Array(buf);
     const pal = parsePal(palText);
-    const base = pal.slice(0, 16);
-    const banks = [0, 1, 2].map(k => k === 0 || !pal[k * 16] ? img : reColor(img, base, pal.slice(k * 16, k * 16 + 16)));
+    // La paleta que trae el PNG (banco 0) puede ser la de otro terreno: se
+    // recolorea con la de este, y también los bancos 1 y 2 si cambian.
+    const pngPal = await fetch(`assets/battle/${tiles}-base.json`)
+      .then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const from = pngPal || pal.slice(0, 16);
+    const same = to => to.length >= 16 && to.slice(0, 16).every((c, i) => from[i] && c[0] === from[i][0] && c[1] === from[i][1] && c[2] === from[i][2]);
+    const banks = [0, 1, 2].map(k => {
+      const to = pal.slice(k * 16, k * 16 + 16);
+      return !to.length || same(to) ? img : reColor(img, from, to);
+    });
 
     const cv = compose(img, banks, map, COLS, ROWS);
     const c = cv.getContext("2d");
@@ -137,9 +152,10 @@ export function battleBg(key) {
     rec.ready = true;
 
     // Capa animada (32x14 casillas, 256x112 px: 16 px de más para mecerse).
-    const animPng = await loadImage(`assets/battle/${tiles}-anim.png`).catch(() => null);
-    const animMap = await fetch(`assets/battle/${tiles}-anim.map`)
-      .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    const hasAnim = (await animIndex).includes(tiles);
+    const animPng = hasAnim ? await loadImage(`assets/battle/${tiles}-anim.png`).catch(() => null) : null;
+    const animMap = hasAnim ? await fetch(`assets/battle/${tiles}-anim.map`)
+      .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
     if (animPng && animMap) {
       rec.anim = compose(animPng, banks, new Uint16Array(animMap), COLS + 2, ROWS);
       rec.animStyle = ANIM[tiles] || null;
