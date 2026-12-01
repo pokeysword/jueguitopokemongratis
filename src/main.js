@@ -688,7 +688,11 @@ function doWarp(w) {
   if (w.elevator?.length) return elevatorMenu(w);
   // Todas las transiciones aterrizan en la celda declarada del mapa destino;
   // así no se reaparece en el centro de una ruta (que podía ser sólido).
-  const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty } : null;
+  // Las placas del gimnasio de Azafrán llevan a otra placa del mismo mapa: ahí
+  // se aterriza exactamente en la placa de destino (o al lado), sin buscar una
+  // casilla "libre de warps" hasta ocho celdas más allá.
+  const sameMap = w.to === game.world.map?.id;
+  const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty, exact: sameMap } : null;
   enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
 }
 

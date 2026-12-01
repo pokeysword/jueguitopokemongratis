@@ -551,7 +551,7 @@ export class World {
       else if (fromDir === "north") { sx = map.id === "parque_nacional" ? 3 : 9; sy = 2; }
       else { sx = 9; sy = map.kind === "town" ? 14 : map.h - 3; }
     }
-    const arrival = this.arrivalSpawn(map, sx, sy, arriveDir);
+    const arrival = spawn?.exact ? this.exactSpawn(map, sx, sy) : this.arrivalSpawn(map, sx, sy, arriveDir);
     const safe = arrival || this.safeSpawn(map, sx, sy);
     this.placePlayer(safe.x, safe.y);
     // Al cruzar una ruta o la puerta de una ciudad, mira hacia el interior del
@@ -596,6 +596,23 @@ export class World {
         }
       }
       if (best) return best;
+    }
+    return { x, y };
+  }
+
+  // Llegada exacta a una casilla concreta del mismo mapa (placas del gimnasio
+  // de Azafrán): se aparece en la propia placa de destino, aunque sea un warp,
+  // y si algo la ocupa, en la casilla libre más cercana (nunca a ocho celdas).
+  exactSpawn(map, x, y) {
+    const inside = (ax, ay) => ax >= 0 && ay >= 0 && ax < map.w && ay < map.h;
+    const free = (ax, ay) => inside(ax, ay) && isWalkableTile(map.tiles[ay][ax]) &&
+      !map.npcs.some(n => n.x === ax && n.y === ay);
+    if (free(x, y)) return { x, y };
+    for (let r = 1; r <= 2; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (free(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+      }
     }
     return { x, y };
   }

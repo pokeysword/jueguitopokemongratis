@@ -37,6 +37,8 @@ Los NPC secundarios hablan con **el texto real del decomp**. `tools/build-firere
 
 El gimnasio de Verde tiene su mecánica de suelo: las doce casillas con flechas (los metatiles 649-652 y 699-700 del tileset `viridian_gym`) empujan al jugador en esa dirección sin tocar las teclas, y el empujón solo termina al chocar con una pared o un personaje o al pisar una de las trece casillas amarillas con cuadraditos. Se guardan como `frSpins`/`frStops` en `data/kanto/firered.json` y el recorrido lo aplica `world.update`.
 
+Las 30 placas del gimnasio de Azafrán teletransportan **a la placa de destino**, no a la primera casilla libre hasta ocho celdas más allá: al saltar dentro del mismo mapa el jugador aparece en la propia placa (o en la de al lado si algo la ocupa), así que el laberinto se recorre como en Rojo Fuego.
+
 Cada `warp_event` conserva su destino: la puerta de la calle devuelve al frente de la puerta del pueblo y cada escalera/ascensor lleva a la planta enlazada en la casilla de su warp, de modo que entrar en una casa deja al jugador delante del felpudo y subir las escaleras abre la habitación de arriba. El reparto puerta → mapa y el grafo de warps están en `data/kanto/firered.json` y `FIRERED_DOORS`. El ascensor del centro comercial no necesita mapa propio: su botón (casilla sólida) abre un selector de planta y lleva a la casilla del ascensor de la planta elegida, así que no quedan casillas muertas. Sin convertir: solo los salones de enlace multijugador (Union Room, Trade Center).
 
 ### Propios (14, formato Tiled)
