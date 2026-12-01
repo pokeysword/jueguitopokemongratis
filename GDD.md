@@ -181,6 +181,7 @@ Su sprite oficial se tiñe y rodea con un aura dorada-verde dibujada por código
 - Pantalla de título, selección de nombre y estilo, HUD con dinero, medallas y mapa.
 - Diálogos con retrato de nombre, efecto de escritura, elecciones y estilo diferenciado para villanos y Silvano.
 - Menú: Pokédex (6 pestañas por generación), Mochila, Equipo con fichas completas, PC, Guardar, Música y Título.
+- Iconos de objeto: la mochila, la tienda y la mochila de combate pintan el sprite de 24×24 de `graphics/items/icons` de pret/pokefirered con la paleta de cada objeto (`icon_palettes`, porque varios comparten dibujo: Poción, Superpoción, Hiperpoción y Poción Máxima son el mismo frasco). `tools/import-item-sprites.mjs` sigue la tabla del propio juego (`src/data/item_icon_table.h`) y cuece la paleta en el PNG; lo que el decomp no tiene (Megapiedras, objetos clave inventados) mantiene el símbolo de su categoría.
 - Combate dibujado en canvas: plataformas, sprites, cajas de PS animadas, estados, texto y menús DOM accesibles.
 - Controles táctiles visibles en pantallas sin ratón.
 

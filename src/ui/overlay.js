@@ -4,6 +4,7 @@ import { monImgTag } from "../core/images.js";
 import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
+import { iconTag, paintIcons } from "./item-icon.js";
 
 const $ = sel => document.querySelector(sel);
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -278,7 +279,7 @@ class UIEngine {
         const it = itemData(key);
         if (it.category !== lastCat) { lastCat = it.category; body.append(h("div", "menuHead", cats[it.category] || "Objetos")); }
         const b = h("button", "menuItem");
-        b.innerHTML = `<span class="ico">${it.category === "ball" ? "◓" : it.category === "heal" ? "✚" : it.category === "key" ? "★" : "◆"}</span><span style="flex:1">${it.name}<small>${it.desc || ""}</small></span><b>×${count}</b>`;
+        b.innerHTML = `${iconTag(key, it.category)}<span style="flex:1">${it.name}<small>${it.desc || ""}</small></span><b>×${count}</b>`;
         b.addEventListener("click", () => {
           if (opts.onUse) { Audio.sfx("select"); finish(key); this.closeMenu(); }
           else if (it.category === "heal" || it.category === "status" || it.category === "pp") { this.menuUseItem(game, key); }
@@ -286,6 +287,7 @@ class UIEngine {
         });
         body.append(b);
       }
+      paintIcons(body);
       const footer = opts.onUse ? "" : "Los objetos de curación se usan desde aquí. En combate, úsalos desde el menú Mochila.";
       this.openMenu({ title: "Mochila", body, footer, onClose: () => finish(null) });
     });
@@ -374,7 +376,7 @@ class UIEngine {
         const it = itemData(key);
         if (!it) continue;
         const b = h("button", "menuItem");
-        b.innerHTML = `<span class="ico">◆</span><span style="flex:1">${it.name}<small>${it.desc}</small></span><b>${it.price} ₽</b>`;
+        b.innerHTML = `${iconTag(key, it.category)}<span style="flex:1">${it.name}<small>${it.desc}</small></span><b>${it.price} ₽</b>`;
         b.disabled = game.money < it.price;
         b.addEventListener("click", () => {
           if (game.money < it.price) return;
@@ -386,6 +388,7 @@ class UIEngine {
         });
         body.append(b);
       }
+      paintIcons(body);
     };
     draw();
     this.openMenu({ title: "Tienda Pokémon", body, footer: "Compra con las flechas y A. X para salir." });

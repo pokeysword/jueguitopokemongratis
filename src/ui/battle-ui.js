@@ -5,6 +5,7 @@ import { monImgTag } from "../core/images.js";
 import { maxHpOf, nameOf, isFainted, typesOf } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
+import { iconTag, paintIcons } from "./item-icon.js";
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -218,10 +219,11 @@ export class BattleUI {
       for (const [key, count] of usable) {
         const it = itemData(key);
         const b = h("button", "menuItem");
-        b.innerHTML = `<span class="ico">${it.category === "ball" ? "◓" : "✚"}</span><span style="flex:1">${it.name}<small>${it.desc}</small></span><b>×${count}</b>`;
+        b.innerHTML = `${iconTag(key, it.category)}<span style="flex:1">${it.name}<small>${it.desc}</small></span><b>×${count}</b>`;
         b.addEventListener("click", () => { Audio.sfx("select"); finish(key); });
         body.append(b);
       }
+      paintIcons(body);
       menu.append(head, body);
       wrap.append(menu);
       this.root.append(wrap);
