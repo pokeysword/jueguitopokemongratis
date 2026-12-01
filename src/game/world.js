@@ -47,6 +47,7 @@ export class World {
     this.map = null;
     this.player = { x: 9, y: 12, dir: "down", px: 9 * TILE, py: 12 * TILE, moving: false, tx: 9, ty: 12, sx: 0, sy: 0, step: 0, walking: 0, style: "hero" };
     this.steps = 0;
+    this.slide = null; // empujón activo de una flecha del gimnasio de Verde
     this.time = 0;
     this.encounterCooldown = 0;
     this.flowers = [];
@@ -455,6 +456,9 @@ export class World {
   }
 
   fillKantoInterior(map) {
+    // Flechas que empujan y casillas que frenan (gimnasio de Verde en el repo).
+    map.slides = new Map((map.tiled?.frSpins || []).map(([x, y, dir]) => [x + "," + y, dir]));
+    map.stops = new Set((map.tiled?.frStops || []).map(([x, y]) => x + "," + y));
     const city = map.interiorOf, type = map.interiorType, w = map.w, h = map.h;
     const extras = map.tiled?.frNpcs || [];
     const put = (x, y) => nearWalkable(map, x, y);
@@ -608,6 +612,7 @@ export class World {
     const p = this.player;
     p.x = x; p.y = y; p.tx = x; p.ty = y; p.px = x * TILE; p.py = y * TILE;
     p.moving = false; p.dir = "down"; p.walking = 0;
+    this.slide = null;
   }
 
   tileAt(x, y) {
@@ -630,6 +635,11 @@ export class World {
     const n = this.npcAt(x, y);
     return !!n && n.kind !== "sign";
   }
+
+  // Dirección que impone la flecha de esa casilla, si la hay.
+  slideAt(x, y) { return this.map?.slides?.get(x + "," + y) || null; }
+  // Casilla amarilla con cuadraditos: corta el empujón de las flechas.
+  stopTileAt(x, y) { return !!this.map?.stops?.has(x + "," + y); }
 
   // NPC al que se habla: el de la casilla de enfrente o, si esa casilla es un
   // mostrador (sólida) y hay alguien detrás, el de detrás. Así se habla a
@@ -664,10 +674,29 @@ export class World {
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
         p.px = p.tx * TILE; p.py = p.ty * TILE; p.x = p.tx; p.y = p.ty;
         p.moving = false;
+        // Casillas amarillas: fin del empujón. Flechas: empiezan a empujar si el
+        // jugador no venía ya deslizándose (así no se encadenan dos flechas que
+        // apunten en sentidos distintos en un bucle).
+        if (this.stopTileAt(p.x, p.y)) this.slide = null;
+        else if (!this.slide) this.slide = this.slideAt(p.x, p.y);
         return { stepped: true, tile: this.tileAt(p.x, p.y) };
       }
       p.px += Math.sign(dx) * Math.min(Math.abs(dx), TILE * step);
       p.py += Math.sign(dy) * Math.min(Math.abs(dy), TILE * step);
+      return null;
+    }
+    // Empujón de una flecha: se sigue avanzando en su dirección sin tocar las
+    // teclas, hasta chocar con una pared (o un NPC) o pisar una casilla
+    // amarilla.
+    if (this.slide) {
+      const sd = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[this.slide];
+      const sx = p.x + sd[0], sy = p.y + sd[1];
+      if (!this.map || sx < 0 || sy < 0 || sx >= this.map.w || sy >= this.map.h || this.blocked(sx, sy)) {
+        this.slide = null;
+        return null;
+      }
+      p.dir = this.slide;
+      p.tx = sx; p.ty = sy; p.moving = true; p.walking = 1;
       return null;
     }
     const dirs = [];

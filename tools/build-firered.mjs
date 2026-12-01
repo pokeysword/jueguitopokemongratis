@@ -23,6 +23,17 @@ const SCALE = 2;          // bloque GBA de 16 px -> 32 px del juego
 const BLOCK = 16 * SCALE; // lado del bloque final
 const PRIMARY_METATILES = 640; // metatiles del tileset primario en FRLG
 
+// Gimnasio de Verde: las flechas del suelo empujan al jugador en su dirección y
+// las casillas amarillas con cuadraditos frenan el empujón. El tileset del
+// gimnasio (viridian_gym) trae las cuatro flechas como metatiles sueltos, así
+// que se identifican por id; los demás mapas no usan esta tabla.
+const SPIN_TILESET = "viridian_gym";
+const SPIN_ARROWS = new Map([
+  [649, "left"], [650, "right"], [651, "down"], [652, "up"],
+  [699, "right"], [700, "right"]
+]);
+const SPIN_STOPS = new Set([653, 698, 702]);
+
 mkdirSync(CACHE, { recursive: true });
 
 // --------------------------------- Red ---------------------------------
@@ -286,6 +297,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   // empieza el secundario del mapa.
   const used = new Map(); // "p:123" -> { ts, id }
   const cells = [];
+  const arrows = [], stops = [];
+  const spins = sRef.dir === SPIN_TILESET;
   for (let i = 0; i < w * h; i++) {
     const v = bin.readUInt16LE(i * 2);
     const raw = v & 0x3ff;
@@ -294,6 +307,12 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     const key = (ts === pTs ? "p" : "s") + ":" + id;
     if (!used.has(key)) used.set(key, { ts, id, key });
     cells.push({ key, solid: ((v >> 10) & 3) !== 0 });
+    if (spins) {
+      const x = i % w, y = Math.floor(i / w);
+      const ar = SPIN_ARROWS.get(raw);
+      if (ar) arrows.push([x, y, ar]);
+      else if (SPIN_STOPS.has(raw)) stops.push([x, y]);
+    }
   }
 
   // Paletas que usan de verdad esos metatiles.
@@ -376,7 +395,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
       layers: [{ name: "Ground", data }],
       solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry
     },
-    w, h, door: { x: door.x, y: door.y }, warps, objects
+    w, h, door: { x: door.x, y: door.y }, warps, objects,
+    spin: { arrows, stops }
   };
 }
 
@@ -560,6 +580,11 @@ export async function generateFirered(outDir, dataDir, towns) {
     b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
     b.entry.frNpcs = where ? secondaryObjects(b.objects, mainObj) : [];
     b.entry.frWarps = frWarps;
+    // Flechas y casillas que frenan (gimnasio de Verde), si el mapa las tiene.
+    if (b.spin?.arrows.length) {
+      b.entry.frSpins = b.spin.arrows;
+      b.entry.frStops = b.spin.stops;
+    }
     // Solo la planta de la puerta recibe NPC (enfermera, dependiente, líder) y
     // el pueblo de salida; las plantas altas se llegan por dentro.
     b.entry.frType = where ? wanted.get(name) : null;

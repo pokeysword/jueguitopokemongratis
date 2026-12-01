@@ -170,7 +170,7 @@ Su sprite oficial se tiñe y rodea con un aura dorada-verde dibujada por código
 ## 6. Progresión
 
 - 8 medallas canónicas: Roca (Plateada), Cascada (Celeste), Trueno (Carmín), Hoja (Azulona), Alma (Fucsia), Mente (Azafrán), Llama (Canela) y Tierra (Verde).
-- Kanto es abierto: el jugador puede recorrer rutas y ciudades en el orden que permita la geografía; el Gimnasio de Verde (Giovanni) es el más duro y la Liga exige las ocho medallas.
+- Kanto es abierto: el jugador puede recorrer rutas y ciudades en el orden que permita la geografía; el Gimnasio de Verde (Giovanni) es el más duro y la Liga exige las ocho medallas. Su suelo conserva la mecánica original: las flechas empujan al jugador en su dirección hasta que choca con una pared o pisa una casilla amarilla con cuadraditos, que frena el empujón.
 - Niveles recomendados: 5 (inicio), 12–15 (gimnasio 1), 18–24 (2–3), 24–32 (4–5), 36–44 (6–7), 45–50 (8), 48–57 (Liga).
 - Dinero inicial 3.000 ₽; recompensas de entrenadores y gimnasios; derrota = mitad del dinero y regreso al último Centro Pokémon.
 - Post-game: altar del Santuario con los 54 legendarios/míticos, repetible hasta capturarlos a todos.
