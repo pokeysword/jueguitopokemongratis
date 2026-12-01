@@ -768,11 +768,21 @@ export class World {
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
         p.px = p.tx * TILE; p.py = p.ty * TILE; p.x = p.tx; p.y = p.ty;
         p.moving = false;
-        // Casillas amarillas: fin del empujón. Flechas: empiezan a empujar si el
-        // jugador no venía ya deslizándose (así no se encadenan dos flechas que
-        // apunten en sentidos distintos en un bucle).
+        // Casillas amarillas: fin del empujón. Cada flecha que se pisa manda,
+        // también a mitad del empujón: si el jugador pasa por otra flecha que
+        // apunta a otro lado, la dirección pasa a ser la de esa última flecha,
+        // como en Rojo Fuego. La única que se ignora es la que lo devolvería de
+        // golpe por donde vino, para que dos flechas enfrentadas no reboten sin
+        // fin. Sin flecha nueva, el empujón sigue recto hasta chocar.
         if (this.stopTileAt(p.x, p.y)) this.slide = null;
-        else if (!this.slide) this.slide = this.slideAt(p.x, p.y);
+        else {
+          const next = this.slideAt(p.x, p.y);
+          const back = { up: "down", down: "up", left: "right", right: "left" };
+          if (next && !(this.slide && next === back[this.slide])) {
+            this.slide = next;
+            p.dir = next;
+          }
+        }
         return { stepped: true, tile: this.tileAt(p.x, p.y) };
       }
       p.px += Math.sign(dx) * Math.min(Math.abs(dx), TILE * step);
