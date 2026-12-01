@@ -23,6 +23,10 @@ const ITEM_CONST = {
   proteina: "ITEM_PROTEIN", hierro: "ITEM_IRON", calcio: "ITEM_CALCIUM", zinc: "ITEM_ZINC", carbos: "ITEM_CARBOS", "mas-ps": "ITEM_HP_UP",
   "piedra-fuego": "ITEM_FIRE_STONE", "piedra-agua": "ITEM_WATER_STONE", "piedra-trueno": "ITEM_THUNDER_STONE",
   "piedra-hoja": "ITEM_LEAF_STONE", "piedra-lunar": "ITEM_MOON_STONE", "piedra-solar": "ITEM_SUN_STONE",
+  // Bases para los objetos que el decomp no tiene: la gema de Rubí/Zafiro se
+  // usa como forma de las Megapiedras (teñida por tipo en la interfaz) y la
+  // caja de MT como aparato de la Pokédex.
+  gema: "ITEM_RUBY", pokedex: "ITEM_TM_CASE",
   restos: "ITEM_LEFTOVERS", "baya-sitrus": "ITEM_SITRUS_BERRY", "baya-oran": "ITEM_ORAN_BERRY", "baya-lum": "ITEM_LUM_BERRY",
   carbon: "ITEM_CHARCOAL", "agua-mistica": "ITEM_MYSTIC_WATER", "semilla-milagro": "ITEM_MIRACLE_SEED", iman: "ITEM_MAGNET",
   "cuchara-torcida": "ITEM_TWISTED_SPOON", "gafas-de-sol": "ITEM_BLACK_GLASSES", "pico-afilado": "ITEM_SHARP_BEAK",
