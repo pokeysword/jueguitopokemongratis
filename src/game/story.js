@@ -204,8 +204,9 @@ export const SCRIPTS = {
   ],
   hiedra: [
     { say: [["Maestra Hiedra", "Detente, entrenador. El bosque te ha dejado pasar, así que te reconoceré."]] },
-    { say: [["Maestra Hiedra", "El Mega-Aro lo talló el bosque con una rama que Silvano dejó caer.\nPor eso despierta lo que ya dormía en tu Pokémon, sin arrancárselo."]] },
-    { say: [["Maestra Hiedra", "Las Megapiedras del Team Umbral no se tallan: se arrancan del Ánima.\nCada una que veas fuera es un trozo de bosque que ya no respira."]] },
+    { ifNotFlag: "hiedra_lore", say: [["Maestra Hiedra", "El Mega-Aro lo talló el bosque con una rama que Silvano dejó caer.\nPor eso despierta lo que ya dormía en tu Pokémon, sin arrancárselo."]] },
+    { ifNotFlag: "hiedra_lore", say: [["Maestra Hiedra", "Las Megapiedras del Team Umbral no se tallan: se arrancan del Ánima.\nCada una que veas fuera es un trozo de bosque que ya no respira."]] },
+    { ifNotFlag: "hiedra_lore", flag: "hiedra_lore" },
     { ifFlag: "hiedra_done", say: [["Maestra Hiedra", "El Mega-Aro ya es tuyo. Úsalo con respeto: una megaevolución por combate."]] },
     { ifNotFlag: "hiedra_done", say: [["Maestra Hiedra", "Toma el Mega-Aro. Con él podrás despertar la forma verdadera de un Pokémon que lleve su Megapiedra."]] },
     { ifNotFlag: "hiedra_done", give: ["megapiedra-aro", 1] },
