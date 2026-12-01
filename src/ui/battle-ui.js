@@ -6,6 +6,7 @@ import { maxHpOf, nameOf, isFainted, typesOf, megaOverrideOf } from "../game/pok
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
+import { levelCapInfo } from "../game/levelcap.js";
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -251,6 +252,8 @@ export class BattleUI {
       const close = h("button", "close", "Volver (X)");
       head.append(close);
       const body = h("div", "menuBody");
+      const capInfo = levelCapInfo(this.game.badges || []);
+      const cap = battle.levelCap ?? capInfo.cap;
       this.game.party.forEach((p, i) => {
         const ov = megaOverrideOf(p);
         const max = maxHpOf(p, ov);
@@ -260,11 +263,14 @@ export class BattleUI {
         row.disabled = cant && !opts.allowFainted;
         row.style.opacity = row.disabled ? ".45" : "1";
         row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? "✦" : ""}${p.battleMega ? ' <span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-          <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+          <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
           <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
         row.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
         body.append(row);
       });
+      // El tope también en combate, sin tener que salir a la pausa a mirarlo.
+      body.append(h("p", "emptyPad", `Nivel máximo: Nv. ${cap} (${capInfo.leader})`));
+      body.lastChild.style.cssText = "padding:8px 0 2px;font-size:12px";
       menu.append(head, body);
       wrap.append(menu);
       this.root.append(wrap);
