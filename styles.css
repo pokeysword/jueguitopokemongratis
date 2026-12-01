@@ -105,6 +105,10 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 .partyRow img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated}
 .partyRow .pname{font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}
 .partyRow .meta{font-size:11.5px;color:var(--dim);display:flex;gap:10px;margin-top:3px;flex-wrap:wrap}
+/* Objeto equipado junto al Pokémon (Equipo y ficha). */
+.heldIco{display:inline-flex;align-items:center;gap:4px;color:#cfe6d8}
+.heldIco .ico{width:20px;height:20px;border-radius:6px;background:#0a1711;display:grid;place-items:center;font-size:11px;flex:none;overflow:hidden}
+.heldIco img{width:18px;height:18px;image-rendering:pixelated}
 .bar{height:6px;background:#07120c;border-radius:99px;overflow:hidden;margin-top:5px;border:1px solid #22392d}
 .bar > i{display:block;height:100%;background:linear-gradient(90deg,#2ea043,#7ee2a0)}
 .bar.hpMid>i{background:linear-gradient(90deg,#c9a227,#f7d060)}

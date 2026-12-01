@@ -210,11 +210,12 @@ class UIEngine {
           const sp = species(p.species);
           const max = maxHpOf(p);
           const pct = Math.max(0, Math.round(p.hp / max * 100));
+          const held = p.heldItem ? itemData(p.heldItem) : null;
           const row = h("button", "partyRow");
           row.type = "button";
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
             <div class="pname">${nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-            <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+            <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
             if (opts.onSelect) { Audio.sfx("select"); finish(i); this.closeMenu(); }
@@ -223,6 +224,7 @@ class UIEngine {
           body.append(row);
         });
         if (!game.party.length) body.innerHTML = '<p class="emptyPad">No tienes Pokémon.</p>';
+        paintIcons(body);
       };
       render();
       this.openMenu({ title: opts.title || "Equipo", body, onClose: () => finish(null) });
@@ -247,6 +249,7 @@ class UIEngine {
         </div>
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
         <div class="small muted">PS ${p.hp}/${maxHpOf(p)} · EXP ${p.exp}</div>
+        <div class="small muted">Objeto: ${p.heldItem && itemData(p.heldItem) ? `<span class="heldIco">${iconTag(p.heldItem, itemData(p.heldItem).category)}${itemData(p.heldItem).name}</span>` : "ninguno"}</div>
         <div style="margin-top:8px">
           ${["hp", "atk", "def", "spa", "spd", "spe"].map(k => `<div class="statLine"><span>${({ hp: "PS", atk: "Ataque", def: "Defensa", spa: "At. Esp.", spd: "Def. Esp.", spe: "Velocidad" })[k]}</span><span class="ln"><i style="width:${Math.min(100, st[k] / 2)}%"></i></span><b>${st[k]}</b></div>`).join("")}
         </div>
@@ -261,6 +264,7 @@ class UIEngine {
     back.addEventListener("click", () => { this.closeMenu(); onBack?.(); });
     footer.append(back);
     body.append(footer);
+    paintIcons(body);
     this.openMenu({ title: "Ficha de " + nameOf(p), body, onClose: () => onBack?.() });
   }
 
