@@ -523,13 +523,27 @@ export class World {
     const extras = map.tiled?.frNpcs || [];
     const put = (x, y) => nearWalkable(map, x, y);
     const add = (npc, x, y) => { const p = put(x, y); map.npcs.push({ ...npc, x: p.x, y: p.y }); };
-    // Sitio del personaje en el mapa del repo (object_events). Si el mapa no
-    // trae uno, el NPC cae en el centro de la sala como antes.
+    // Sitio del personaje principal en el mapa del repo (object_events): la
+    // enfermera tras el mostrador, el dependiente en su mostrador, el líder al
+    // fondo del gimnasio y el profesor en su mesa. Se respeta la casilla tal
+    // cual venga del decomp aunque no sea suelo liso (alfombra, hierba, camino);
+    // solo si está tapada se busca al lado, y nunca se cae al centro de la sala.
     const spot = map.tiled?.frNpc;
     const fixed = spot && !map.warps.some(w => w.x === spot.x && w.y === spot.y) ? spot : null;
-    const main = (npc, x, y) => fixed
-      ? add({ ...npc, dir: fixed.dir || npc.dir }, fixed.x, fixed.y)
-      : add(npc, x, y);
+    const exact = (x, y) => {
+      if (isWalkableTile(map.tiles[y]?.[x])) return { x, y };
+      for (let r = 1; r <= 4; r++) {
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          if (isWalkableTile(map.tiles[y + dy]?.[x + dx])) return { x: x + dx, y: y + dy };
+        }
+      }
+      return nearWalkable(map, x, y);
+    };
+    const main = (npc, x, y) => {
+      const p = fixed ? exact(fixed.x, fixed.y) : nearWalkable(map, x, y);
+      map.npcs.push({ ...npc, x: p.x, y: p.y, dir: fixed?.dir || npc.dir });
+    };
     if (type === "centro") main({ id: "nurse", kind: "nurse", name: "Enfermera", dir: "down", lines: ["¡Bienvenido al Centro Pokémon! ¿Quieres que cuidemos de tu equipo?"], palette: "nurse" }, Math.floor(w / 2), 3);
     else if (type === "tienda") main({ id: "clerk", kind: "clerk", name: "Dependiente", dir: "down", lines: ["¡Hola! ¿Qué te llevas hoy?"], palette: "clerk" }, Math.floor(w / 2), 3);
     else if (type === "gimnasio" || type === "torre") {
@@ -554,7 +568,10 @@ export class World {
       ]) add({ id, kind: "npc", name, sprite, dir: "down",
         lines: [`${name} te observa en silencio. El siguiente combate se libra en la sala central.`] }, x, 4);
     } else if (type === "laboratorio") {
-      main({ id: "ayudante", kind: "npc", name: "Ayudante", dir: "down", lines: ["El Profesor Tejo estudia el Ánima. Dice que Kanto respira bajo nuestros pies."], palette: "scientist" }, Math.floor(w / 2), 4);
+      // En Rojo Fuego el personaje de esta sala es el profesor (object_event de
+      // PROF_OAK, en su mesa del laboratorio): aquí es el Prof. Tejo, que usa su
+      // mismo sprite.
+      main({ id: "prof_tejo", kind: "npc", name: "Prof. Tejo", sprite: "prof_oak", dir: "down", lines: ["El Ánima de Kanto late bajo nuestras ciudades. Mi trabajo es escucharla, no romperla."] }, Math.floor(w / 2), 4);
     } else if (!extras.length) {
       // Casa sin personajes en el repo: se mantiene el vecino de siempre.
       add({ id: "house_npc", kind: "npc", name: "Vecino", dir: "down", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" }, Math.floor(w / 2), 4);
