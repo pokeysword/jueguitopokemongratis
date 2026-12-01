@@ -30,7 +30,7 @@ export class Battle {
     this.isWild = !this.trainer;
     this.bag = cfg.bag || {};
     this.badgeCount = cfg.badgeCount || 0;
-    // Tope de nivel de la partida: un nivel por encima del siguiente líder.
+    // Tope de nivel de la partida: dos niveles por encima del siguiente líder.
     this.levelCap = cfg.levelCap || 100;
     this.megaAllowed = !!cfg.megaAllowed;
     this.usedMega = false;
