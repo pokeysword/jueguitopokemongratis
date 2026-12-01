@@ -892,6 +892,15 @@ export class Battle {
     if (isFainted(p)) return;
     const events = gainExp(p, gain, this.levelCap);
     this.ui.expEvents(events, p);
+    // Si está en el tope no suma experiencia: se avisa una vez por combate
+    // para que no parezca que el combate se ha roto.
+    if (events.some(e => e.t === "cap")) {
+      this.capTold = this.capTold || new Set();
+      if (!this.capTold.has(p)) {
+        this.capTold.add(p);
+        this.ui.toast?.(`${nameOf(p)} está en el nivel máximo de la partida (Nv. ${p.level}).`);
+      }
+    }
     if (p.friendship != null) p.friendship = Math.min(255, p.friendship + 2);
   }
 

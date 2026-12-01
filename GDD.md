@@ -159,6 +159,7 @@ La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SC
 - El tope es **un nivel por encima del Pokémon de mayor nivel del siguiente líder de gimnasio** (`src/game/levelcap.js`, orden canónico de Kanto: Brock → Misty → Surge → Erika → Koga → Sabrina → Blaine → Giovanni). Con las ocho medallas pasa al Alto Mando y el Campeón (su mejor Pokémon, Malvo nv 57 → tope 58).
 - Topes por medallas: 0 → 15 (Brock), 1 → 22 (Misty), 2 → 25 (Surge), 3 → 30 (Erika), 4 → 44 (Koga), 5 → 44 (Sabrina), 6 → 48 (Blaine), 7 → 51 (Giovanni), 8 → 58 (Liga).
 - `gainExp(poke, exp, cap)` corta en el tope: al llegar no se gana más experiencia (no se acumula para saltar niveles cuando el tope suba) y el nivel nunca lo supera. Los Pokémon que ya vienen por encima (capturas, regalos) no bajan.
+- Al debilitar a un rival con un Pokémon en el tope, `gainExp` devuelve un evento `cap` en vez de nada: el combate lanza un aviso («X está en el nivel máximo de la partida (Nv. Y).») una vez por Pokémon y combate, y el resumen del combate añade «X ya está en el nivel máximo (Nv. Y).». Además el tope se ve en la interfaz: chip **TOPE** en la fila del Equipo y línea «Nivel máximo: Nv. X (líder) · EN EL TOPE» en la ficha.
 - El `Battle` recibe `levelCap` al construirse desde `startBattle`, así que el corte se aplica igual en combates salvajes, de entrenador y de Liga. Al ganar una medalla sale un aviso con el nuevo tope.
 
 ### 5.3 Silvano, el Skiddo legendario

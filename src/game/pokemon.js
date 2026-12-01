@@ -145,7 +145,9 @@ export function gainExp(poke, amount, cap = 100) {
   const events = [];
   const sp = species(poke.species);
   const limit = Math.min(100, Math.max(1, cap));
-  if (poke.level >= limit) return events;
+  // En el tope no se gana experiencia, pero se avisa para que no parezca un
+  // fallo del combate.
+  if (poke.level >= limit) return [{ t: "cap", level: poke.level, poke }];
   poke.exp += amount;
   events.push({ t: "exp", amount, poke });
   while (poke.level < limit && poke.exp >= expForLevel(sp.growth, poke.level + 1)) {

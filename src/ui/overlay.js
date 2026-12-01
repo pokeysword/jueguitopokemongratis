@@ -207,6 +207,7 @@ class UIEngine {
       let settled = false;
       const finish = v => { if (settled) return; settled = true; resolve(v); };
       const body = h("div");
+      const cap = levelCapInfo(game.badges || []).cap;
       const render = () => {
         body.innerHTML = "";
         game.party.forEach((p, i) => {
@@ -218,7 +219,7 @@ class UIEngine {
           row.type = "button";
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
             <div class="pname">${nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-            <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
+            <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
             if (opts.onSelect) { Audio.sfx("select"); finish(i); this.closeMenu(); }
@@ -239,6 +240,8 @@ class UIEngine {
     const st = statsFor(p);
     const ab = abilityOf(p);
     const nat = natureInfo(p.nature);
+    const capInfo = levelCapInfo(game.badges || []);
+    const atCap = p.level >= capInfo.cap;
     const body = h("div");
     const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
     body.innerHTML = `<div class="detail">
@@ -253,6 +256,7 @@ class UIEngine {
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
         <div class="small muted">PS ${p.hp}/${maxHpOf(p)} · EXP ${p.exp}</div>
         <div class="small muted">Objeto: ${p.heldItem && itemData(p.heldItem) ? `<span class="heldIco">${iconTag(p.heldItem, itemData(p.heldItem).category)}${itemData(p.heldItem).name}</span>` : "ninguno"}</div>
+        <div class="small muted">Nivel máximo: <b style="color:var(--txt)">Nv. ${capInfo.cap}</b> (${capInfo.leader})${atCap ? ' · <span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">EN EL TOPE</span>' : ""}</div>
         <div style="margin-top:8px">
           ${["hp", "atk", "def", "spa", "spd", "spe"].map(k => `<div class="statLine"><span>${({ hp: "PS", atk: "Ataque", def: "Defensa", spa: "At. Esp.", spd: "Def. Esp.", spe: "Velocidad" })[k]}</span><span class="ln"><i style="width:${Math.min(100, st[k] / 2)}%"></i></span><b>${st[k]}</b></div>`).join("")}
         </div>
