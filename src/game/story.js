@@ -177,8 +177,20 @@ export const SCRIPTS = {
     { say: [["Mamá", "Dice que un chico como tú debería llevar un Pokémon al lado. Y yo también lo creo."]] },
     { say: [["Prof. Tejo", "Ven conmigo al laboratorio. Allí te lo explico con calma y eliges compañero."]] },
     { say: [["Mamá", "Anda, ve con él. Y no vuelvas tarde."]] },
+    // Tejo sale de casa y el jugador le sigue a pie hasta la calle.
+    { npcWalk: ["tejo_casa", 4, 8] },
+    { npcRemove: "tejo_casa" },
+    { walk: [4, 8] },
+    { warp: ["pallet", 12, 8, "left"] },
+    { say: [["Prof. Tejo", "El laboratorio está calle abajo. Sígueme, no te quedes atrás."]] },
+    // Los dos bajan la calle a la vez, él delante.
+    { escort: ["tejo_calle", [21, 14], [20, 14]] },
+    { say: [["Narrador", "El profesor Tejo empuja la puerta del laboratorio y entra; tú vas tras él."]] },
+    { npcRemove: "tejo_calle" },
+    { walk: [22, 13] },
     { warp: ["int:pallet:laboratorio:22:13"] },
-    { say: [["Narrador", "El profesor Tejo te lleva calle abajo, hasta el laboratorio de Pueblo Paleta."]] },
+    // Se planta delante del profesor para hablar con él cara a cara.
+    { walk: "prof_tejo" },
     { say: [["Prof. Tejo", "Bienvenido a mi laboratorio. Lo que voy a contarte no sale en los periódicos, así que escucha."]] },
     { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
@@ -220,6 +232,9 @@ export const SCRIPTS = {
     { ifNotFlag: "hiedra_done", flag: "hiedra_done" },
     { ifNotFlag: "hiedra_blessing", flag: "hiedra_blessing" },
     { say: [["Maestra Hiedra", "Silvano lleva siglos protegiendo este bosque.\nSi el Team Umbral lo encuentra antes que tú, Kanto perderá su último sueño."]] }
+  ],
+  tejo_calle: [
+    { say: [["Prof. Tejo", "El laboratorio está calle abajo. Sígueme, no te quedes atrás."]] }
   ],
   tejo_lab: [
     { ifNotFlag: "intro_done", say: [["Prof. Tejo", "Ven, que aquí fuera no se puede hablar de esto."]] },

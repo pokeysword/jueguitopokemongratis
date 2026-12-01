@@ -403,6 +403,105 @@ function loadGame() {
   } catch (e) { UI.toast("La partida está dañada."); }
 }
 
+// ---------------- Caminar durante los guiones ----------------
+// Los guiones pueden mover al jugador y a los NPC casilla a casilla (paso
+// `walk`, `npcWalk`, `escort`) para que el prólogo no sea un teletransporte:
+// el profesor sale de casa, espera en la calle y los dos bajan al laboratorio.
+const TILEP = 32;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const STEP_MS_POR_PX = 16 / 6; // la misma velocidad que la marcha normal
+
+function npcById(idOrName) {
+  return (game.world.map?.npcs || []).find(n => n.id === idOrName || n.name === idOrName) || null;
+}
+function tileTaken(x, y, ignore) {
+  const w = game.world, m = w.map;
+  if (!m || x < 0 || y < 0 || x >= m.w || y >= m.h) return true;
+  if (w.blocked(x, y)) return true;
+  return m.npcs.some(n => n !== ignore && n.x === x && n.y === y);
+}
+function pathTo(fx, fy, tx, ty, ignore = null) {
+  const m = game.world.map, key = (x, y) => x + "," + y;
+  if (!m) return null;
+  const prev = new Map([[key(fx, fy), null]]), q = [[fx, fy]];
+  let found = fx === tx && fy === ty;
+  while (q.length && !found) {
+    const [x, y] = q.shift();
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (prev.has(k)) continue;
+      const goal = nx === tx && ny === ty;
+      if (goal ? game.world.blocked(nx, ny) : tileTaken(nx, ny, ignore)) continue;
+      prev.set(k, key(x, y));
+      if (goal) { found = true; break; }
+      q.push([nx, ny]);
+    }
+  }
+  if (!found) return null;
+  const out = [];
+  for (let cur = key(tx, ty); cur; cur = prev.get(cur)) out.unshift(cur.split(",").map(Number));
+  out.shift();
+  return out;
+}
+const dirTowards = (ax, ay, bx, by) => bx > ax ? "right" : bx < ax ? "left" : by > ay ? "down" : "up";
+
+function animate(ms, fn) {
+  return new Promise(resolve => {
+    const t0 = performance.now();
+    const tick = () => {
+      const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms));
+      fn(k);
+      if (k < 1) setTimeout(tick, 16); else resolve();
+    };
+    tick();
+  });
+}
+
+async function walkPlayerTo(tx, ty) {
+  const p = game.world.player;
+  const path = pathTo(p.x, p.y, tx, ty);
+  if (!path) { p.x = tx; p.y = ty; p.tx = tx; p.ty = ty; p.px = tx * TILEP; p.py = ty * TILEP; return false; }
+  for (const [nx, ny] of path) {
+    p.dir = dirTowards(p.x, p.y, nx, ny);
+    p.moving = true;
+    const sx = p.px, sy = p.py, ex = nx * TILEP, ey = ny * TILEP;
+    await animate(Math.hypot(ex - sx, ey - sy) * STEP_MS_POR_PX, k => {
+      p.px = sx + (ex - sx) * k; p.py = sy + (ey - sy) * k;
+    });
+    p.px = ex; p.py = ey; p.x = nx; p.y = ny; p.tx = nx; p.ty = ny; p.moving = false;
+    await sleep(20);
+  }
+  return true;
+}
+
+async function walkNpcTo(npc, tx, ty) {
+  const path = pathTo(npc.x, npc.y, tx, ty, npc);
+  if (!path) return false;
+  for (const [nx, ny] of path) {
+    npc.dir = dirTowards(npc.x, npc.y, nx, ny);
+    const sx = npc.x * TILEP, sy = npc.y * TILEP, ex = nx * TILEP, ey = ny * TILEP;
+    await animate(Math.hypot(ex - sx, ey - sy) * STEP_MS_POR_PX, k => {
+      npc.px = sx + (ex - sx) * k; npc.py = sy + (ey - sy) * k;
+    });
+    npc.px = ex; npc.py = ey; npc.x = nx; npc.y = ny;
+    await sleep(20);
+  }
+  return true;
+}
+
+// Se planta en la casilla de al lado del NPC y los dos se miran.
+async function walkInFrontOf(npc) {
+  const p = game.world.player;
+  const spots = [[npc.x, npc.y + 1], [npc.x, npc.y - 1], [npc.x - 1, npc.y], [npc.x + 1, npc.y]];
+  const dist = ([x, y]) => Math.abs(x - p.x) + Math.abs(y - p.y);
+  const spot = spots.filter(([x, y]) => !game.world.blocked(x, y) && pathTo(p.x, p.y, x, y)).sort((a, b) => dist(a) - dist(b))[0];
+  if (!spot) return false;
+  await walkPlayerTo(spot[0], spot[1]);
+  p.dir = dirTowards(p.x, p.y, npc.x, npc.y);
+  npc.dir = dirTowards(npc.x, npc.y, p.x, p.y);
+  return true;
+}
+
 // ---------------- Guion ----------------
 async function runScript(id) {
   const steps = SCRIPTS[id];
@@ -448,13 +547,33 @@ async function runStep(step) {
     game.dexSeen.add(sid); game.dexCaught.add(sid);
     Audio.sfx("catch");
     await UI.say([[null, `¡${species(sid).name} se une a tu equipo!`]]);
+  } else if (step.walk) {
+    if (typeof step.walk === "string") {
+      const npc = npcById(step.walk);
+      if (npc) await walkInFrontOf(npc);
+    } else {
+      await walkPlayerTo(step.walk[0], step.walk[1]);
+    }
+  } else if (step.npcWalk) {
+    const [npcId, wx, wy] = step.npcWalk;
+    const npc = npcById(npcId);
+    if (npc) await walkNpcTo(npc, wx, wy);
+  } else if (step.escort) {
+    const [npcId, npcTo, playerTo] = step.escort;
+    const npc = npcById(npcId);
+    const jobs = [walkPlayerTo(playerTo[0], playerTo[1])];
+    if (npc) jobs.push(walkNpcTo(npc, npcTo[0], npcTo[1]));
+    await Promise.all(jobs);
+  } else if (step.npcRemove) {
+    const m = game.world.map;
+    if (m) m.npcs = m.npcs.filter(n => n.id !== step.npcRemove && n.name !== step.npcRemove);
   } else if (step.warp) {
-    const [mapId, wx, wy] = step.warp;
+    const [mapId, wx, wy, wdir] = step.warp;
     enterMap(mapId, "south");
     await new Promise(r => setTimeout(r, 500));
     if (wx != null) {
       const pl = game.world.player;
-      pl.x = wx; pl.y = wy; pl.tx = wx; pl.ty = wy; pl.px = wx * 32; pl.py = wy * 32; pl.dir = "up";
+      pl.x = wx; pl.y = wy; pl.tx = wx; pl.ty = wy; pl.px = wx * 32; pl.py = wy * 32; pl.dir = wdir || "down";
       await new Promise(r => setTimeout(r, 200));
     }
   } else if (step.flag) {

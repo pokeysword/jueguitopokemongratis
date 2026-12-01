@@ -146,6 +146,13 @@ export class World {
       map.npcs.push({ ...s, x: p.x, y: p.y, kind: "script", dir: "down",
         palette: s.id.includes("malvo") ? "villain" : s.id.includes("silvano") ? "legend" : "special" });
     }
+    // Durante el prólogo el profesor espera en la calle, junto a la puerta de
+    // casa, para acompañarte hasta el laboratorio (se borra al terminar).
+    if (map.id === "pallet" && !this.flagsRef?.intro_done) {
+      const p = claim(13, 8, true);
+      map.npcs.push({ id: "tejo_calle", kind: "script", script: "tejo_calle", name: "Prof. Tejo",
+        sprite: "prof_oak", x: p.x, y: p.y, dir: "left", palette: "special" });
+    }
     (TRAINERS[map.id] || []).forEach((tr, i) => {
       // Coordenadas propias cuando la ruta es larga (para repartirlos por el
       // camino); si no, junto al centro del mapa.
@@ -1036,11 +1043,16 @@ export class World {
 
   drawNpc(ctx, n, time) {
     const bob = n.kind === "script" && (n.id.includes("silvano") || n.id === "altar") ? Math.sin(time / 400) * 2 : 0;
-    if (n.id.includes("silvano")) drawSilvano(ctx, n.x * TILE + 16, n.y * TILE + 26 + bob, time);
+    // Los NPC pueden llevar píxeles propios (px/py) mientras caminan en un
+    // guion; si no, se dibujan en su casilla.
+    const px = n.px ?? n.x * TILE, py = n.py ?? n.y * TILE;
+    if (n.id.includes("silvano")) drawSilvano(ctx, px + 16, py + 26 + bob, time);
     else {
       const key = characterFor(n);
-      const drawn = key && drawCharacterSprite(ctx, key, n.x * TILE + 16, n.y * TILE + 32 + bob, n.dir || "down", false, 0);
-      if (!drawn) drawTrainer(ctx, n.x * TILE + 16, n.y * TILE + 26 + bob, n.dir || "down", n.palette || "villager", 0);
+      const moving = Math.abs(px - n.x * TILE) > 0.5 || Math.abs(py - n.y * TILE) > 0.5;
+      const frame = moving ? (n.x + n.y) % 2 : 0;
+      const drawn = key && drawCharacterSprite(ctx, key, px + 16, py + 32 + bob, n.dir || "down", moving, frame);
+      if (!drawn) drawTrainer(ctx, px + 16, py + 26 + bob, n.dir || "down", n.palette || "villager", frame);
     }
   }
 
