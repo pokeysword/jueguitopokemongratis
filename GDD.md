@@ -201,7 +201,7 @@ El hilo del Skiddo sostiene la trama de punta a punta, así que los diálogos lo
 - Mapas de Kanto renderizados directamente desde Tiled: capas de tiles dibujadas sobre un lienzo pre-renderizado por mapa (caché LRU de 3 mapas) y sprites de personajes de pret/pokefirered encima.
 - Tilesets del repositorio para el exterior; tilesets propios de 32 px para interiores y cuevas.
 - Personajes de 16×32 (16×16 los niños) escalados ×2 a 32×64/32×32 para casar con los tiles de 32 px; cuatro direcciones y animación de caminar, con respaldo procedural si falta una hoja.
-- El jugador se mueve a 6 px por fotograma de 16 ms (unos 96 ms por casilla de 32 px, más cerca del trote de Rojo Fuego que de su paso lento) y la pose cambia una vez por casilla (`(x + y) % 2` sobre los fotogramas 3/4 de la hoja), sin rebote vertical: antes el `drawPlayer` sumaba `sin(p.walking / 60) * 2` al pie del sprite y el personaje parecía ir saltando. El dibujo se redondea a píxeles enteros para que no tiemble.
+- El jugador anda a 6 px por fotograma de 16 ms (**96 ms por casilla = 10,4 casillas/s**) y con **Shift** corre a 9 px (**64 ms por casilla = 15,6 casillas/s**, 1,5× más); la pose (fotogramas 3 y 4 de la hoja) cambia una vez por casilla (`(x + y) % 2` sobre los fotogramas 3/4 de la hoja), sin rebote vertical: antes el `drawPlayer` sumaba `sin(p.walking / 60) * 2` al pie del sprite y el personaje parecía ir saltando. El dibujo se redondea a píxeles enteros para que no tiemble.
 - Paleta esmeralda y dorada en la interfaz; el arte del mundo respeta los colores originales del repositorio y de los sprites.
 - Música chiptune y efectos generados con WebAudio, sin archivos de audio.
 - Sprites de Pokémon locales (128×128) con placeholder procedural si faltara alguno.

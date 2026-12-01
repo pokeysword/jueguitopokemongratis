@@ -779,16 +779,25 @@ export class World {
     const p = this.player;
     this.time += dt;
     if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
+    // Arrancar el paso antes de interpolar: si se empieza al final del
+    // fotograma, cada casilla costaba un fotograma de más y se notaba tirón.
+    if (!p.moving) {
+      const r = this.beginStep(input);
+      if (r) return r;
+    }
     if (p.moving) {
-      // 6 px por fotograma de 16 ms: poco más de cinco fotogramas por casilla
-      // (unos 100 ms), más cerca del trote de Rojo Fuego que del paso lento. El
-      // avance es entero (6 px) para que no tiemble y la pose cambia al llegar
-      // a cada casilla.
-      const speed = 0.1875; // casillas por fotograma de 16 ms aprox.
+      // 6 px por fotograma de 16 ms al andar y 9 px con Shift (el trote): el
+      // avance es entero para que no tiemble y la pose cambia al llegar a cada
+      // casilla, así que correr solo acorta el paso, no la animación.
+      const corriendo = !!input?.isDown?.("shift");
+      const speed = corriendo ? 0.28125 : 0.1875; // casillas por fotograma de 16 ms aprox.
       const step = speed * (dt / 16);
       p.walking += dt;
       const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+      const avance = TILE * step;
+      // Si este fotograma basta para llegar, se llega ya: sin fotograma extra
+      // de «ajuste» la casilla cuesta justo lo que mide el paso.
+      if (Math.max(Math.abs(dx), Math.abs(dy)) <= avance) {
         p.px = p.tx * TILE; p.py = p.ty * TILE; p.x = p.tx; p.y = p.ty;
         p.moving = false;
         // Casillas amarillas: fin del empujón. Cada flecha que se pisa manda,
@@ -808,10 +817,17 @@ export class World {
         }
         return { stepped: true, tile: this.tileAt(p.x, p.y) };
       }
-      p.px += Math.sign(dx) * Math.min(Math.abs(dx), TILE * step);
-      p.py += Math.sign(dy) * Math.min(Math.abs(dy), TILE * step);
+      p.px += Math.sign(dx) * avance;
+      p.py += Math.sign(dy) * avance;
       return null;
     }
+    return null;
+  }
+
+  // Arranca un paso (teclas o empujón de flecha). Devuelve { warp } o { bump }
+  // cuando no se puede avanzar.
+  beginStep(input) {
+    const p = this.player;
     // Empujón de una flecha: se sigue avanzando en su dirección sin tocar las
     // teclas, hasta chocar con una pared (o un NPC) o pisar una casilla
     // amarilla.
