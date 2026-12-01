@@ -419,7 +419,9 @@ export class World {
   // deja una salida inalcanzable, se prueba la más cercana libre.
   addExtraNpc(map, ex) {
     const look = FR_LOOK.find(([re]) => re.test(ex.gfx));
-    const [name, palette, line] = look ? look[1] : ["Vecino", "villager", "Bonito sitio, ¿verdad?"];
+    const [fallbackName, palette, line] = look ? look[1] : ["Vecino", "villager", "Bonito sitio, ¿verdad?"];
+    // Nombre y frases del propio object_event del repo cuando los trae.
+    const name = ex.name || fallbackName;
     const key = (map.tiled?.pretName || map.id) + "_" + ex.x + "_" + ex.y;
     const gym = GYMS[map.interiorOf];
     const team = ex.kind === "trainer" && gym?.team?.length
@@ -429,10 +431,13 @@ export class World {
     const npc = {
       id: "fr_" + key, name, dir: ex.dir || "down", palette,
       kind: isTrainer ? "trainer" : "npc",
-      lines: [isTrainer ? "¡Este es el gimnasio! ¡Demuéstrame lo que sabes!" : line]
+      lines: ex.text?.length ? ex.text : (ex.post?.length ? ex.post : [line])
     };
     if (isTrainer) {
       npc.cls = "Entrenador"; npc.team = team; npc.reward = 320; npc.flag = "frtr_" + key;
+      // Su presentación y su frase tras el combate, tal cual vienen del decomp.
+      if (ex.intro?.length) npc.intro = ex.intro;
+      if (ex.post?.length) npc.post = ex.post;
     }
     const entry = map.tiled?.entry;
     const okCell = (x, y) => x > 0 && y > 0 && x < map.w - 1 && y < map.h - 1 &&

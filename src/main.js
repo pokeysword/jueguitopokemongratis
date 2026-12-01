@@ -174,10 +174,10 @@ async function interact() {
     if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
     if (npc.kind === "leader") return gymMenu(npc);
     if (npc.kind === "trainer") return trainerBattle(npc);
-    if (npc.kind === "npc") return UI.say([[npc.name, npc.lines?.[0] || "…"]]);
+    if (npc.kind === "npc") return UI.say(npcPages(npc, npc.lines, "…"));
     if (npc.kind === "script") {
       if (npc.script) return runScript(npc.script).catch(err => console.error("script", npc.script, err));
-      return UI.say([[npc.name, npc.lines?.[0] || "…"]]);
+      return UI.say(npcPages(npc, npc.lines, "…"));
     }
   }
   // Placas del cuestionario de Canela y cubos de basura de Carmín: son parte
@@ -446,13 +446,27 @@ async function trainerScriptBattle(cfg) {
 }
 
 // ---------------- Entrenadores ----------------
+// Diálogo de un NPC: una página por elemento de `lines`. Los textos que vienen
+// del repo (pret/pokefirered) traen {PLAYER}/{RIVAL} y saltos de línea ya
+// montados; el resto del juego sigue igual.
+function frLine(t) {
+  return String(t).replace(/\{PLAYER\}/g, game.name || "Tú").replace(/\{RIVAL\}/g, "Malvo");
+}
+function npcPages(npc, pages, fallback) {
+  const list = (pages?.length ? pages : [fallback]).filter(Boolean);
+  return list.map(t => [npc.name, frLine(t)]);
+}
+
 async function trainerBattle(npc) {
-  if (game.flags[npc.flag]) return UI.say([[npc.name, "¡Buen combate! Sigue entrenando."]]);
-  await UI.say([[npc.cls + " " + npc.name, `${npc.name} te ha visto y se acerca.`]]);
+  const say = (pages, fallback) => UI.say(npcPages(npc, pages, fallback));
+  if (game.flags[npc.flag]) return say(npc.post, "¡Buen combate! Sigue entrenando.");
+  if (npc.intro?.length) await say(npc.intro);
+  else await UI.say([[npc.cls + " " + npc.name, `${npc.name} te ha visto y se acerca.`]]);
   const win = await startBattle({ trainer: npc.name, cls: npc.cls, team: buildTeam(npc.team), reward: npc.reward || 200, canRun: false });
   if (win) {
     game.flags[npc.flag] = true;
     npc.defeated = true;
+    if (npc.post?.length) await say(npc.post);
   }
 }
 

@@ -53,6 +53,161 @@ async function get(rel) {
   return buf;
 }
 const getJson = async rel => JSON.parse((await get(rel)).toString("utf8"));
+const getText = async rel => {
+  try { return (await get(rel)).toString("utf8"); } catch { return ""; }
+};
+
+// ------------------------------ Textos ----------------------------------
+// Los mapas del decomp guardan el guion en scripts.inc y las frases en
+// text.inc. Cada frase son líneas .string "..." con \n (salto), \p (página
+// nueva) y \l (salto con espera), además de códigos de control entre llaves.
+function parseInc(src) {
+  const labels = new Map();
+  let cur = null;
+  for (const line of src.split(/\r?\n/)) {
+    const head = /^([A-Za-z0-9_]+)::\s*$/.exec(line);
+    if (head) { cur = { name: head[1], lines: [], strings: [] }; labels.set(head[1], cur); continue; }
+    if (!cur) continue;
+    const str = /^\s*\.string\s+"((?:[^"\\]|\\.)*)"\s*$/.exec(line);
+    if (str) { cur.strings.push(str[1]); continue; }
+    cur.lines.push(line);
+  }
+  return labels;
+}
+
+// Una frase del decomp -> páginas del diálogo del juego (una por \p).
+function frPages(raw) {
+  if (!raw) return [];
+  const text = raw
+    .replace(/\{PLAYER\}/g, "\u0001")
+    .replace(/\{RIVAL\}/g, "\u0002")
+    .replace(/\\x[0-9A-Fa-f]{2}/g, "")
+    .replace(/\\c/g, "")
+    .replace(/\\p/g, "\n\n")
+    .replace(/\\l/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\{[^}]*\}/g, "")
+    .replace(/\$/g, "")
+    .replace(/POK[éÉ]MON/gi, "Pokémon")
+    .replace(/POK[éÉ]/gi, "Poké")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .replace(/\u0001/g, "{PLAYER}")
+    .replace(/\u0002/g, "{RIVAL}");
+  if (!text) return [];
+  return text.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+}
+
+// Frases que dice un object_event: las de su propio script y, si termina en un
+// goto (ramas como la del Gym Guy), las de la primera rama.
+function scriptSpeech(labels, start) {
+  const out = { intro: [], defeat: [], trainer: null, before: [], after: [] };
+  const seen = new Set();
+  // Recorre un bloque; las ramas (goto/call) solo se siguen si el bloque no
+  // tiene frase propia, para no quedarse con la rama de después de ganar.
+  const scan = (name, depth) => {
+    if (!name || seen.has(name) || depth > 3) return;
+    seen.add(name);
+    const blk = labels.get(name);
+    if (!blk) return;
+    let found = false;
+    const branches = [];
+    for (const raw of blk.lines) {
+      const t = raw.trim();
+      if (!t || t.startsWith("@") || t.startsWith(".")) continue;
+      let m = /^msgbox\s+([A-Za-z0-9_]+)/.exec(t);
+      if (m) { (out.trainer ? out.after : out.before).push(m[1]); found = true; continue; }
+      m = /^trainerbattle_(?:single|double|no_intro)\s+([A-Za-z0-9_]+)(?:\s*,\s*([A-Za-z0-9_]+))?(?:\s*,\s*([A-Za-z0-9_]+))?/.exec(t);
+      if (m) {
+        out.trainer = out.trainer || m[1];
+        if (m[2] && m[2] !== "NO_INTRO") out.intro.push(m[2]);
+        if (m[3]) out.defeat.push(m[3]);
+        found = true;
+        continue;
+      }
+      m = /^(?:goto|call)(?:_if_[a-z]+)?\s+(.+)$/.exec(t);
+      if (m) {
+        const arg = m[1].split(",").pop().trim();
+        if (/^[A-Za-z0-9_]+$/.test(arg)) branches.push(arg);
+      }
+    }
+    if (!found) for (const b of branches) scan(b, depth + 1);
+  };
+  scan(start, 0);
+  return out;
+}
+
+// Nombres reales de los entrenadores ("LIAM" en src/data/trainers.h).
+let trainerTable = null;
+async function trainerNames() {
+  if (trainerTable) return trainerTable;
+  trainerTable = new Map();
+  const src = await getText("src/data/trainers.h");
+  const re = /\[(TRAINER_[A-Z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n\s{0,8}\},/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const nm = /\.trainerName\s*=\s*_\("([^"]*)"\)/.exec(m[2]);
+    if (nm && nm[1]) trainerTable.set(m[1], nm[1]);
+  }
+  return trainerTable;
+}
+const humanName = s => s.toLowerCase().replace(/(^|[\s\-'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+
+// Muchas frases del decomp empiezan por el nombre de quien habla ("BILL: ...",
+// "MR. FUJI: ..."): se usa como nombre del NPC y se quita de la frase.
+function takeSpeaker(pages) {
+  if (!pages.length) return { pages, name: null };
+  const m = /^([A-Z][A-Z0-9 .'\-]{1,20}):\s+/.exec(pages[0]);
+  if (!m) return { pages, name: null };
+  const first = pages[0].slice(m[0].length).trim();
+  const rest = first ? [first, ...pages.slice(1)] : pages.slice(1);
+  return { pages: rest, name: humanName(m[1].trim()) };
+}
+
+// Cuelga de cada object_event su texto real: la frase al hablar y, en los
+// entrenadores, la presentación y la frase tras el combate.
+const textsByMap = new Map();
+async function attachTexts(pretName, objects) {
+  if (!objects.length) return;
+  if (!textsByMap.has(pretName)) {
+    const [scripts, texts] = await Promise.all([
+      getText(`data/maps/${pretName}/scripts.inc`),
+      getText(`data/maps/${pretName}/text.inc`)
+    ]);
+    textsByMap.set(pretName, {
+      scripts: scripts ? parseInc(scripts) : new Map(),
+      texts: texts ? parseInc(texts) : new Map()
+    });
+  }
+  const { scripts, texts } = textsByMap.get(pretName);
+  if (!scripts.size && !texts.size) return;
+  const names = await trainerNames();
+  const pages = label => frPages(label ? (texts.get(label)?.strings.join("") || "") : "");
+  for (const o of objects) {
+    if (!/^[A-Za-z0-9_]+$/.test(o.script)) continue;
+    const sp = scriptSpeech(scripts, o.script);
+    const isTrainer = /TRAINER_TYPE_(?!NONE)/.test(o.trainer);
+    if (isTrainer) {
+      const intro = pages(sp.intro[0]);
+      const after = pages(sp.after[0]);
+      const post = after.length ? after : pages(sp.defeat[0]);
+      const introSpoken = takeSpeaker(intro);
+      const postSpoken = takeSpeaker(post);
+      if (introSpoken.pages.length) o.intro = introSpoken.pages;
+      if (postSpoken.pages.length) o.post = postSpoken.pages;
+      const nm = sp.trainer && names.get(sp.trainer);
+      if (nm) o.name = humanName(nm);
+      else if (introSpoken.name) o.name = introSpoken.name;
+      else if (postSpoken.name) o.name = postSpoken.name;
+    } else {
+      const own = pages(sp.before[0]);
+      const spoken = takeSpeaker(own.length ? own : pages(sp.after[0]));
+      if (spoken.name && !o.name) o.name = spoken.name;
+      if (spoken.pages.length) o.text = spoken.pages;
+    }
+  }
+}
 
 // --------------------------------- PNG ---------------------------------
 const CRC_TABLE = (() => {
@@ -371,9 +526,12 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     gfx: String(e.graphics_id || ""),
     script: String(e.script || ""),
     trainer: String(e.trainer_type || ""),
+    movement: String(e.movement_type || ""),
     x: e.x, y: e.y,
     dir: /FACE_(UP|DOWN|LEFT|RIGHT)/.exec(e.movement_type || "")?.[1].toLowerCase() || null
   }));
+  // Frases y nombres reales del decomp para estos object_events.
+  await attachTexts(pretName, objects);
   const street = warps.filter(c => !c.dest || !interiorNames.has(c.dest));
   const doorGroup = street.length ? street : warps;
   const door = doorGroup[Math.floor(doorGroup.length / 2)] || { x: Math.floor(w / 2), y: h - 2 };
@@ -425,11 +583,17 @@ const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|
 function secondaryObjects(objects, main) {
   if (!objects?.length) return [];
   return objects
-    .filter(o => o !== main && o.gfx && !PROP_GFX.test(o.gfx))
+    .filter(o => o !== main && o.gfx && o.gfx !== "0" && !PROP_GFX.test(o.gfx))
+    .filter(o => !/INVISIBLE/.test(o.movement || ""))
     .map(o => ({
       kind: /TRAINER_TYPE_(?!NONE)/.test(o.trainer) ? "trainer" : "npc",
       gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""),
-      x: o.x, y: o.y, dir: o.dir
+      x: o.x, y: o.y, dir: o.dir,
+      // Solo si el decomp trae texto/nombre para este personaje.
+      ...(o.name ? { name: o.name } : {}),
+      ...(o.text ? { text: o.text } : {}),
+      ...(o.intro ? { intro: o.intro } : {}),
+      ...(o.post ? { post: o.post } : {})
     }));
 }
 

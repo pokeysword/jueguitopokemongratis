@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-01T07:40:22.993Z",
+  "importedAt": "2026-12-01T07:49:10.459Z",
   "tileSize": 32,
   "mapCount": 113,
   "objectLayers": 0
@@ -406483,49 +406483,104 @@
      "gfx": "LASS",
      "x": 3,
      "y": 11,
-     "dir": "right"
+     "dir": "right",
+     "name": "Kay",
+     "intro": [
+      "I should tell you about this GYM.",
+      "Only real ladies are allowed in\nhere!"
+     ],
+     "post": [
+      "Bleaah!\nI hope ERIKA wipes you out!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "BEAUTY",
      "x": 9,
      "y": 10,
-     "dir": "left"
+     "dir": "left",
+     "name": "Bridget",
+     "intro": [
+      "Oh, welcome.\nI was getting bored."
+     ],
+     "post": [
+      "GRASS-type Pokémon are tough\nagainst the WATER type.",
+      "They also have an edge on ROCK-\nand GROUND-type Pokémon."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "PICNICKER",
      "x": 10,
      "y": 7,
-     "dir": "down"
+     "dir": "down",
+     "name": "Tina",
+     "intro": [
+      "…Weren't you peeking in here\nearlier?"
+     ],
+     "post": [
+      "Oh, you were looking at ERIKA…\nYou weren't looking at me…"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "BEAUTY",
      "x": 2,
      "y": 6,
-     "dir": "down"
+     "dir": "down",
+     "name": "Tamia",
+     "intro": [
+      "Look, look!\nSee my Pokémon!",
+      "I like the GRASS type.\nI like how they're easy to raise."
+     ],
+     "post": [
+      "We only use GRASS-type Pokémon at\nour GYM.",
+      "Why? We also use them for making\nflower arrangements!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "BEAUTY",
      "x": 5,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "name": "Lori",
+     "intro": [
+      "Pleased to meet you.\nMy hobby is Pokémon training."
+     ],
+     "post": [
+      "I have a blind date coming up.\nI have to learn to be polite,\nespecially if I have to battle."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "LASS",
      "x": 7,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "name": "Lisa",
+     "intro": [
+      "Oh, hey!",
+      "We don't like BUG- or FIRE-type\nPokémon in here!"
+     ],
+     "post": [
+      "Our LEADER ERIKA might be quiet,\nbut she's famous around here."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_F",
      "x": 8,
      "y": 7,
-     "dir": "left"
+     "dir": "left",
+     "name": "Mary",
+     "intro": [
+      "Welcome to CELADON GYM!",
+      "You'd better not underestimate\nthe nice ladies here."
+     ],
+     "post": [
+      "I didn't bring my best Pokémon.\nWait until next time!"
+     ]
     }
    ],
    "frWarps": [
@@ -406710,21 +406765,33 @@
      "gfx": "OLD_MAN_2",
      "x": 5,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Hehehe!",
+      "The slots just reel in the dough,\nbig-time!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "ROCKET_M",
      "x": 2,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "CHIEF!",
+      "We just shipped two thousand\nmore Pokémon as slot prizes\nagain today!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "ROCKET_M",
      "x": 8,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Don't touch the poster at the GAME\nCORNER!",
+      "There's no secret switch behind it!"
+     ]
     }
    ],
    "frWarps": [
@@ -406968,21 +407035,32 @@
      "gfx": "GENTLEMAN",
      "x": 4,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "A Poké FLUTE awakens sleeping\nPokémon. You know that.",
+      "It does so with a sound that only\nthey can hear."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "COOLTRAINER_F",
      "x": 10,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I rode here from FUCHSIA.",
+      "It's an uphill ride on CYCLING\nROAD, so I'm exhausted."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 12,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "If I had a BIKE, I would go to\nCYCLING ROAD!"
+     ]
     }
    ],
    "frWarps": [
@@ -407419,21 +407497,45 @@
      "gfx": "SWIMMER_M_WATER",
      "x": 10,
      "y": 12,
-     "dir": "left"
+     "dir": "left",
+     "name": "Luis",
+     "intro": [
+      "Splash!",
+      "I'm first up!\nLet's do it!"
+     ],
+     "post": [
+      "MISTY is a TRAINER who's going to\nkeep improving.",
+      "She won't lose to someone like you!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "PICNICKER",
      "x": 4,
      "y": 7,
-     "dir": "right"
+     "dir": "right",
+     "name": "Diana",
+     "intro": [
+      "What? You?\nI'm more than good enough for you!",
+      "MISTY won't have to be bothered."
+     ],
+     "post": [
+      "You have to face other TRAINERS\nto see how good you really are."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 7,
      "y": 16,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "Let me give you some advice!",
+      "The LEADER, MISTY, is a pro who\nuses WATER-type Pokémon.",
+      "You can drain all their water with\nGRASS-type Pokémon.",
+      "Or, you might use ELECTRIC-type\nPokémon and zap them!"
+     ]
     }
    ],
    "frWarps": [
@@ -407623,7 +407725,12 @@
      "gfx": "GENTLEMAN",
      "x": 6,
      "y": 5,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "Only skilled TRAINERS can collect\nPokémon BADGES.",
+      "I see you have at least one.",
+      "Those BADGES have amazing secrets,\ndid you know?"
+     ]
     }
    ],
    "frWarps": [
@@ -407808,14 +407915,24 @@
      "gfx": "HIKER",
      "x": 1,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Those miserable ROCKETS!",
+      "Look what they've done to my\nhouse!",
+      "They stole a TM for teaching\nPokémon how to DIG holes!",
+      "I was going to use it on a\nMANKEY or a SANDSHREW…",
+      "That cost me a bundle, it did!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 7,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "text": [
+      "TEAM ROCKET must be trying to DIG\ntheir way into no good!"
+     ]
     }
    ],
    "frWarps": [
@@ -408012,7 +408129,12 @@
      "gfx": "OLD_WOMAN",
      "x": 7,
      "y": 5,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "My husband likes trading Pokémon.",
+      "You're collecting Pokémon for your\nPokéDEX, aren't you?",
+      "Would you please trade with him?"
+     ]
     }
    ],
    "frWarps": [
@@ -408189,7 +408311,11 @@
      "gfx": "OLD_MAN_1",
      "x": 5,
      "y": 3,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "Sigh…\nToo much time, too little to do…",
+      "Is nothing entertaining happening\nanywhere?"
+     ]
     }
    ],
    "frWarps": [
@@ -408356,7 +408482,12 @@
      "gfx": "OLD_MAN_2",
      "x": 7,
      "y": 4,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "I concoct a variety of medicine\nfrom BERRY POWDER.",
+      "Using good BERRY POWDER, I can\nmake any kind of medicine.",
+      "Now tell me, have you any interest\nin BERRIES?"
+     ]
     }
    ],
    "frWarps": [
@@ -408535,14 +408666,23 @@
      "gfx": "WOMAN_1",
      "x": 9,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Do you know about RARE CANDY?\nThey don't sell it in shops.",
+      "I think it makes Pokémon grow\nvery quickly all of a sudden."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 1,
      "y": 7,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "REPEL not only keeps bugs away,\nit also works on weak Pokémon.",
+      "Put your strongest Pokémon at the\nleft of the Pokémon LIST.",
+      "If your first Pokémon is strong,\nREPEL's effect is boosted."
+     ]
     }
    ],
    "frWarps": [
@@ -408786,42 +408926,47 @@
      "gfx": "GENTLEMAN",
      "x": 12,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Have you heard about BILL?",
+      "Everyone calls him a PokéMANIAC!",
+      "I think people are just jealous of\nBILL, though.",
+      "Who wouldn't want to boast about\ntheir Pokémon?"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "ROCKER",
      "x": 5,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "That BILL!",
+      "I heard that he'll do whatever it\ntakes to get rare Pokémon.",
+      "He's not above doing all sorts\nof things, I've heard."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 4,
      "y": 8,
-     "dir": null
+     "dir": null,
+     "text": [
+      "BILL has lots of Pokémon!\nHe collects rare ones, too!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 3,
      "y": 3,
-     "dir": "right"
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 2,
-     "y": 1,
-     "dir": null
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 3,
-     "y": 1,
-     "dir": null
+     "dir": "right",
+     "text": [
+      "Why don't you go upstairs and try\ntrading Pokémon with your friends?",
+      "You could get a lot more variety\nby trading.",
+      "The Pokémon you get in trades grow\nquickly, too."
+     ]
     }
    ],
    "frWarps": [
@@ -409668,56 +409813,115 @@
      "gfx": "POKE_MANIAC",
      "x": 25,
      "y": 11,
-     "dir": "down"
+     "dir": "down",
+     "name": "Quinn",
+     "intro": [
+      "I was a thief, but I went straight\nas a TRAINER."
+     ],
+     "post": [
+      "I get this uncontrollable urge to\nsteal other people's Pokémon."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "SCIENTIST",
      "x": 25,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "name": "Erik",
+     "intro": [
+      "Do you know how hot Pokémon fire\nbreath can get?"
+     ],
+     "post": [
+      "Fire, or to be more precise,\ncombustion…",
+      "…Oxygen in the air…\nBlah, blah, blah, blah…"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "SCIENTIST",
      "x": 17,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "name": "Avery",
+     "intro": [
+      "I've studied Pokémon thoroughly.\nYou can't win!"
+     ],
+     "post": [
+      "My theories are too complicated\nfor you to understand."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "POKE_MANIAC",
      "x": 16,
      "y": 11,
-     "dir": "down"
+     "dir": "down",
+     "name": "Ramon",
+     "intro": [
+      "I like using FIRE-type Pokémon.\nI just do."
+     ],
+     "post": [
+      "I wish there were a thief Pokémon.\nI'd use that!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "SCIENTIST",
      "x": 16,
      "y": 18,
-     "dir": "down"
+     "dir": "down",
+     "name": "Derek",
+     "intro": [
+      "I know why BLAINE became a\nTRAINER."
+     ],
+     "post": [
+      "Our LEADER, BLAINE, became lost\nin the mountains but good.",
+      "Night fell when a fiery bird\nPokémon appeared.",
+      "Its light allowed BLAINE to find\nhis way down safely."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "POKE_MANIAC",
      "x": 4,
      "y": 19,
-     "dir": "down"
+     "dir": "down",
+     "name": "Dusty",
+     "intro": [
+      "I've been to many GYMS, but this\none best suits my style."
+     ],
+     "post": [
+      "PONYTA, NINETALES…\nThose are popular FIRE Pokémon."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "SCIENTIST",
      "x": 4,
      "y": 11,
-     "dir": "down"
+     "dir": "down",
+     "name": "Zac",
+     "intro": [
+      "Fire is weak against H2O."
+     ],
+     "post": [
+      "Water beats fire, of course.",
+      "But fire melts ice, so the FIRE\ntype beats ICE-type Pokémon."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 24,
      "y": 20,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "The hotheaded BLAINE is a FIRE\nPokémon pro.",
+      "Douse his spirits with water!",
+      "You'd better take some\nBURN HEALS, too."
+     ]
     }
    ],
    "frWarps": [
@@ -409961,42 +410165,49 @@
      "gfx": "COOLTRAINER_F",
      "x": 2,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I came to visit the CINNABAR GYM,\nbut the door is locked tight.",
+      "There should be a key for it\nsomewhere.",
+      "Could it be in that burned-out\nmansion?",
+      "The GYM LEADER's friend used to\nlive there, they say."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GENTLEMAN",
      "x": 9,
      "y": 7,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Do you have lots of friends?",
+      "Linking up with the usual friends\nis fun, of course.",
+      "But how about visiting the\nUNION ROOM every so often?",
+      "Who knows, you may end up making\nnew friends.",
+      "I think it would be worth your time\nto check the UNION ROOM."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 14,
      "y": 6,
-     "dir": "left"
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 2,
-     "y": 1,
-     "dir": null
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 3,
-     "y": 1,
-     "dir": null
+     "dir": "left",
+     "text": [
+      "Pokémon can still learn techniques\nafter canceling evolution.",
+      "Evolution can wait until new moves\nhave been learned."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BILL",
      "x": 11,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "name": "Bill",
+     "text": [
+      "Hey, you kept me waiting!\nReady to set sail to ONE ISLAND?"
+     ]
     }
    ],
    "frWarps": [
@@ -410861,49 +411072,106 @@
      "gfx": "ROCKER",
      "x": 12,
      "y": 16,
-     "dir": "down"
+     "dir": "down",
+     "name": "Kayden",
+     "intro": [
+      "Strength isn't the key for Pokémon.\nDo you understand this?",
+      "Pokémon is about strategy!",
+      "I'll show you how strategy can\nbeat brute strength."
+     ],
+     "post": [
+      "So, you mix brawn with brains?\nGood strategy!",
+      "That's remarkable for a child\nTRAINER."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "ROCKER",
      "x": 2,
      "y": 9,
-     "dir": "left"
+     "dir": "left",
+     "name": "Shawn",
+     "intro": [
+      "Master KOGA comes from a long line\nof ninjas.",
+      "What did you descend from?"
+     ],
+     "post": [
+      "Where there is light, there is\nshadow!",
+      "Light and shadow!\nWhich do you choose?"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "ROCKER",
      "x": 11,
      "y": 11,
-     "dir": "right"
+     "dir": "right",
+     "name": "Kirk",
+     "intro": [
+      "I was a magician once upon a time.",
+      "But I dreamt of becoming a ninja,\nso I joined this GYM."
+     ],
+     "post": [
+      "Even though I've lost, I will keep\ntraining according to the teachings\nof KOGA, my ninja master."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "MAN",
      "x": 13,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "name": "Edgar",
+     "intro": [
+      "I also study the way of the ninja\nwith Master KOGA!",
+      "Ninja have a long history of using\nanimals!"
+     ],
+     "post": [
+      "I still have much to learn."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "MAN",
      "x": 4,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "name": "Phil",
+     "intro": [
+      "Stop right there!",
+      "The famed invisible walls of\nFUCHSIA GYM have you frustrated?"
+     ],
+     "post": [
+      "You impressed me!\nHere's a hint!",
+      "Look very closely for gaps in the\ninvisible walls!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "ROCKER",
      "x": 2,
      "y": 16,
-     "dir": "down"
+     "dir": "down",
+     "name": "Nate",
+     "intro": [
+      "Let's see you beat my special\ntechniques!"
+     ],
+     "post": [
+      "I like poison and sleep techniques,\nas they linger after battle!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 11,
      "y": 19,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "FUCHSIA GYM is a tricked-up place.\nIt's riddled with invisible walls!",
+      "KOGA might appear close, but he's\nblocked off.",
+      "You have to find gaps in the walls\nto reach him."
+     ]
     }
    ],
    "frWarps": [
@@ -411147,21 +411415,33 @@
      "gfx": "MAN",
      "x": 12,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "You can't become a good TRAINER\nwith just one strong Pokémon.",
+      "But raising many Pokémon evenly\nis no easy task, either."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "COOLTRAINER_F",
      "x": 13,
      "y": 3,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "There's a narrow trail west of\nVIRIDIAN CITY.",
+      "It goes to the Pokémon LEAGUE HQ.\nThe HQ governs all TRAINERS."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 4,
      "y": 8,
-     "dir": null
+     "dir": null,
+     "text": [
+      "If you're working on a PokéDEX,\nvisit the SAFARI ZONE.",
+      "All sorts of rare Pokémon breed\nthere."
+     ]
     }
    ],
    "frWarps": [
@@ -411353,7 +411633,12 @@
      "gfx": "FISHER",
      "x": 4,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "I'm the FISHING GURU's younger\nbrother.",
+      "I simply looove fishing!\nI can't bear to go without.",
+      "Tell me, do you like to fish?"
+     ]
     }
    ],
    "frWarps": [
@@ -411538,14 +411823,22 @@
      "gfx": "WOMAN_1",
      "x": 4,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Oh, dear.\nYou've found my secret retreat.",
+      "Please don't tell anyone I'm here.\nI'll make it up to you with this!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "FEAROW",
      "x": 9,
      "y": 3,
-     "dir": null
+     "dir": null,
+     "name": "Fearow",
+     "text": [
+      "Kyueen!"
+     ]
     }
    ],
    "frWarps": [
@@ -411730,21 +412023,32 @@
      "gfx": "PIDGEY",
      "x": 0,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "name": "Pidgey",
+     "text": [
+      "Kurukkoo!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 4,
      "y": 4,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "…Thank you for writing.\nI hope to see you soon!",
+      "…Hey!\nDon't look at my letter!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 6,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "The COPYCAT is cute!\nI'm getting her a Poké DOLL."
+     ]
     }
    ],
    "frWarps": [
@@ -411929,7 +412233,12 @@
      "gfx": "FISHER",
      "x": 4,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "I'm the FISHING GURU!",
+      "I simply looove fishing!\nI can't bear to go without.",
+      "Tell me, do you like to fish?"
+     ]
     }
    ],
    "frWarps": [
@@ -424591,21 +424900,34 @@
      "gfx": "OLD_MAN_1",
      "x": 7,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "Hmm?\nYou've met BILL?",
+      "He's my grandson!",
+      "He always liked collecting things,\neven as a child!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_2",
      "x": 1,
      "y": 2,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "The SAFARI ZONE's WARDEN is old,\nbut he's still very much active.",
+      "All his teeth are false, though."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_BOY",
      "x": 2,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "BILL files his own Pokémon data on\nhis PC.",
+      "Did he show you?"
+     ]
     }
    ],
    "frWarps": [
@@ -424795,7 +425117,12 @@
      "gfx": "FISHER",
      "x": 6,
      "y": 5,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "I'm the FISHING GURU's older\nbrother.",
+      "I simply looove fishing!\nI can't bear to go without.",
+      "Tell me, do you like to fish?"
+     ]
     }
    ],
    "frWarps": [
@@ -424989,14 +425316,21 @@
      "gfx": "GENTLEMAN",
      "x": 6,
      "y": 3,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Don't they have any pennants\npromoting the SAFARI ZONE?",
+      "How about some paper lanterns?\nAren't there even any calendars?"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "COOLTRAINER_F",
      "x": 9,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Did you try X SPEED?\nIt speeds up a Pokémon in battle."
+     ]
     }
    ],
    "frWarps": [
@@ -425398,14 +425732,23 @@
      "gfx": "COOLTRAINER_F",
      "x": 4,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Those horrible ROCKETS!\nThey deserve no mercy!",
+      "That poor CUBONE's mother…",
+      "It was killed trying to escape from\nTEAM ROCKET."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "CUBONE",
      "x": 8,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "name": "Cubone",
+     "text": [
+      "Kyarugoo!"
+     ]
     }
    ],
    "frWarps": [
@@ -425590,7 +425933,11 @@
      "gfx": "GENTLEMAN",
      "x": 4,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Hello, hello!\nI am the official NAME RATER!",
+      "Want me to rate the nicknames of\nyour Pokémon?"
+     ]
     }
    ],
    "frWarps": [
@@ -425779,21 +426126,34 @@
      "gfx": "BALDING_MAN",
      "x": 6,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I'm searching for items that raise\nthe stats of Pokémon.",
+      "They're effective over the course\nof a single battle.",
+      "X ATTACK, X DEFEND, X SPEED,\nand X SPECIAL are what I'm after.",
+      "Do you know where I can get them?"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "ROCKER",
      "x": 9,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Did you buy some REVIVES?\nThey revive any fainted Pokémon!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 9,
      "y": 5,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "Sometimes, a TRAINER duo will\nchallenge you with two Pokémon\nat the same time.",
+      "If that happens, you have to send\nout two Pokémon to battle, too."
+     ]
     }
    ],
    "frWarps": [
@@ -426037,21 +426397,33 @@
      "gfx": "GENTLEMAN",
      "x": 9,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "TEAM ROCKET will do anything for\nthe sake of money!",
+      "There is no job too dirty, no deed\ntoo heinous, no crime too wicked!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 5,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I saw CUBONE's mother trying to\nescape from TEAM ROCKET.",
+      "She was killed trying to get away…"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 2,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "You know how the CUBONE species\nwears skulls, right?",
+      "People will pay a lot for one."
+     ]
     },
     {
      "kind": "npc",
@@ -426476,42 +426848,68 @@
      "gfx": "MR_FUJI",
      "x": 3,
      "y": 3,
-     "dir": "down"
+     "dir": "down",
+     "name": "Mr. Fuji",
+     "text": [
+      "{PLAYER}…",
+      "Your PokéDEX quest is one that\nrequires strong dedication.",
+      "Without deep love for Pokémon,\nyour quest may fail.",
+      "I'm not sure if this will help you,\nbut I'd like you to have it."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "NIDORINO",
      "x": 1,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "name": "Nidorino",
+     "text": [
+      "Gaoo!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "PSYDUCK",
      "x": 9,
      "y": 6,
-     "dir": "up"
+     "dir": "up",
+     "name": "Psyduck",
+     "text": [
+      "Gwappa!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_BOY",
      "x": 9,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "It's so warm!\nPokémon are so nice to hug."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 3,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "That's odd, MR. FUJI isn't here.\nWhere'd he go?"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_GIRL",
      "x": 7,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "This is really MR. FUJI's house.",
+      "He's really kind.",
+      "He looks after abandoned and\norphaned Pokémon."
+     ]
     }
    ],
    "frWarps": [
@@ -426731,7 +427129,11 @@
      "gfx": "MOM",
      "x": 8,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "name": "Mom",
+     "text": [
+      "{PLAYER}!\nYou should take a quick rest."
+     ]
     }
    ],
    "frWarps": [
@@ -427177,28 +427579,41 @@
      "gfx": "SCIENTIST",
      "x": 3,
      "y": 11,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I study Pokémon as PROF. OAK's\nAIDE."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WORKER_F",
      "x": 2,
      "y": 10,
-     "dir": null
+     "dir": null,
+     "text": [
+      "PROF. OAK may not look like much,\nbut he's the authority on Pokémon.",
+      "Many Pokémon TRAINERS hold him in\nhigh regard."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "SCIENTIST",
      "x": 11,
      "y": 10,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I study Pokémon as PROF. OAK's\nAIDE."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BLUE",
      "x": 5,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "{RIVAL}: What, it's only {PLAYER}?\nGramps isn't around."
+     ]
     }
    ],
    "frWarps": [
@@ -427414,7 +427829,12 @@
      "gfx": "DAISY",
      "x": 10,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "name": "Daisy",
+     "text": [
+      "Hi, {PLAYER}!",
+      "My brother, {RIVAL}, is out at\nGrandpa's LAB."
+     ]
     }
    ],
    "frWarps": [
@@ -427712,14 +428132,28 @@
      "gfx": "CAMPER",
      "x": 3,
      "y": 8,
-     "dir": "right"
+     "dir": "right",
+     "name": "Liam",
+     "intro": [
+      "Stop right there, kid!",
+      "You're ten thousand light-years\nfrom facing BROCK!"
+     ],
+     "post": [
+      "You're pretty hot.\n…But not as hot as BROCK!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 7,
      "y": 12,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Hiya!\nDo you want to dream big?",
+      "Do you dare to dream of becoming\nthe Pokémon champ?",
+      "I'm no TRAINER, but I can advise\nyou on how to win.",
+      "Let me take you to the top!"
+     ]
     }
    ],
    "frWarps": [
@@ -427904,21 +428338,33 @@
      "gfx": "BALDING_MAN",
      "x": 1,
      "y": 2,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "Our Pokémon's an outsider, so it's\nfinicky and hard to handle.",
+      "An outsider is a Pokémon that you\nget in a trade.",
+      "It grows fast, but it may ignore an\nunskilled TRAINER in battle.",
+      "If only we had some BADGES…"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_BOY",
      "x": 5,
      "y": 3,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "NIDORAN, sit!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "NIDORAN_M",
      "x": 6,
      "y": 3,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "NIDORAN♂: Bowbow!"
+     ]
     }
    ],
    "frWarps": [
@@ -428103,14 +428549,23 @@
      "gfx": "OLD_MAN_1",
      "x": 3,
      "y": 3,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "Pokémon learn new techniques as\nthey grow.",
+      "But some moves must be taught to\nthem by people."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_BOY",
      "x": 5,
      "y": 3,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "A Pokémon becomes easier to\ncatch if it has a status problem.",
+      "Sleep, poison, burn, or paralysis…\nThose are all effective.",
+      "But catching Pokémon is never\na sure thing!"
+     ]
     }
    ],
    "frWarps": [
@@ -428299,14 +428754,22 @@
      "gfx": "YOUNGSTER",
      "x": 8,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "A shady old guy sucked me into\nbuying this weird fish Pokémon!",
+      "It's totally weak and it cost ¥500!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BOY",
      "x": 6,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Good things can happen if you raise\nPokémon diligently.",
+      "Even the weak ones can surprise\nyou if you don't give up on them."
+     ]
     }
    ],
    "frWarps": [
@@ -428557,14 +429020,24 @@
      "gfx": "GENTLEMAN",
      "x": 4,
      "y": 8,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "What!?",
+      "TEAM ROCKET is at MT. MOON?\nHuh?",
+      "I'm on the phone!\nScram!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 1,
      "y": 2,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "Yawn!",
+      "When JIGGLYPUFF sings, Pokémon get\ndrowsy…",
+      "…Me, too…\nSnore…"
+     ]
     },
     {
      "kind": "npc",
@@ -428578,14 +429051,21 @@
      "gfx": "GBA_KID",
      "x": 10,
      "y": 7,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "I really want a PIKACHU, so I'm\ntrading my CLEFAIRY for one."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GBA_KID",
      "x": 14,
      "y": 6,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "I'm trading Pokémon with that kid\nthere.",
+      "I had two PIKACHU, so I figured\nI might as well trade one."
+     ]
     }
    ],
    "frWarps": [
@@ -429383,28 +429863,42 @@
      "gfx": "WORKER_F",
      "x": 18,
      "y": 13,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "Pokémon TOWER was erected in the\nmemory of Pokémon that died."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_2",
      "x": 15,
      "y": 6,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "My GROWLITHE…\nWhy did you die?"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_3",
      "x": 7,
      "y": 8,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Did you come to pay respects?",
+      "Bless your Pokémon-loving heart,\ngirl."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BALDING_MAN",
      "x": 8,
      "y": 12,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I came to pray for my dearly\ndeparted CLEFAIRY.",
+      "Sniff!\nI'm awash in tears…"
+     ]
     }
    ],
    "frWarps": [
@@ -432920,21 +433414,32 @@
      "gfx": "BALDING_MAN",
      "x": 8,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "My daughter likes to mimic people.\nIt's rather vexing.",
+      "Her mimicry has earned her the\nnickname COPYCAT around here."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_3",
      "x": 3,
      "y": 3,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "My daughter is so self-centered.\nShe has but a few friends."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "CHANSEY",
      "x": 4,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "name": "Chansey",
+     "text": [
+      "Chaan! Sii!"
+     ]
     }
    ],
    "frWarps": [
@@ -434043,56 +434548,119 @@
      "gfx": "COOLTRAINER_M",
      "x": 24,
      "y": 18,
-     "dir": "down"
+     "dir": "down",
+     "name": "Cameron",
+     "intro": [
+      "SABRINA is young, but she's also\nour highly skilled LEADER.",
+      "You won't reach her easily!"
+     ],
+     "post": [
+      "There used to be two Pokémon GYMS\nin SAFFRON.",
+      "The FIGHTING DOJO next door lost\nits GYM status, though.",
+      "We simply creamed them when we\ndecided to have just one GYM."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 24,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Johan",
+     "intro": [
+      "Does our unseen power scare you?"
+     ],
+     "post": [
+      "PSYCHIC Pokémon fear only ghosts\nand bugs!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 4,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Preston",
+     "intro": [
+      "SAFFRON Pokémon GYM is famous for\ntraining psychics.",
+      "You want to see SABRINA, don't\nyou? I can tell!"
+     ],
+     "post": [
+      "That's right! I used telepathy to\nread your mind!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "CHANNELER",
      "x": 14,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Amanda",
+     "intro": [
+      "SABRINA is far younger than I,\nbut she has earned my respect."
+     ],
+     "post": [
+      "In a battle of equals, the one\nwith the stronger will wins.",
+      "If you wish to beat SABRINA, focus\nand will yourself to victory."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "CHANNELER",
      "x": 4,
      "y": 10,
-     "dir": "down"
+     "dir": "down",
+     "name": "Stacy",
+     "intro": [
+      "Pokémon take on the appearance of\ntheir TRAINERS.",
+      "Your Pokémon must be tough, then!"
+     ],
+     "post": [
+      "I have much to learn still…",
+      "I must master PSYCHIC and teach it\nto my Pokémon…"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "CHANNELER",
      "x": 4,
      "y": 18,
-     "dir": "down"
+     "dir": "down",
+     "name": "Tasha",
+     "intro": [
+      "You and I, our Pokémon shall\nbattle!"
+     ],
+     "post": [
+      "I knew that this was going to take\nplace."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 24,
      "y": 10,
-     "dir": "down"
+     "dir": "down",
+     "name": "Tyron",
+     "intro": [
+      "You understand, don't you?",
+      "That power alone isn't enough to\nwin in the world of Pokémon?"
+     ],
+     "post": [
+      "SABRINA just wiped out the KARATE\nMASTER next door."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 15,
      "y": 20,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "SABRINA's Pokémon use psychic\npower instead of force.",
+      "FIGHTING Pokémon are especially\nweak against PSYCHIC Pokémon.",
+      "They'll get destroyed before they\ncan even aim a punch!"
+     ]
     }
    ],
    "frWarps": [
@@ -434491,14 +435059,21 @@
      "gfx": "YOUNGSTER",
      "x": 1,
      "y": 7,
-     "dir": "right"
+     "dir": "right",
+     "text": [
+      "MAX REPEL keeps weaker Pokémon\nfrom appearing.",
+      "MAX REPEL stays effective longer\nthan SUPER REPEL."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 9,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "REVIVE is costly, but it revives\nfainted Pokémon!"
+     ]
     }
    ],
    "frWarps": [
@@ -434683,7 +435258,11 @@
      "gfx": "BALDING_MAN",
      "x": 7,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "…Wait! Don't say a word!",
+      "You wanted this!"
+     ]
     }
    ],
    "frWarps": [
@@ -434927,35 +435506,32 @@
      "gfx": "GENTLEMAN",
      "x": 14,
      "y": 6,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "SILPH CO. is widely known to all.",
+      "It's a victim of its own fame - it\nattracted TEAM ROCKET."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_3",
      "x": 4,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Pokémon growth rates differ from\nspecies to species."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 9,
      "y": 6,
-     "dir": null
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 2,
-     "y": 1,
-     "dir": null
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 3,
-     "y": 1,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Sigh…\nWouldn't this be great?",
+      "If the ELITE FOUR came and\nstomped TEAM ROCKET?"
+     ]
     }
    ],
    "frWarps": [
@@ -435500,28 +436076,65 @@
      "gfx": "BALDING_MAN",
      "x": 2,
      "y": 11,
-     "dir": null
+     "dir": null,
+     "name": "Baily",
+     "intro": [
+      "I'm a lightweight, but I'm good\nwith electricity!",
+      "That's why I joined this GYM."
+     ],
+     "post": [
+      "Okay, I'll talk!",
+      "LT. SURGE said he hid door\nswitches inside something."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "SAILOR",
      "x": 8,
      "y": 13,
-     "dir": null
+     "dir": null,
+     "name": "Dwayne",
+     "intro": [
+      "This is no place for kids!\nNot even if you're good!"
+     ],
+     "post": [
+      "LT. SURGE installed the traps in\nthe GYM himself.",
+      "He set up double locks everywhere.\nLet me give you a hint.",
+      "When you open the first lock, the\nsecond lock is right next to it."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 4,
      "y": 17,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "LT. SURGE has a nickname.",
+      "People refer to him as the\nLightning American!",
+      "He's an expert on electric\nPokémon.",
+      "BIRD/WATER-type Pokémon match\npoorly against the ELECTRIC type.",
+      "Beware of paralysis, too.",
+      "LT. SURGE is very cautious.",
+      "He's locked himself in, so it won't\nbe easy getting to him."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "GENTLEMAN",
      "x": 7,
      "y": 8,
-     "dir": "left"
+     "dir": "left",
+     "name": "Tucker",
+     "intro": [
+      "When I was in the Army, LT. SURGE\nwas my strict CO.",
+      "He was a hard taskmaster."
+     ],
+     "post": [
+      "It's not easy opening that door.",
+      "LT. SURGE was always famous for\nhis cautious nature in the Army."
+     ]
     }
    ],
    "frWarps": [
@@ -435706,7 +436319,11 @@
      "gfx": "LITTLE_GIRL",
      "x": 4,
      "y": 4,
-     "dir": "up"
+     "dir": "up",
+     "text": [
+      "Hi!\nDo you have a ?",
+      "Want to trade it for my\n?"
+     ]
     }
    ],
    "frWarps": [
@@ -435891,21 +436508,32 @@
      "gfx": "BOY",
      "x": 7,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "I'm getting my PIDGEY to fly a\nletter to SAFFRON in the north."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "PIDGEY",
      "x": 2,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "name": "Pidgey",
+     "text": [
+      "Kurukkoo!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LASS",
      "x": 2,
      "y": 4,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "I want to exchange MAIL with all\nsorts of people.",
+      "I send my PIDGEY to a UNION ROOM\nto exchange MAIL for me."
+     ]
     }
    ],
    "frWarps": [
@@ -436094,14 +436722,23 @@
      "gfx": "COOLTRAINER_F",
      "x": 4,
      "y": 2,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "I think Pokémon can be good or\nbad. It depends on the TRAINER."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BALDING_MAN",
      "x": 9,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "There are wicked people who will\nuse Pokémon for criminal acts.",
+      "TEAM ROCKET traffics in rare\nPokémon, for example.",
+      "They also abandon Pokémon that\nthey consider unpopular or useless.",
+      "That's the sort of horrid people\nthey are, TEAM ROCKET."
+     ]
     }
    ],
    "frWarps": [
@@ -436345,21 +436982,33 @@
      "gfx": "MAN",
      "x": 4,
      "y": 8,
-     "dir": null
+     "dir": null,
+     "text": [
+      "My Pokémon was poisoned!\nIt fainted while we were walking!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "HIKER",
      "x": 12,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Even if they are the same level,\nPokémon can have very different\nstats and abilities.",
+      "A Pokémon raised by a TRAINER is\nstronger than one in the wild."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 14,
      "y": 4,
-     "dir": null
+     "dir": null,
+     "text": [
+      "It is true that a higher-level\nPokémon will be more powerful…",
+      "But, all Pokémon will have weak\npoints against specific types.",
+      "So, there appears to be no\nuniversally strong Pokémon."
+     ]
     },
     {
      "kind": "npc",
@@ -436367,20 +437016,6 @@
      "x": 6,
      "y": 4,
      "dir": "down"
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 2,
-     "y": 1,
-     "dir": null
-    },
-    {
-     "kind": "npc",
-     "gfx": "0",
-     "x": 3,
-     "y": 1,
-     "dir": null
     }
    ],
    "frWarps": [
@@ -437174,63 +437809,126 @@
      "gfx": "BLACK_BELT",
      "x": 10,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Takashi",
+     "intro": [
+      "I'm the KARATE KING!\nYour fate rests with me!"
+     ],
+     "post": [
+      "The Pokémon LEAGUE?\nYou? Don't get cocky!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 12,
      "y": 10,
-     "dir": "down"
+     "dir": "down",
+     "name": "Yuji",
+     "intro": [
+      "Heh!\nYou must be running out of steam\nby now!"
+     ],
+     "post": [
+      "You'll need power to keep up with\nour GYM LEADER."
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "BLACK_BELT",
      "x": 11,
      "y": 14,
-     "dir": "up"
+     "dir": "up",
+     "name": "Atsushi",
+     "intro": [
+      "Rrrroar!\nI'm working myself into a rage!"
+     ],
+     "post": [
+      "I'm still not worthy!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "MAN",
      "x": 10,
      "y": 10,
-     "dir": "down"
+     "dir": "down",
+     "name": "Jason",
+     "intro": [
+      "Pokémon and I, we make wonderful\nmusic together!"
+     ],
+     "post": [
+      "Do you know the identity of our\nGYM LEADER?"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "MAN",
      "x": 2,
      "y": 21,
-     "dir": "right"
+     "dir": "right",
+     "name": "Cole",
+     "intro": [
+      "Your Pokémon will cower at the\ncrack of my whip!"
+     ],
+     "post": [
+      "Wait!\nI was just careless!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "BLACK_BELT",
      "x": 3,
      "y": 11,
-     "dir": "left"
+     "dir": "left",
+     "name": "Kiyo",
+     "intro": [
+      "Karate is the ultimate form of\nmartial arts!"
+     ],
+     "post": [
+      "If my Pokémon were as good at\nkarate as I…"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 6,
      "y": 8,
-     "dir": "down"
+     "dir": "down",
+     "name": "Samuel",
+     "intro": [
+      "VIRIDIAN GYM was closed for a\nlong time.",
+      "But now, our LEADER is back!"
+     ],
+     "post": [
+      "You can go on to the Pokémon\nLEAGUE only by defeating our GYM\nLEADER!"
+     ]
     },
     {
      "kind": "trainer",
      "gfx": "COOLTRAINER_M",
      "x": 13,
      "y": 7,
-     "dir": "right"
+     "dir": "right",
+     "name": "Warren",
+     "intro": [
+      "The truly talented win with style."
+     ],
+     "post": [
+      "The LEADER will scold me for\nlosing this way…"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "GYM_GUY",
      "x": 16,
      "y": 20,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Yo!\nChamp in the making!",
+      "Even I don't know the VIRIDIAN\nLEADER's identity.",
+      "But one thing's certain.\nThis will be the toughest of all\nthe GYM LEADERS.",
+      "Also, I heard that the TRAINERS\nhere like GROUND-type Pokémon."
+     ]
     }
    ],
    "frWarps": [
@@ -437531,21 +438229,32 @@
      "gfx": "BALDING_MAN",
      "x": 7,
      "y": 4,
-     "dir": "left"
+     "dir": "left",
+     "text": [
+      "Coming up with nicknames is fun,\nbut it's not so easy to do.",
+      "Clever names are nice, but simple\nnames are easier to remember."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "LITTLE_GIRL",
      "x": 2,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "My daddy loves Pokémon, too."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "SPEAROW",
      "x": 6,
      "y": 6,
-     "dir": null
+     "dir": null,
+     "name": "Speary",
+     "text": [
+      "Tetweet!"
+     ]
     }
    ],
    "frWarps": [
@@ -437734,14 +438443,21 @@
      "gfx": "YOUNGSTER",
      "x": 6,
      "y": 2,
-     "dir": null
+     "dir": null,
+     "text": [
+      "I've got to buy some POTIONS.",
+      "You never know when your Pokémon\nwill need quick healing."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "WOMAN_1",
      "x": 9,
      "y": 5,
-     "dir": null
+     "dir": null,
+     "text": [
+      "This shop does good business in\nANTIDOTES, I've heard."
+     ]
     }
    ],
    "frWarps": [
@@ -437985,21 +438701,33 @@
      "gfx": "GENTLEMAN",
      "x": 12,
      "y": 5,
-     "dir": "down"
+     "dir": "down",
+     "text": [
+      "Please feel free to use that PC in\nthe corner.",
+      "The receptionist told me so.\nIt's so kind of her!"
+     ]
     },
     {
      "kind": "npc",
      "gfx": "BOY",
      "x": 4,
      "y": 7,
-     "dir": null
+     "dir": null,
+     "text": [
+      "There's a Pokémon CENTER in every\ntown ahead.",
+      "They charge no money, so don't\nbe shy about healing Pokémon."
+     ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
      "x": 2,
      "y": 3,
-     "dir": null
+     "dir": null,
+     "text": [
+      "Pokémon CENTERS heal your tired,\nhurt, or fainted Pokémon.",
+      "They make all Pokémon completely\nhealthy."
+     ]
     }
    ],
    "frWarps": [
