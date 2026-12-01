@@ -1,5 +1,5 @@
 // Modelo de Pokémon: creación, estadísticas, experiencia, movimientos y evolución.
-import { D, species, move, movesForSpecies } from "../data/index.js";
+import { D, species, move, movesForSpecies, megaForm } from "../data/index.js";
 import { clamp, randInt } from "../core/rng.js";
 
 export const NATURES = [
@@ -72,6 +72,15 @@ export function abilityOf(poke, override = null) {
   const sp = species(poke.species);
   return sp.abilities[0] || { key: "run-away", name: "Fuga" };
 }
+// Forma mega activa: dura lo que dura el combate (se limpia al debilitarse o
+// al terminar), y mientras tanto manda su nombre, tipos, stats y habilidad.
+export function megaOverrideOf(poke) {
+  if (!poke?.battleMega) return null;
+  const m = megaForm(poke.battleMega);
+  if (!m) return null;
+  return { name: m.name, stats: m.stats, types: m.types, abilities: m.abilities };
+}
+
 export function nameOf(poke) {
   if (poke.nickname) return poke.nickname;
   if (poke.isSilvano) return "Silvano";

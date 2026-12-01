@@ -153,6 +153,7 @@ La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SC
 - Una por combate. **No gasta el turno**: el Pokémon se transforma y elige movimiento en ese mismo turno, y ataca ya con los tipos, la habilidad y las estadísticas de la mega (el daño se calcula con `statsOf`, que aplica el override). Ajusta los PS máximos y muestra un destello; la forma se mantiene todo el combate, incluso al cambiar de Pokémon y volver, y solo se pierde al debilitarse o al terminar la batalla.
 - Cada Megapiedra se puede equipar desde la mochila y se conserva entre combates.
 - Al salir del campo (`switchOut`) se limpian etapas y estados volátiles, pero no la megaevolución.
+- La interfaz lee la forma activa con `megaOverrideOf(poke)` (`src/game/pokemon.js`): en Equipo y en la ficha el Pokémon aparece como «Mega Charizard X», con los tipos de la mega (Fuego/Dragón), su habilidad, sus estadísticas y sus PS máximos, más un chip **MEGA**. Sin mega activa todo vuelve a la forma normal.
 
 ### 5.2.1 Nivel máximo (level cap)
 

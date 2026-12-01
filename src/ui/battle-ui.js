@@ -2,7 +2,7 @@
 import { UI } from "./overlay.js";
 import { move as moveData, item as itemData, typeName, species } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { maxHpOf, nameOf, isFainted, typesOf } from "../game/pokemon.js";
+import { maxHpOf, nameOf, isFainted, typesOf, megaOverrideOf } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -252,14 +252,15 @@ export class BattleUI {
       head.append(close);
       const body = h("div", "menuBody");
       this.game.party.forEach((p, i) => {
-        const max = maxHpOf(p);
+        const ov = megaOverrideOf(p);
+        const max = maxHpOf(p, ov);
         const pct = Math.max(0, Math.round(p.hp / max * 100));
         const cant = (opts.allowFainted ? false : isFainted(p)) || p === battle.p;
         const row = h("button", "partyRow");
         row.disabled = cant && !opts.allowFainted;
         row.style.opacity = row.disabled ? ".45" : "1";
-        row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)} ${p.isSilvano ? "✦" : ""}</div>
-          <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+        row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? "✦" : ""}${p.battleMega ? ' <span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+          <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
           <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
         row.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
         body.append(row);

@@ -1,7 +1,7 @@
 // Interfaz DOM: diálogos, menús, equipo, mochila, Pokédex y avisos.
 import { species, move as moveData, item as itemData, megaForm, typeName, spritePath } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf } from "../game/pokemon.js";
+import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -212,14 +212,15 @@ class UIEngine {
         body.innerHTML = "";
         game.party.forEach((p, i) => {
           const sp = species(p.species);
-          const max = maxHpOf(p);
+          const ov = megaOverrideOf(p);
+          const max = maxHpOf(p, ov);
           const pct = Math.max(0, Math.round(p.hp / max * 100));
           const held = p.heldItem ? itemData(p.heldItem) : null;
           const row = h("button", "partyRow");
           row.type = "button";
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
-            <div class="pname">${nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-            <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
+            <div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+            <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
             if (opts.onSelect) { Audio.sfx("select"); finish(i); this.closeMenu(); }
@@ -237,8 +238,13 @@ class UIEngine {
   summary(game, index, onBack) {
     const p = game.party[index];
     const sp = species(p.species);
-    const st = statsFor(p);
-    const ab = abilityOf(p);
+    // Mientras dure la megaevolución la ficha enseña la forma mega.
+    const ov = megaOverrideOf(p);
+    const nombre = ov?.name || nameOf(p);
+    const tipos = typesOf(p, ov);
+    const st = statsFor(p, ov);
+    const ab = abilityOf(p, ov);
+    const maxPs = maxHpOf(p, ov);
     const nat = natureInfo(p.nature);
     const capInfo = levelCapInfo(game.badges || []);
     const atCap = p.level >= capInfo.cap;
@@ -246,15 +252,16 @@ class UIEngine {
     const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
     body.innerHTML = `<div class="detail">
       <div><div class="sprite">${monImgTag(p)}</div>
-        <div style="text-align:center;margin-top:6px;font-weight:800">${nameOf(p)}</div>
-        <div style="text-align:center;font-size:11px;color:var(--dim)">${sp.name} · Nv. ${p.level}</div></div>
+        <div style="text-align:center;margin-top:6px;font-weight:800">${nombre}</div>
+        <div style="text-align:center;font-size:11px;color:var(--dim)">${ov ? "Forma mega · " : ""}${sp.name} · Nv. ${p.level}</div></div>
       <div>
         <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-          ${typesOf(p).map(t => `<span class="pill" style="color:${TYPE_COLORS[t]};border-color:${TYPE_COLORS[t]}88;background:${TYPE_COLORS[t]}18">${typeName(t)}</span>`).join("")}
+          ${tipos.map(t => `<span class="pill" style="color:${TYPE_COLORS[t]};border-color:${TYPE_COLORS[t]}88;background:${TYPE_COLORS[t]}18">${typeName(t)}</span>`).join("")}
+          ${ov ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}
           <span class="pill" style="color:#9ab3a4;border-color:#9ab3a466">${p.nature}</span>
         </div>
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
-        <div class="small muted">PS ${p.hp}/${maxHpOf(p)} · EXP ${p.exp}</div>
+        <div class="small muted">PS ${p.hp}/${maxPs} · EXP ${p.exp}</div>
         <div class="small muted">Objeto: ${p.heldItem && itemData(p.heldItem) ? `<span class="heldIco">${iconTag(p.heldItem, itemData(p.heldItem).category)}${itemData(p.heldItem).name}</span>` : "ninguno"}</div>
         <div class="small muted">Nivel máximo: <b style="color:var(--txt)">Nv. ${capInfo.cap}</b> (${capInfo.leader})${atCap ? ' · <span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">EN EL TOPE</span>' : ""}</div>
         <div style="margin-top:8px">
@@ -272,7 +279,7 @@ class UIEngine {
     footer.append(back);
     body.append(footer);
     paintIcons(body);
-    this.openMenu({ title: "Ficha de " + nameOf(p), body, onClose: () => onBack?.() });
+    this.openMenu({ title: "Ficha de " + nombre, body, onClose: () => onBack?.() });
   }
 
   // ---------------- Mochila ----------------
