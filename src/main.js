@@ -293,7 +293,7 @@ function formatTime(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600
 function handleBagItem(key) {
   const it = itemData(key);
   if (!it) return;
-  if (it.category === "ball") return UI.toast("Las Balls solo se usan en combate.");
+  if (it.category === "ball") return UI.toast("Las Poké Balls solo se usan en combate.");
   if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
   if (it.category === "stone") return useStone(key);
   if (it.category === "held" || it.category === "mega") return equipItem(key);
