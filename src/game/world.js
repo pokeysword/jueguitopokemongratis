@@ -5,6 +5,7 @@ import { MAPS, MAP_BY_ID, GYMS, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.j
 import { createPokemon } from "./pokemon.js";
 import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
 import { characterFor, characterHeight, drawCharacterSprite } from "./characters.js";
+import { GYM_PUZZLES } from "./gym-puzzles.js";
 
 export const TILE = 32;
 export const T = {
@@ -496,6 +497,31 @@ export class World {
     map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";
     // Nunca un NPC encima de una puerta, escalera o ascensor: bloquearía el paso.
     map.npcs = map.npcs.filter(n => !map.warps.some(w => w.x === n.x && w.y === n.y));
+    this.installGymPuzzle(map);
+  }
+
+  // Enigmas que cierran el paso al líder: el cuestionario de Canela y la valla
+  // eléctrica de Carmín. Sus casillas (placas y cubos) son parte del muro, así
+  // que no son NPC: se consultan aparte al pulsar el botón de interactuar.
+  installGymPuzzle(map) {
+    const key = String(map.tiled?.id || map.def?.id || "").replace(/^fr:/, "");
+    const puzzle = GYM_PUZZLES[key];
+    if (!puzzle) return;
+    map.puzzle = puzzle.kind === "quiz"
+      ? { ...puzzle, opened: new Set() }
+      : { ...puzzle, open: false };
+  }
+
+  // Placa del cuestionario o cubo de basura que hay en una casilla.
+  puzzleNode(x, y) {
+    const p = this.map?.puzzle;
+    if (!p) return null;
+    return (p.kind === "quiz" ? p.plaques : p.cans).find(n => n.x === x && n.y === y) || null;
+  }
+
+  // Abre una puerta o apaga la valla: las casillas del repo pasan a suelo.
+  unlockCells(cells) {
+    for (const [x, y] of cells) if (this.map.tiles[y]?.[x] !== undefined) this.map.tiles[y][x] = 0;
   }
 
   // ---------------- Entrada / posición ----------------

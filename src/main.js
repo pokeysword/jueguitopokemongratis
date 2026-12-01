@@ -180,6 +180,10 @@ async function interact() {
       return UI.say([[npc.name, npc.lines?.[0] || "…"]]);
     }
   }
+  // Placas del cuestionario de Canela y cubos de basura de Carmín: son parte
+  // del muro, así que se leen mirándolas de frente.
+  const puzzle = w.puzzleNode(f.x, f.y);
+  if (puzzle) return gymPuzzle(w, puzzle);
   // Objetos en el suelo (no hay NPC enfrente): buscar en la casilla del jugador.
   const item = w.map.items?.find(i => i.x === p.x && i.y === p.y && !game.flags[i.flag]);
   if (item) {
@@ -191,6 +195,38 @@ async function interact() {
   // Hablar mirando al altar.
   const t = w.tileAt(f.x, f.y);
   if (w.map.kind === "sanctuary" && t === 14) return runScript("altar");
+}
+
+// Cuestionario del gimnasio de Canela (Blaine) y valla eléctrica del de Carmín
+// (Teniente Surge). Acertar la pregunta abre la puerta correspondiente; el cubo
+// con interruptor apaga el haz eléctrico.
+async function gymPuzzle(w, node) {
+  const p = w.map.puzzle;
+  if (p.kind === "quiz") {
+    if (p.opened.has(node.door)) return UI.say([[null, "La puerta ya está abierta."]]);
+    const q = p.questions[node.door];
+    // La misma pulsación que lee la placa no debe contestar la pregunta: el
+    // modal de opciones se abre en el siguiente turno del bucle de eventos.
+    await new Promise(r => setTimeout(r, 0));
+    Audio.sfx("select");
+    const answer = await UI.ask(q.q, [{ label: "Sí" }, { label: "No" }]);
+    if (answer < 0) return;
+    if ((answer === 0) === q.correct) {
+      w.unlockCells(p.doors[node.door]);
+      p.opened.add(node.door);
+      Audio.sfx("select");
+      return UI.say([[null, "¡Respuesta correcta! La puerta se abre."]]);
+    }
+    return UI.say([[null, "Respuesta incorrecta. La puerta sigue cerrada."]]);
+  }
+  if (p.open) return UI.say([[null, "La valla eléctrica está apagada."]]);
+  if (node.on) {
+    w.unlockCells(p.cells);
+    p.open = true;
+    Audio.sfx("select");
+    return UI.say([[null, "¡Has encontrado el interruptor! La valla eléctrica se apaga."]]);
+  }
+  return UI.say([[null, "Solo hay basura y cables pelados."]]);
 }
 
 // ---------------- Menú principal ----------------
