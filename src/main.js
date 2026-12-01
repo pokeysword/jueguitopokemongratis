@@ -491,6 +491,7 @@ async function runStep(step) {
     game.dexSeen.add(sid); game.dexCaught.add(sid);
     Audio.sfx("catch");
     await UI.say([[null, `¡${species(sid).name} se une a tu equipo!`]]);
+    await avisoTope(p);
   } else if (step.walk) {
     if (typeof step.walk === "string") {
       const npc = npcById(step.walk);
@@ -532,6 +533,7 @@ async function runStep(step) {
     game.flags.silvano_joined = true;
     Audio.sfx("legend");
     UI.toast("¡Silvano se ha unido a tu equipo!");
+    await avisoTope(s);
       } else if (step.grantStarterStone) {
       for (const [flag, stone] of Object.entries(STARTER_STONES)) {
         if (game.flags[flag]) { game.bag[stone] = (game.bag[stone] || 0) + 1; UI.toast(`Obtienes ${itemData(stone)?.name || stone}.`); }
@@ -668,6 +670,7 @@ async function startBattle(cfg) {
     game.dexSeen.add(caught.species); game.dexCaught.add(caught.species);
     if (game.party.length < 6) game.party.push(caught);
     else { game.box.push(caught); await UI.say([[null, `Tu equipo está lleno: ${nameOf(caught)} se ha enviado al PC.`]]); }
+    await avisoTope(caught);
     await checkEvolutions();
   }
   if (win && cfg.trainer) {
@@ -689,6 +692,24 @@ async function startBattle(cfg) {
   game.cooldown = performance.now() + 250;
   Audio.startMusic(game.world.map?.music || "town");
   return win;
+}
+
+// Aviso al recibir un Pokémon que ya está en el nivel máximo o por encima: no
+// va a ganar experiencia en combate hasta que suba el tope, y así no se lleva
+// la sorpresa en el siguiente combate.
+async function avisoTope(poke) {
+  const info = levelCapInfo(game.badges);
+  if (poke.level < info.cap) return;
+  const nivel = poke.level > info.cap
+    ? `${nameOf(poke)} es Nv. ${poke.level}, por encima del nivel máximo de la partida (Nv. ${info.cap}).`
+    : `${nameOf(poke)} está justo en el nivel máximo de la partida (Nv. ${info.cap}).`;
+  const subir = info.isLeague
+    ? "Con las ocho medallas el tope ya no sube: es el del Alto Mando y el Campeón."
+    : `El tope sube al ganar la siguiente medalla (ahora manda ${info.leader}).`;
+  await UI.say([
+    [null, `${nivel} No ganará experiencia en combate hasta que suba el tope.`],
+    [null, subir]
+  ]);
 }
 
 async function checkEvolutions() {
