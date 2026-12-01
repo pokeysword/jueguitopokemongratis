@@ -533,7 +533,6 @@ async function runStep(step) {
     game.flags.silvano_joined = true;
     Audio.sfx("legend");
     UI.toast("¡Silvano se ha unido a tu equipo!");
-    await avisoTope(s);
       } else if (step.grantStarterStone) {
       for (const [flag, stone] of Object.entries(STARTER_STONES)) {
         if (game.flags[flag]) { game.bag[stone] = (game.bag[stone] || 0) + 1; UI.toast(`Obtienes ${itemData(stone)?.name || stone}.`); }
