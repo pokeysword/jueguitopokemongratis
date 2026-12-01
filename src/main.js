@@ -4,6 +4,7 @@ import { Input } from "./core/input.js";
 import { Audio } from "./core/audio.js";
 import { UI } from "./ui/overlay.js";
 import { BattleUI } from "./ui/battle-ui.js";
+import { iconTag, paintIcons } from "./ui/item-icon.js";
 import { World, drawTrainer, drawSilvano } from "./game/world.js";
 import { Battle } from "./game/battle.js";
 import { battleBg, terrainFor } from "./game/battle-bg.js";
@@ -327,6 +328,12 @@ async function equipItem(key) {
   UI.toast(`${nameOf(p)} lleva ${itemData(key).name}.`);
 }
 
+// Objeto equipado con su icono, como en Equipo y en la ficha.
+function heldChip(p) {
+  const it = p.heldItem ? itemData(p.heldItem) : null;
+  return it ? `<span class="heldIco">${iconTag(p.heldItem, it.category)}${it.name}</span>` : "";
+}
+
 function pcScreen() {
   const body = document.createElement("div");
   const draw = () => {
@@ -336,7 +343,7 @@ function pcScreen() {
     game.party.forEach((p, i) => {
       const row = document.createElement("button");
       row.className = "partyRow";
-      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} · ${p.hp}/${maxHpOf(p)} PS</div></div>`;
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} · ${p.hp}/${maxHpOf(p)} PS ${heldChip(p)}</div></div>`;
       if (game.party.length > 1) row.addEventListener("click", () => { if (game.box.length >= 1) { const b = game.box.shift(); game.box.push(game.party.splice(i, 1)[0]); game.party.push(b); draw(); } });
       list.append(row);
     });
@@ -347,7 +354,7 @@ function pcScreen() {
     game.box.forEach((p, i) => {
       const row = document.createElement("button");
       row.className = "partyRow";
-      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level}</div></div>`;
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} ${heldChip(p)}</div></div>`;
       row.addEventListener("click", () => {
         if (game.party.length < 6) { game.party.push(game.box.splice(i, 1)[0]); draw(); }
         else UI.toast("Tu equipo está lleno.");
@@ -355,6 +362,7 @@ function pcScreen() {
       box.append(row);
     });
     body.append(list, box);
+    paintIcons(body);
   };
   draw();
   UI.openMenu({ title: "PC de almacenamiento", body, footer: "Pulsa un Pokémon de la caja para pasarlo al equipo." });
