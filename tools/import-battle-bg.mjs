@@ -4,9 +4,10 @@
 // (terrain.pal, tres paletas de 16 colores que el tilemap alterna) y algunos
 // terrenos se repintan con otras paletas para gimnasios, líderes y la Liga.
 //
-// Aquí se descarga todo y el tilemap se recorta a la ventana visible (30x20
+// Aquí se descarga todo y el tilemap se recorta a la ventana visible (30x14
 // casillas, la esquina superior izquierda, que es donde el juego deja el fondo
-// sin desplazar) para no arrastrar los 4 KB enteros.
+// sin desplazar) para no arrastrar los 4 KB enteros ni las filas que quedan
+// tapadas por la caja de texto.
 //
 //   node tools/import-battle-bg.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,7 +16,7 @@ const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "in
 // Paletas alternativas que el juego usa sobre los tiles de ese terreno.
 const VARIANTS = { building: ["gym"], indoor: ["1", "2", "lorelei", "bruno", "agatha", "lance", "champion"] };
 const RAW = "https://raw.githubusercontent.com/pret/pokefirered/master/graphics/battle_terrain";
-const W = 30, H = 20;
+const W = 30, H = 14;
 
 const get = async url => {
   const r = await fetch(url);

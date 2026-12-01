@@ -902,12 +902,12 @@ function drawBattle() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!b) return;
   const W = canvas.width, H = canvas.height;
-  // Fondo. Si el del repo ya está compuesto, es el campo de 240x160 del GBA al
-  // doble: cubre la pantalla entera y la caja de texto se pinta encima.
+  // Fondo. Si el del repo ya está compuesto, es el campo de 240x112 del GBA al
+  // doble, pegado arriba; la caja de texto empieza justo donde acaba (224 px).
   const bg = battleBg(game.battleTerrain || "grass");
   if (bg.ready) {
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(bg.canvas, 0, 0, W, H);
+    ctx.drawImage(bg.canvas, 0, 0, W, 224);
     ctx.imageSmoothingEnabled = true;
   } else {
     const sky = ctx.createLinearGradient(0, 0, 0, 210);

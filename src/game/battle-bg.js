@@ -1,12 +1,12 @@
 // Fondos de combate del decomp de pret/pokefirered. Cada terreno se guarda como
 // sus tiles (assets/battle/<terreno>.png), el trozo de tilemap que se ve en el
-// combate (assets/battle/<terreno>.map, 30x20 casillas de 8x8 = 240x160 px, la
-// pantalla entera del GBA) y su paleta (assets/battle/<terreno>.pal o
+// combate (assets/battle/<terreno>.map, 30x14 casillas de 8x8 = 240x112 px, el
+// campo que queda por encima de la caja de texto) y su paleta (assets/battle/<terreno>.pal o
 // <terreno>-<variante>.pal cuando el juego repinta el mismo terreno para
 // gimnasios, líderes o la Liga).
 import { T } from "./world.js";
 
-const TILE = 8, COLS = 30, ROWS = 20;
+const TILE = 8, COLS = 30, ROWS = 14;
 export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
 const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
 
@@ -68,7 +68,7 @@ function reColor(src, from, to) {
   return cv;
 }
 
-// Pinta el tilemap del campo (30x20 casillas) en un lienzo.
+// Pinta el tilemap del campo (30x14 casillas) en un lienzo.
 function compose(img, banks, map, cols, rows) {
   const cv = document.createElement("canvas");
   cv.width = cols * TILE; cv.height = rows * TILE;
