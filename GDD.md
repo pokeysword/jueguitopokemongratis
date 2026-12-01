@@ -21,7 +21,7 @@ El Bosque Esmeralda lleva mil años latiendo bajo Kanto. Su guardián, un Skiddo
 
 La historia original se conserva, pero ahora ocurre sobre la geografía real de Kanto y sus ocho gimnasios canónicos.
 
-1. **Pueblo Paleta.** El Prof. Tejo explica el Ánima y entrega a Bulbasaur, Charmander o Squirtle, 10 Poké Balls, 3 Pociones, Pokédex y mapa. La Ruta 1 sale al norte.
+1. **Pueblo Paleta.** El Prof. Tejo espera junto a la puerta de su laboratorio (21,14) y Mamá está en la puerta de casa (12,17). El prólogo se juega antes de elegir compañero: Tejo explica el Ánima y el hilo de Silvano, el medidor del laboratorio se descompasa, las tres Poké Balls se encienden y una sombra de cuernos dorados cruza la calle, de modo que el guardián parece estar mirando la elección. Después entrega a Bulbasaur, Charmander o Squirtle, 10 Poké Balls, 3 Pociones, Pokédex y mapa. La Ruta 1 sale al norte. Los NPC no llevan el nombre flotando encima: se les reconoce por su sprite y se presentan al hablar.
 2. **Ciudad Verde y Ruta 2.** Primeros entrenadores y llegada a Ciudad Plateada.
 3. **Ciudad Plateada.** Gimnasio de Roca (Brock, Medalla Roca).
 4. **Ruta 3.** La Maestra Hiedra entrega el **Mega-Aro** y la Megapiedra del inicial.

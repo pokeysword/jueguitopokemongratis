@@ -4,7 +4,7 @@ import { seeded, randInt, chance, pick, clamp } from "../core/rng.js";
 import { MAPS, MAP_BY_ID, GYMS, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
 import { createPokemon } from "./pokemon.js";
 import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
-import { characterFor, characterHeight, drawCharacterSprite } from "./characters.js";
+import { characterFor, drawCharacterSprite } from "./characters.js";
 import { GYM_PUZZLES } from "./gym-puzzles.js";
 
 export const TILE = 32;
@@ -1021,19 +1021,6 @@ export class World {
       const key = characterFor(n);
       const drawn = key && drawCharacterSprite(ctx, key, n.x * TILE + 16, n.y * TILE + 32 + bob, n.dir || "down", false, 0);
       if (!drawn) drawTrainer(ctx, n.x * TILE + 16, n.y * TILE + 26 + bob, n.dir || "down", n.palette || "villager", 0);
-    }
-    if (n.kind === "script" || n.kind === "trainer") {
-      const key = characterFor(n);
-      const top = n.y * TILE + 32 - (characterHeight(key) || 36) - 10 + bob;
-      ctx.fillStyle = "#0a1510cc";
-      const label = n.name;
-      ctx.font = "bold 9px ui-monospace, monospace";
-      const w = ctx.measureText(label).width + 10;
-      ctx.fillRect(n.x * TILE + 16 - w / 2, top, w, 13);
-      ctx.fillStyle = "#d9f2e3";
-      ctx.textAlign = "center";
-      ctx.fillText(label, n.x * TILE + 16, top + 10);
-      ctx.textAlign = "left";
     }
   }
 

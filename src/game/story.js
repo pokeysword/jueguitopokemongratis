@@ -145,8 +145,8 @@ export const TRAINERS = {
 // NPCs con guion propio. kind: sign / item / npc.
 export const SCRIPTED_NPCS = {
   pallet: [
-    { id: "prof_tejo", name: "Prof. Tejo", x: 18, y: 12, script: "intro" },
-    { id: "mama", name: "Mamá", x: 16, y: 12, script: "mama" }
+    { id: "prof_tejo", name: "Prof. Tejo", x: 21, y: 14, script: "intro" },
+    { id: "mama", name: "Mamá", x: 12, y: 17, script: "mama" }
   ],
   route3: [
     { id: "hiedra", name: "Maestra Hiedra", x: 10, y: 10, script: "hiedra" }
@@ -158,7 +158,7 @@ export const SCRIPTED_NPCS = {
     { id: "malvo1", name: "Malvo", x: 14, y: 30, script: "carmin_malvo" }
   ],
   saffron: [
-    { id: "umbral_jefe", name: "Capataz Umbral", x: 35, y: 22, script: "azafran_umbral" }
+    { id: "umbral_jefe", name: "Capataz Umbral", x: 39, y: 23, script: "azafran_umbral" }
   ],
   route23: [
     { id: "silvano_union", name: "Silvano", x: 11, y: 20, script: "anil_silvano" }
@@ -177,6 +177,10 @@ export const SCRIPTS = {
     { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
     { say: [["Prof. Tejo", "Si se apaga del todo, Silvano se apagará con ella.\nY sin guardián, el bosque se quedará quieto para siempre."]] },
+    { say: [["Narrador", "Tejo saca del laboratorio una bandeja con tres Poké Balls.\nDentro, un medidor zumba y su aguja cae de golpe."]] },
+    { say: [["Prof. Tejo", "¿Lo oyes? El Ánima acaba de encogerse otra vez… y mira esto:\nlas tres llevan aquí semanas y nunca habían brillado así."]] },
+    { say: [["Narrador", "Por la calle cruza una sombra de cuernos dorados, demasiado rápida para ser un Pokémon cualquiera."]] },
+    { say: [["Prof. Tejo", "Silvano ha venido a verte… y a ver cómo eliges.\nUno de estos tres se irá contigo esta noche. Elige bien: ellos ya te han elegido a ti."]] },
     { ask: { q: "Elige a tu primer compañero:", options: [
       { label: "Bulbasaur", sub: "Planta / Veneno", steps: [{ giveMon: [1, 5] }, { flag: "starter_bulbasaur" }] },
       { label: "Charmander", sub: "Fuego", steps: [{ giveMon: [4, 5] }, { flag: "starter_charmander" }] },
