@@ -778,6 +778,7 @@ export class World {
   update(dt, input) {
     const p = this.player;
     this.time += dt;
+    this.updateNpcs(dt);
     if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
     // Arrancar el paso antes de interpolar: si se empieza al final del
     // fotograma, cada casilla costaba un fotograma de más y se notaba tirón.
@@ -865,6 +866,53 @@ export class World {
     p.tx = nx; p.ty = ny; p.moving = true;
     p.walking = 1;
     return null;
+  }
+
+  // Camino más corto entre dos casillas para los guiones (BFS). Devuelve las
+  // casillas a pisar sin contar la de salida, o null si no hay paso.
+  pathTo(fx, fy, tx, ty, ignoreNpc = null) {
+    const m = this.map;
+    if (!m) return null;
+    const key = (x, y) => x + "," + y;
+    const libre = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && !this.blocked(x, y)
+      && !m.npcs.some(n => n !== ignoreNpc && n.x === x && n.y === y);
+    const prev = new Map([[key(fx, fy), null]]), q = [[fx, fy]];
+    let found = fx === tx && fy === ty;
+    while (q.length && !found) {
+      const [x, y] = q.shift();
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const nx = x + dx, ny = y + dy, k = key(nx, ny);
+        if (prev.has(k)) continue;
+        const meta = nx === tx && ny === ty;
+        if (meta ? this.blocked(nx, ny) : !libre(nx, ny)) continue;
+        prev.set(k, key(x, y));
+        if (meta) { found = true; break; }
+        q.push([nx, ny]);
+      }
+    }
+    if (!found) return null;
+    const out = [];
+    for (let cur = key(tx, ty); cur; cur = prev.get(cur)) out.unshift(cur.split(",").map(Number));
+    out.shift();
+    return out;
+  }
+
+  // Interpola a los NPC que un guion ha puesto en marcha (px/py hacia la
+  // casilla destino). Mismo paso que la marcha del jugador; el jugador se
+  // mueve con la interpolación de update(), así que solo hay un animador.
+  updateNpcs(dt) {
+    for (const n of this.map?.npcs || []) {
+      if (!n.moving) continue;
+      if (n.px == null) { n.px = n.x * TILE; n.py = n.y * TILE; }
+      const dx = n.tx * TILE - n.px, dy = n.ty * TILE - n.py;
+      const avance = TILE * 0.1875 * (dt / 16);
+      if (Math.max(Math.abs(dx), Math.abs(dy)) <= avance) {
+        n.px = n.tx * TILE; n.py = n.ty * TILE; n.x = n.tx; n.y = n.ty; n.moving = false;
+      } else {
+        n.px += Math.sign(dx) * avance;
+        n.py += Math.sign(dy) * avance;
+      }
+    }
   }
 
   finishStep() {
@@ -1065,7 +1113,7 @@ export class World {
     if (n.id.includes("silvano")) drawSilvano(ctx, px + 16, py + 26 + bob, time);
     else {
       const key = characterFor(n);
-      const moving = Math.abs(px - n.x * TILE) > 0.5 || Math.abs(py - n.y * TILE) > 0.5;
+      const moving = !!n.moving;
       const frame = moving ? (n.x + n.y) % 2 : 0;
       const drawn = key && drawCharacterSprite(ctx, key, px + 16, py + 32 + bob, n.dir || "down", moving, frame);
       if (!drawn) drawTrainer(ctx, px + 16, py + 26 + bob, n.dir || "down", n.palette || "villager", frame);

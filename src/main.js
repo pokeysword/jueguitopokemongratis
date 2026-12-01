@@ -404,87 +404,31 @@ function loadGame() {
 }
 
 // ---------------- Caminar durante los guiones ----------------
-// Los guiones pueden mover al jugador y a los NPC casilla a casilla (paso
-// `walk`, `npcWalk`, `escort`) para que el prólogo no sea un teletransporte:
-// el profesor sale de casa, espera en la calle y los dos bajan al laboratorio.
-const TILEP = 32;
+// Los guiones solo eligen casilla de destino: el movimiento lo anima el propio
+// mundo (`world.update` para el jugador, `world.updateNpcs` para los NPC) y
+// aquí solo se espera a que acabe cada paso. Pasos: `walk`, `npcWalk`,
+// `escort` y `npcRemove`.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const STEP_MS_POR_PX = 16 / 6; // la misma velocidad que la marcha normal
+const dirTowards = (ax, ay, bx, by) => bx > ax ? "right" : bx < ax ? "left" : by > ay ? "down" : "up";
 
 function npcById(idOrName) {
   return (game.world.map?.npcs || []).find(n => n.id === idOrName || n.name === idOrName) || null;
 }
-function tileTaken(x, y, ignore) {
-  const w = game.world, m = w.map;
-  if (!m || x < 0 || y < 0 || x >= m.w || y >= m.h) return true;
-  if (w.blocked(x, y)) return true;
-  return m.npcs.some(n => n !== ignore && n.x === x && n.y === y);
-}
-function pathTo(fx, fy, tx, ty, ignore = null) {
-  const m = game.world.map, key = (x, y) => x + "," + y;
-  if (!m) return null;
-  const prev = new Map([[key(fx, fy), null]]), q = [[fx, fy]];
-  let found = fx === tx && fy === ty;
-  while (q.length && !found) {
-    const [x, y] = q.shift();
-    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      const nx = x + dx, ny = y + dy, k = key(nx, ny);
-      if (prev.has(k)) continue;
-      const goal = nx === tx && ny === ty;
-      if (goal ? game.world.blocked(nx, ny) : tileTaken(nx, ny, ignore)) continue;
-      prev.set(k, key(x, y));
-      if (goal) { found = true; break; }
-      q.push([nx, ny]);
-    }
+
+// Lleva a un actor (el jugador o un NPC) hasta la casilla `tx,ty`. `pathTo`
+// devuelve las casillas a pisar; cada una se anuncia con `moving` y el mundo
+// la interpola. Si no hay camino se avisa por consola y el actor se queda.
+async function walkTo(actor, tx, ty) {
+  const w = game.world, esJugador = actor === w.player;
+  const path = w.pathTo(actor.x, actor.y, tx, ty, esJugador ? null : actor);
+  if (!path) {
+    console.warn(`[guion] sin camino para ${esJugador ? "el jugador" : actor.name || actor.id} de ${actor.x},${actor.y} a ${tx},${ty} en ${w.map?.id}`);
+    return false;
   }
-  if (!found) return null;
-  const out = [];
-  for (let cur = key(tx, ty); cur; cur = prev.get(cur)) out.unshift(cur.split(",").map(Number));
-  out.shift();
-  return out;
-}
-const dirTowards = (ax, ay, bx, by) => bx > ax ? "right" : bx < ax ? "left" : by > ay ? "down" : "up";
-
-function animate(ms, fn) {
-  return new Promise(resolve => {
-    const t0 = performance.now();
-    const tick = () => {
-      const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms));
-      fn(k);
-      if (k < 1) setTimeout(tick, 16); else resolve();
-    };
-    tick();
-  });
-}
-
-async function walkPlayerTo(tx, ty) {
-  const p = game.world.player;
-  const path = pathTo(p.x, p.y, tx, ty);
-  if (!path) { p.x = tx; p.y = ty; p.tx = tx; p.ty = ty; p.px = tx * TILEP; p.py = ty * TILEP; return false; }
   for (const [nx, ny] of path) {
-    p.dir = dirTowards(p.x, p.y, nx, ny);
-    p.moving = true;
-    const sx = p.px, sy = p.py, ex = nx * TILEP, ey = ny * TILEP;
-    await animate(Math.hypot(ex - sx, ey - sy) * STEP_MS_POR_PX, k => {
-      p.px = sx + (ex - sx) * k; p.py = sy + (ey - sy) * k;
-    });
-    p.px = ex; p.py = ey; p.x = nx; p.y = ny; p.tx = nx; p.ty = ny; p.moving = false;
-    await sleep(20);
-  }
-  return true;
-}
-
-async function walkNpcTo(npc, tx, ty) {
-  const path = pathTo(npc.x, npc.y, tx, ty, npc);
-  if (!path) return false;
-  for (const [nx, ny] of path) {
-    npc.dir = dirTowards(npc.x, npc.y, nx, ny);
-    const sx = npc.x * TILEP, sy = npc.y * TILEP, ex = nx * TILEP, ey = ny * TILEP;
-    await animate(Math.hypot(ex - sx, ey - sy) * STEP_MS_POR_PX, k => {
-      npc.px = sx + (ex - sx) * k; npc.py = sy + (ey - sy) * k;
-    });
-    npc.px = ex; npc.py = ey; npc.x = nx; npc.y = ny;
-    await sleep(20);
+    actor.dir = dirTowards(actor.x, actor.y, nx, ny);
+    actor.tx = nx; actor.ty = ny; actor.moving = true;
+    while (actor.moving) await sleep(16);
   }
   return true;
 }
@@ -494,9 +438,9 @@ async function walkInFrontOf(npc) {
   const p = game.world.player;
   const spots = [[npc.x, npc.y + 1], [npc.x, npc.y - 1], [npc.x - 1, npc.y], [npc.x + 1, npc.y]];
   const dist = ([x, y]) => Math.abs(x - p.x) + Math.abs(y - p.y);
-  const spot = spots.filter(([x, y]) => !game.world.blocked(x, y) && pathTo(p.x, p.y, x, y)).sort((a, b) => dist(a) - dist(b))[0];
-  if (!spot) return false;
-  await walkPlayerTo(spot[0], spot[1]);
+  const spot = spots.filter(([x, y]) => !game.world.blocked(x, y) && game.world.pathTo(p.x, p.y, x, y)).sort((a, b) => dist(a) - dist(b))[0];
+  if (!spot) { console.warn(`[guion] no hay casilla libre junto a ${npc.name || npc.id} para hablarle`); return false; }
+  await walkTo(p, spot[0], spot[1]);
   p.dir = dirTowards(p.x, p.y, npc.x, npc.y);
   npc.dir = dirTowards(npc.x, npc.y, p.x, p.y);
   return true;
@@ -551,30 +495,28 @@ async function runStep(step) {
     if (typeof step.walk === "string") {
       const npc = npcById(step.walk);
       if (npc) await walkInFrontOf(npc);
-    } else {
-      await walkPlayerTo(step.walk[0], step.walk[1]);
-    }
+    } else await walkTo(game.world.player, step.walk[0], step.walk[1]);
   } else if (step.npcWalk) {
-    const [npcId, wx, wy] = step.npcWalk;
-    const npc = npcById(npcId);
-    if (npc) await walkNpcTo(npc, wx, wy);
+    const npc = npcById(step.npcWalk[0]);
+    if (npc) await walkTo(npc, step.npcWalk[1], step.npcWalk[2]);
   } else if (step.escort) {
     const [npcId, npcTo, playerTo] = step.escort;
     const npc = npcById(npcId);
-    const jobs = [walkPlayerTo(playerTo[0], playerTo[1])];
-    if (npc) jobs.push(walkNpcTo(npc, npcTo[0], npcTo[1]));
-    await Promise.all(jobs);
+    await Promise.all([
+      walkTo(game.world.player, playerTo[0], playerTo[1]),
+      npc ? walkTo(npc, npcTo[0], npcTo[1]) : null
+    ]);
   } else if (step.npcRemove) {
-    const m = game.world.map;
-    if (m) m.npcs = m.npcs.filter(n => n.id !== step.npcRemove && n.name !== step.npcRemove);
+    const npc = npcById(step.npcRemove);
+    if (npc) game.world.map.npcs = game.world.map.npcs.filter(n => n !== npc);
   } else if (step.warp) {
     const [mapId, wx, wy, wdir] = step.warp;
     enterMap(mapId, "south");
-    await new Promise(r => setTimeout(r, 500));
+    await sleep(500);
     if (wx != null) {
       const pl = game.world.player;
       pl.x = wx; pl.y = wy; pl.tx = wx; pl.ty = wy; pl.px = wx * 32; pl.py = wy * 32; pl.dir = wdir || "down";
-      await new Promise(r => setTimeout(r, 200));
+      await sleep(200);
     }
   } else if (step.flag) {
     game.flags[step.flag] = true;
@@ -602,8 +544,6 @@ async function runStep(step) {
     await runLeague();
   } else if (step.altar) {
     await altarEncounter();
-  } else if (step.warp) {
-    enterMap(step.warp.to, "south", step.warp.spawn);
   }
 }
 async function runSteps(steps) { for (const s of steps) await runStep(s); }
@@ -809,11 +749,16 @@ async function altarEncounter() {
 }
 
 // ---------------- Bucle ----------------
+// Entrada muda: durante un guion el mundo sigue animando (pasos de `walk` y
+// `npcWalk`) pero el jugador no acepta teclas ni cruza puertas por su cuenta.
+const SIN_ENTRADA = { isDown: () => false };
+
 function update(dt) {
   if (game.mode === "world") {
     game.playSeconds += dt / 1000;
-    if (!UI.busy && !game.scriptRunning) {
-      const res = game.world.update(dt, Input);
+    const jugable = !UI.busy && !game.scriptRunning;
+    const res = game.world.update(dt, jugable ? Input : SIN_ENTRADA);
+    if (jugable) {
       if (res?.warp) { doWarp(res.warp); }
       else if (res?.stepped) {
         const w = game.world.finishStep();
