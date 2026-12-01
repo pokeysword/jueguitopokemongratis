@@ -773,7 +773,10 @@ export class World {
     this.time += dt;
     if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
     if (p.moving) {
-      const speed = 0.16; // casillas por fotograma de 16 ms aprox.
+      // 4 px por fotograma de 16 ms: ocho fotogramas por casilla (133 ms), que
+      // es justo lo que dura cada pose de paso, así el avance es entero y no
+      // tiembla ni se atropella la animación.
+      const speed = 0.125; // casillas por fotograma de 16 ms aprox.
       const step = speed * (dt / 16);
       p.walking += dt;
       const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
@@ -1020,10 +1023,14 @@ export class World {
 
   drawPlayer(ctx, time) {
     const p = this.player;
-    const bob = p.moving ? Math.sin(p.walking / 60) * 2 : 0;
-    const frame = p.moving ? Math.floor(p.walking / 110) % 2 : 0;
-    if (drawCharacterSprite(ctx, "red", p.px + 16, p.py + 32 + bob, p.dir, p.moving, frame)) return;
-    drawTrainer(ctx, p.px + 16, p.py + 24 + bob, p.dir, p.style, frame);
+    // Sin rebote vertical: la hoja ya trae sus dos poses de paso y el balanceo
+    // (sin(p.walking / 60) * 2) hacía que el personaje pareciera ir saltando.
+    // La pose cambia al llegar a cada casilla, una por paso, y se dibuja en
+    // píxeles enteros para que el sprite no tiemble al avanzar.
+    const frame = p.moving ? (p.x + p.y) % 2 : 0;
+    const cx = Math.round(p.px) + 16, bottom = Math.round(p.py) + 32;
+    if (drawCharacterSprite(ctx, "red", cx, bottom, p.dir, p.moving, frame)) return;
+    drawTrainer(ctx, cx, bottom - 8, p.dir, p.style, frame);
   }
 
   drawNpc(ctx, n, time) {
