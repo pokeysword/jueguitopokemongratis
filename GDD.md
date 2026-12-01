@@ -154,6 +154,13 @@ La asignación vive en `src/game/characters.js` (`BY_CLASS`, `BY_LEADER`, `BY_SC
 - Cada Megapiedra se puede equipar desde la mochila y se conserva entre combates.
 - Al salir del campo (`switchOut`) se limpian etapas y estados volátiles, pero no la megaevolución.
 
+### 5.2.1 Nivel máximo (level cap)
+
+- El tope es **un nivel por encima del Pokémon de mayor nivel del siguiente líder de gimnasio** (`src/game/levelcap.js`, orden canónico de Kanto: Brock → Misty → Surge → Erika → Koga → Sabrina → Blaine → Giovanni). Con las ocho medallas pasa al Alto Mando y el Campeón (su mejor Pokémon, Malvo nv 57 → tope 58).
+- Topes por medallas: 0 → 15 (Brock), 1 → 22 (Misty), 2 → 25 (Surge), 3 → 30 (Erika), 4 → 44 (Koga), 5 → 44 (Sabrina), 6 → 48 (Blaine), 7 → 51 (Giovanni), 8 → 58 (Liga).
+- `gainExp(poke, exp, cap)` corta en el tope: al llegar no se gana más experiencia (no se acumula para saltar niveles cuando el tope suba) y el nivel nunca lo supera. Los Pokémon que ya vienen por encima (capturas, regalos) no bajan.
+- El `Battle` recibe `levelCap` al construirse desde `startBattle`, así que el corte se aplica igual en combates salvajes, de entrenador y de Liga. Al ganar una medalla sale un aviso con el nuevo tope.
+
 ### 5.3 Silvano, el Skiddo legendario
 
 | Campo | Valor |
@@ -181,9 +188,9 @@ El hilo del Skiddo sostiene la trama de punta a punta, así que los diálogos lo
 
 ## 7. Interfaz
 
-- Pantalla de título, selección de nombre y estilo, HUD con dinero, medallas y mapa.
+- Pantalla de título, selección de nombre y estilo. La pantalla de juego no lleva HUD: el dinero, las medallas y el mapa viven en el **Carné del jugador** (menú de pausa → 🪪 Carné), que también muestra nombre, insignias ganadas, Pokédex, equipo/caja, tiempo jugado y el **nivel máximo**.
 - Diálogos con retrato de nombre, efecto de escritura, elecciones y estilo diferenciado para villanos y Silvano.
-- Menú: Pokédex (6 pestañas por generación), Mochila, Equipo con fichas completas, PC, Guardar, Música y Título. En Equipo, cada fila lleva el icono de 24×24 y el nombre del objeto equipado junto a los PS (18×18 para no romper la fila), y la ficha añade la línea «Objeto:» con el mismo icono o «ninguno» si no lleva nada. El PC de almacenamiento repite ese chip en sus dos listas (equipo y caja) con el mismo `heldChip()` de `main.js`, así que el objeto equipado se ve igual en las tres pantallas.
+- Menú: Pokédex (6 pestañas por generación), Mochila, Equipo con fichas completas, Carné, PC, Guardar, Música y Título. En Equipo, cada fila lleva el icono de 24×24 y el nombre del objeto equipado junto a los PS (18×18 para no romper la fila), y la ficha añade la línea «Objeto:» con el mismo icono o «ninguno» si no lleva nada. El PC de almacenamiento repite ese chip en sus dos listas (equipo y caja) con el mismo `heldChip()` de `main.js`, así que el objeto equipado se ve igual en las tres pantallas.
 - Iconos de objeto: la mochila, la tienda y la mochila de combate pintan el sprite de 24×24 de `graphics/items/icons` de pret/pokefirered con la paleta de cada objeto (`icon_palettes`, porque varios comparten dibujo: Poción, Superpoción, Hiperpoción y Poción Máxima son el mismo frasco). `tools/import-item-sprites.mjs` sigue la tabla del propio juego (`src/data/item_icon_table.h`) y cuece la paleta en el PNG. Lo que el decomp no tiene ya no se queda con el símbolo ◆: las 47 Megapiedras, las cinco piedras inventadas y el Mega-Aro se pintan con la gema de Rubí/Zafiro (`gItemIcon_Gem`, importada como `assets/items/gema.png`) repintando su paleta en el navegador con el color del tipo primario de la mega (`TYPE_RGB` de `src/ui/item-icon.js`, con colores propios para las piedras y el Aro), conservando la luminancia de la gema para no perder brillos ni facetas; la Pokédex usa la caja de MT (`gItemIcon_TMCase`). Así los 111 objetos del juego tienen sprite, y el símbolo solo aparece mientras carga el PNG.
 - Combate dibujado en canvas: plataformas, sprites, cajas de PS animadas, estados, texto y menús DOM accesibles. El menú de órdenes son iconos con su nombre (⚔️ Luchar, 🎒 Mochila, 🔄 Equipo, 🏃 Huir y ✨ Megaevolucionar) en vez de una descripción debajo, y cada movimiento enseña su tipo en una ficha de color más tres iconos: clase (⚔ físico, ✦ especial, ◌ estado), poder (◆) y precisión (◎), sin la línea de texto que antes lo explicaba.
 - Controles táctiles visibles en pantallas sin ratón.

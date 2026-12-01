@@ -162,8 +162,19 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 @keyframes megaBurst{0%{opacity:0}12%{opacity:1}45%{opacity:.45}100%{opacity:0}}
 
 /* ---------- Toasts / HUD ---------- */
-.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px 10px;z-index:12;pointer-events:none;font-size:11px;color:#dceee4;text-shadow:0 1px 2px #000}
-.hud .chip{background:#08120dd9;border:1px solid #2f5342;border-radius:99px;padding:3px 9px;display:flex;gap:6px;align-items:center}
+/* Carné del jugador (menú de pausa → Carné). */
+.carnet{display:flex;flex-direction:column;gap:6px;min-width:320px}
+.cardTop{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#0f2a1d,#143a27);border:1px solid #2f5342}
+.cardFace{width:48px;height:64px;background-repeat:no-repeat;background-size:288px 64px;background-position:0 0;image-rendering:pixelated;flex:0 0 auto}
+.cardWho{display:flex;flex-direction:column;flex:1}
+.cardWho b{font-size:15px;color:#eafff2}
+.cardWho small{font-size:11px;color:#9fc7b1}
+.cardCap{font-size:13px;font-weight:800;color:#f7d060;background:#f7d06020;border:1px solid #f7d06066;border-radius:99px;padding:3px 9px}
+.cardRow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#0b1a12aa;border:1px solid #1e3a2b;font-size:12px}
+.cardRow .cardLabel{color:#8fb6a0;min-width:96px;font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.05em}
+.cardRow .cardValue{color:#eafff2;font-weight:700}
+.cardRow .cardHint{margin-left:auto;color:#9fc7b1;font-size:11px;text-align:right}
+.cardRow .cardDots{margin-left:auto;display:flex;gap:2px}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#0b1a12ee;border:1px solid #3fbf72;
   color:#d7ffe5;padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:700;z-index:29;box-shadow:var(--shadow);animation:toastIn .25s}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}}

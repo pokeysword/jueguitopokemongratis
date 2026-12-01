@@ -5,8 +5,11 @@ import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf } 
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
+import { GYMS } from "../game/story.js";
+import { levelCapInfo, GYM_ORDER } from "../game/levelcap.js";
 
 const $ = sel => document.querySelector(sel);
+const fmtTime = s => { const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60); return `${hh}h ${String(mm).padStart(2, "0")}m`; };
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 class UIEngine {
@@ -398,11 +401,34 @@ class UIEngine {
     this.openMenu({ title: "Tienda Pokémon", body, footer: "Compra con las flechas y A. X para salir." });
   }
 
-  hud(game) {
-    let el = $("#hud");
-    if (!el) { el = h("div", "hud"); el.id = "hud"; this.root.parentElement.append(el); }
-    const badges = game.badges.map(() => '<span class="badgeDot on"></span>').join("") + Array.from({ length: 8 - game.badges.length }, () => '<span class="badgeDot"></span>').join("");
-    el.innerHTML = `<div class="chip">💰 ${game.money} ₽</div><div class="chip">${badges}</div><div class="chip">${game.mapName || ""}</div>`;
+  // Carné del jugador: sustituye a la información que antes flotaba sobre la
+  // pantalla (dinero, medallas, mapa) y añade el nivel máximo de la partida.
+  trainerCard(game) {
+    const info = levelCapInfo(game.badges);
+    const body = h("div", "carnet");
+    const row = (label, value, extra = "") => {
+      const r = h("div", "cardRow", `<span class="cardLabel">${label}</span><span class="cardValue">${value}</span>${extra}`);
+      body.append(r);
+    };
+    const dots = game.badges.map(() => '<span class="badgeDot on"></span>').join("") +
+      Array.from({ length: 8 - game.badges.length }, () => '<span class="badgeDot"></span>').join("");
+    const won = GYM_ORDER.map(id => GYMS[id]).filter(g => game.badges.includes(g.badge)).map(g => g.badgeName);
+    body.append(h("div", "cardTop", `
+      <span class="cardFace" style="background-image:url(assets/characters/red.png)"></span>
+      <span class="cardWho"><b>${game.name || "Fer"}</b><small>Entrenador de Pueblo Paleta</small></span>
+      <span class="cardCap">Nv. ${info.cap}</span>`));
+    row("Dinero", `${game.money} ₽`);
+    row("Medallas", `${game.badges.length}/8`, `<span class="cardDots">${dots}</span>`);
+    row("Insignias", won.length ? won.join(" · ") : "Ninguna todavía");
+    row("Nivel máximo", `Nv. ${info.cap}`, `<span class="cardHint">${info.isLeague ? "Alto Mando y Campeón" : info.leader} · su mejor Pokémon es Nv. ${info.top}</span>`);
+    row("Pokédex", `${game.dexSeen.size} vistos · ${game.dexCaught.size} capturados`);
+    row("Equipo", `${game.party.length}/6 · Caja ${game.box.length}`);
+    row("Tiempo", fmtTime(game.playSeconds));
+    this.openMenu({
+      title: "Carné del jugador",
+      body,
+      footer: "Nadie de tu equipo pasa del nivel máximo: sube al ganar la siguiente medalla."
+    });
   }
 }
 

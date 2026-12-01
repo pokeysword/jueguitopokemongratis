@@ -30,6 +30,8 @@ export class Battle {
     this.isWild = !this.trainer;
     this.bag = cfg.bag || {};
     this.badgeCount = cfg.badgeCount || 0;
+    // Tope de nivel de la partida: un nivel por encima del siguiente líder.
+    this.levelCap = cfg.levelCap || 100;
     this.megaAllowed = !!cfg.megaAllowed;
     this.usedMega = false;
     this.turn = 0;
@@ -888,7 +890,7 @@ export class Battle {
     const gain = expGain(foe.species, foe.level, !!this.trainer);
     const p = this.p;
     if (isFainted(p)) return;
-    const events = gainExp(p, gain);
+    const events = gainExp(p, gain, this.levelCap);
     this.ui.expEvents(events, p);
     if (p.friendship != null) p.friendship = Math.min(255, p.friendship + 2);
   }

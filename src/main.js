@@ -17,6 +17,7 @@ import { monImgTag, preloadSprites } from "./core/images.js";
 import { preloadKanto, KANTO_BY_ID } from "./game/kanto.js";
 import { preloadCharacters } from "./game/characters.js";
 import { DOOR_TYPES } from "./game/kanto-links.js";
+import { levelCapInfo } from "./game/levelcap.js";
 
 const SAVE_KEY = "senda_esmeralda_save_v1";
 const canvas = document.getElementById("screen");
@@ -125,7 +126,6 @@ function newGame() {
   game.world.flagsRef = game.flags;
   // La aventura empieza en casa, con Mamá y el profesor esperando.
   enterMap("int:pallet:casa:12:7", "south");
-  UI.hud(game);
   Audio.startMusic("town");
   setTimeout(() => runScript("intro").catch(err => console.error("intro", err)), 350);
 }
@@ -149,7 +149,6 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
     const town = map.id.split(":")[1];
     if (MAP_BY_ID[town]?.nurse) game.lastCenter = town;
   }
-  UI.hud(game);
   const auto = AUTO_SCRIPTS[map.id];
   if (auto && !game.flags["auto_" + auto.script] && game.badges.length >= auto.minBadges) {
     game.flags["auto_" + auto.script] = true;
@@ -284,14 +283,13 @@ function openMainMenu() {
   item("📖", "Pokédex", `Vistos ${game.dexSeen.size} · Capturados ${game.dexCaught.size}`, () => UI.dexScreen(game));
   item("🎒", "Mochila", "Objetos y Megapiedras", () => UI.bagScreen(game, { onUse: handleBagItem }));
   item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
+  item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
   item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
   item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
-  UI.openMenu({ title: `${game.name} · ${game.badges.length}/8 medallas`, body, footer: `Dinero: ${game.money} ₽ · Tiempo: ${formatTime(game.playSeconds)}` });
+  UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · C para elegir · X para cerrar" });
 }
-
-function formatTime(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h}h ${String(m).padStart(2, "0")}m`; }
 
 function handleBagItem(key) {
   const it = itemData(key);
@@ -401,7 +399,6 @@ function loadGame() {
     document.getElementById("titleScreen").classList.add("hidden");
     const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
     enterMap(mapId, "south", { x: d.x, y: d.y });
-    UI.hud(game);
     UI.toast("Partida cargada.");
   } catch (e) { UI.toast("La partida está dañada."); }
 }
@@ -539,7 +536,7 @@ async function gymMenu(npc) {
   Audio.sfx("badge");
   await UI.say([[gym.leader, gym.win]]);
   if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
-  UI.hud(game);
+  UI.toast(`Nivel máximo: ${levelCapInfo(game.badges).cap}.`);
 }
 
 async function nurseMenu() {
@@ -548,7 +545,7 @@ async function nurseMenu() {
   else if (i === 1) pcScreen();
 }
 
-function healParty() { game.party.forEach(fullHeal); UI.hud(game); }
+function healParty() { game.party.forEach(fullHeal); }
 
 // ---------------- Combate ----------------
 async function startBattle(cfg) {
@@ -576,6 +573,7 @@ async function startBattle(cfg) {
     trainerClass: cfg.cls || "Entrenador",
     bag: game.bag,
     badgeCount: game.badges.length,
+    levelCap: levelCapInfo(game.badges).cap,
     megaAllowed: game.megaAllowed,
     money: game.money,
     ui: bui
@@ -611,7 +609,6 @@ async function startBattle(cfg) {
     game.dexSeen.add(caught.species); game.dexCaught.add(caught.species);
     if (game.party.length < 6) game.party.push(caught);
     else { game.box.push(caught); await UI.say([[null, `Tu equipo está lleno: ${nameOf(caught)} se ha enviado al PC.`]]); }
-    UI.hud(game);
     await checkEvolutions();
   }
   if (win && cfg.trainer) {

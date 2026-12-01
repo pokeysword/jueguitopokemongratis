@@ -138,13 +138,17 @@ export function expGain(enemySpeciesId, enemyLevel, isTrainer) {
   return Math.max(1, Math.floor(base * enemyLevel / 7 * (isTrainer ? 1.5 : 1)));
 }
 // Sube niveles y aprende movimientos. Devuelve eventos para la UI.
-export function gainExp(poke, amount) {
+// `cap` es el nivel máximo permitido (ver game/levelcap.js): al llegar no se
+// gana más experiencia, así no se acumula para saltar varios niveles de golpe
+// cuando el tope suba.
+export function gainExp(poke, amount, cap = 100) {
   const events = [];
   const sp = species(poke.species);
-  if (poke.level >= 100) return events;
+  const limit = Math.min(100, Math.max(1, cap));
+  if (poke.level >= limit) return events;
   poke.exp += amount;
   events.push({ t: "exp", amount, poke });
-  while (poke.level < 100 && poke.exp >= expForLevel(sp.growth, poke.level + 1)) {
+  while (poke.level < limit && poke.exp >= expForLevel(sp.growth, poke.level + 1)) {
     const beforeMax = maxHpOf(poke);
     poke.level++;
     if (poke.friendship != null) poke.friendship = Math.min(255, poke.friendship + 5);
