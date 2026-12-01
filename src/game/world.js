@@ -773,10 +773,11 @@ export class World {
     this.time += dt;
     if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
     if (p.moving) {
-      // 4 px por fotograma de 16 ms: ocho fotogramas por casilla (133 ms), que
-      // es justo lo que dura cada pose de paso, así el avance es entero y no
-      // tiembla ni se atropella la animación.
-      const speed = 0.125; // casillas por fotograma de 16 ms aprox.
+      // 6 px por fotograma de 16 ms: poco más de cinco fotogramas por casilla
+      // (unos 100 ms), más cerca del trote de Rojo Fuego que del paso lento. El
+      // avance es entero (6 px) para que no tiemble y la pose cambia al llegar
+      // a cada casilla.
+      const speed = 0.1875; // casillas por fotograma de 16 ms aprox.
       const step = speed * (dt / 16);
       p.walking += dt;
       const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
