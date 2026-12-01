@@ -1063,7 +1063,9 @@ function drawHpBox(b, side) {
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#dff2e6";
   ctx.font = "bold 12px ui-monospace, monospace";
-  ctx.fillText(nameOf(poke).slice(0, 16), x + 10, y + 18);
+  // Con la mega activa el panel enseña el nombre de la forma mega.
+  const monName = poke.battleMega ? (megaForm(poke.battleMega)?.name || nameOf(poke)) : nameOf(poke);
+  ctx.fillText(monName.slice(0, 16), x + 10, y + 18);
   ctx.font = "bold 10px ui-monospace, monospace";
   ctx.fillStyle = "#9ab3a4";
   ctx.fillText("Nv." + poke.level, x + w - 42, y + 18);
