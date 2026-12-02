@@ -50,6 +50,7 @@ class UIEngine {
     this.advance = null;
     this.textEl = null;
     this.fullText = "";
+    this.toastLog = [];
     this.onKeyBound = this.onKey.bind(this);
   }
   init() {
@@ -155,7 +156,7 @@ class UIEngine {
     // ejemplo «Poción usado en X»), que se quitan solos a los pocos segundos.
     if (!this.busy) {
       for (const el of [...this.root.children]) {
-        if (!el.classList.contains("toast")) el.remove();
+        if (!el.classList.contains("toast") && !el.classList.contains("toasts")) el.remove();
       }
     }
   }
@@ -227,10 +228,39 @@ class UIEngine {
   }
   replaceBody(bodyEl, node) { bodyEl.innerHTML = ""; bodyEl.append(node); }
 
+  // Pila de avisos: se apilan hacia abajo, el mismo texto no se duplica (se
+  // refresca el que ya está) y quedan los últimos 20 en `toastLog` para el menú.
+  toastLayer() {
+    let layer = this.root.querySelector(":scope > .toasts");
+    if (!layer) { layer = h("div", "toasts"); this.root.append(layer); }
+    return layer;
+  }
   toast(text, ms = 2200) {
+    if (!this.root) return;
+    const layer = this.toastLayer();
+    const dup = [...layer.children].find(el => el.textContent === text);
+    if (dup) {
+      clearTimeout(dup._timer);
+      dup._timer = setTimeout(() => dup.remove(), ms);
+      return;
+    }
     const t = h("div", "toast", text);
-    (this.root || document.body).append(t);
-    setTimeout(() => t.remove(), ms);
+    layer.append(t);
+    t._timer = setTimeout(() => t.remove(), ms);
+    this.toastLog.unshift(text);
+    if (this.toastLog.length > 20) this.toastLog.length = 20;
+  }
+  toastHistory() {
+    const body = h("div");
+    if (!this.toastLog.length) body.innerHTML = '<p class="emptyPad">Todavía no hay avisos en esta partida.</p>';
+    for (const text of this.toastLog) {
+      const row = h("div", "cardRow");
+      const span = h("span", "cardValue");
+      span.textContent = text;
+      row.append(span);
+      body.append(row);
+    }
+    this.openMenu({ title: "Avisos recientes", body, footer: "Del más nuevo al más antiguo · se guardan los últimos 20." });
   }
 
   // ---------------- Equipo ----------------

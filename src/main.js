@@ -289,6 +289,7 @@ function openMainMenu() {
   item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
+  item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
   item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
   item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
   UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Shift para correr · C para elegir · X para cerrar" });
