@@ -121,7 +121,8 @@ const LEAGUE_GATES = {
   PokemonLeague_BrunosRoom: { require: "e4_Nívea", text: "La puerta sigue sellada.\nVence a Nívea para que se abra." },
   PokemonLeague_AgathasRoom: { require: "e4_Marcial", text: "La puerta sigue sellada.\nVence a Marcial para que se abra." },
   PokemonLeague_LancesRoom: { require: "e4_Espectra", text: "La puerta sigue sellada.\nVence a Espectra para que se abra." },
-  PokemonLeague_ChampionsRoom: { require: "e4_Drakon", text: "La puerta sigue sellada.\nVence a Drakon para que se abra." }
+  PokemonLeague_ChampionsRoom: { require: "e4_Drakon", text: "La puerta sigue sellada.\nVence a Drakon para que se abra." },
+  PokemonLeague_HallOfFame: { require: "champion_win", text: "La placa del Salón de la Fama solo se abre\npara quien vence al Campeón." }
 };
 
 function frTargetId(name) {

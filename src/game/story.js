@@ -306,6 +306,11 @@ export const SCRIPTS = {
     { ifNotFlag: "champion_win", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nSi el bosque te ha prestado algo, que se note ahora: demuéstrame que ese vínculo vale más que mi dolor.", "villain"]] },
     { ifNotFlag: "champion_win", league: true }
   ],
+  // Placa del Salón de la Fama: se lee al entrar (main.js, enterMap) y muestra
+  // el equipo con el que se ganó la Liga, guardado al vencer al Campeón.
+  hall_fama: [
+    { hallOfFame: true }
+  ],
   altar: [
     { say: [["Narrador", "El Altar Esmeralda palpita. Los Pokémon legendarios de todas las regiones han acudido al llamado del bosque."]] },
     { ifNotFlag: "altar_done", say: [["Silvano", "Aquí no hay dueños, solo invitados. Enfréntate a ellos si tu corazón aguanta el peso de su mirada.", "legend"]] },

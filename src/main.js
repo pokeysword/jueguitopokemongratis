@@ -43,6 +43,8 @@ const game = {
   battle: null,
   battleText: "",
   megaAllowed: false,
+  // Equipo con el que se ganó la Liga, para la placa del Salón de la Fama.
+  hallOfFame: null,
   steps: 0,
   world: new World(),
   battleUI: null,
@@ -149,6 +151,13 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   if (map.id.startsWith("int:")) {
     const town = map.id.split(":")[1];
     if (MAP_BY_ID[town]?.nurse) game.lastCenter = town;
+  }
+  // Salón de la Fama: al entrar se lee la placa con el equipo que ganó la Liga
+  // (se guarda al vencer al Campeón, en `runLeague`).
+  if (map.id === "fr:PokemonLeague_HallOfFame" && game.hallOfFame) {
+    setTimeout(() => {
+      if (game.mode === "world" && !UI.busy && !game.scriptRunning) runScript("hall_fama").catch(() => {});
+    }, 420);
   }
   const auto = AUTO_SCRIPTS[map.id];
   if (auto && !game.flags["auto_" + auto.script] && game.badges.length >= auto.minBadges) {
@@ -408,7 +417,8 @@ function saveGame({ auto = false } = {}) {
     dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
     mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
     x: game.world.player.x, y: game.world.player.y,
-    lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, textSpeed: UI.textSpeed, savedAt: Date.now()
+    lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, textSpeed: UI.textSpeed,
+    hallOfFame: game.hallOfFame, savedAt: Date.now()
   };
   localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   if (!auto) Audio.sfx("save");
@@ -427,7 +437,7 @@ function loadGame() {
       name: d.name, gender: d.gender || "m", money: d.money, badges: d.badges || [], flags: d.flags || {},
       bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
       dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
-      lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed
+      lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null
     });
     UI.setTextSpeed(d.textSpeed || "normal");
     game.mode = "world";
@@ -509,6 +519,18 @@ async function runScript(id) {
 async function runStep(step) {
   if (step.say) {
     for (const line of step.say) await UI.say([line]);
+  } else if (step.hallOfFame) {
+    // Placa del Salón de la Fama: el equipo con el que se ganó la Liga, tres
+    // Pokémon por página para que quepan en la caja de diálogo.
+    const h = game.hallOfFame;
+    if (!h?.team?.length) return;
+    const fecha = h.at ? new Date(h.at).toLocaleDateString("es-ES") : "";
+    await UI.say([["Placa del Salón de la Fama",
+      `${h.name || "Campeón"} venció a la Liga${fecha ? ` el ${fecha}` : ""}\ncon ${h.team.length} Pokémon.`]]);
+    for (let i = 0; i < h.team.length; i += 3) {
+      const page = h.team.slice(i, i + 3).map(m => `· ${m.nick || species(m.species).name} · Nv. ${m.level}`).join("\n");
+      await UI.say([["Placa del Salón de la Fama", page]]);
+    }
   } else if (step.ask) {
     let i = -1;
     while (i < 0) i = await UI.ask(step.ask.q, step.ask.options);
@@ -833,10 +855,17 @@ async function runLeague() {
   if (!win) return;
   game.flags.champion_win = true;
   Audio.sfx("badge");
+  // El equipo con el que se gana queda grabado en la placa del Salón de la
+  // Fama (sala al norte de la del Campeón).
+  game.hallOfFame = {
+    name: game.name, at: Date.now(),
+    team: game.party.map(p => ({ species: p.species, level: p.level, nick: p.nickname || null }))
+  };
   // Se dice aquí mismo, no solo en el Carné: al vencer al Campeón el tope cae.
   const sinTope = levelCapInfo(game.badges, true).cap;
   await UI.say([
     [CHAMPION.name, CHAMPION.win],
+    [null, "Vuestros nombres quedan grabados en el Salón de la Fama, al norte de esta sala."],
     [null, `Con la Liga en tus manos ya no hay tope de nivel: tu equipo puede llegar hasta el Nv. ${sinTope}.`]
   ]);
   game.flags.postgame = true;

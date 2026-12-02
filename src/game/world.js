@@ -585,6 +585,8 @@ export class World {
         const p = exact(spot.x, spot.y);
         map.npcs.push({ id: "malvo_final", kind: "script", script: "meseta_malvo", name: "Malvo", x: p.x, y: p.y, dir: "down", palette: "villain" });
         map.name = "Sala del Campeón";
+      } else if (room === "PokemonLeague_HallOfFame") {
+        map.name = "Salón de la Fama";
       } else if (!room) {
         // Plantilla de reserva (sin mapa del repo): se mantiene el acceso clásico.
         add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2), 7);
