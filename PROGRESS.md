@@ -141,6 +141,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Evolución: «Ahora no» se recuerda | `checkEvolutions` guarda `p.noEvolveAt` con el nivel en que se dijo que no (el campo viaja en el guardado) y no vuelve a preguntar mientras el nivel no cambie. Vuelto a comprobar en partida con Zubat Nv. 22 y dos combates salvajes seguidos sin subir de nivel: en el primero sale «¿Zubat está listo para evolucionar a Golbat?», se elige «Ahora no» y queda en Zubat con `noEvolveAt: 22`; en el segundo (mismo nivel) solo aparece la nota de EXP, sin pregunta, y sigue en Zubat. Al subir a Nv. 25, otro combate vuelve a preguntar, así que la negativa caduca con el nivel |
 
+| Aviso de tope antes del combate | `avisoTopeAntes(cfg)` en `startBattle` mira el líder del equipo: si está en el tope, en combates de entrenador salen dos cajas («Tu X está en el nivel máximo de la partida (Nv. N): no ganará EXP hasta la próxima medalla.» y quién manda ahora) y en salvajes un aviso de 3 s con esa misma línea, sin repetirse en 60 s. Verificado en partida con Charizard Nv. 20 y solo la Medalla Roca (tope 16): combate de entrenador con las dos cajas exactas; salvaje con el aviso, que desaparece a los 3 s y no reaparece en un segundo salvaje seguido; y con Pikachu Nv. 5 de líder, ni cajas ni aviso en ninguno de los dos casos |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.

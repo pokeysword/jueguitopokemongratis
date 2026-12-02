@@ -656,7 +656,9 @@ async function avisoTopeAntes(cfg) {
   const final = info.isLeague
     ? `El tope es el del Alto Mando y el Campeón (Nv. ${info.cap}).`
     : `El tope sube al ganar la siguiente medalla (ahora manda ${info.leader}).`;
-  const line = `Tu ${nameOf(lead)} está en el nivel máximo de la partida (Nv. ${info.cap}): no ganará EXP hasta que suba el tope.`;
+  const line = info.isLeague
+    ? `Tu ${nameOf(lead)} está en el nivel máximo de la partida (Nv. ${info.cap}): no ganará EXP hasta que suba el tope.`
+    : `Tu ${nameOf(lead)} está en el nivel máximo de la partida (Nv. ${info.cap}): no ganará EXP hasta la próxima medalla.`;
   if (cfg.trainer) {
     await UI.say([[null, line], [null, final]]);
     return;
