@@ -379,9 +379,19 @@ function pcScreen() {
 }
 
 // ---------------- Guardado ----------------
-function saveGame() {
+// Versión del formato del guardado: al subirla hay que añadir su paso en
+// `migrateSave` para que las partidas viejas se adapten sin perderse.
+const SAVE_VERSION = 2;
+function migrateSave(d) {
+  const v = d.v || 1;
+  // v2: velocidad del texto (Pausa → Texto). Las partidas viejas iban a normal.
+  if (v < 2) d.textSpeed = d.textSpeed || "normal";
+  d.v = SAVE_VERSION;
+  return d;
+}
+function saveGame({ auto = false } = {}) {
   const data = {
-    v: 1, name: game.name, gender: game.gender, money: game.money, badges: game.badges,
+    v: SAVE_VERSION, name: game.name, gender: game.gender, money: game.money, badges: game.badges,
     flags: game.flags, bag: game.bag, party: game.party, box: game.box,
     dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
     mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
@@ -389,15 +399,18 @@ function saveGame() {
     lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, textSpeed: UI.textSpeed, savedAt: Date.now()
   };
   localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-  Audio.sfx("save");
+  if (!auto) Audio.sfx("save");
   UI.toast("Partida guardada.");
   document.getElementById("btnContinue").disabled = false;
 }
+// Guardado automático en los hitos que se perderían al cerrar la pestaña:
+// medalla, captura y combate de gimnasio.
+function autoSave() { saveGame({ auto: true }); }
 function loadGame() {
   const raw = localStorage.getItem(SAVE_KEY);
   if (!raw) return UI.toast("No hay partida guardada.");
   try {
-    const d = JSON.parse(raw);
+    const d = migrateSave(JSON.parse(raw));
     Object.assign(game, {
       name: d.name, gender: d.gender || "m", money: d.money, badges: d.badges || [], flags: d.flags || {},
       bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
@@ -608,6 +621,7 @@ async function gymMenu(npc) {
   await UI.say([[gym.leader, gym.win]]);
   if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
   UI.toast(`Nivel máximo: ${levelCapInfo(game.badges, !!game.flags.champion_win).cap}.`);
+  autoSave();
 }
 
 async function nurseMenu() {
@@ -705,11 +719,14 @@ async function startBattle(cfg) {
     else { game.box.push(caught); await UI.say([[null, `Tu equipo está lleno: ${nameOf(caught)} se ha enviado al PC.`]]); }
     await avisoTope(caught);
     await checkEvolutions();
+    autoSave();
   }
   if (win && cfg.trainer) {
     const prize = cfg.reward || 500;
     game.money += prize;
     await UI.say([[null, `Has ganado ${prize} ₽.`]]);
+    // Combates de gimnasio: los del líder ya guardan al dar la medalla.
+    if (game.mapId.includes(":gimnasio:") && !/Líder/.test(cfg.cls || "")) autoSave();
   }
   if (result?.type === "lose") {
     const loss = Math.floor(game.money / 2);
