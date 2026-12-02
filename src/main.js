@@ -1170,6 +1170,8 @@ function drawHpBox(b, side) {
 function drawBattleText(b) {
   const text = game.battleText || "";
   const menuOpen = UI.root.querySelector(".battleMenu,.menuWrap");
+  // Mientras el mensaje se está escribiendo no se anuncia el avance.
+  const typing = !!game.battleUI?.typing;
   // La caja arranca justo donde acaba el campo (224 px): así no queda costura.
   const y = 224;
   ctx.save();
@@ -1180,7 +1182,7 @@ function drawBattleText(b) {
   ctx.font = "13px ui-sans-serif, system-ui";
   const lines = wrap(ctx, text, 428).slice(0, 3);
   lines.forEach((l, i) => ctx.fillText(l, 22, y + 24 + i * 19));
-  if (!menuOpen) {
+  if (!menuOpen && !typing) {
     ctx.fillStyle = "#f7d060";
     ctx.font = "bold 10px ui-monospace";
     ctx.textAlign = "right";
@@ -1206,6 +1208,9 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 window.__game = game;
+// Ayuda de depuración, como __game/__battle: la velocidad de texto vive en el
+// motor de interfaz (Pausa → Texto).
+window.__ui = UI;
 window.__debugWild = () => wildBattle(game.world.map);
 window.__warp = id => enterMap(id, "south");
 window.__battle = cfg => startBattle(cfg);

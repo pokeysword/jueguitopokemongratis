@@ -15,6 +15,10 @@ export class BattleUI {
     this.game = game;
     this.root = document.getElementById("ui");
     this.text = "";
+    this.fullText = "";
+    this.typing = false;
+    this.typer = null;
+    this.typed = 0;
     this.waiting = null;
     this.listener = null;
     this.battle = null;
@@ -85,6 +89,9 @@ export class BattleUI {
   }
 
   release() {
+    // Con el mensaje aún escribiéndose, el primer toque lo completa (como en la
+    // caja de diálogo) y hace falta otro para cerrarlo.
+    if (this.typing) { this.completeText(); return; }
     const w = this.waiting;
     this.waiting = null;
     if (w) w();
@@ -92,14 +99,42 @@ export class BattleUI {
   destroy() {
     window.removeEventListener("keydown", this._onKey, true);
     document.getElementById("stage")?.removeEventListener("pointerdown", this._onClick);
+    clearInterval(this.typer);
+    this.typer = null;
+    this.typing = false;
     this.root.innerHTML = "";
     this.waiting = null;
   }
 
+  completeText() {
+    clearInterval(this.typer);
+    this.typer = null;
+    this.typing = false;
+    this.text = this.fullText;
+    this.game.battleText = this.fullText;
+  }
+
   async msg(text, opts = {}) {
-    this.text = text;
     if (opts.sfx) Audio.sfx(opts.sfx);
-    this.game.battleText = text;
+    clearInterval(this.typer);
+    this.typer = null;
+    this.fullText = text;
+    // El cuadro del combate se pinta en canvas, no en la caja de diálogo, así
+    // que escribe él mismo: mismos caracteres por tick que Pausa → Texto, y
+    // con 0 (instantáneo) aparece entero desde el primer fotograma.
+    const perTick = UI.textSpeeds[UI.textSpeed] ?? 2;
+    this.typing = perTick > 0 && text.length > 0;
+    this.typed = this.typing ? 0 : text.length;
+    this.text = this.typing ? "" : text;
+    this.game.battleText = this.text;
+    if (this.typing) {
+      this.typer = setInterval(() => {
+        this.typed += perTick;
+        this.text = text.slice(0, this.typed);
+        this.game.battleText = this.text;
+        if (this.typed >= text.length) this.completeText();
+      }, 16);
+    }
     await new Promise(resolve => { this.waiting = resolve; });
   }
   sync(battle) { this.battle = battle; this.game.battle = battle; }
