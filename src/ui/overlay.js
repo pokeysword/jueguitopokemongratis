@@ -245,27 +245,39 @@ class UIEngine {
   }
   replaceBody(bodyEl, node) { bodyEl.innerHTML = ""; bodyEl.append(node); }
 
-  // Pila de avisos: se apilan hacia abajo, el mismo texto no se duplica (se
-  // refresca el que ya está) y quedan los últimos 20 en `toastLog` para el menú.
+  // Pila de avisos: se apilan hacia abajo en una sola capa, el mismo texto no se
+  // duplica (se refresca el que ya está), nunca hay más de cuatro a la vez y
+  // quedan los últimos 20 (sin repetidos) en `toastLog` para el menú.
   toastLayer() {
-    let layer = this.root.querySelector(":scope > .toasts");
-    if (!layer) { layer = h("div", "toasts"); this.root.append(layer); }
+    let layer = this.root.querySelector(".toasts");
+    if (!layer) {
+      layer = h("div", "toasts");
+      this.root.append(layer);
+    } else if (layer.parentElement !== this.root) {
+      // Si la capa acabó anidada dentro de un menú, se vuelve a colgar de #ui:
+      // dos capas absolutas se dibujaban una encima de otra.
+      this.root.append(layer);
+    }
     return layer;
   }
   toast(text, ms = 2200) {
     if (!this.root) return;
+    const key = String(text).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (!key) return;
     const layer = this.toastLayer();
-    const dup = [...layer.children].find(el => el.textContent === text);
+    const dup = [...layer.children].find(el => el._key === key);
     if (dup) {
       clearTimeout(dup._timer);
       dup._timer = setTimeout(() => dup.remove(), ms);
       return;
     }
-    const t = h("div", "toast", text);
+    while (layer.children.length >= 4) layer.firstElementChild.remove();
+    const t = h("div", "toast", key);
+    t._key = key;
     layer.append(t);
     t._timer = setTimeout(() => t.remove(), ms);
-    this.toastLog.unshift(text);
-    if (this.toastLog.length > 20) this.toastLog.length = 20;
+    // El registro no guarda copias: el aviso repetido vuelve arriba.
+    this.toastLog = [key, ...this.toastLog.filter(t2 => t2 !== key)].slice(0, 20);
   }
   toastHistory() {
     const body = h("div");
