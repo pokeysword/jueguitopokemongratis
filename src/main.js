@@ -821,7 +821,12 @@ async function runLeague() {
   if (!win) return;
   game.flags.champion_win = true;
   Audio.sfx("badge");
-  await UI.say([[CHAMPION.name, CHAMPION.win]]);
+  // Se dice aquí mismo, no solo en el Carné: al vencer al Campeón el tope cae.
+  const sinTope = levelCapInfo(game.badges, true).cap;
+  await UI.say([
+    [CHAMPION.name, CHAMPION.win],
+    [null, `Con la Liga en tus manos ya no hay tope de nivel: tu equipo puede llegar hasta el Nv. ${sinTope}.`]
+  ]);
   game.flags.postgame = true;
 }
 
