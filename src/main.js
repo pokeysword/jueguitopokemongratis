@@ -1035,11 +1035,13 @@ function drawBattle() {
   const shake = b.fx && b.fx.kind === "hit" && b.fx.t < 260 ? Math.sin(b.fx.t / 18) * 4 : 0;
   ctx.save();
   ctx.translate(shake, 0);
-  // El rival va un poco más arriba que antes (era 132): con los pies justo
-  // sobre el panel de PS del jugador (y=148) se comía media silueta. La losa
-  // del fondo no se mueve (FOE_PLATFORM en battle-bg.js), así que el charco y
-  // la sombra de vuelo siguen donde estaban.
-  drawMonSprite(b, "f", 352, 124, 112);
+  // El rival no se coloca por el centro de la caja del sprite sino por los
+  // pies: cada PNG trae distinto aire abajo, así que se busca su última fila
+  // opaca y se apoya en FOE_FEET_Y. Así todos los rivales quedan a la misma
+  // altura sobre la plataforma (Pidgeot, Rattata o Gyarados). La losa del
+  // fondo no se mueve (FOE_PLATFORM en battle-bg.js), así que el charco y la
+  // sombra de vuelo siguen donde estaban.
+  drawMonSprite(b, "f", 352, 124, 112, false, FOE_FEET_Y);
   drawMonSprite(b, "p", 154, 214, 128, true);
   ctx.restore();
 
@@ -1058,15 +1060,53 @@ function drawBattle() {
   drawBattleText(b);
 }
 
-function drawMonSprite(b, side, cx, cy, size, flip = false) {
+// Línea de apoyo del rival: la fila del lienzo en la que acaban sus pies. Va
+// justo encima del panel de PS del jugador (empieza en y=148) para que las
+// patas no queden tapadas, y por debajo del borde superior del campo.
+const FOE_FEET_Y = 146;
+
+// Fila opaca más baja de un sprite, como fracción de su alto (0..1). Se mide
+// una vez por imagen leyendo el canal alfa de un lienzo auxiliar; mientras el
+// PNG no ha cargado se usa 1 (el borde inferior de la caja).
+const feetCache = new Map();
+function spriteFeet(path) {
+  if (feetCache.has(path)) return feetCache.get(path);
+  const rec = getImage(path);
+  const frac = rec.ok ? measureFeet(rec.img) : 1;
+  // Mientras el PNG no ha cargado no se guarda: se mide en cuanto esté listo.
+  if (rec.ok) feetCache.set(path, frac);
+  return frac;
+}
+
+function measureFeet(img) {
+  let frac = 1;
+  {
+    const cv = document.createElement("canvas");
+    cv.width = img.width; cv.height = img.height;
+    const c = cv.getContext("2d");
+    c.drawImage(img, 0, 0);
+    const data = c.getImageData(0, 0, cv.width, cv.height).data;
+    for (let y = cv.height - 1; y >= 0 && frac === 1; y--) {
+      for (let x = 0; x < cv.width; x++) {
+        if (data[(y * cv.width + x) * 4 + 3] > 8) { frac = (y + 1) / cv.height; break; }
+      }
+    }
+  }
+  return frac;
+}
+
+// `feetY`, si se pasa, es la fila del lienzo donde deben acabar los pies: el
+// sprite se sube o se baja lo que haga falta según su última fila opaca.
+function drawMonSprite(b, side, cx, cy, size, flip = false, feetY = null) {
   const poke = side === "p" ? b.p : b.f;
   const path = poke.battleMega ? "assets/sprites/" + (megaForm(poke.battleMega)?.spriteFile || species(poke.species).sprite) : spritePath(poke.species);
   const cached = getImage(path);
   const fade = b.fx?.kind === "hit" && b.fx.target === side && b.fx.t < 200 ? 0.5 : 1;
+  const top = feetY == null ? cy - size / 2 : feetY - size * spriteFeet(path);
   ctx.save();
   ctx.globalAlpha = fade;
   if (flip) { ctx.translate(cx, cy); ctx.scale(-1, 1); ctx.translate(-cx, -cy); }
-  if (cached.ok) ctx.drawImage(cached.img, cx - size / 2, cy - size / 2, size, size);
+  if (cached.ok) ctx.drawImage(cached.img, cx - size / 2, top, size, size);
   else {
     ctx.fillStyle = "rgba(20,50,35,.8)";
     ctx.beginPath(); ctx.arc(cx, cy, size * 0.36, 0, 7); ctx.fill();
