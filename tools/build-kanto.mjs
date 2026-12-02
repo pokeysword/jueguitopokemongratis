@@ -75,9 +75,45 @@ const isFenceGid = gid =>
   (gid >= 1351 && gid <= 1734) || (gid >= 2369 && gid <= 2393) || gid === 951;
 const isSignGid = gid => gid === 1305 || gid === 1306 || gid === 1307;
 // Estatuas (pilar de piedra) y pedruscos de la explanada de la Meseta Añil:
-// son props con volumen, así que bloquean el paso. Solo se usan en `indigo`.
+// son props con volumen, así que bloquean el paso.
 const isStatueGid = gid => gid === 1311;
 const isRockGid = gid => gid === 1319 || gid === 1327;
+// Resto de props con volumen del layer Objects repartidos por pueblos y rutas:
+// setos, arbustos, piedras, vallas de ladrillo, postes, macetas, papeleras,
+// bicicletas aparcadas y la boca de cueva decorativa de Ciudad Celeste. Antes
+// se atravesaban a pie. Solo las decoraciones planas (flores 1309 y 1308,
+// caminos, alfombras y el borde de ladrillo del suelo 1083/1087/1101) siguen
+// siendo transitables; auditoría de qué GIDs aparecen en casillas pisables:
+// tools/audit-objects-walk.mjs.
+const PROP_GIDS = new Set([
+  740, 921, 922, 923, 929, 930, 931, 937, 950, 952, 1300,          // setos y arbustos
+  1066, 1067, 1070, 1074, 1077, 1078, 1081, 1084, 1088, 1092,
+  1094, 1096, 1100, 1102,                                          // piedras y rocas
+  1071, 1075,                                                      // boca de cueva (atrezo)
+  1091, 1095, 1629,                                                // postes y vallas
+  945, 946, 947, 1315, 1316, 1333, 1334, 1340, 1341, 1342, 1343,
+  1344, 1345, 1346, 1347, 1348, 1349                               // macetas, papeleras, bicis
+]);
+// Props que deben seguir siendo pisables porque son el único paso entre dos
+// zonas de la calle principal. Se calculan con tools/audit-kanto-mapas.mjs y el
+// diagnóstico de corredores: aquí solo se dejan de marcar sólidos (el tile no se
+// borra, así que el dibujo no cambia).
+const PROP_PASS = {
+  celadon: [[40, 41]],
+  cerulean: [[21, 6]],
+  fuchsia: [[18, 9], [31, 9], [43, 9], [33, 15], [4, 31]],
+  saffron: [[50, 14], [4, 30]],
+  vermilion: [[46, 16], [47, 16], [24, 24]],
+  route2: [[25, 13], [32, 26], [29, 69]],
+  route4: [[31, 22]],
+  route8: [[48, 16]],
+  route9: [[2, 13]]
+};
+// Cualquier prop con volumen: bloquea el paso y, si cae delante de una puerta,
+// se retira para no dejar la entrada sin acceso.
+const isPropGid = gid =>
+  !!gid && (isFenceGid(gid) || isSignGid(gid) || isMailboxGid(gid) || isStatueGid(gid) ||
+    isRockGid(gid) || PROP_GIDS.has(gid));
 // Buzones de correos junto a las casas: son props con volumen, no decoración
 // de suelo, así que también bloquean el paso.
 const isMailboxGid = gid => gid === 1323 || gid === 1324;
@@ -96,7 +132,10 @@ const DOOR_EXCLUDE = {
   cerulean: new Set(["12,29", "15,29"]),
   fuchsia: new Set(["30,17"]),
   indigo: new Set(["11,6", "16,6"]),
-  saffron: new Set(["35,54", "42,39"])
+  // 29,31 es arte de puerta de una fachada que en el juego no tiene entrada
+  // (queda tras una maceta); al dar colisión a los props se abría de más y
+  // desplazaba los interiores de las casas de la ciudad.
+  saffron: new Set(["35,54", "42,39", "29,31"])
 };
 
 // Tramos de bosque/montaña que se abren para que todas las salidas de una ruta
@@ -195,12 +234,13 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   // árboles, montaña o agua. Hierba alta = encuentros.
   const solid = new Array(w * h).fill(false);
   const grass = new Array(w * h).fill(false);
+  const propPass = new Set((PROP_PASS[id] || []).map(([x, y]) => y * w + x));
   for (const layer of layers) {
     for (let i = 0; i < w * h; i++) {
       const g = layer.data[i];
       if (!g) continue;
       if (SOLID_LAYERS.has(layer.name)) solid[i] = true;
-      if (layer.name === "Objects" && (isFenceGid(g) || isSignGid(g) || isMailboxGid(g) || isStatueGid(g) || isRockGid(g))) solid[i] = true;
+      if (layer.name === "Objects" && isPropGid(g) && !propPass.has(i)) solid[i] = true;
       if (GRASS_LAYERS.has(layer.name)) grass[i] = true;
     }
   }
@@ -335,7 +375,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
     if (fx < 0 || fy < 0 || fx >= w || fy >= h) continue;
     const i = fy * w + fx;
     const obj = layers.find(l => l.name === "Objects");
-    if (obj && isFenceGid(obj.data[i])) {
+    if (obj && isPropGid(obj.data[i])) {
       obj.data[i] = 0;
       solid[i] = false;
     }
