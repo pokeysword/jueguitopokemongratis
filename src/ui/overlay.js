@@ -232,7 +232,6 @@ class UIEngine {
       let settled = false;
       const finish = v => { if (settled) return; settled = true; resolve(v); };
       const body = h("div");
-      const cap = levelCapInfo(game.badges || []).cap;
       const render = () => {
         body.innerHTML = "";
         game.party.forEach((p, i) => {
@@ -245,7 +244,7 @@ class UIEngine {
           row.type = "button";
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
             <div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-            <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
+            <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
             if (opts.onSelect) { Audio.sfx("select"); finish(i); this.closeMenu(); }

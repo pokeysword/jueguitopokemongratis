@@ -263,7 +263,7 @@ export class BattleUI {
         row.disabled = cant && !opts.allowFainted;
         row.style.opacity = row.disabled ? ".45" : "1";
         row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? "✦" : ""}${p.battleMega ? ' <span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
-          <div class="meta"><span>Nv. ${p.level}</span>${p.level >= cap ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018" title="Nivel máximo de la partida">TOPE</span>' : ""}<span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
+          <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
           <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
         row.addEventListener("click", () => { Audio.sfx("select"); finish(i); });
         body.append(row);
