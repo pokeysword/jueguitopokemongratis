@@ -98,14 +98,70 @@ function compose(img, banks, map, cols, rows) {
   return cv;
 }
 
+// Plataforma del rival en el campo de 240x112: el sprite se dibuja en (352,132)
+// del lienzo de 480x224 con 112 px de alto, así que sus pies caen en (176,94).
+const FOE_PLATFORM = { cx: 176, cy: 94, rx: 31, ry: 9 };
+
+// Retoca solo la plataforma del rival según cómo se apoye: los acuáticos nadan
+// en un charco y los voladores flotan (se pinta encima el suelo y queda una
+// sombra pequeña). No se tocan los assets, solo el lienzo ya compuesto.
+function paintPlatform(cv, deco) {
+  if (!deco) return;
+  const c = cv.getContext("2d");
+  const { cx, cy, rx, ry } = FOE_PLATFORM;
+  const ellipse = (x, y, a, b) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); c.fill(); };
+  if (deco === "water") {
+    c.save();
+    c.fillStyle = "rgba(58,128,214,.55)";
+    ellipse(cx, cy, rx, ry);
+    c.fillStyle = "rgba(120,186,246,.45)";
+    ellipse(cx, cy - 1, rx - 7, ry - 3);
+    c.strokeStyle = "rgba(232,246,255,.75)";
+    c.lineWidth = 1;
+    for (const [a, b, y] of [[rx - 5, ry - 3, cy - 1], [rx - 15, ry - 5, cy - 2]]) {
+      c.beginPath(); c.ellipse(cx, y, a, b, 0, Math.PI * 0.08, Math.PI * 0.92); c.stroke();
+    }
+    c.restore();
+    return;
+  }
+  if (deco === "flying") {
+    // Color del suelo alrededor de la plataforma, para taparla sin costuras.
+    const data = c.getImageData(0, 0, cv.width, cv.height).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      const x = Math.round(cx + Math.cos(a) * (rx + 5));
+      const y = Math.round(cy + Math.sin(a) * (ry + 4));
+      if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
+      const at = (y * cv.width + x) * 4;
+      r += data[at]; g += data[at + 1]; b += data[at + 2]; n++;
+    }
+    if (n) {
+      c.save();
+      c.fillStyle = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+      ellipse(cx, cy, rx + 1, ry + 1);
+      c.restore();
+    }
+    c.save();
+    c.globalAlpha = 0.3;
+    c.fillStyle = "#000";
+    ellipse(cx, cy + 1, 15, 4);
+    c.globalAlpha = 0.18;
+    ellipse(cx, cy - 3, 9, 2.5);
+    c.restore();
+  }
+}
+
 // Compone el campo de combate una sola vez por terreno+paleta y lo cachea.
-export function battleBg(key) {
+// `deco` ("water", "flying") retoca la plataforma del rival.
+export function battleBg(key, deco = null) {
   const [terrain, variant] = String(key || "grass").split(":");
   const tiles = TERRAINS.includes(terrain) ? terrain : "grass";
   const skin = variant ? `${tiles}-${variant}` : tiles;
-  if (cache.has(skin)) return cache.get(skin);
+  const slot = deco ? `${skin}|${deco}` : skin;
+  if (cache.has(slot)) return cache.get(slot);
   const rec = { ready: false, canvas: null };
-  cache.set(skin, rec);
+  cache.set(slot, rec);
   (async () => {
     const [img, buf, palText] = await Promise.all([
       loadImage(`assets/battle/${tiles}.png`),
@@ -132,6 +188,7 @@ export function battleBg(key) {
     });
 
     rec.canvas = compose(img, banks, map, COLS, ROWS);
+    paintPlatform(rec.canvas, deco);
     rec.ready = true;
   })().catch(() => { /* si falla se queda el fondo pintado a mano */ });
   return rec;

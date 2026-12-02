@@ -10,7 +10,7 @@ import { Battle } from "./game/battle.js";
 import { battleBg, terrainFor } from "./game/battle-bg.js";
 import {
   createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp,
-  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke
+  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, typesOf
 } from "./game/pokemon.js";
 import { MAPS, MAP_BY_ID, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
 import { monImgTag, preloadSprites } from "./core/images.js";
@@ -939,7 +939,12 @@ function drawBattle() {
   const W = canvas.width, H = canvas.height;
   // Fondo. Si el del repo ya está compuesto, es el campo de 240x112 del GBA al
   // doble, pegado arriba; la caja de texto empieza justo donde acaba (224 px).
-  const bg = battleBg(game.battleTerrain || "grass");
+  // La plataforma del rival cambia con su tipo: los acuáticos nadan y los
+  // voladores flotan (ver paintPlatform en battle-bg.js). El agua manda sobre el
+  // vuelo: Gyarados, que es agua/volador, tiene que nadar, no levitar.
+  const foeTypes = typesOf(b.f);
+  const deco = foeTypes.includes("water") ? "water" : foeTypes.includes("flying") ? "flying" : null;
+  const bg = battleBg(game.battleTerrain || "grass", deco);
   if (bg.ready) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(bg.canvas, 0, 0, W, 224);
