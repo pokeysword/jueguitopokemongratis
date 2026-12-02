@@ -5,9 +5,9 @@
 // <terreno>-<variante>.pal cuando el juego repinta el mismo terreno para
 // gimnasios, líderes o la Liga).
 import { T } from "./world.js";
+import { COLS, ROWS, TILE, WIDTH, HEIGHT, composeField, readMap, colorIndexMap } from "./battle-terrain.js";
 
-const TILE = 8, COLS = 30, ROWS = 14;
-export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
+export const BATTLE_W = WIDTH, BATTLE_H = HEIGHT;
 const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
 // Gimnasios con paleta propia (assets/battle/building-gym-<ciudad>.pal, ver
 // tools/build-gym-palettes.mjs): el decomp solo trae una paleta de gimnasio, así
@@ -63,7 +63,7 @@ function reColor(src, from, to) {
   c.drawImage(src, 0, 0);
   const data = c.getImageData(0, 0, cv.width, cv.height);
   const px = data.data;
-  const index = new Map(from.map((rgb, i) => [rgb.join(","), i]));
+  const index = colorIndexMap(from);
   for (let i = 0; i < px.length; i += 4) {
     if (!px[i + 3]) continue;
     const at = index.get(`${px[i]},${px[i + 1]},${px[i + 2]}`);
@@ -75,26 +75,34 @@ function reColor(src, from, to) {
   return cv;
 }
 
-// Pinta el tilemap del campo (30x14 casillas) en un lienzo.
-function compose(img, banks, map, cols, rows) {
-  const cv = document.createElement("canvas");
-  cv.width = cols * TILE; cv.height = rows * TILE;
-  const c = cv.getContext("2d");
-  c.imageSmoothingEnabled = false;
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const e = map[row * cols + col];
-      const idx = e & 0x3ff;
-      if (!idx) continue;
-      const src = banks[Math.min(2, Math.max(0, ((e >> 12) & 0xf) - 2))];
-      c.save();
-      c.translate(col * TILE + TILE / 2, row * TILE + TILE / 2);
-      if (e & 0x800) c.scale(1, -1);
-      if (e & 0x400) c.scale(-1, 1);
-      c.drawImage(src, (idx % 8) * TILE, Math.floor(idx / 8) * TILE, TILE, TILE, -TILE / 2, -TILE / 2, TILE, TILE);
-      c.restore();
+// Pinta el tilemap del campo (30x14 casillas) en un lienzo. El recorrido del
+// mapa, los bancos y los volteos viven en composeField (battle-terrain.js), que
+// es la misma función que usa la prueba de Node; aquí solo se leen los píxeles
+// de los tiles.
+function compose(banks, map, cols, rows) {
+  const sources = banks.map(src => {
+    const cv = document.createElement("canvas");
+    cv.width = src.width; cv.height = src.height;
+    const c = cv.getContext("2d");
+    c.imageSmoothingEnabled = false;
+    c.drawImage(src, 0, 0);
+    return { data: c.getImageData(0, 0, cv.width, cv.height).data, width: cv.width, perRow: cv.width / TILE };
+  });
+  const field = composeField({
+    map, cols, rows,
+    sampleTile: (tile, bank, x, y) => {
+      const src = sources[bank] || sources[0];
+      if (!src) return null;
+      const tx = (tile % src.perRow) * TILE + x;
+      const ty = Math.floor(tile / src.perRow) * TILE + y;
+      if (tx >= src.width || ty * src.width >= src.data.length / 4) return null;
+      const at = (ty * src.width + tx) * 4;
+      return [src.data[at], src.data[at + 1], src.data[at + 2], src.data[at + 3]];
     }
-  }
+  });
+  const cv = document.createElement("canvas");
+  cv.width = field.width; cv.height = field.height;
+  cv.getContext("2d").putImageData(new ImageData(field.rgba, field.width, field.height), 0, 0);
   return cv;
 }
 
@@ -174,7 +182,8 @@ export function battleBg(key, deco = null) {
         return r.text();
       })
     ]);
-    const map = new Uint16Array(buf);
+    const { entries: map, error: mapError } = readMap(buf);
+    if (mapError) throw new Error(mapError);
     const pal = parsePal(palText);
     // La paleta que trae el PNG (banco 0) puede ser la de otro terreno: se
     // recolorea con la de este, y también los bancos 1 y 2 si cambian.
@@ -187,7 +196,7 @@ export function battleBg(key, deco = null) {
       return !to.length || same(to) ? img : reColor(img, from, to);
     });
 
-    rec.canvas = compose(img, banks, map, COLS, ROWS);
+    rec.canvas = compose(banks, map, COLS, ROWS);
     paintPlatform(rec.canvas, deco);
     rec.ready = true;
   })().catch(() => { /* si falla se queda el fondo pintado a mano */ });

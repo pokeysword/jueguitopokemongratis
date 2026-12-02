@@ -1,8 +1,11 @@
 // Prueba automática de los fondos de combate, sin navegador.
 //
 // Compone cada terreno (assets/battle/<terreno>.png + .map) con cada una de sus
-// paletas (<terreno>[-<variante>].pal) igual que hace src/game/battle-bg.js y
-// comprueba lo que antes se miraba a ojo en partida:
+// paletas (<terreno>[-<variante>].pal). El recorrido del mapa, los bancos de
+// paleta y los volteos salen de composeField/readMap de
+// src/game/battle-terrain.js, la misma función que usa el juego, así que la
+// prueba no puede desincronizarse del formato del .map. Comprueba lo que antes
+// se miraba a ojo en partida:
 //   - el mapa mide 30x14 casillas (840 B) y no tiene casillas vacías,
 //   - cada índice de tile existe en la hoja de sprites,
 //   - ningún terreno que el juego sabe pedir (TERRAINS de battle-bg.js) se queda
@@ -17,9 +20,9 @@
 //     son copias del interior base.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { decodePng } from "./png-decode.mjs";
-
-const TILE = 8, COLS = 30, ROWS = 14;
-const W = COLS * TILE, H = ROWS * TILE;
+// La composición (mapa, bancos y volteos) es la misma que usa el juego: si
+// cambia el formato del .map, esta prueba cambia con ella sin tocar nada.
+import { COLS, ROWS, TILE, WIDTH as W, HEIGHT as H, composeField, readMap, colorIndexMap } from "../src/game/battle-terrain.js";
 const dir = new URL("../assets/battle/", import.meta.url);
 const file = name => new URL(name, dir);
 
@@ -57,16 +60,11 @@ const parsePal = text => text.trim().split(/\r?\n/).slice(3)
 const failures = [];
 const fail = (skin, msg) => failures.push(`${skin}: ${msg}`);
 
-// Índice de paleta de cada píxel del PNG (el decoder devuelve RGBA).
-function pngIndices(png) {
-  const plte = png.palette;
-  const byColor = new Map();
-  if (plte) {
-    for (let i = 0; i * 3 + 2 < plte.length; i++) {
-      const key = `${plte[i * 3]},${plte[i * 3 + 1]},${plte[i * 3 + 2]}`;
-      if (!byColor.has(key)) byColor.set(key, i);
-    }
-  }
+// Índice de paleta de cada píxel del PNG (el decoder devuelve RGBA). El índice
+// se busca contra la paleta base del terreno, que es la que usa el repintado
+// del juego (reColor) para pasar de un banco a otro.
+function pngIndices(png, basePalette) {
+  const byColor = colorIndexMap(basePalette);
   const idx = new Uint8Array(png.width * png.height);
   for (let i = 0, p = 0; i < idx.length; i++, p += 4) {
     idx[i] = byColor.get(`${png.rgba[p]},${png.rgba[p + 1]},${png.rgba[p + 2]}`) ?? 0;
@@ -74,30 +72,28 @@ function pngIndices(png) {
   return idx;
 }
 
-// Mismo algoritmo que compose() de battle-bg.js: bank por bits 12-15, volteos
-// con 0x800 (vertical) y 0x400 (horizontal), y casillas 1..n de la hoja.
-function compose(pngIdx, pngW, banks, map) {
+// Compone con la función pura del juego y devuelve la imagen en el formato que
+// espera el resto de la prueba (rgb + alpha planos).
+function compose(pngIdx, pngW, banks, map, pngAlpha) {
+  const perRow = pngW / TILE;
+  const field = composeField({
+    map,
+    sampleTile: (tile, bank, x, y) => {
+      const px = (tile % perRow) * TILE + x;
+      const py = Math.floor(tile / perRow) * TILE + y;
+      const at = py * pngW + px;
+      const color = banks[bank] && banks[bank][pngIdx[at]];
+      // La transparencia del PNG se conserva, igual que al pintar los tiles.
+      return color ? [color[0], color[1], color[2], pngAlpha[at]] : null;
+    }
+  });
   const rgb = new Uint8Array(W * H * 3);
   const alpha = new Uint8Array(W * H);
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      const e = map[row * COLS + col];
-      const idx = e & 0x3ff;
-      if (!idx) continue;
-      const bank = banks[Math.min(2, Math.max(0, ((e >> 12) & 0xf) - 2))];
-      const sx = (idx % (pngW / TILE)) * TILE, sy = Math.floor(idx / (pngW / TILE)) * TILE;
-      for (let y = 0; y < TILE; y++) {
-        for (let x = 0; x < TILE; x++) {
-          const px = (e & 0x400) ? TILE - 1 - x : x;
-          const py = (e & 0x800) ? TILE - 1 - y : y;
-          const src = (sy + py) * pngW + (sx + px);
-          const color = bank[pngIdx[src]];
-          const at = ((row * TILE + y) * W + (col * TILE + x));
-          rgb[at * 3] = color[0]; rgb[at * 3 + 1] = color[1]; rgb[at * 3 + 2] = color[2];
-          alpha[at] = 255;
-        }
-      }
-    }
+  for (let i = 0; i < W * H; i++) {
+    rgb[i * 3] = field.rgba[i * 4];
+    rgb[i * 3 + 1] = field.rgba[i * 4 + 1];
+    rgb[i * 3 + 2] = field.rgba[i * 4 + 2];
+    alpha[i] = field.rgba[i * 4 + 3];
   }
   return { rgb, alpha };
 }
@@ -138,9 +134,8 @@ for (const name of palettes) {
     if (!existsSync(file(`${terrain}.map`))) { fail(skin, `falta ${terrain}.map`); continue; }
 
     const mapBuf = readFileSync(file(`${terrain}.map`));
-    if (mapBuf.length !== COLS * ROWS * 2) fail(skin, `el mapa mide ${mapBuf.length} B y deberían ser ${COLS * ROWS * 2}`);
-    const map = new Uint16Array(mapBuf.buffer, mapBuf.byteOffset, Math.floor(mapBuf.length / 2));
-    if (map.length !== COLS * ROWS) { fail(skin, `el mapa tiene ${map.length} casillas y deberían ser ${COLS * ROWS}`); continue; }
+    const { entries: map, error: mapError } = readMap(mapBuf);
+    if (mapError) { fail(skin, mapError); continue; }
 
     const empty = [];
     for (let i = 0; i < map.length; i++) if (!(map[i] & 0x3ff)) empty.push(`${i % COLS},${Math.floor(i / COLS)}`);
@@ -158,12 +153,19 @@ for (const name of palettes) {
     if (pal.length < 48) fail(skin, `la paleta tiene ${pal.length} colores y deberían ser 48 (3 bancos)`);
     if (pal.some(c => c.length !== 3 || c.some(v => !Number.isFinite(v) || v < 0 || v > 255))) fail(skin, "colores fuera de 0-255");
 
-    const pngIdx = pngIndices(png);
+    // Paleta con la que se pintaron los tiles (la misma que lee el juego de
+    // `<terreno>-base.json`, o el banco 0 si no hay fichero).
+    const baseJson = existsSync(file(`${terrain}-base.json`))
+      ? JSON.parse(readFileSync(file(`${terrain}-base.json`), "utf8"))
+      : null;
+    const pngIdx = pngIndices(png, baseJson || pal.slice(0, 16));
     const banks = [0, 1, 2].map(k => {
       const bank = pal.slice(k * 16, k * 16 + 16);
       return bank.length === 16 ? bank : pal.slice(0, 16);
     });
-    const img = compose(pngIdx, png.width, banks, map);
+    const pngAlpha = new Uint8Array(png.width * png.height);
+    for (let i = 0, p = 3; i < pngAlpha.length; i++, p += 4) pngAlpha[i] = png.rgba[p];
+    const img = compose(pngIdx, png.width, banks, map, pngAlpha);
     composed++;
 
     // Ninguna casilla, fila ni columna puede quedar en negro.
