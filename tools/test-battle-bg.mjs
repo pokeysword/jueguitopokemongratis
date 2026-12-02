@@ -19,6 +19,9 @@
 //     separan la prueba avisa,
 //   - todas las paletas de un mismo terreno usan el mismo mapa (la geometría,
 //     con las plataformas, no cambia al repintar),
+//   - el retoque de la plataforma por tipo (charco del acuático y sombra del
+//     volador) sale de decoratePlatform, que ya no usa el lienzo: se comprueba
+//     que cambia la zona de la plataforma del rival y no toca el resto,
 //   - están todas las paletas que pide el juego y los repintados de la Liga no
 //     son copias del interior base.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -26,7 +29,7 @@ import { decodePng } from "./png-decode.mjs";
 // La composición (mapa, bancos y volteos) es la misma que usa el juego: si
 // cambia el formato del .map, esta prueba cambia con ella sin tocar nada.
 import { COLS, ROWS, TILE, WIDTH as W, HEIGHT as H, composeField, readMap, colorIndexMap } from "../src/game/battle-terrain.js";
-import { FOE_PLATFORM } from "../src/game/battle-bg.js";
+import { FOE_PLATFORM, decoratePlatform } from "../src/game/battle-bg.js";
 const dir = new URL("../assets/battle/", import.meta.url);
 const file = name => new URL(name, dir);
 const src = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -147,6 +150,26 @@ function compose(pngIdx, pngW, banks, map, pngAlpha) {
   return { rgb, alpha };
 }
 
+// Zona que puede tocar el retoque de plataforma: la del rival más el margen de
+// la sombra de vuelo (rx + 9) y un par de píxeles de holgura. Todo lo que quede
+// fuera de aquí tiene que salir intacto del retoque.
+const DECO_ZONE = {
+  x0: FOE_PLATFORM.cx - FOE_PLATFORM.rx - 11, x1: FOE_PLATFORM.cx + FOE_PLATFORM.rx + 11,
+  y0: FOE_PLATFORM.cy - FOE_PLATFORM.ry - 11, y1: Math.min(H - 1, FOE_PLATFORM.cy + FOE_PLATFORM.ry + 11)
+};
+
+// El campo compuesto pasa al formato del juego (RGBA) para el retoque.
+const toRgba = img => {
+  const buf = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    buf[i * 4] = img.rgb[i * 3];
+    buf[i * 4 + 1] = img.rgb[i * 3 + 1];
+    buf[i * 4 + 2] = img.rgb[i * 3 + 2];
+    buf[i * 4 + 3] = img.alpha[i];
+  }
+  return buf;
+};
+
 const painted = (img, x, y) => {
   const at = y * W + x;
   return img.alpha[at] > 0 && (img.rgb[at * 3] + img.rgb[at * 3 + 1] + img.rgb[at * 3 + 2]) > 0;
@@ -250,6 +273,26 @@ for (const name of palettes) {
         for (let x = box.x0; x <= box.x1; x++) if (!painted(img, x, y)) holes.push(`${x},${y}`);
       }
       if (holes.length) fail(skin, `la plataforma del ${box.name} tiene ${holes.length} huecos (${holes.slice(0, 3).join(" ")})`);
+    }
+
+    // El retoque de plataforma por tipo: el charco de los acuáticos y la sombra
+    // de los voladores cambian la zona de la plataforma del rival y dejan el
+    // resto del campo exactamente igual.
+    const base = toRgba(img);
+    for (const deco of ["water", "flying"]) {
+      const retouched = new Uint8ClampedArray(base);
+      decoratePlatform(retouched, deco, W, H);
+      let inside = 0, outside = 0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const at = (y * W + x) * 4;
+          if (retouched[at] === base[at] && retouched[at + 1] === base[at + 1] && retouched[at + 2] === base[at + 2]) continue;
+          if (x >= DECO_ZONE.x0 && x <= DECO_ZONE.x1 && y >= DECO_ZONE.y0 && y <= DECO_ZONE.y1) inside++;
+          else outside++;
+        }
+      }
+      if (outside) fail(skin, `${deco}: cambia ${outside} píxeles fuera de la plataforma del rival`);
+      if (inside < 80) fail(skin, `${deco}: apenas toca la plataforma del rival (${inside} píxeles)`);
     }
 
     const prev = mapsByTerrain.get(terrain);

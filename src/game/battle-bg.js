@@ -117,38 +117,104 @@ export const FOE_PLATFORM = { cx: 176, cy: 94, rx: 31, ry: 9 };
 // Retoca solo la plataforma del rival según cómo se apoye: los acuáticos nadan
 // en un charco y los voladores flotan (se pinta encima el suelo y queda una
 // sombra pequeña). No se tocan los assets, solo el lienzo ya compuesto.
-function paintPlatform(cv, deco) {
-  if (!deco) return;
-  const c = cv.getContext("2d");
-  const { cx, cy, rx, ry } = FOE_PLATFORM;
-  const ellipse = (x, y, a, b) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); c.fill(); };
-  if (deco === "water") {
-    c.save();
-    c.fillStyle = "rgba(58,128,214,.55)";
-    ellipse(cx, cy, rx, ry);
-    c.fillStyle = "rgba(120,186,246,.45)";
-    ellipse(cx, cy - 1, rx - 7, ry - 3);
-    c.strokeStyle = "rgba(232,246,255,.75)";
-    c.lineWidth = 1;
-    for (const [a, b, y] of [[rx - 5, ry - 3, cy - 1], [rx - 15, ry - 5, cy - 2]]) {
-      c.beginPath(); c.ellipse(cx, y, a, b, 0, Math.PI * 0.08, Math.PI * 0.92); c.stroke();
+// --- Retoque de la plataforma del rival ------------------------------------
+// Todo el cálculo va sobre el búfer RGBA del campo (240x112), sin canvas, para
+// poder ejecutarlo tal cual en Node desde tools/test-battle-bg.mjs.
+
+// Mezcla un color con su alfa sobre un píxel del búfer.
+const mix = (buf, at, r, g, b, a) => {
+  if (a <= 0) return;
+  const ia = 1 - a;
+  buf[at] = buf[at] * ia + r * a;
+  buf[at + 1] = buf[at + 1] * ia + g * a;
+  buf[at + 2] = buf[at + 2] * ia + b * a;
+};
+
+// Relleno de elipse con 4x4 submuestras por píxel: el borde queda suave, como
+// el de ctx.ellipse.
+function fillEllipse(buf, w, h, cx, cy, rx, ry, rgb, a) {
+  const SUB = 4;
+  const [r, g, b] = rgb;
+  const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(w - 1, Math.ceil(cx + rx));
+  const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(h - 1, Math.ceil(cy + ry));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let hit = 0;
+      for (let sy = 0; sy < SUB; sy++) {
+        const py = (y + (sy + 0.5) / SUB - cy) / ry;
+        for (let sx = 0; sx < SUB; sx++) {
+          const px = (x + (sx + 0.5) / SUB - cx) / rx;
+          if (px * px + py * py <= 1) hit++;
+        }
+      }
+      if (hit) mix(buf, (y * w + x) * 4, r, g, b, a * hit / (SUB * SUB));
     }
-    c.restore();
-    return;
+  }
+}
+
+// Arco de elipse de 1 px (las ondas del charco), repartido bilinealmente para
+// que no salga escalonado.
+function strokeArc(buf, w, h, cx, cy, rx, ry, rgb, a) {
+  const [r, g, b] = rgb;
+  const t0 = Math.PI * 0.08, t1 = Math.PI * 0.92;
+  const steps = Math.max(8, Math.ceil((t1 - t0) * Math.max(rx, ry) * 3));
+  const acc = new Float32Array(w * h);
+  const put = (xi, yi, wgt) => {
+    if (xi >= 0 && yi >= 0 && xi < w && yi < h) acc[yi * w + xi] += wgt;
+  };
+  for (let i = 0; i <= steps; i++) {
+    const t = t0 + (t1 - t0) * (i / steps);
+    const x = cx + rx * Math.cos(t) - 0.5, y = cy + ry * Math.sin(t) - 0.5;
+    const xf = Math.floor(x), yf = Math.floor(y), fx = x - xf, fy = y - yf;
+    put(xf, yf, (1 - fx) * (1 - fy));
+    put(xf + 1, yf, fx * (1 - fy));
+    put(xf, yf + 1, (1 - fx) * fy);
+    put(xf + 1, yf + 1, fx * fy);
+  }
+  for (let i = 0; i < acc.length; i++) if (acc[i] > 0) mix(buf, i * 4, r, g, b, a * Math.min(1, acc[i]));
+}
+
+// Alfa del degradado radial de la sombra de vuelo: las paradas que antes ponía
+// ctx.createRadialGradient.
+const SHADOW_STOPS = [[0, 0.62], [0.55, 0.4], [0.85, 0.12], [1, 0]];
+function shadowAlpha(d) {
+  if (d >= 1) return 0;
+  for (let i = 1; i < SHADOW_STOPS.length; i++) {
+    const t1 = SHADOW_STOPS[i][0];
+    if (d <= t1) {
+      const t0 = SHADOW_STOPS[i - 1][0], a0 = SHADOW_STOPS[i - 1][1], a1 = SHADOW_STOPS[i][1];
+      return a0 + (a1 - a0) * (d - t0) / (t1 - t0);
+    }
+  }
+  return 0;
+}
+
+// Retoca la plataforma del rival según cómo se apoye: los acuáticos nadan en un
+// charco y los voladores flotan (se pinta encima el suelo y queda una sombra
+// pequeña). No se tocan los assets, solo el búfer ya compuesto. Se exporta para
+// poder probarlo en Node.
+export function decoratePlatform(buf, deco, w = WIDTH, h = HEIGHT) {
+  if (!deco) return buf;
+  const { cx, cy, rx, ry } = FOE_PLATFORM;
+  if (deco === "water") {
+    fillEllipse(buf, w, h, cx, cy, rx, ry, [58, 128, 214], 0.55);
+    fillEllipse(buf, w, h, cx, cy - 1, rx - 7, ry - 3, [120, 186, 246], 0.45);
+    strokeArc(buf, w, h, cx, cy - 1, rx - 5, ry - 3, [232, 246, 255], 0.75);
+    strokeArc(buf, w, h, cx, cy - 2, rx - 15, ry - 5, [232, 246, 255], 0.75);
+    return buf;
   }
   if (deco === "flying") {
     // Color del suelo alrededor de la plataforma, para taparla sin costuras. Se
     // muestrea un anillo más ancho y el relleno se funde con el suelo en el
     // borde: el óvalo plano de antes se veía como un manchón sobre el campo.
-    const data = c.getImageData(0, 0, cv.width, cv.height).data;
     let r = 0, g = 0, b = 0, n = 0;
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2;
       const x = Math.round(cx + Math.cos(a) * (rx + 7));
       const y = Math.round(cy + Math.sin(a) * (ry + 6));
-      if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
-      const at = (y * cv.width + x) * 4;
-      r += data[at]; g += data[at + 1]; b += data[at + 2]; n++;
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const at = (y * w + x) * 4;
+      r += buf[at]; g += buf[at + 1]; b += buf[at + 2]; n++;
     }
     if (n) {
       // Se tapa la losa con la franja de terreno que hay justo encima, con el
@@ -158,44 +224,49 @@ function paintPlatform(cv, deco) {
       const ar = r / n, ag = g / n, ab = b / n;
       const R = rx + 9, Ry = ry + 9, dy = Math.round(ry * 2);
       const wet = 0.22;
-      const px = data;
-      for (let y = Math.max(0, Math.floor(cy - Ry)); y <= Math.min(cv.height - 1, Math.ceil(cy + Ry)); y++) {
-        for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(cv.width - 1, Math.ceil(cx + R)); x++) {
+      for (let y = Math.max(0, Math.floor(cy - Ry)); y <= Math.min(h - 1, Math.ceil(cy + Ry)); y++) {
+        for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(w - 1, Math.ceil(cx + R)); x++) {
           const nx = (x - cx) / R, ny = (y - cy) / Ry;
           const d = Math.sqrt(nx * nx + ny * ny);
           if (d > 1) continue;
-          const dst = (y * cv.width + x) * 4;
-          const src = (y - dy) * cv.width + x;
+          const dst = (y * w + x) * 4;
+          const sy = y - dy;
+          const src = sy >= 0 ? (sy * w + x) * 4 : dst;
           const a = d <= 0.8 ? 1 : Math.max(0, (1 - d) / 0.2);
-          const s = src >= 0 ? src * 4 : dst;
-          px[dst] = px[s] * a + px[dst] * (1 - a);
-          px[dst + 1] = px[s + 1] * a + px[dst + 1] * (1 - a);
-          px[dst + 2] = px[s + 2] * a + px[dst + 2] * (1 - a);
-          px[dst] = px[dst] * (1 - wet) + ar * wet;
-          px[dst + 1] = px[dst + 1] * (1 - wet) + ag * wet;
-          px[dst + 2] = px[dst + 2] * (1 - wet) + ab * wet;
+          buf[dst] = buf[src] * a + buf[dst] * (1 - a);
+          buf[dst + 1] = buf[src + 1] * a + buf[dst + 1] * (1 - a);
+          buf[dst + 2] = buf[src + 2] * a + buf[dst + 2] * (1 - a);
+          buf[dst] = buf[dst] * (1 - wet) + ar * wet;
+          buf[dst + 1] = buf[dst + 1] * (1 - wet) + ag * wet;
+          buf[dst + 2] = buf[dst + 2] * (1 - wet) + ab * wet;
         }
       }
-      c.putImageData(new ImageData(px, cv.width, cv.height), 0, 0);
+      // Sombra de vuelo: baja y marcada. El panel del jugador (drawHpBox) cubre
+      // el campo hasta y≈100 del lienzo de 240x112, así que una sombra pegada al
+      // cuerpo queda debajo del panel y no se ve: el centro va en `cy + 9`, ya
+      // por debajo, con degradado radial aplanado (núcleo oscuro y borde suave)
+      // en vez de óvalos planos, que daban un manchón negro de bordes duros.
+      const sy0 = cy + 9, RAD = 20, FLAT = 0.26;
+      for (let y = Math.max(0, Math.floor(sy0 - RAD * FLAT)); y <= Math.min(h - 1, Math.ceil(sy0 + RAD * FLAT)); y++) {
+        for (let x = Math.max(0, Math.floor(cx - RAD)); x <= Math.min(w - 1, Math.ceil(cx + RAD)); x++) {
+          const dx = (x - cx) / RAD, dyy = (y - sy0) / (RAD * FLAT);
+          const a = shadowAlpha(Math.sqrt(dx * dx + dyy * dyy));
+          if (a > 0) mix(buf, (y * w + x) * 4, 0, 0, 0, a);
+        }
+      }
     }
-    // Sombra de vuelo: baja y marcada. El panel del jugador (drawHpBox) cubre
-    // el campo hasta y≈100 del lienzo de 240x112, así que una sombra pegada al
-    // cuerpo queda debajo del panel y no se ve: el centro va en `cy + 9`, ya
-    // por debajo, con degradado radial aplanado (núcleo oscuro y borde suave)
-    // en vez de óvalos planos, que daban un manchón negro de bordes duros.
-    const sy = cy + 9;
-    c.save();
-    c.translate(cx, sy);
-    c.scale(1, 0.26);
-    const sg = c.createRadialGradient(0, 0, 1, 0, 0, 20);
-    sg.addColorStop(0, "rgba(0,0,0,.62)");
-    sg.addColorStop(0.55, "rgba(0,0,0,.4)");
-    sg.addColorStop(0.85, "rgba(0,0,0,.12)");
-    sg.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = sg;
-    c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.fill();
-    c.restore();
+    return buf;
   }
+  return buf;
+}
+
+// Vuelca el retoque puro sobre el lienzo ya compuesto.
+function paintPlatform(cv, deco) {
+  if (!deco) return;
+  const c = cv.getContext("2d");
+  const data = c.getImageData(0, 0, cv.width, cv.height);
+  decoratePlatform(data.data, deco, cv.width, cv.height);
+  c.putImageData(data, 0, 0);
 }
 
 // Compone el campo de combate una sola vez por terreno+paleta y lo cachea.
