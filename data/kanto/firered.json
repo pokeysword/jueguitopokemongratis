@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T08:17:07.287Z",
+ "generatedAt": "2026-12-02T08:50:07.380Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -4116,6 +4116,46 @@
     }
    ]
   },
+  "PokemonLeague_LoreleisRoom": {
+   "entry": {
+    "x": 6,
+    "y": 2
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 12,
+     "to": "fr:IndigoPlateau_PokemonCenter_1F",
+     "tx": 4,
+     "ty": 1
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "to": "fr:PokemonLeague_BrunosRoom",
+     "tx": 6,
+     "ty": 12
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "LORELEI",
+     "x": 6,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "You're better than I thought.\nGo on ahead.",
+      "You only got a taste of the\nPokémon LEAGUE's power."
+     ]
+    }
+   ]
+  },
   "CeladonCity_PokemonCenter_2F": {
    "entry": {
     "x": 9,
@@ -4497,6 +4537,78 @@
    "npc": null,
    "npcs": []
   },
+  "IndigoPlateau_PokemonCenter_1F": {
+   "entry": {
+    "x": 11,
+    "y": 15
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 11,
+     "y": 16,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "to": "fr:PokemonLeague_LoreleisRoom",
+     "tx": 6,
+     "ty": 12
+    },
+    {
+     "x": 1,
+     "y": 14,
+     "to": "fr:IndigoPlateau_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonLeague_BrunosRoom": {
+   "entry": {
+    "x": 6,
+    "y": 2
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 12,
+     "to": "fr:PokemonLeague_LoreleisRoom",
+     "tx": 6,
+     "ty": 2
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "to": "fr:PokemonLeague_AgathasRoom",
+     "tx": 6,
+     "ty": 12
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BRUNO",
+     "x": 6,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "My job is done.\nGo face your next challenge."
+     ]
+    }
+   ]
+  },
   "CeladonCity_DepartmentStore_3F": {
    "entry": {
     "x": 9,
@@ -4583,6 +4695,68 @@
    ],
    "npc": null,
    "npcs": []
+  },
+  "IndigoPlateau_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:IndigoPlateau_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 14
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "PokemonLeague_AgathasRoom": {
+   "entry": {
+    "x": 6,
+    "y": 2
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 12,
+     "to": "fr:PokemonLeague_BrunosRoom",
+     "tx": 6,
+     "ty": 2
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "to": "fr:PokemonLeague_LancesRoom",
+     "tx": 23,
+     "ty": 13
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "AGATHA",
+     "x": 6,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "You win!",
+      "I see what the old duff sees in\nyou now.",
+      "I have nothing else to say.\nRun along now, child!"
+     ]
+    }
+   ]
   },
   "CeladonCity_DepartmentStore_4F": {
    "entry": {
@@ -4671,6 +4845,51 @@
    "npc": null,
    "npcs": []
   },
+  "PokemonLeague_LancesRoom": {
+   "entry": {
+    "x": 6,
+    "y": 5
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 23,
+     "y": 13,
+     "to": "fr:PokemonLeague_AgathasRoom",
+     "tx": 6,
+     "ty": 2
+    },
+    {
+     "x": 6,
+     "y": 5,
+     "to": "fr:PokemonLeague_ChampionsRoom",
+     "tx": 6,
+     "ty": 19
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "LANCE",
+     "x": 6,
+     "y": 8,
+     "dir": "down",
+     "text": [
+      "I still can't believe my dragons\nlost to you, {PLAYER}.",
+      "You are now the Pokémon LEAGUE\nCHAMPION!",
+      "…Or, you would have been, but\nyou have one more challenge left.",
+      "There is one more TRAINER to face!\nHis name is…",
+      "{RIVAL}!",
+      "He beat the ELITE FOUR before\nyou.",
+      "He is the real Pokémon LEAGUE\nCHAMPION."
+     ]
+    }
+   ]
+  },
   "CeladonCity_DepartmentStore_5F": {
    "entry": {
     "x": 9,
@@ -4758,6 +4977,49 @@
    "npc": null,
    "npcs": []
   },
+  "PokemonLeague_ChampionsRoom": {
+   "entry": {
+    "x": 6,
+    "y": 1
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 19,
+     "to": "fr:PokemonLeague_LancesRoom",
+     "tx": 6,
+     "ty": 5
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "to": "fr:PokemonLeague_HallOfFame",
+     "tx": 5,
+     "ty": 12
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BLUE",
+     "x": 6,
+     "y": 8,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "PROF_OAK",
+     "x": 6,
+     "y": 15,
+     "dir": "up"
+    }
+   ]
+  },
   "CeladonCity_DepartmentStore_Roof": {
    "entry": {
     "x": 15,
@@ -4806,6 +5068,35 @@
    ],
    "npc": null,
    "npcs": []
+  },
+  "PokemonLeague_HallOfFame": {
+   "entry": {
+    "x": 5,
+    "y": 11
+   },
+   "label": "Sala de la Liga",
+   "type": "liga",
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 5,
+     "y": 12,
+     "to": "fr:PokemonLeague_ChampionsRoom",
+     "tx": 6,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "PROF_OAK",
+     "x": 6,
+     "y": 4,
+     "dir": "down"
+    }
+   ]
   },
   "PokemonTower_7F": {
    "entry": {

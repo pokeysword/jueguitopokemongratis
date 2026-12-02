@@ -66,6 +66,16 @@ export const E4 = [
   { name: "Espectra", palette: "agatha", cls: "Alto Mando", type: "ghost", team: [[94, 50], [354, 51], [356, 52], [477, 53]] },
   { name: "Drakon", palette: "lance", cls: "Alto Mando", type: "dragon", team: [[373, 51], [334, 52], [306, 53], [149, 55]] }
 ];
+// Salas del Alto Mando en el orden del repositorio (pret/pokefirered). Cada
+// líder espera en la suya, y la puerta a la siguiente sala se abre al vencerlo.
+export const LEAGUE_ROOMS = [
+  "PokemonLeague_LoreleisRoom",
+  "PokemonLeague_BrunosRoom",
+  "PokemonLeague_AgathasRoom",
+  "PokemonLeague_LancesRoom"
+];
+export const LEAGUE_CHAMPION_ROOM = "PokemonLeague_ChampionsRoom";
+
 export const CHAMPION = {
   name: "Malvo", palette: "champion", cls: "Campeón de Kanto", type: "dark",
   team: [[248, 54], [625, 54], [262, 55], [359, 55, "houndoominite"], [635, 56], [229, 57, "houndoominite"]],
@@ -279,14 +289,16 @@ export const SCRIPTS = {
     { ifBadges: 8, say: [["Guardia de la Liga", "Ocho medallas… Adelante. Malvo ya está dentro, y no parece él mismo."]] },
     { ifBadges: 8, flag: "liga_open" }
   ],
+  // Malvo espera en la sala del Campeón del repositorio. Se llega a ella tras
+  // vencer a los cuatro miembros del Alto Mando en sus propias salas, así que
+  // el combate no depende del aviso del guardia de la entrada.
   meseta_malvo: [
-    { ifFlag: "liga_open", say: [["Malvo", "Bienvenido al último escalón. He despertado el Ánima del subsuelo.\nKanto entero se apagará esta noche, y Lía despertará mañana.", "villain"]] },
-    { ifNotFlag: "liga_open", say: [["Malvo", "Vuelve cuando tengas las ocho medallas. No negocio con turistas.", "villain"]] },
-    { ifFlag: "liga_open", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nSi el bosque te ha prestado algo, que se note ahora: demuéstrame que ese vínculo vale más que mi dolor.", "villain"]] },
-    { ifFlag: "liga_open", ifNotFlag: "champion_win", league: true },
     { ifFlag: "champion_win", say: [["Malvo", "…Lía ha abierto los ojos. Y el bosque sigue verde.\nQuizá el Ánima no quería ser robada, sino compartida."]] },
     { ifFlag: "champion_win", say: [["Prof. Tejo", "¡Lo has conseguido! Kanto respira, y Silvano ha recuperado su brillo.\nEl Santuario Esmeralda se ha abierto al sur de la Liga. Allí te esperan los legendarios."]] },
-    { ifFlag: "champion_win", flag: "postgame" }
+    { ifFlag: "champion_win", flag: "postgame" },
+    { ifNotFlag: "champion_win", say: [["Malvo", "Bienvenido al último escalón. He despertado el Ánima del subsuelo.\nKanto entero se apagará esta noche, y Lía despertará mañana.", "villain"]] },
+    { ifNotFlag: "champion_win", say: [["Malvo", "El Alto Mando ha caído o se ha apartado. Solo quedo yo.\nSi el bosque te ha prestado algo, que se note ahora: demuéstrame que ese vínculo vale más que mi dolor.", "villain"]] },
+    { ifNotFlag: "champion_win", league: true }
   ],
   altar: [
     { say: [["Narrador", "El Altar Esmeralda palpita. Los Pokémon legendarios de todas las regiones han acudido al llamado del bosque."]] },

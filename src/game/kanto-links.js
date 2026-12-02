@@ -66,6 +66,8 @@ export const SPECIAL_WARPS = [
   { from: "mtmoon", x: 11, y: 14, to: "route4", tx: 30, ty: 21, dir: "down" },
   { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 11, ty: 14, dir: "up" },
   { from: "rocktunnel", x: 11, y: 14, to: "route10", tx: 10, ty: 47, dir: "down" },
-  { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 7, ty: 9, dir: "up", fixed: true },
+  // La puerta de la Liga entra por la sala de Nívea del repositorio (pret/pokefirered),
+  // en la casilla delante de su salida inferior.
+  { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 6, ty: 11, dir: "up", fixed: true },
   { from: "santuario", x: 7, y: 12, to: "indigo", tx: 11, ty: 13, dir: "up" }
 ];

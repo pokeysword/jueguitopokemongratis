@@ -1,7 +1,7 @@
 // Mundo: generación de mapas, movimiento por casillas, encuentros y dibujo.
 import { D, species } from "../data/index.js";
 import { seeded, randInt, chance, pick, clamp } from "../core/rng.js";
-import { MAPS, MAP_BY_ID, GYMS, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
+import { MAPS, MAP_BY_ID, GYMS, E4, LEAGUE_ROOMS, LEAGUE_CHAMPION_ROOM, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
 import { createPokemon } from "./pokemon.js";
 import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
 import { characterFor, drawCharacterSprite } from "./characters.js";
@@ -17,6 +17,8 @@ const SOLID = new Set([T.TREE, T.WATER, T.BUILD, T.ROCK, T.WALL, T.COUNTER, T.ST
 
 // Aspecto y frase de los NPC secundarios que vienen del repo (por su gráfico
 // del decomp): nombre, paleta y una línea genérica.
+// Gráficos de los miembros del Alto Mando en los object_events del repo.
+const LEAGUE_GFX = ["LORELEI", "BRUNO", "AGATHA", "LANCE"];
 const FR_LOOK = [
   [/SCIENTIST|WORKER/, ["Científico", "special", "El Profesor lleva toda la noche con sus notas."]],
   [/CHANNELER|MEDIUM|PSYCHIC|HEX/, ["Médium", "villager2", "Los nombres de los que se fueron siguen aquí."]],
@@ -567,13 +569,31 @@ export class World {
         main({ id: "ghost", kind: "npc", name: "Médium", dir: "down", lines: ["La torre guarda nombres que el viento ya no recuerda."], palette: "villager2" }, Math.floor(w / 2), 4);
       }
     } else if (type === "liga") {
-      add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2), 7);
-      add({ id: "malvo_final", kind: "script", script: "meseta_malvo", name: "Malvo", dir: "down", palette: "villain" }, Math.floor(w / 2), 3);
-      for (const [id, name, sprite, x] of [
-        ["nivea", "Nívea", "lorelei", 2], ["marcial", "Marcial", "bruno", 4],
-        ["espectra", "Espectra", "agatha", 8], ["drakon", "Drakon", "lance", 10]
-      ]) add({ id, kind: "npc", name, sprite, dir: "down",
-        lines: [`${name} te observa en silencio. El siguiente combate se libra en la sala central.`] }, x, 4);
+      // Liga del repositorio: cada sala tiene a su miembro del Alto Mando en la
+      // casilla de su object_event (sala de Nívea, Marcial, Espectra y Drakon),
+      // y Malvo ocupa la del Campeón. Nada de cinco líderes en una plantilla.
+      const room = map.tiled?.pretName || "";
+      const idx = LEAGUE_ROOMS.indexOf(room);
+      if (idx >= 0) {
+        const e = E4[idx];
+        const spot = extras.find(o => o.gfx === LEAGUE_GFX[idx]) || { x: Math.floor(w / 2), y: 5 };
+        const p = exact(spot.x, spot.y);
+        map.npcs.push({ id: "e4_" + idx, kind: "league", e4: idx, name: e.name, x: p.x, y: p.y, dir: spot.dir || "down", palette: e.palette });
+        map.name = `Alto Mando · ${e.name}`;
+      } else if (room === LEAGUE_CHAMPION_ROOM) {
+        const spot = extras.find(o => /BLUE/.test(o.gfx)) || { x: Math.floor(w / 2), y: 8 };
+        const p = exact(spot.x, spot.y);
+        map.npcs.push({ id: "malvo_final", kind: "script", script: "meseta_malvo", name: "Malvo", x: p.x, y: p.y, dir: "down", palette: "villain" });
+        map.name = "Sala del Campeón";
+      } else if (!room) {
+        // Plantilla de reserva (sin mapa del repo): se mantiene el acceso clásico.
+        add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2), 7);
+      }
+      // El guardia de la entrada informa de las medallas que faltan; se coloca
+      // fuera del pasillo para no cerrar el paso a la primera sala.
+      if (idx === 0) {
+        add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2) - 2, h - 3);
+      }
     } else if (type === "laboratorio") {
       // En Rojo Fuego el personaje de esta sala es el profesor (object_event de
       // PROF_OAK, en su mesa del laboratorio): aquí es el Prof. Tejo, que usa su
@@ -592,7 +612,8 @@ export class World {
     // resto de personajes del repo.
     map.leaderLocked = !this.leaderReachable(map);
     // Personajes secundarios del repo (ayudantes, viandantes, entrenadores).
-    for (const ex of extras) this.addExtraNpc(map, ex);
+    // En la Liga ya están colocados arriba como rivales del Alto Mando.
+    if (type !== "liga") for (const ex of extras) this.addExtraNpc(map, ex);
     // La mamá que trae el repo en la casa del jugador pasa a tener guion propio
     // (y nombre en español) en vez de su frase genérica.
     if (city === "pallet" && type === "casa" && map.doorX === 12) {

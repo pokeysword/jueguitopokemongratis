@@ -177,6 +177,7 @@ async function interact() {
     if (npc.kind === "nurse") return nurseMenu(npc);
     if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
     if (npc.kind === "leader") return gymMenu(npc);
+    if (npc.kind === "league") return leagueMemberBattle(npc);
     if (npc.kind === "trainer") return trainerBattle(npc);
     if (npc.kind === "npc") return UI.say(npcPages(npc, npc.lines, "…"));
     if (npc.kind === "script") {
@@ -807,14 +808,25 @@ async function wildBattle(map) {
   if (!win && game.party.every(isFainted)) return;
 }
 
-async function runLeague() {
-  for (const e of E4) {
-    healParty();
-    await UI.say([[e.cls + " " + e.name, `Bienvenido al Alto Mando. Soy ${e.name}, especialista de tipo ${D.meta.typeNames[e.type] || e.type}.`]]);
-    const win = await startBattle({ trainer: e.name, cls: e.cls, team: buildTeam(e.team), reward: 3000, canRun: false, music: "league" });
-    if (!win) return;
-    game.flags["e4_" + e.name] = true;
+// Combate contra un miembro del Alto Mando en su propia sala. Al ganar se
+// abre la puerta de la sala siguiente (ver LEAGUE_GATES en kanto.js).
+async function leagueMemberBattle(npc) {
+  const e = E4[npc.e4];
+  if (!e) return;
+  if (game.flags["e4_" + e.name]) {
+    return UI.say([[e.name, "Ya has demostrado lo que vales. La puerta del siguiente está abierta."]]);
   }
+  healParty();
+  await UI.say([[e.cls + " " + e.name, `Bienvenido al Alto Mando. Soy ${e.name}, especialista de tipo ${D.meta.typeNames[e.type] || e.type}.`]]);
+  const win = await startBattle({ trainer: e.name, cls: e.cls, team: buildTeam(e.team), reward: 3000, canRun: false, music: "league" });
+  if (!win) return;
+  game.flags["e4_" + e.name] = true;
+  Audio.sfx("badge");
+  UI.toast(`${e.name} ha caído. La puerta se abre.`);
+}
+
+// Combate final: el Campeón, en la sala del Campeón del repositorio.
+async function runLeague() {
   healParty();
   await UI.say([[CHAMPION.cls + " " + CHAMPION.name, CHAMPION.intro]]);
   const win = await startBattle({ trainer: CHAMPION.name, cls: CHAMPION.cls, team: buildTeam(CHAMPION.team), reward: 8000, canRun: false, music: "league" });
@@ -890,6 +902,10 @@ function loop(ts) {
 window.__tick = (dt = 16, times = 1) => { for (let i = 0; i < times; i++) update(dt); };
 
 function doWarp(w) {
+  if (w.require && !game.flags[w.require]) {
+    UI.say([[null, w.requireText || "La puerta está cerrada."]]);
+    return;
+  }
   if (w.gate) {
     const gym = GYMS[w.gate];
     if (gym && !game.badges.includes(gym.badge)) {

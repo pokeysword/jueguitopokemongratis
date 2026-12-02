@@ -103,7 +103,29 @@ const FIRERED_ENTRY = (() => {
   return out;
 })();
 
+// Interiores que no cuelgan de una puerta de pueblo: la Liga de la Meseta Añil
+// se enlaza desde una casilla fija (kanto-links) y entra por la sala de Nívea
+// del repositorio; el resto del Alto Mando se llega por sus propias puertas.
+const FIXED_INTERIORS = {
+  "int:indigo:liga": { name: "PokemonLeague_LoreleisRoom", city: "indigo", x: 13, y: 8 }
+};
+const FIXED_BY_NAME = new Map(Object.entries(FIXED_INTERIORS).map(([id, v]) => [v.name, id]));
+
+// Salidas a la calle de interiores sin puerta propia en el pueblo.
+const STREET_EXITS = {
+  "fr:IndigoPlateau_PokemonCenter_1F": { city: "indigo", x: 13, y: 8 }
+};
+
+// Puertas del Alto Mando: la del siguiente líder se abre al vencer al anterior.
+const LEAGUE_GATES = {
+  PokemonLeague_BrunosRoom: { require: "e4_Nívea", text: "La puerta sigue sellada.\nVence a Nívea para que se abra." },
+  PokemonLeague_AgathasRoom: { require: "e4_Marcial", text: "La puerta sigue sellada.\nVence a Marcial para que se abra." },
+  PokemonLeague_LancesRoom: { require: "e4_Espectra", text: "La puerta sigue sellada.\nVence a Espectra para que se abra." },
+  PokemonLeague_ChampionsRoom: { require: "e4_Drakon", text: "La puerta sigue sellada.\nVence a Drakon para que se abra." }
+};
+
 function frTargetId(name) {
+  if (FIXED_BY_NAME.has(name)) return FIXED_BY_NAME.get(name);
   const door = FIRERED_ENTRY.get(name);
   const def = KANTO_BY_ID["fr:" + name];
   if (!door || !def?.frType) return "fr:" + name;
@@ -113,14 +135,18 @@ function frTargetId(name) {
 function addFireredWarps(map, def, city, dx, dy) {
   const list = def?.frWarps;
   if (!list?.length) return;
-  const out = city != null && dx != null ? townSpawnNear(city, +dx, +dy + 1) : null;
+  const street = city == null ? STREET_EXITS[def.id] : null;
+  const out = street
+    ? townSpawnNear(street.city, street.x, street.y + 1)
+    : city != null && dx != null ? townSpawnNear(city, +dx, +dy + 1) : null;
   // Algunos warps del decomp están sobre una casilla sólida (el botón del
   // ascensor es parte del muro): se activan al chocar contra ella.
   const bump = (x, y) => map.tiles?.[y]?.[x] !== FLOOR;
   for (const w of list) {
     if (w.to === "town") {
       if (!out) continue;
-      map.warps.push({ x: w.x, y: w.y, to: city, tx: out.x, ty: out.y, dir: "down", door: true, bump: bump(w.x, w.y) });
+      const town = street ? street.city : city;
+      map.warps.push({ x: w.x, y: w.y, to: town, tx: out.x, ty: out.y, dir: "down", door: true, bump: bump(w.x, w.y) });
     } else if (w.to === "self") {
       // Teletransporte dentro del mismo mapa (placas del gimnasio de Azafrán).
       map.warps.push({ x: w.x, y: w.y, to: map.id, tx: w.tx, ty: w.ty, dir: "down", door: true });
@@ -130,7 +156,13 @@ function addFireredWarps(map, def, city, dx, dy) {
       const floors = (w.floors || []).map(f => ({ ...f, to: frTargetId(f.to.slice(3)) }));
       if (floors.length) map.warps.push({ x: w.x, y: w.y, dir: "up", door: true, elevator: floors, bump: bump(w.x, w.y) });
     } else {
-      map.warps.push({ x: w.x, y: w.y, to: frTargetId(w.to.slice(3)), tx: w.tx, ty: w.ty, dir: "up", door: true, bump: bump(w.x, w.y) });
+      // Puerta del siguiente miembro del Alto Mando: cerrada hasta su derrota.
+      const gate = LEAGUE_GATES[w.to.slice(3)];
+      map.warps.push({
+        x: w.x, y: w.y, to: frTargetId(w.to.slice(3)), tx: w.tx, ty: w.ty, dir: "up", door: true,
+        bump: bump(w.x, w.y),
+        ...(gate ? { require: gate.require, requireText: gate.text } : {})
+      });
     }
   }
 }
@@ -324,7 +356,7 @@ export function buildKantoInterior(id) {
   const city = parts[1], type = parts[2];
   const dx = parts[3] ?? 13, dy = parts[4] ?? 8;
   // Interior real del repositorio para esta puerta, si existe.
-  const own = FIRERED_DOORS[`${city}:${dx},${dy}`];
+  const own = FIRERED_DOORS[`${city}:${dx},${dy}`] || FIXED_INTERIORS[id] || null;
   const ownDef = own ? KANTO_BY_ID["fr:" + own.name] : null;
   if (ownDef) {
     const map = baseMap(ownDef, id);

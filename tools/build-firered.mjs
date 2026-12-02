@@ -399,6 +399,7 @@ function typeOfName(name) {
   if (/_Mart$/.test(name) || /DepartmentStore/.test(name)) return "tienda";
   if (/_Lab|ProfessorOaksLab/.test(name)) return "laboratorio";
   if (/PokemonTower/.test(name)) return "torre";
+  if (/^(PokemonLeague_|.*HallOfFame$)/.test(name)) return "liga";
   return "casa";
 }
 
@@ -617,6 +618,8 @@ const HOUSES = {
 };
 // Casas de reserva para las fachadas que no tienen edificio propio en el repo.
 const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House1", "CeladonCity_House1", "Route16_House"];
+// Raíces de interior que no salen de ninguna puerta de pueblo.
+const EXTRA_ROOTS = ["PokemonLeague_LoreleisRoom"];
 
 function pickFor(town, type, index) {
   const t = TOWN[town];
@@ -627,6 +630,9 @@ function pickFor(town, type, index) {
   if (type === "laboratorio") return town === "pallet" ? "PalletTown_ProfessorOaksLab"
     : town === "cinnabar" ? "CinnabarIsland_PokemonLab_Entrance" : null;
   if (type === "torre") return "PokemonTower_1F";
+  // La Liga entra por la sala de Nívea: el resto del Alto Mando y la sala del
+  // Campeón se encadenan desde sus warps, como en el juego original.
+  if (type === "liga") return "PokemonLeague_LoreleisRoom";
   const pool = HOUSES[town] || [];
   return pool[index] ?? SPARE[index % SPARE.length];
 }
@@ -648,6 +654,11 @@ export async function generateFirered(outDir, dataDir, towns) {
       if (!townOf.has(name)) townOf.set(name, { town: town.id, x: d.x, y: d.y });
     }
   }
+
+  // Salas que no cuelgan de una puerta de pueblo: la Liga de la Meseta Añil se
+  // enlaza desde una casilla fija del mapa, así que se siembra a mano y el
+  // recorrido de warps trae el resto del Alto Mando y la sala del Campeón.
+  for (const name of EXTRA_ROOTS) if (!wanted.has(name)) wanted.set(name, "liga");
 
   // Grafo de interiores: cada escalera, ascensor o puerta interior del repo
   // lleva a otro mapa (2F, 3F, azotea...). Se recorren todos los destinos para
@@ -741,8 +752,12 @@ export async function generateFirered(outDir, dataDir, towns) {
       }
     }
     const mainObj = mainObject(b.objects, wanted.get(name));
+    // Las salas de la Liga no tienen puerta a la calle (se llega por dentro),
+    // pero sí llevan a su líder: se marcan como `liga` para que el juego los
+    // coloque en la casilla del object_event del repo.
+    const leagueRoom = /^PokemonLeague_/.test(name);
     b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
-    b.entry.frNpcs = where ? secondaryObjects(b.objects, mainObj) : [];
+    b.entry.frNpcs = where || leagueRoom ? secondaryObjects(b.objects, mainObj) : [];
     b.entry.frWarps = frWarps;
     // Flechas y casillas que frenan (gimnasio de Verde), si el mapa las tiene.
     if (b.spin?.arrows.length) {
@@ -751,7 +766,7 @@ export async function generateFirered(outDir, dataDir, towns) {
     }
     // Solo la planta de la puerta recibe NPC (enfermera, dependiente, líder) y
     // el pueblo de salida; las plantas altas se llegan por dentro.
-    b.entry.frType = where ? wanted.get(name) : null;
+    b.entry.frType = where ? wanted.get(name) : leagueRoom ? "liga" : null;
     b.entry.frTown = where ? where.town : null;
     b.entry.frDoor = where ? { x: where.x, y: where.y } : null;
     entries.push(b.entry);
