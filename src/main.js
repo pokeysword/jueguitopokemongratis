@@ -906,6 +906,16 @@ function doWarp(w) {
     UI.say([[null, w.requireText || "La puerta está cerrada."]]);
     return;
   }
+  // Puertas que exigen medallas (la de la Liga, en la Meseta Añil): el guardia
+  // no deja pasar y al jugador se le devuelve al escalón de delante.
+  if (w.minBadges && game.badges.length < w.minBadges) {
+    const faltan = w.minBadges - game.badges.length;
+    UI.say([[null, w.minBadgesText ||
+      `Guardia de la Liga: «Para cruzar necesitas las ${w.minBadges} medallas de Kanto.\nTe falta${faltan === 1 ? "" : "n"} ${faltan}».`]]);
+    if (w.blockX != null && w.blockY != null) game.world.placePlayer(w.blockX, w.blockY);
+    game.cooldown = performance.now() + 200;
+    return;
+  }
   if (w.gate) {
     const gym = GYMS[w.gate];
     if (gym && !game.badges.includes(gym.badge)) {

@@ -171,6 +171,12 @@ export const SCRIPTED_NPCS = {
   route23: [
     { id: "silvano_union", name: "Silvano", x: 11, y: 20, script: "anil_silvano" }
   ],
+  indigo: [
+    // El guardia de la puerta de la Liga, al lado del umbral (13,8). Sin las
+    // ocho medallas el paso lo cierra el propio warp (`minBadges` en
+    // kanto-links.js); él lo explica y abre el aviso de `liga_open`.
+    { id: "liga_guardia", name: "Guardia de la Liga", x: 12, y: 9, script: "liga_guardia" }
+  ],
   santuario: [
     { id: "altar", name: "Altar Esmeralda", x: 7, y: 2, script: "altar" }
   ]

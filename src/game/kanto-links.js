@@ -72,7 +72,8 @@ export const SPECIAL_WARPS = [
   { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 18, ty: 36, dir: "up" },
   { from: "route10", x: 10, y: 13, to: "rocktunnel", tx: 17, ty: 3, dir: "up" },
   // La puerta de la Liga entra por la sala de Nívea del repositorio (pret/pokefirered),
-  // en la casilla delante de su salida inferior.
-  { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 6, ty: 11, dir: "up", fixed: true },
+  // en la casilla delante de su salida inferior. Solo abre con las ocho medallas:
+  // el guardia de la Meseta Añil cierra el paso (ver `doWarp` en main.js).
+  { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 6, ty: 11, dir: "up", fixed: true, minBadges: 8, blockX: 13, blockY: 9 },
   { from: "santuario", x: 7, y: 12, to: "indigo", tx: 11, ty: 13, dir: "up" }
 ];

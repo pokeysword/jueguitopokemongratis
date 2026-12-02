@@ -34,7 +34,7 @@ La historia original se conserva, pero ahora ocurre sobre la geografía real de 
 11. **Ruta 21 e Isla Canela.** Gimnasio de Fuego (Blaine, Medalla Llama).
 12. **Ciudad Verde.** Gimnasio de Tierra (Giovanni, Medalla Tierra), el octavo.
 13. **Rutas 22–23.** Silvano acepta unirse al equipo al nivel 40 (Planta/Hada).
-14. **Meseta Añil.** Alto Mando (Nívea, Marcial, Espectra, Drakon) y Campeón Malvo con Mega Houndoom. Se pelea sala por sala, en las cinco salas que el repositorio trae para la Liga: al vencer a cada miembro se abre la puerta de la siguiente.
+14. **Meseta Añil.** Alto Mando (Nívea, Marcial, Espectra, Drakon) y Campeón Malvo con Mega Houndoom. Se pelea sala por sala, en las cinco salas que el repositorio trae para la Liga: al vencer a cada miembro se abre la puerta de la siguiente. La puerta de entrada, en la Meseta Añil, solo abre con las **ocho medallas** (`minBadges` del warp en `kanto-links.js`, comprobado al pisarla): el guardia de la Liga espera junto al umbral, avisa de las medallas que faltan y, sin ellas, el jugador se queda en el escalón de delante.
 15. **Epílogo.** Lía despierta, el bosque respira y se abre el **Santuario Esmeralda** con 54 legendarios.
 
 ## 4. Mundo
