@@ -599,7 +599,7 @@ async function gymMenu(npc) {
   Audio.sfx("badge");
   await UI.say([[gym.leader, gym.win]]);
   if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
-  UI.toast(`Nivel máximo: ${levelCapInfo(game.badges).cap}.`);
+  UI.toast(`Nivel máximo: ${levelCapInfo(game.badges, !!game.flags.champion_win).cap}.`);
 }
 
 async function nurseMenu() {
@@ -636,7 +636,7 @@ async function startBattle(cfg) {
     trainerClass: cfg.cls || "Entrenador",
     bag: game.bag,
     badgeCount: game.badges.length,
-    levelCap: levelCapInfo(game.badges).cap,
+    levelCap: levelCapInfo(game.badges, !!game.flags.champion_win).cap,
     megaAllowed: game.megaAllowed,
     money: game.money,
     ui: bui
@@ -700,16 +700,20 @@ async function startBattle(cfg) {
 // va a ganar experiencia en combate hasta que suba el tope, y así no se lleva
 // la sorpresa en el siguiente combate.
 async function avisoTope(poke) {
-  const info = levelCapInfo(game.badges);
+  const info = levelCapInfo(game.badges, !!game.flags.champion_win);
   if (poke.level < info.cap) return;
-  const nivel = poke.level > info.cap
-    ? `${nameOf(poke)} es Nv. ${poke.level}, por encima del nivel máximo de la partida (Nv. ${info.cap}).`
-    : `${nameOf(poke)} está justo en el nivel máximo de la partida (Nv. ${info.cap}).`;
-  const subir = info.isLeague
-    ? "Con las ocho medallas el tope ya no sube: es el del Alto Mando y el Campeón."
-    : `El tope sube al ganar la siguiente medalla (ahora manda ${info.leader}).`;
+  const nivel = info.postgame
+    ? `${nameOf(poke)} está en el nivel máximo absoluto (Nv. ${info.cap}): de ahí no se pasa.`
+    : poke.level > info.cap
+      ? `${nameOf(poke)} es Nv. ${poke.level}, por encima del nivel máximo de la partida (Nv. ${info.cap}).`
+      : `${nameOf(poke)} está justo en el nivel máximo de la partida (Nv. ${info.cap}).`;
+  const subir = info.postgame
+    ? "Tras vencer al Campeón ya no hay tope de la aventura: solo el límite del juego."
+    : info.isLeague
+      ? "Con las ocho medallas el tope ya no sube: es el del Alto Mando y el Campeón."
+      : `El tope sube al ganar la siguiente medalla (ahora manda ${info.leader}).`;
   await UI.say([
-    [null, `${nivel} No ganará experiencia en combate hasta que suba el tope.`],
+    [null, info.postgame ? nivel : `${nivel} No ganará experiencia en combate hasta que suba el tope.`],
     [null, subir]
   ]);
 }

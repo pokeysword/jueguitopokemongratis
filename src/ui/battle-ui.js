@@ -252,7 +252,7 @@ export class BattleUI {
       const close = h("button", "close", "Volver (X)");
       head.append(close);
       const body = h("div", "menuBody");
-      const capInfo = levelCapInfo(this.game.badges || []);
+      const capInfo = levelCapInfo(this.game.badges || [], !!this.game.flags?.champion_win);
       const cap = battle.levelCap ?? capInfo.cap;
       this.game.party.forEach((p, i) => {
         const ov = megaOverrideOf(p);
@@ -269,7 +269,7 @@ export class BattleUI {
         body.append(row);
       });
       // El tope también en combate, sin tener que salir a la pausa a mirarlo.
-      body.append(h("p", "emptyPad", `Nivel máximo: Nv. ${cap} (${capInfo.leader})`));
+      body.append(h("p", "emptyPad", capInfo.postgame ? "Sin tope de nivel (Campeón vencido)" : `Nivel máximo: Nv. ${cap} (${capInfo.leader})`));
       body.lastChild.style.cssText = "padding:8px 0 2px;font-size:12px";
       menu.append(head, body);
       wrap.append(menu);

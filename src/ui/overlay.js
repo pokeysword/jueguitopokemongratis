@@ -277,8 +277,8 @@ class UIEngine {
     const ab = abilityOf(p, ov);
     const maxPs = maxHpOf(p, ov);
     const nat = natureInfo(p.nature);
-    const capInfo = levelCapInfo(game.badges || []);
-    const atCap = p.level >= capInfo.cap;
+    const capInfo = levelCapInfo(game.badges || [], !!game.flags?.champion_win);
+    const atCap = !capInfo.postgame && p.level >= capInfo.cap;
     const body = h("div");
     const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
     body.innerHTML = `<div class="detail">
@@ -294,7 +294,7 @@ class UIEngine {
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
         <div class="small muted">PS ${p.hp}/${maxPs} · EXP ${p.exp}</div>
         <div class="small muted">Objeto: ${p.heldItem && itemData(p.heldItem) ? `<span class="heldIco">${iconTag(p.heldItem, itemData(p.heldItem).category)}${itemData(p.heldItem).name}</span>` : "ninguno"}</div>
-        <div class="small muted">Nivel máximo: <b style="color:var(--txt)">Nv. ${capInfo.cap}</b> (${capInfo.leader})${atCap ? ' · <span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">EN EL TOPE</span>' : ""}</div>
+        <div class="small muted">${capInfo.postgame ? `Sin tope: has vencido al Campeón, tu equipo puede llegar a <b style="color:var(--txt)">Nv. 100</b>` : `Nivel máximo: <b style="color:var(--txt)">Nv. ${capInfo.cap}</b> (${capInfo.leader})${atCap ? ' · <span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">EN EL TOPE</span>' : ""}`}</div>
         <div style="margin-top:8px">
           ${["hp", "atk", "def", "spa", "spd", "spe"].map(k => `<div class="statLine"><span>${({ hp: "PS", atk: "Ataque", def: "Defensa", spa: "At. Esp.", spd: "Def. Esp.", spe: "Velocidad" })[k]}</span><span class="ln"><i style="width:${Math.min(100, st[k] / 2)}%"></i></span><b>${st[k]}</b></div>`).join("")}
         </div>
@@ -446,7 +446,7 @@ class UIEngine {
   // Carné del jugador: sustituye a la información que antes flotaba sobre la
   // pantalla (dinero, medallas, mapa) y añade el nivel máximo de la partida.
   trainerCard(game) {
-    const info = levelCapInfo(game.badges);
+    const info = levelCapInfo(game.badges, !!game.flags?.champion_win);
     const body = h("div", "carnet");
     const row = (label, value, extra = "") => {
       const r = h("div", "cardRow", `<span class="cardLabel">${label}</span><span class="cardValue">${value}</span>${extra}`);
@@ -458,11 +458,11 @@ class UIEngine {
     body.append(h("div", "cardTop", `
       <span class="cardFace" style="background-image:url(assets/characters/red.png)"></span>
       <span class="cardWho"><b>${game.name || "Fer"}</b><small>Entrenador de Pueblo Paleta</small></span>
-      <span class="cardCap">Nv. ${info.cap}</span>`));
+      <span class="cardCap">${info.postgame ? "Sin tope" : `Nv. ${info.cap}`}</span>`));
     row("Dinero", `${game.money} ₽`);
     row("Medallas", `${game.badges.length}/8`, `<span class="cardDots">${dots}</span>`);
     row("Insignias", won.length ? won.join(" · ") : "Ninguna todavía");
-    row("Nivel máximo", `Nv. ${info.cap}`, `<span class="cardHint">${info.isLeague ? "Alto Mando y Campeón" : info.leader} · su mejor Pokémon es Nv. ${info.top}</span>`);
+    row("Nivel máximo", info.postgame ? "Sin tope" : `Nv. ${info.cap}`, `<span class="cardHint">${info.postgame ? "Campeón vencido · tu equipo puede llegar a Nv. 100" : `${info.isLeague ? "Alto Mando y Campeón" : info.leader} · su mejor Pokémon es Nv. ${info.top}`}</span>`);
     row("Pokédex", `${game.dexSeen.size} vistos · ${game.dexCaught.size} capturados`);
     row("Equipo", `${game.party.length}/6 · Caja ${game.box.length}`);
     row("Tiempo", fmtTime(game.playSeconds));
