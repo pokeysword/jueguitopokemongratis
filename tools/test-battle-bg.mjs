@@ -13,7 +13,10 @@
 //   - ninguna casilla, fila ni columna queda en negro o transparente (la franja
 //     que se colaba cuando el fondo no llegaba a la caja de texto),
 //   - las dos plataformas (rival y jugador) están enteras y no se salen del
-//     campo: si el recorte o el mapa se desplazan, hay huecos justo ahí,
+//     campo: si el recorte o el mapa se desplazan, hay huecos justo ahí. Sus
+//     cajas no se escriben a mano: salen de FOE_PLATFORM (battle-bg.js) y de
+//     las llamadas a drawMonSprite de main.js, y si el sprite y la losa se
+//     separan la prueba avisa,
 //   - todas las paletas de un mismo terreno usan el mismo mapa (la geometría,
 //     con las plataformas, no cambia al repintar),
 //   - están todas las paletas que pide el juego y los repintados de la Liga no
@@ -23,17 +26,10 @@ import { decodePng } from "./png-decode.mjs";
 // La composición (mapa, bancos y volteos) es la misma que usa el juego: si
 // cambia el formato del .map, esta prueba cambia con ella sin tocar nada.
 import { COLS, ROWS, TILE, WIDTH as W, HEIGHT as H, composeField, readMap, colorIndexMap } from "../src/game/battle-terrain.js";
+import { FOE_PLATFORM } from "../src/game/battle-bg.js";
 const dir = new URL("../assets/battle/", import.meta.url);
 const file = name => new URL(name, dir);
-
-// Plataformas donde se dibujan los Pokémon, en píxeles del campo de 240x112:
-// el rival en (176,94) y el jugador en (77,106) (ver drawMonSprite en main.js y
-// paintPlatform en battle-bg.js). Ninguna puede quedar fuera del lienzo ni con
-// huecos: si el mapa se recorta o se desplaza, aquí se ve.
-const PLATFORMS = [
-  { name: "rival", x0: 152, y0: 88, x1: 201, y1: 101 },
-  { name: "jugador", x0: 52, y0: 100, x1: 102, y1: 111 }
-];
+const src = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
 // Terrenos que el juego sabe pedir (TERRAINS de src/game/battle-bg.js). Si se
 // añade uno nuevo sin assets, esta prueba tiene que avisar.
@@ -59,6 +55,59 @@ const parsePal = text => text.trim().split(/\r?\n/).slice(3)
 
 const failures = [];
 const fail = (skin, msg) => failures.push(`${skin}: ${msg}`);
+
+// Cajas de las plataformas, en píxeles del campo de 240x112. No son números
+// sueltos: el rival sale del óvalo que pinta paintPlatform (FOE_PLATFORM) y el
+// jugador del sitio donde drawBattle dibuja su sprite, que se lee del propio
+// main.js. Así, si alguien mueve la losa o sube/baja al Pokémon, la prueba
+// comprueba el sitio nuevo o avisa de que se han separado, en vez de seguir
+// validando el de antes.
+const CANVAS_SCALE = 2; // drawBattle pinta el campo de 240x112 al doble (480x320)
+const mainSrc = src("../src/main.js");
+const spriteCall = side => {
+  const m = new RegExp(`drawMonSprite\\(b, "${side}", (-?\\d+), (-?\\d+), (-?\\d+)`).exec(mainSrc);
+  return m ? { cx: +m[1], cy: +m[2], size: +m[3] } : null;
+};
+const foeSprite = spriteCall("f");
+const playerSprite = spriteCall("p");
+const foeFeet = /const FOE_FEET_Y = (-?\d+)/.exec(mainSrc);
+
+const PLATFORMS = [];
+if (!foeSprite || !playerSprite) {
+  fail("src", "no se encontraron las llamadas a drawMonSprite del rival y del jugador en main.js");
+} else {
+  // Dentro del óvalo (0,7 del radio), para no exigir pintado en las esquinas
+  // del óvalo, que quedan fuera de la losa.
+  const K = 0.7;
+  const hw = Math.round(FOE_PLATFORM.rx * K), hh = Math.round(FOE_PLATFORM.ry * K);
+  PLATFORMS.push({
+    name: "rival",
+    x0: FOE_PLATFORM.cx - hw, y0: FOE_PLATFORM.cy - hh,
+    x1: FOE_PLATFORM.cx + hw, y1: FOE_PLATFORM.cy + hh
+  });
+  // El sprite del rival y su plataforma comparten columna, y sus pies caen por
+  // encima del centro de la losa (no debajo, ni flotando lejísimos).
+  const foeCx = foeSprite.cx / CANVAS_SCALE;
+  if (Math.abs(foeCx - FOE_PLATFORM.cx) > 2) {
+    fail("src", `el rival se dibuja en x=${foeCx} y la plataforma está en x=${FOE_PLATFORM.cx}`);
+  }
+  if (!foeFeet) fail("src", "no se encontró FOE_FEET_Y en main.js (los pies del rival)");
+  else {
+    const feetY = +foeFeet[1] / CANVAS_SCALE;
+    if (feetY > FOE_PLATFORM.cy || feetY < FOE_PLATFORM.cy - FOE_PLATFORM.ry * 2.5) {
+      fail("src", `los pies del rival (y=${feetY}) no caen sobre la plataforma (centro y=${FOE_PLATFORM.cy}, ry=${FOE_PLATFORM.ry})`);
+    }
+  }
+  // El jugador va centrado en su sprite, que queda medio fuera del campo: la
+  // losa que se comprueba es la franja que queda bajo él.
+  const pcx = playerSprite.cx / CANVAS_SCALE, pcy = playerSprite.cy / CANVAS_SCALE;
+  if (pcy < 0 || pcy > H) fail("src", `el sprite del jugador se sale del campo (y=${pcy})`);
+  PLATFORMS.push({
+    name: "jugador",
+    x0: Math.round(pcx - 25), y0: Math.round(pcy - 7),
+    x1: Math.round(pcx + 25), y1: Math.min(H - 1, Math.round(pcy + 4))
+  });
+}
 
 // Índice de paleta de cada píxel del PNG (el decoder devuelve RGBA). El índice
 // se busca contra la paleta base del terreno, que es la que usa el repintado

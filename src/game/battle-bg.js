@@ -110,7 +110,9 @@ function compose(banks, map, cols, rows) {
 // decomp, con el centro en (176,94). El sprite se dibuja un poco por encima de
 // ella (ver drawBattle), así que la plataforma no se mueve con él: el charco y
 // la sombra de vuelo se pintan sobre la losa del fondo, no bajo los pies.
-const FOE_PLATFORM = { cx: 176, cy: 94, rx: 31, ry: 9 };
+// Se exporta porque `tools/test-battle-bg.mjs` ata a estas cifras la caja que
+// comprueba y avisa si el sprite del rival (drawMonSprite en main.js) se separa.
+export const FOE_PLATFORM = { cx: 176, cy: 94, rx: 31, ry: 9 };
 
 // Retoca solo la plataforma del rival según cómo se apoye: los acuáticos nadan
 // en un charco y los voladores flotan (se pinta encima el suelo y queda una
