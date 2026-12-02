@@ -722,9 +722,14 @@ async function checkEvolutions() {
   for (const p of game.party) {
     const target = evolutionTarget(p);
     if (!target) continue;
+    // Si ya dijo «Ahora no» en este nivel no se le vuelve a preguntar tras cada
+    // combate: la pregunta se pospone hasta que suba otro nivel, como en los
+    // originales (el valor guardado deja de coincidir con el nivel nuevo).
+    if (p.noEvolveAt === p.level) continue;
     const sp = species(target);
     const yes = await UI.ask(`¿${nameOf(p)} está listo para evolucionar a ${sp.name}?`, [{ label: "¡Sí, evoluciona!" }, { label: "Ahora no" }]);
-    if (yes !== 0) continue;
+    if (yes !== 0) { p.noEvolveAt = p.level; continue; }
+    p.noEvolveAt = null;
     const before = species(p.species).name;
     evolvePoke(p, target);
     game.dexSeen.add(target); game.dexCaught.add(target);

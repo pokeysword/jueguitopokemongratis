@@ -104,7 +104,10 @@ export function createPokemon(speciesId, level = 5, opts = {}) {
     heldItem: opts.heldItem || null, abilityKey: opts.abilityKey || sp.abilities[0]?.key || null,
     gender: opts.gender || (Math.random() < 0.5 ? "m" : "f"),
     shiny: opts.shiny ?? (Math.random() < 1 / 512), metLevel: level,
-    original: opts.original ?? true, isSilvano: false, battleMega: null, hp: 0
+    original: opts.original ?? true, isSilvano: false, battleMega: null, hp: 0,
+    // Nivel en el que se rechazó la evolución: no se vuelve a preguntar hasta
+    // que suba de nivel (ver checkEvolutions en main.js).
+    noEvolveAt: null
   };
   poke.hp = maxHpOf(poke);
   if (opts.hp !== undefined) poke.hp = clamp(opts.hp, 0, maxHpOf(poke));
