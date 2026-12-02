@@ -281,7 +281,10 @@ function openMainMenu() {
     body.append(b);
   };
   item("📖", "Pokédex", `Vistos ${game.dexSeen.size} · Capturados ${game.dexCaught.size}`, () => UI.dexScreen(game));
-  item("🎒", "Mochila", "Objetos y Megapiedras", () => UI.bagScreen(game, { onUse: handleBagItem }));
+  item("🎒", "Mochila", "Objetos y Megapiedras", async () => {
+    const key = await UI.bagScreen(game, { onUse: true });
+    if (key) handleBagItem(key);
+  });
   item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
   item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
