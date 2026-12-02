@@ -559,6 +559,102 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   };
 }
 
+// ------------------------------- Cuevas --------------------------------
+// Monte Luna y Túnel Roca tal cual están en el decomp: todas sus plantas y
+// escaleras, en vez de la sala propia de un solo piso. Se conservan los ids del
+// juego (mtmoon, rocktunnel) para no tocar enlaces, zonas de encuentros ni
+// historia; las plantas de abajo se añaden como mapas nuevos.
+const CAVES = [
+  { pret: "MtMoon_1F", id: "mtmoon", name: "Monte Luna 1F", zone: "cueva_gris" },
+  { pret: "MtMoon_B1F", id: "mtmoon_b1f", name: "Monte Luna B1F", zone: "cueva_gris" },
+  { pret: "MtMoon_B2F", id: "mtmoon_b2f", name: "Monte Luna B2F", zone: "cueva_gris" },
+  { pret: "RockTunnel_1F", id: "rocktunnel", name: "Túnel Roca 1F", zone: "central_electrica" },
+  { pret: "RockTunnel_B1F", id: "rocktunnel_b1f", name: "Túnel Roca B1F", zone: "central_electrica" }
+];
+// Bocas de superficie (`PRET:x,y`): en este juego la Ruta 4 y la Ruta 10 son un
+// único mapa cada una, así que la segunda boca de cada cueva vuelve a la misma
+// ruta pero al otro lado del macizo. El destino se ajusta a una casilla
+// transitable con `nearWalkable` al cargar el mapa.
+const CAVE_SURFACE = {
+  "MtMoon_1F:18,37": { to: "route4", tx: 30, ty: 21, dir: "down" },
+  "MtMoon_B1F:45,4": { to: "route4", tx: 41, ty: 21, dir: "down" },
+  "RockTunnel_1F:18,37": { to: "route10", tx: 10, ty: 47, dir: "down" },
+  "RockTunnel_1F:17,2": { to: "route10", tx: 10, ty: 14, dir: "down" }
+};
+
+export async function generateCaves(outDir, dataDir) {
+  const byPret = new Map(CAVES.map(c => [c.pret, c]));
+  const built = new Map();
+  for (const c of CAVES) {
+    // `buildInterior` sirve igual: compone los metatiles del layout y sus
+    // colisiones; aquí solo se cambia el tipo, el nombre y la zona.
+    const rec = await buildInterior(c.pret, "cueva", outDir, new Set());
+    rec.entry.id = c.id;
+    rec.entry.name = c.name;
+    rec.entry.kind = "cave";
+    rec.entry.zone = c.zone;
+    rec.entry.frType = null;
+    rec.entry.frTown = null;
+    rec.entry.frDoor = null;
+    built.set(c.pret, { c, rec });
+  }
+  const entries = [];
+  for (const c of CAVES) {
+    const { rec } = built.get(c.pret);
+    const warps = [];
+    for (const w of rec.warps) {
+      const surface = CAVE_SURFACE[`${c.pret}:${w.x},${w.y}`];
+      if (surface) { warps.push({ x: w.x, y: w.y, ...surface, surface: true }); continue; }
+      const target = byPret.get(w.dest);
+      if (!target) continue;
+      const tw = built.get(w.dest).rec.warps[w.destId];
+      if (!tw) continue;
+      warps.push({ x: w.x, y: w.y, to: target.id, tx: tw.x, ty: tw.y, dir: "up" });
+    }
+    rec.entry.caveWarps = warps;
+    // Entrada desde la superficie: la casilla de la boca o, si es sólida, la
+    // primera transitable hacia dentro.
+    let entry = { x: 0, y: 0 };
+    const mouth = warps.find(w => w.surface);
+    if (mouth) {
+      const mj0 = { x: mouth.x, y: mouth.y };
+      delete mouth.surface;
+      entry = { ...mj0 };
+      for (let d = 1; d <= 3; d++) {
+        const y = mj0.y - d;
+        if (y >= 0 && rec.entry.solid[y * rec.entry.w + mj0.x] === "0") { entry = { x: mj0.x, y }; break; }
+      }
+    }
+    for (const w of warps) delete w.surface;
+    // Sin boca a la superficie (plantas de abajo) se entra por la primera
+    // escalera: así `entry` nunca cae en (0,0), que es roca.
+    if (!mouth && warps.length) {
+      const w = warps[0];
+      entry = { x: w.x, y: w.y };
+      if (rec.entry.solid[w.y * rec.entry.w + w.x] === "1") {
+        for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nx = w.x + dx, ny = w.y + dy;
+          if (nx < 0 || ny < 0 || nx >= rec.entry.w || ny >= rec.entry.h) continue;
+          if (rec.entry.solid[ny * rec.entry.w + nx] === "0") { entry = { x: nx, y: ny }; break; }
+        }
+      }
+    }
+    rec.entry.entry = entry;
+    entries.push(rec.entry);
+  }
+  writeFileSync(
+    join(dataDir, "caves.json"),
+    JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      maps: Object.fromEntries(CAVES.map(c => {
+        const hit = entries.find(e => e.id === c.id);
+        return [c.id, { entry: hit.entry, warps: hit.caveWarps.length }];
+      }))
+    }, null, 1)
+  );
+  return { entries };
+}
+
 // Personaje principal del edificio en el decomp: a quién representa el NPC
 // (enfermera, dependiente, líder, profesor) y dónde está.
 const LEADER_GFX = /(BROCK|MISTY|LT_SURGE|SURGE|ERIKA|KOGA|SABRINA|BLAINE|GIOVANNI)/;

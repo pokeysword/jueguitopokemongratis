@@ -1,0 +1,40 @@
+{
+ "generatedAt": "2026-12-02T09:42:46.926Z",
+ "maps": {
+  "mtmoon": {
+   "entry": {
+    "x": 18,
+    "y": 36
+   },
+   "warps": 4
+  },
+  "mtmoon_b1f": {
+   "entry": {
+    "x": 45,
+    "y": 2
+   },
+   "warps": 8
+  },
+  "mtmoon_b2f": {
+   "entry": {
+    "x": 25,
+    "y": 21
+   },
+   "warps": 4
+  },
+  "rocktunnel": {
+   "entry": {
+    "x": 17,
+    "y": 2
+   },
+   "warps": 6
+  },
+  "rocktunnel_b1f": {
+   "entry": {
+    "x": 38,
+    "y": 28
+   },
+   "warps": 4
+  }
+ }
+}

@@ -325,6 +325,14 @@ export function buildKantoMap(id) {
   };
   for (const w of linkWarps(id)) addWarp(w);
   for (const w of SPECIAL_WARPS) if (w.from === id) addWarp({ ...w });
+  // Cuevas del repositorio: cada escalera y cada boca trae su destino del
+  // decomp (ver `generateCaves` en tools/build-firered.mjs).
+  if (def.caveWarps) {
+    for (const w of def.caveWarps) {
+      const bump = map.tiles?.[w.y]?.[w.x] !== FLOOR;
+      addWarp({ ...w, door: true, ...(bump ? { bump: true } : {}) });
+    }
+  }
   if (def.kind === "town" || def.kind === "interior") {
     for (const d of def.doors || []) {
       if (map.warps.some(w => w.x === d.x && w.y === d.y)) continue;

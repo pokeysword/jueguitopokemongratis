@@ -60,12 +60,17 @@ export const DOOR_TYPES = {
   cinnabar: { "19,11": "gimnasio", "14,4": "laboratorio", "26,4": "centro" }
 };
 
-// Entradas especiales (cuevas, Liga y Santuario).
+// Entradas especiales (cuevas, Liga y Santuario). Las cuevas son las del
+// repositorio (MtMoon_1F/B1F/B2F y RockTunnel_1F/B1F): aquí solo van las bocas
+// de la superficie; cada escalera entre plantas lleva su destino en el propio
+// mapa (`caveWarps`, generado en tools/build-firered.mjs).
 export const SPECIAL_WARPS = [
-  { from: "route4", x: 30, y: 20, to: "mtmoon", tx: 11, ty: 14, dir: "up" },
-  { from: "mtmoon", x: 11, y: 14, to: "route4", tx: 30, ty: 21, dir: "down" },
-  { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 11, ty: 14, dir: "up" },
-  { from: "rocktunnel", x: 11, y: 14, to: "route10", tx: 10, ty: 47, dir: "down" },
+  // Monte Luna: boca oeste del macizo (Ruta 4) y boca este, que entra por la B1F.
+  { from: "route4", x: 30, y: 20, to: "mtmoon", tx: 18, ty: 36, dir: "up" },
+  { from: "route4", x: 41, y: 20, to: "mtmoon_b1f", tx: 46, ty: 4, dir: "up" },
+  // Túnel Roca: boca sur (la de la Lavanda) y boca norte, junto a la Ruta 9.
+  { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 18, ty: 36, dir: "up" },
+  { from: "route10", x: 10, y: 13, to: "rocktunnel", tx: 17, ty: 3, dir: "up" },
   // La puerta de la Liga entra por la sala de Nívea del repositorio (pret/pokefirered),
   // en la casilla delante de su salida inferior.
   { from: "indigo", x: 13, y: 8, to: "int:indigo:liga", tx: 6, ty: 11, dir: "up", fixed: true },

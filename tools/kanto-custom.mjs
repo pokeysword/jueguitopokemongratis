@@ -165,45 +165,16 @@ function buildTilesets(outDir) {
       px(2, 13, P.woodLo, 12, 1);
     });
   }, 2);
-  // Cueva: 0 suelo, 1 muro, 2 agua, 3 escalera
-  const cave = sheet(4, 1, (tile) => {
-    tile(0, px => {
-      px(0, 0, P.stoneA, 16, 16);
-      for (let i = 0; i < 6; i++) px((i * 5) % 13, (i * 7) % 13, P.stoneB, 3, 2);
-      px(9, 4, P.stoneC, 3, 1); px(2, 10, P.stoneC, 3, 1);
-    });
-    tile(1, px => {
-      px(0, 0, P.caveA, 16, 16);
-      px(0, 0, P.caveB, 16, 2);
-      px(2, 5, P.caveC, 4, 3); px(9, 9, P.caveC, 4, 3);
-      px(0, 15, P.ink, 16, 1);
-    });
-    tile(2, px => {
-      px(0, 0, P.waterA, 16, 16);
-      px(0, 4, P.waterB, 16, 2);
-      px(2, 9, P.waterC, 4, 1); px(9, 12, P.waterC, 3, 1);
-      px(5, 1, P.waterB, 4, 1);
-    });
-    tile(3, px => {
-      px(0, 0, P.stepA, 16, 16);
-      for (let i = 0; i < 4; i++) px(1, 2 + i * 4, P.stepB, 14, 2);
-      px(1, 14, P.stepB, 14, 1);
-    });
-  }, 2);
   const inter = { name: "Interiores propios", cols: 8, rows: 1, tiles: 8 };
-  const cav = { name: "Cueva propia", cols: 4, rows: 1, tiles: 4 };
   writeFileSync(join(outDir, "interiores.png"), png(inter.cols * W, inter.rows * W, interior));
-  writeFileSync(join(outDir, "cueva.png"), png(cav.cols * W, cav.rows * W, cave));
   const tsx = (name, img, info) => `<?xml version="1.0" encoding="UTF-8"?>
 <tileset version="1.10" tiledversion="1.11.2" name="${name}" tilewidth="32" tileheight="32" tilecount="${info.tiles}" columns="${info.cols}">
  <image source="${img}" width="${info.cols * W}" height="${info.rows * W}"/>
 </tileset>
 `;
   writeFileSync(join(outDir, "interiores.tsx"), tsx(inter.name, "interiores.png", inter));
-  writeFileSync(join(outDir, "cueva.tsx"), tsx(cav.name, "cueva.png", cav));
   return {
-    inter: { firstgid: 1, name: inter.name, tilewidth: 32, tileheight: 32, columns: 8, tilecount: 8, image: "/assets/maps/custom/interiores.png", imagewidth: 256, imageheight: 32 },
-    cave: { firstgid: 1, name: cav.name, tilewidth: 32, tileheight: 32, columns: 4, tilecount: 4, image: "/assets/maps/custom/cueva.png", imagewidth: 128, imageheight: 32 }
+    inter: { firstgid: 1, name: inter.name, tilewidth: 32, tileheight: 32, columns: 8, tilecount: 8, image: "/assets/maps/custom/interiores.png", imagewidth: 256, imageheight: 32 }
   };
 }
 
@@ -399,34 +370,9 @@ export function generateCustom(OUT, DATA) {
   maps.push(route({ id: "route22", name: "Ruta 22", w: 22, h: 20, zone: "ruta_anil", rocks: true, edges: [{ side: "e", x: 21, y: 10 }, { side: "n", x: 11, y: 0 }] }));
   maps.push(route({ id: "route23", name: "Ruta 23", w: 22, h: 30, zone: "ruta_anil", rocks: true, edges: [{ side: "s", x: 11, y: 29 }, { side: "n", x: 11, y: 0 }] }));
 
-  // ----- Cuevas propias -----
-  function caveMap(id, name) {
-    const w = 24, h = 18;
-    const floor = grid(w, h, 0), walls = grid(w, h, 0), water = grid(w, h, 0), stairs = grid(w, h, 0);
-    const at = (arr, x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) arr[y * w + x] = v; };
-    for (let x = 0; x < w; x++) { at(walls, x, 0, 1); at(walls, x, h - 1, 1); }
-    for (let y = 0; y < h; y++) { at(walls, 0, y, 1); at(walls, w - 1, y, 1); }
-    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
-      if (((x * 11 + y * 7) % 23) < 5) at(walls, x, y, 1);
-      if (((x * 13 + y * 5) % 31) < 2) at(water, x, y, 1);
-    }
-    for (let y = 2; y < h - 2; y++) { at(floor, 11, y, 0); at(walls, 11, y, 0); at(water, 11, y, 0); }
-    for (let y = 12; y <= 15; y++) { at(floor, 10, y, 0); at(floor, 12, y, 0); at(walls, 10, y, 0); at(walls, 12, y, 0); at(water, 10, y, 0); at(water, 12, y, 0); }
-    at(stairs, 11, 2, 1); at(stairs, 11, h - 3, 1);
-    const remap = (arr, gid) => arr.map(v => v ? gid : 0);
-    const layers = [
-      { name: "Ground", data: floor.map(() => 1) }, { name: "Walls", data: remap(walls, 2) },
-      { name: "Water", data: remap(water, 3) }, { name: "Stairs", data: remap(stairs, 4) }
-    ];
-    writeFileSync(join(dir, `${id}.tmx`), tmx({ w, h, tileset: "cueva.tsx", layers }));
-    return {
-      id, name, file: `/assets/maps/custom/${id}.tmx`, w, h, tilewidth: 32, tileheight: 32,
-      kind: "cave", zone: "cueva_gris", tilesets: [ts.cave], layers,
-      solid: solidMask(layers, new Set(["Walls", "Water"])), grass: "0".repeat(w * h), doors: []
-    };
-  }
-  maps.push(caveMap("mtmoon", "Monte Luna"));
-  maps.push(caveMap("rocktunnel", "Túnel Roca"));
+  // Las cuevas (Monte Luna y Túnel Roca) ya no se generan aquí: se importan
+  // del decomp en `tools/build-firered.mjs` (`generateCaves`), con sus plantas
+  // y escaleras reales.
 
   // ----- Santuario Esmeralda -----
   {

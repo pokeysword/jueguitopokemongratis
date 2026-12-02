@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered } from "./build-firered.mjs";
+import { generateFirered, generateCaves } from "./build-firered.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "tools", "kanto", "Pokemon-Kanto-Tiled-Maps-main");
@@ -400,6 +400,14 @@ maps.push(...custom);
 // centros, tiendas, casas...).
 const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"));
 maps.push(...firered.entries);
+
+// Cuevas reales del repositorio (Monte Luna y Túnel Roca): sustituyen a las
+// salas propias de un piso y traen sus plantas y escaleras del decomp.
+const caves = await generateCaves(join(ROOT, "assets", "maps", "firered"), DATA);
+for (const entry of caves.entries) {
+  const i = maps.findIndex(m => m.id === entry.id);
+  if (i >= 0) maps[i] = entry; else maps.push(entry);
+}
 const fireredDoors = {};
 for (const [key, name] of Object.entries(firered.doors)) fireredDoors[key] = { name, entry: firered.meta[name].entry };
 
