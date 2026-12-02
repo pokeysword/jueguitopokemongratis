@@ -971,13 +971,16 @@ export class World {
     const cam = this.camera(W, H);
     if (map.tiled) {
       drawKantoMap(ctx, map, cam, W, H);
+      const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
+      actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
+      // Los objetos del suelo se dibujan en coordenadas del mundo, dentro del
+      // mismo desplazamiento de cámara que los personajes: si no, la bola y el
+      // fósil se quedaban clavados en la pantalla y parecían flotar sobre él.
+      ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
       for (const it of map.items || []) {
         const bob = Math.sin(time / 380 + it.x) * 2;
         drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
       }
-      const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
-      actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
-      ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
       for (const a of actors) { if (a.isNpc) this.drawNpc(ctx, a, time); else this.drawPlayer(ctx, time); }
       ctx.restore();
       // Tejados por encima de los personajes para dar profundidad.
