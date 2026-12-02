@@ -135,6 +135,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Piedra: quién puede evolucionar | `stoneEvolution(p, key)` centraliza qué evolución provoca la piedra (también la de vínculo) y `useStone` pasa `mark` a `UI.partyScreen`, que pone esas filas primero, con borde verde y la píldora con el destino. Verificado con equipo Charmander / Pikachu / Oddish y Piedra Trueno: la lista sale Pikachu («→ RAICHU», `.canUse`) y luego Charmander y Oddish sin marca; al pulsarla evoluciona a Raichu y la piedra desaparece de la bolsa. Con Piedra Lunar (nadie compatible) no se marca ninguna fila y el orden se queda igual |
 
+| Prueba automática de fondos | `tools/test-battle-bg.mjs` compone en Node cada terreno de `TERRAINS` (7: hierba, hierba alta, cueva, agua, arena, edificio e interior) con sus 22 paletas, igual que `battle-bg.js`, y falla si el mapa no mide 840 B (30×14), si hay casillas, filas o columnas vacías, negras o transparentes, si un terreno del juego se queda sin hoja, mapa o paleta, si las plataformas del rival (152-201 × 88-101) y del jugador (52-102 × 100-111) tienen huecos o se salen del campo, si una paleta cambia la geometría de su terreno, si falta una paleta que el juego pide, o si los ocho gimnasios o los cinco repintados de la Liga se repiten. Probado con fallos inyectados y restaurados: agujero en la plataforma del rival (exit 1, «320 huecos»), fila 3 sin tiles (exit 1, fila negra y transparente) y `sand.pal` renombrada (exit 1, terreno sin paleta); restaurado, exit 0 |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.

@@ -5,8 +5,12 @@
 // comprueba lo que antes se miraba a ojo en partida:
 //   - el mapa mide 30x14 casillas (840 B) y no tiene casillas vacías,
 //   - cada índice de tile existe en la hoja de sprites,
+//   - ningún terreno que el juego sabe pedir (TERRAINS de battle-bg.js) se queda
+//     sin hoja, mapa o paleta,
 //   - ninguna casilla, fila ni columna queda en negro o transparente (la franja
 //     que se colaba cuando el fondo no llegaba a la caja de texto),
+//   - las dos plataformas (rival y jugador) están enteras y no se salen del
+//     campo: si el recorte o el mapa se desplazan, hay huecos justo ahí,
 //   - todas las paletas de un mismo terreno usan el mismo mapa (la geometría,
 //     con las plataformas, no cambia al repintar),
 //   - están todas las paletas que pide el juego y los repintados de la Liga no
@@ -18,6 +22,24 @@ const TILE = 8, COLS = 30, ROWS = 14;
 const W = COLS * TILE, H = ROWS * TILE;
 const dir = new URL("../assets/battle/", import.meta.url);
 const file = name => new URL(name, dir);
+
+// Plataformas donde se dibujan los Pokémon, en píxeles del campo de 240x112:
+// el rival en (176,94) y el jugador en (77,106) (ver drawMonSprite en main.js y
+// paintPlatform en battle-bg.js). Ninguna puede quedar fuera del lienzo ni con
+// huecos: si el mapa se recorta o se desplaza, aquí se ve.
+const PLATFORMS = [
+  { name: "rival", x0: 152, y0: 88, x1: 201, y1: 101 },
+  { name: "jugador", x0: 52, y0: 100, x1: 102, y1: 111 }
+];
+
+// Terrenos que el juego sabe pedir (TERRAINS de src/game/battle-bg.js). Si se
+// añade uno nuevo sin assets, esta prueba tiene que avisar.
+function gameTerrains() {
+  const src = readFileSync(new URL("../src/game/battle-bg.js", import.meta.url), "utf8");
+  const m = src.match(/const TERRAINS = \[([^\]]+)\]/);
+  if (!m) return null;
+  return [...m[1].matchAll(/"([a-z]+)"/g)].map(x => x[1]);
+}
 
 // Paletas que el juego usa de verdad (terrainFor + los repintados de la Liga).
 const REQUIRED = [
@@ -162,6 +184,23 @@ for (const name of palettes) {
     if (deadRows.length) fail(skin, `filas negras: ${[...new Set(deadRows)].join(",")}`);
     if (deadCols.length) fail(skin, `columnas negras: ${[...new Set(deadCols)].join(",")}`);
 
+    // Filas y columnas completamente transparentes (sin ningún tile escrito).
+    const clearRows = [], clearCols = [];
+    for (let y = 0; y < H; y++) { let any = false; for (let x = 0; x < W && !any; x++) if (img.alpha[y * W + x] > 0) any = true; if (!any) clearRows.push(Math.floor(y / TILE)); }
+    for (let x = 0; x < W; x++) { let any = false; for (let y = 0; y < H && !any; y++) if (img.alpha[y * W + x] > 0) any = true; if (!any) clearCols.push(Math.floor(x / TILE)); }
+    if (clearRows.length) fail(skin, `filas transparentes: ${[...new Set(clearRows)].join(",")}`);
+    if (clearCols.length) fail(skin, `columnas transparentes: ${[...new Set(clearCols)].join(",")}`);
+
+    // Las dos plataformas tienen que estar enteras y dentro del lienzo.
+    for (const box of PLATFORMS) {
+      if (box.x0 < 0 || box.y0 < 0 || box.x1 > W || box.y1 > H) { fail(skin, `la plataforma del ${box.name} se sale del campo`); continue; }
+      const holes = [];
+      for (let y = box.y0; y <= box.y1; y++) {
+        for (let x = box.x0; x <= box.x1; x++) if (!painted(img, x, y)) holes.push(`${x},${y}`);
+      }
+      if (holes.length) fail(skin, `la plataforma del ${box.name} tiene ${holes.length} huecos (${holes.slice(0, 3).join(" ")})`);
+    }
+
     const prev = mapsByTerrain.get(terrain);
     if (prev && !prev.equals(mapBuf)) fail(skin, `la geometría de ${terrain} cambia respecto a otra paleta`);
     else if (!prev) mapsByTerrain.set(terrain, mapBuf);
@@ -169,6 +208,17 @@ for (const name of palettes) {
     avgBySkin.set(skin, avgRgb(img));
   } catch (err) {
     fail(skin, err.message);
+  }
+}
+
+// Todo terreno que el juego sabe pedir tiene hoja, mapa y al menos una paleta.
+const terrains = gameTerrains();
+if (!terrains) fail("src", "no se pudo leer TERRAINS de battle-bg.js");
+else {
+  for (const terrain of terrains) {
+    if (!existsSync(file(`${terrain}.png`))) fail(terrain, "terreno del juego sin hoja de tiles");
+    if (!existsSync(file(`${terrain}.map`))) fail(terrain, "terreno del juego sin mapa");
+    if (!palettes.some(p => p === `${terrain}.pal` || p.startsWith(`${terrain}-`))) fail(terrain, "terreno del juego sin ninguna paleta");
   }
 }
 
