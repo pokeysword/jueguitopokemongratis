@@ -139,6 +139,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Avisos sin solaparse ni repetirse | `toastLayer()` busca la capa con `querySelector(".toasts")` (no `:scope > .toasts`) y la vuelve a colgar de `#ui` si quedó anidada en un menú, que era la forma de acabar con dos capas absolutas superpuestas; `toast()` compara el texto sin etiquetas HTML y con espacios normalizados, refresca el aviso repetido con su temporizador y corta la pila en cuatro (se cae el más viejo). `toastLog` guarda 20 avisos sin repetidos, subiendo arriba el que vuelve. Verificado en el navegador: «Aviso uno» y «Aviso  uno» (dos espacios) dejan un solo aviso, «Aviso dos» queda debajo a 40 px, el registro es ["Aviso dos", "Aviso uno"]; con la capa movida dentro de un `.menuWrap`, cinco avisos quedan en una sola capa colgada de `#ui`, los cuatro últimos, con «<b>Cinco</b> con etiquetas» como texto plano |
 
+| Evolución: «Ahora no» se recuerda | `checkEvolutions` guarda `p.noEvolveAt` con el nivel en que se dijo que no (el campo viaja en el guardado) y no vuelve a preguntar mientras el nivel no cambie. Vuelto a comprobar en partida con Zubat Nv. 22 y dos combates salvajes seguidos sin subir de nivel: en el primero sale «¿Zubat está listo para evolucionar a Golbat?», se elige «Ahora no» y queda en Zubat con `noEvolveAt: 22`; en el segundo (mismo nivel) solo aparece la nota de EXP, sin pregunta, y sigue en Zubat. Al subir a Nv. 25, otro combate vuelve a preguntar, así que la negativa caduca con el nivel |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
