@@ -72,6 +72,7 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 | --- | --- |
 | `node tools/build-data.mjs` | 721 especies · 350 evoluciones · 595 movimientos · 111 objetos · 50 formas · megas sin piedra: ninguna |
 | `node tools/test-battle.mjs` | 40/40 combates simulados sin errores |
+| `node tools/test-battle-bg.mjs` | 14 paletas en 7 terrenos compuestas a 240×112 px: 0 casillas vacías, 0 filas/columnas negras, 0 paletas que falten |
 | Integridad de sprites | 771 PNG válidos (firma PNG y tamaño > 500 B) |
 | `node tools/build-kanto.mjs` | 36 mapas (22 del repo + 14 propios), 3 tilesets, puertas derivadas y enlaces verificados sin celdas sólidas |
 | Auditoría de conectividad, puertas e interiores | 99 mapas cargados (29 exteriores + 70 interiores): 0 warps duplicados, 0 warps sobre celdas sólidas, 0 NPCs sobre warps, 0 componentes de salida separados y 0 NPCs que corten el paso. Las 70 puertas de edificio tienen su interior con una boca de 3 casillas transitables en el borde inferior y salida al chocar contra él desde cualquiera de ellas; al salir se aterriza en la celda justo delante de la puerta exterior y al entrar se aparece una celda por encima de la puerta interior. Los 29 enlaces de ruta/ciudad anclan el warp al borde del mapa y cubren todo el hueco transitable del pasillo (195 celdas de borde con salida al chocar contra el límite, más 6 del corredor local de la Liga y el Santuario; 2–8 por boca), de modo que no hay que acertar un cuadrado concreto: las últimas casillas se pueden pisar y el cambio salta al chocar contra el borde; al llegar se aterriza en una celda interior libre junto al warp de destino (nunca sobre el warp), mirando hacia el interior, sin pasar por encima de NPCs ni de otras transiciones. Si dos carreteras comparten boca, el hueco se reparte en tramos contiguos. La Liga se entra por su puerta de Meseta Añil y comparte la misma regla. Los tejados se dibujan por encima del personaje y los carteles bloquean |
@@ -122,6 +123,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Avisos apilados, sin duplicados y con histórico | Los toasts comparten una capa `.toasts` (columna centrada, `gap`) en vez de dibujarse todos en `top:14px`; `UI.toast` reutiliza el nodo si el mismo texto sigue en pantalla (refrescando su temporizador) y guarda los últimos 20 en `UI.toastLog`, que el menú de pausa enseña en 📜 Avisos. `finishModal` respeta también la capa, así que un aviso no se borra al cerrar el menú. Verificado en partida lanzando cuatro avisos seguidos, dos iguales: quedan 3 nodos con tops 299/339/395 sin solaparse (alturas 34/50/34) y el duplicado no aparece; a los 2,6 s no queda ninguno; Pausa → Avisos lista los tres del más nuevo al más antiguo con el pie «se guardan los últimos 20»; y una Poción desde la mochila mantiene «Poción usado en Charizard.» a 150 ms, 900 ms y 1,6 s y lo retira a los 2,5 s |
 
+| Prueba automática de los fondos de combate | `tools/test-battle-bg.mjs` compone en Node los siete terrenos con sus catorce paletas igual que `battle-bg.js` (usa `tools/png-decode.mjs`, el mapa de 30×14, los bancos por `e >> 12` y los volteos 0x400/0x800) y falla si el mapa no mide 840 B, si hay casillas vacías o índices fuera de la hoja, si alguna casilla, fila o columna queda en negro o transparente, si dos paletas del mismo terreno usan mapas distintos, si falta alguna de las quince paletas que pide `terrainFor` o si un repintado de la Liga es idéntico a `indoor-1`/`indoor-2`. Sustituye las veinte comprobaciones a mano de esta revisión: con todo en su sitio imprime «Fondos de combate OK: 14 paletas en 7 terrenos, 240×112 px, sin casillas vacías ni filas negras.» y sale con 0; probado metiendo una casilla vacía en `grass.map` (falla con «1 casillas vacías (4,5)» y «1 casillas en negro (4,5)», exit 1) y pintando `grass.pal` de negro (falla con 420 casillas y 14 filas negras, exit 1), y restaurado vuelve a salir con 0 |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
@@ -143,6 +146,7 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 ```bash
 node tools/build-data.mjs
 node tools/test-battle.mjs
+node tools/test-battle-bg.mjs
 node tools/serve.mjs
 # Abrir http://127.0.0.1:8080/ y http://127.0.0.1:8080/progreso.html
 ```
