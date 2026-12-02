@@ -66,11 +66,14 @@ export const DOOR_TYPES = {
 // mapa (`caveWarps`, generado en tools/build-firered.mjs).
 export const SPECIAL_WARPS = [
   // Monte Luna: boca oeste del macizo (Ruta 4) y boca este, que entra por la B1F.
-  { from: "route4", x: 30, y: 20, to: "mtmoon", tx: 18, ty: 36, dir: "up" },
-  { from: "route4", x: 41, y: 20, to: "mtmoon_b1f", tx: 46, ty: 4, dir: "up" },
-  // Túnel Roca: boca sur (la de la Lavanda) y boca norte, junto a la Ruta 9.
-  { from: "route10", x: 10, y: 46, to: "rocktunnel", tx: 18, ty: 36, dir: "up" },
-  { from: "route10", x: 10, y: 13, to: "rocktunnel", tx: 17, ty: 3, dir: "up" },
+  // Las coordenadas caen bajo el arco oscuro de la capa Mountain (GID 1071 del
+  // tileset): (29,19) y (42,19); el warp va en la casilla de camino de delante.
+  { from: "route4", x: 29, y: 20, to: "mtmoon", tx: 18, ty: 36, dir: "up" },
+  { from: "route4", x: 42, y: 20, to: "mtmoon_b1f", tx: 46, ty: 4, dir: "up" },
+  // Túnel Roca: boca norte, junto a la Ruta 9, y boca sur (la de la Lavanda).
+  // Los arcos de la capa Mountain están en (8,24) y (8,62).
+  { from: "route10", x: 8, y: 25, to: "rocktunnel", tx: 17, ty: 3, dir: "up" },
+  { from: "route10", x: 8, y: 63, to: "rocktunnel", tx: 18, ty: 36, dir: "up" },
   // La puerta de la Liga entra por la sala de Nívea del repositorio (pret/pokefirered),
   // en la casilla delante de su salida inferior. Solo abre con las ocho medallas:
   // el guardia de la Meseta Añil cierra el paso (ver `doWarp` en main.js).

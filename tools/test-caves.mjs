@@ -16,10 +16,10 @@ const BY_ID = new Map(maps.map(m => [m.id, m]));
 const CAVES = ["mtmoon", "mtmoon_b1f", "mtmoon_b2f", "rocktunnel", "rocktunnel_b1f"];
 // Boca de superficie -> (mapa, planta, entrada) de cada cueva.
 const MOUTHS = [
-  { route: "route4", x: 30, y: 20, cave: "mtmoon" },
-  { route: "route4", x: 41, y: 20, cave: "mtmoon_b1f" },
-  { route: "route10", x: 10, y: 46, cave: "rocktunnel" },
-  { route: "route10", x: 10, y: 13, cave: "rocktunnel" }
+  { route: "route4", x: 29, y: 20, cave: "mtmoon" },
+  { route: "route4", x: 42, y: 20, cave: "mtmoon_b1f" },
+  { route: "route10", x: 8, y: 63, cave: "rocktunnel" },
+  { route: "route10", x: 8, y: 25, cave: "rocktunnel" }
 ];
 
 const fails = [];

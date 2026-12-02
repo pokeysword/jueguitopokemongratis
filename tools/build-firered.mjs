@@ -677,11 +677,15 @@ const CAVES = [
 // único mapa cada una, así que la segunda boca de cada cueva vuelve a la misma
 // ruta pero al otro lado del macizo. El destino se ajusta a una casilla
 // transitable con `nearWalkable` al cargar el mapa.
+// Las llegadas caen en el camino que queda justo bajo el arco de la boca
+// (`Mountain` GID 1071): Ruta 4 en (29,19) y (42,19), Ruta 10 en (8,24) y
+// (8,62). La boca norte del Túnel Roca aterriza al lado del arco porque la
+// casilla de debajo es roca.
 const CAVE_SURFACE = {
-  "MtMoon_1F:18,37": { to: "route4", tx: 30, ty: 21, dir: "down" },
-  "MtMoon_B1F:45,4": { to: "route4", tx: 41, ty: 21, dir: "down" },
-  "RockTunnel_1F:18,37": { to: "route10", tx: 10, ty: 47, dir: "down" },
-  "RockTunnel_1F:17,2": { to: "route10", tx: 10, ty: 14, dir: "down" }
+  "MtMoon_1F:18,37": { to: "route4", tx: 29, ty: 21, dir: "down" },
+  "MtMoon_B1F:45,4": { to: "route4", tx: 42, ty: 21, dir: "down" },
+  "RockTunnel_1F:18,37": { to: "route10", tx: 8, ty: 64, dir: "down" },
+  "RockTunnel_1F:17,2": { to: "route10", tx: 9, ty: 25, dir: "down" }
 };
 
 export async function generateCaves(outDir, dataDir) {
