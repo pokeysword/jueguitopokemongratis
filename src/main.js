@@ -311,14 +311,25 @@ function handleBagItem(key) {
   UI.toast(it.desc || it.name);
 }
 
-async function useStone(key) {
-  const idx = await UI.partyScreen(game, { title: "¿A quién le das " + itemData(key).name + "?", onSelect: true });
-  if (idx == null) return;
-  const p = game.party[idx];
+// Evolución que provoca esa piedra en ese Pokémon, o null si no reacciona.
+function stoneEvolution(p, key) {
   const sp = species(p.species);
   const list = sp.evolutions || (sp.evolution ? [sp.evolution] : []);
   let ev = list.find(x => x.method === "item" && (STONE_KEYS[x.item] || x.item) === key);
   if (!ev && key === "piedra-vinculo") ev = list.find(x => x.method === "trade");
+  return ev || null;
+}
+
+async function useStone(key) {
+  const idx = await UI.partyScreen(game, {
+    title: "¿A quién le das " + itemData(key).name + "?",
+    onSelect: true,
+    // El Equipo marca (y pone primero) a quién le sirve la piedra.
+    mark: p => { const ev = stoneEvolution(p, key); return ev ? `→ ${species(ev.to).name}` : null; }
+  });
+  if (idx == null) return;
+  const p = game.party[idx];
+  const ev = stoneEvolution(p, key);
   if (!ev) return UI.toast(`${nameOf(p)} no reacciona a esa piedra.`);
   const before = p.species;
   evolvePoke(p, ev.to);

@@ -102,6 +102,9 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 .menuItem:disabled{opacity:.4;cursor:not-allowed}
 .partyRow{display:flex;gap:10px;align-items:center;background:#101e17;border:1px solid #294436;border-radius:12px;padding:8px 10px;cursor:pointer;margin-bottom:8px}
 .partyRow:hover,.partyRow.sel{border-color:var(--accent);background:#1a3226}
+/* Filas a las que le sirve la piedra abierta desde la Mochila. */
+.partyRow.canUse{border-color:#8fe0b4aa;background:#122a20}
+.partyRow.canUse:hover{border-color:#8fe0b4;background:#173427}
 .partyRow img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated}
 .partyRow .pname{font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}
 .partyRow .meta{font-size:11.5px;color:var(--dim);display:flex;gap:10px;margin-top:3px;flex-wrap:wrap}

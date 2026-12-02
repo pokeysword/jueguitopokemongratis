@@ -133,6 +133,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Autoguardado y versión del guardado | `autoSave()` (sin sonido, mismo toast «Partida guardada.») tras ganar una medalla, tras capturar (al final del bloque de captura, ya con la evolución resuelta) y al ganar un combate de gimnasio que no sea el del líder. El guardado pasa a `v: 2` (`SAVE_VERSION`) y `migrateSave` rellena lo que falta al cargar. Verificado en partida: tras vencer a Brock y recibir la Medalla Roca hay guardado con `v: 2`, `badges: ["roca"]` y el toast en `UI.toastLog`; tras capturar a un Caterpie (debilitado a 1 PS) el guardado pasa a `dexCaught: [10, 11]` porque la evolución a Metapod ya se había resuelto; tras ganar a un entrenador en el gimnasio de Plateada, el dinero pasa a 8127 y el JSON guardado también; y una partida vieja sin `v` ni `textSpeed` (dinero 1.234, Medalla Roca, Pikachu) carga entera y deja la velocidad en normal |
 
+| Piedra: quién puede evolucionar | `stoneEvolution(p, key)` centraliza qué evolución provoca la piedra (también la de vínculo) y `useStone` pasa `mark` a `UI.partyScreen`, que pone esas filas primero, con borde verde y la píldora con el destino. Verificado con equipo Charmander / Pikachu / Oddish y Piedra Trueno: la lista sale Pikachu («→ RAICHU», `.canUse`) y luego Charmander y Oddish sin marca; al pulsarla evoluciona a Raichu y la piedra desaparece de la bolsa. Con Piedra Lunar (nadie compatible) no se marca ninguna fila y el orden se queda igual |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.

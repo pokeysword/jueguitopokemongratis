@@ -288,16 +288,23 @@ class UIEngine {
       const body = h("div");
       const render = () => {
         body.innerHTML = "";
-        game.party.forEach((p, i) => {
+        // `opts.mark(p)` devuelve la etiqueta de la fila (por ejemplo el Pokémon
+        // al que sirve una piedra) o null; esas filas van primero para acertar
+        // a la primera.
+        const rows = game.party.map((p, i) => ({ p, i }));
+        if (opts.mark) rows.sort((a, b) => (opts.mark(b.p) ? 1 : 0) - (opts.mark(a.p) ? 1 : 0));
+        rows.forEach(({ p, i }) => {
           const sp = species(p.species);
+          const mark = opts.mark ? opts.mark(p) : null;
           const ov = megaOverrideOf(p);
           const max = maxHpOf(p, ov);
           const pct = Math.max(0, Math.round(p.hp / max * 100));
           const held = p.heldItem ? itemData(p.heldItem) : null;
           const row = h("button", "partyRow");
           row.type = "button";
+          if (mark) row.classList.add("canUse");
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
-            <div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+            <div class="pname">${ov?.name || nameOf(p)} ${mark ? `<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">${mark}</span>` : ""} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
             <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
