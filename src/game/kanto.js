@@ -79,7 +79,11 @@ function townSpawnNear(city, x, y) {
 function baseMap(def, id) {
   return {
     id, name: def.name, kind: def.kind, w: def.w, h: def.h,
-    tiles: tilesOf(def), npcs: [], items: [], warps: [],
+    tiles: tilesOf(def), npcs: [], warps: [],
+    // Objetos del suelo del repo (bolas y fósiles de las cuevas): se dibujan
+    // como una bola y se recogen al pisar su casilla. La bandera viaja en la
+    // partida, así que un objeto recogido no vuelve.
+    items: (def.frItems || []).map((it, i) => ({ key: it.key, x: it.x, y: it.y, flag: `item_${id}_${i}` })),
     zone: def.zone || null, music: def.kind === "cave" ? "cave" : MUSIC[def.kind] || "town",
     tiled: def, def
   };

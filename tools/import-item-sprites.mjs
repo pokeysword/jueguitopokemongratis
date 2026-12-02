@@ -19,7 +19,11 @@ const ITEM_CONST = {
   revivir: "ITEM_REVIVE", "revivir-maximo": "ITEM_MAX_REVIVE",
   antidoto: "ITEM_ANTIDOTE", antiquemar: "ITEM_BURN_HEAL", antihielo: "ITEM_ICE_HEAL", despertar: "ITEM_AWAKENING",
   antiparalisis: "ITEM_PARALYZE_HEAL", "cura-total": "ITEM_FULL_HEAL", "restaurador-total": "ITEM_FULL_RESTORE",
-  eter: "ITEM_ETHER", "elixir-maximo": "ITEM_MAX_ELIXIR", "cuerda-huida": "ITEM_ESCAPE_ROPE", "caramelo-raro": "ITEM_RARE_CANDY",
+  eter: "ITEM_ETHER", "eter-maximo": "ITEM_MAX_ETHER", "elixir-maximo": "ITEM_MAX_ELIXIR", "cuerda-huida": "ITEM_ESCAPE_ROPE", "caramelo-raro": "ITEM_RARE_CANDY",
+  // Objetos de valor y fósiles de Monte Luna y Túnel Roca.
+  perla: "ITEM_PEARL", "trocito-estrella": "ITEM_STAR_PIECE",
+  "fosil-domo": "ITEM_DOME_FOSSIL", "fosil-helix": "ITEM_HELIX_FOSSIL",
+  "seta-pequena": "ITEM_TINY_MUSHROOM", "seta-grande": "ITEM_BIG_MUSHROOM",
   proteina: "ITEM_PROTEIN", hierro: "ITEM_IRON", calcio: "ITEM_CALCIUM", zinc: "ITEM_ZINC", carbos: "ITEM_CARBOS", "mas-ps": "ITEM_HP_UP",
   "piedra-fuego": "ITEM_FIRE_STONE", "piedra-agua": "ITEM_WATER_STONE", "piedra-trueno": "ITEM_THUNDER_STONE",
   "piedra-hoja": "ITEM_LEAF_STONE", "piedra-lunar": "ITEM_MOON_STONE", "piedra-solar": "ITEM_SUN_STONE",

@@ -101,7 +101,9 @@ for (const w of SPECIAL_WARPS) {
 }
 
 // 3. Grafo: desde cada boca se llega a todas las plantas de su cueva y a las
-// demás bocas de esa misma cueva.
+// demás bocas de esa misma cueva. Se guarda qué zonas alcanza cada cueva para
+// comprobar luego que sus objetos del suelo se pueden recoger.
+const reach = new Map();
 for (const mouth of MOUTHS) {
   const start = zoneOf(mouth.route, mouth.x, mouth.y);
   if (!start) { fail(`${mouth.route}: la boca (${mouth.x},${mouth.y}) no es pisable`); continue; }
@@ -116,7 +118,10 @@ for (const mouth of MOUTHS) {
       seen.add(to); q.push(to);
     }
   }
-  const cave = mouth.cave.startsWith("mtmoon") ? CAVES.filter(id => id.startsWith("mtmoon")) : CAVES.filter(id => id.startsWith("rocktunnel"));
+  const group = mouth.cave.startsWith("mtmoon") ? "mtmoon" : "rocktunnel";
+  if (!reach.has(group)) reach.set(group, new Set());
+  for (const z of seen) reach.get(group).add(z);
+  const cave = CAVES.filter(id => id.startsWith(group));
   const missing = cave.filter(id => ![...seen].some(n => n.startsWith(id + "#")));
   if (missing.length) fail(`${mouth.route} (${mouth.x},${mouth.y}): no se llega a ${missing.join(", ")}`);
   const others = MOUTHS.filter(o => o !== mouth && o.cave.startsWith(cave[0].slice(0, 5)) && cave.includes(o.cave));
@@ -124,6 +129,28 @@ for (const mouth of MOUTHS) {
     if (!seen.has(zoneOf(o.route, o.x, o.y))) fail(`${mouth.route} (${mouth.x},${mouth.y}): no se llega a la boca ${o.route} (${o.x},${o.y})`);
   }
   console.log(`desde ${mouth.route}(${mouth.x},${mouth.y}): ${seen.size} zonas, cueva completa ${cave.length}/${cave.length}, bocas ${others.length + 1}`);
+}
+
+// 4. Objetos del suelo (bolas de objeto y fósiles del decomp): existen en
+// data/items.json, están sobre suelo pisable, no se repiten de casilla y su
+// zona se alcanza desde las bocas de su cueva.
+const itemKeys = new Set(Object.values(JSON.parse(readFileSync(new URL("data/items.json", ROOT), "utf8"))).map(i => i.key || i.id));
+for (const id of CAVES) {
+  const m = BY_ID.get(id);
+  if (!m) continue;
+  const list = m.frItems || [];
+  const seen = new Set();
+  const group = id.startsWith("mtmoon") ? "mtmoon" : "rocktunnel";
+  for (const it of list) {
+    if (!itemKeys.has(it.key)) fail(`${id}: el objeto ${it.key} no está en data/items.json`);
+    if (!walkable(m, it.x, it.y)) fail(`${id}: ${it.key} sobre roca (${it.x},${it.y})`);
+    const key = `${it.x},${it.y}`;
+    if (seen.has(key)) fail(`${id}: dos objetos en (${key})`);
+    seen.add(key);
+    const zone = zoneOf(id, it.x, it.y);
+    if (!zone || !reach.get(group)?.has(zone)) fail(`${id}: ${it.key} en (${key}) fuera de las zonas que alcanzan las bocas`);
+  }
+  console.log(`${id}: ${list.length} objeto(s) del suelo (${list.map(i => i.key).join(", ") || "ninguno"})`);
 }
 
 if (fails.length) {

@@ -533,6 +533,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   }));
   // Frases y nombres reales del decomp para estos object_events.
   await attachTexts(pretName, objects);
+  // Bolas de objeto y fósiles del suelo de este mapa.
+  const items = await groundItems(pretName, objects, mj.bg_events);
   const street = warps.filter(c => !c.dest || !interiorNames.has(c.dest));
   const doorGroup = street.length ? street : warps;
   const door = doorGroup[Math.floor(doorGroup.length / 2)] || { x: Math.floor(w / 2), y: h - 2 };
@@ -554,9 +556,109 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
       layers: [{ name: "Ground", data }],
       solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry
     },
-    w, h, door: { x: door.x, y: door.y }, warps, objects,
+    w, h, door: { x: door.x, y: door.y }, warps, objects, items,
     spin: { arrows, stops }
   };
+}
+
+// -------------------------- Objetos del suelo ---------------------------
+// Las bolas de objeto y los fósiles son `object_events` con su propio script:
+// la bolas usan `finditem` (data/scripts/item_ball_scripts.inc) y los fósiles
+// un `giveitem_msg` en el guion del mapa. Aquí se traduce la constante del
+// decomp al objeto de data/items.json.
+const ITEM_KEY = {
+  ITEM_PARALYZE_HEAL: "antiparalisis",
+  ITEM_POTION: "pocion",
+  ITEM_RARE_CANDY: "caramelo-raro",
+  ITEM_ESCAPE_ROPE: "cuerda-huida",
+  ITEM_MOON_STONE: "piedra-lunar",
+  ITEM_STAR_PIECE: "trocito-estrella",
+  ITEM_REVIVE: "revivir",
+  ITEM_ANTIDOTE: "antidoto",
+  ITEM_PEARL: "perla",
+  ITEM_MAX_ETHER: "eter-maximo",
+  ITEM_DOME_FOSSIL: "fosil-domo",
+  ITEM_HELIX_FOSSIL: "fosil-helix",
+  ITEM_ETHER: "eter",
+  ITEM_TINY_MUSHROOM: "seta-pequena",
+  ITEM_BIG_MUSHROOM: "seta-grande",
+  // El juego no tiene sistema de MT ni de repelente: esas bolas se quedan sin
+  // cargar porque el objeto no se podría usar.
+  ITEM_TM09: null,
+  ITEM_TM46: null,
+  ITEM_REPEL: null
+};
+// Etiqueta de script -> constante de objeto del decomp.
+async function scriptItems(rel) {
+  const src = await getText(rel);
+  const out = new Map();
+  let cur = null;
+  for (const line of src.split(/\r?\n/)) {
+    const head = /^([A-Za-z0-9_]+)::/.exec(line);
+    if (head) { cur = head[1]; continue; }
+    if (!cur) continue;
+    if (!/^\s*(finditem|giveitem|giveitem_msg|checkitem)\b/.test(line)) continue;
+    const item = /\b(ITEM_[A-Z0-9_]+)/.exec(line);
+    if (item && !out.has(cur)) out.set(cur, item[1]);
+  }
+  return out;
+}
+let ballItems = null;
+async function itemBallItems() {
+  if (!ballItems) ballItems = await scriptItems("data/scripts/item_ball_scripts.inc");
+  return ballItems;
+}
+// Bola de objeto (ITEM_BALL) o fósil (FOSSIL): los dos props del suelo que se
+// recogen al pisarlos. El resto de props (rocas rompibles, piedras que empuja
+// la Fuerza) no se importan porque el juego no tiene esas mecánicas.
+// Una bola o un fósil sobre roca (los objetos ocultos del decomp están pegados
+// a la pared) se coloca en la casilla pisable más cercana, como los NPC, para
+// que se pueda recoger. Sin hueco libre en 4 casillas, el objeto se descarta.
+function placeItems(entry, items) {
+  const { w, h } = entry;
+  const free = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 && entry.solid[y * w + x] === "0";
+  const taken = new Set();
+  const out = [];
+  for (const it of items) {
+    let spot = free(it.x, it.y) ? { x: it.x, y: it.y } : null;
+    for (let r = 1; r <= 4 && !spot; r++) {
+      for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (free(it.x + dx, it.y + dy)) spot = { x: it.x + dx, y: it.y + dy };
+      }
+    }
+    if (!spot) { warnings.push(`${entry.pretName}: sin hueco para ${it.item}`); continue; }
+    const key = spot.x + "," + spot.y;
+    if (taken.has(key)) continue;
+    taken.add(key);
+    out.push({ ...it, x: spot.x, y: spot.y });
+  }
+  return out;
+}
+
+async function groundItems(pretName, objects, bgEvents) {
+  const shared = await itemBallItems();
+  const own = await scriptItems(`data/maps/${pretName}/scripts.inc`);
+  const out = [];
+  for (const e of objects || []) {
+    if (!/(^|_)(ITEM_BALL|FOSSIL)$/.test(e.gfx)) continue;
+    const item = shared.get(e.script) || own.get(e.script) || null;
+    if (!item || !Object.prototype.hasOwnProperty.call(ITEM_KEY, item)) continue;
+    const key = ITEM_KEY[item];
+    if (!key) continue;
+    out.push({ x: e.x, y: e.y, item, key });
+  }
+  // Objetos ocultos del decomp (los que en Rojo Fuego se encuentran con el
+  // Buscaobjetos): aquí no hay Buscaobjetos, así que se colocan como una bola
+  // más para que el suelo de la cueva no quede vacío. Va marcado `hidden`.
+  for (const e of bgEvents || []) {
+    if (e.type !== "hidden_item" || !e.item) continue;
+    if (!Object.prototype.hasOwnProperty.call(ITEM_KEY, e.item)) continue;
+    const key = ITEM_KEY[e.item];
+    if (!key) continue;
+    out.push({ x: e.x, y: e.y, item: e.item, key, hidden: true });
+  }
+  return out;
 }
 
 // ------------------------------- Cuevas --------------------------------
@@ -596,6 +698,9 @@ export async function generateCaves(outDir, dataDir) {
     rec.entry.frType = null;
     rec.entry.frTown = null;
     rec.entry.frDoor = null;
+    // Objetos del suelo del decomp: el juego los pinta como una bola y se
+    // recogen pisándolos y pulsando el botón de acción.
+    rec.entry.frItems = placeItems(rec.entry, rec.items || []);
     built.set(c.pret, { c, rec });
   }
   const entries = [];

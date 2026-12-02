@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-02T11:14:11.662Z",
+  "importedAt": "2026-12-02T11:40:01.182Z",
   "tileSize": 32,
   "mapCount": 124,
   "objectLayers": 0
@@ -440216,6 +440216,38 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frItems": [
+    {
+     "x": 2,
+     "y": 22,
+     "item": "ITEM_PARALYZE_HEAL",
+     "key": "antiparalisis"
+    },
+    {
+     "x": 26,
+     "y": 32,
+     "item": "ITEM_POTION",
+     "key": "pocion"
+    },
+    {
+     "x": 42,
+     "y": 35,
+     "item": "ITEM_RARE_CANDY",
+     "key": "caramelo-raro"
+    },
+    {
+     "x": 44,
+     "y": 21,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida"
+    },
+    {
+     "x": 3,
+     "y": 2,
+     "item": "ITEM_MOON_STONE",
+     "key": "piedra-lunar"
+    }
+   ],
    "caveWarps": [
     {
      "x": 5,
@@ -442286,6 +442318,50 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frItems": [
+    {
+     "x": 45,
+     "y": 2,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true
+    },
+    {
+     "x": 25,
+     "y": 2,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true
+    },
+    {
+     "x": 38,
+     "y": 35,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true
+    },
+    {
+     "x": 25,
+     "y": 35,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true
+    },
+    {
+     "x": 6,
+     "y": 11,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true
+    },
+    {
+     "x": 26,
+     "y": 34,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true
+    }
+   ],
    "caveWarps": [
     {
      "x": 3,
@@ -444332,6 +444408,52 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frItems": [
+    {
+     "x": 13,
+     "y": 7,
+     "item": "ITEM_DOME_FOSSIL",
+     "key": "fosil-domo"
+    },
+    {
+     "x": 14,
+     "y": 7,
+     "item": "ITEM_HELIX_FOSSIL",
+     "key": "fosil-helix"
+    },
+    {
+     "x": 30,
+     "y": 26,
+     "item": "ITEM_STAR_PIECE",
+     "key": "trocito-estrella"
+    },
+    {
+     "x": 24,
+     "y": 6,
+     "item": "ITEM_REVIVE",
+     "key": "revivir"
+    },
+    {
+     "x": 3,
+     "y": 11,
+     "item": "ITEM_ANTIDOTE",
+     "key": "antidoto"
+    },
+    {
+     "x": 19,
+     "y": 16,
+     "item": "ITEM_MOON_STONE",
+     "key": "piedra-lunar",
+     "hidden": true
+    },
+    {
+     "x": 38,
+     "y": 10,
+     "item": "ITEM_ETHER",
+     "key": "eter",
+     "hidden": true
+    }
+   ],
    "caveWarps": [
     {
      "x": 25,
@@ -446354,6 +446476,20 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frItems": [
+    {
+     "x": 33,
+     "y": 22,
+     "item": "ITEM_PEARL",
+     "key": "perla"
+    },
+    {
+     "x": 22,
+     "y": 22,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida"
+    }
+   ],
    "caveWarps": [
     {
      "x": 17,
@@ -448384,6 +448520,20 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frItems": [
+    {
+     "x": 2,
+     "y": 37,
+     "item": "ITEM_REVIVE",
+     "key": "revivir"
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "item": "ITEM_MAX_ETHER",
+     "key": "eter-maximo"
+    }
+   ],
    "caveWarps": [
     {
      "x": 38,
