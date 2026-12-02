@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-02T12:49:49.542Z",
+  "importedAt": "2026-12-02T13:06:50.903Z",
   "tileSize": 32,
   "mapCount": 124,
   "objectLayers": 0
@@ -440221,31 +440221,36 @@
      "x": 2,
      "y": 22,
      "item": "ITEM_PARALYZE_HEAL",
-     "key": "antiparalisis"
+     "key": "antiparalisis",
+     "sprite": "bola-suelo"
     },
     {
      "x": 26,
      "y": 32,
      "item": "ITEM_POTION",
-     "key": "pocion"
+     "key": "pocion",
+     "sprite": "bola-suelo"
     },
     {
      "x": 42,
      "y": 35,
      "item": "ITEM_RARE_CANDY",
-     "key": "caramelo-raro"
+     "key": "caramelo-raro",
+     "sprite": "bola-suelo"
     },
     {
      "x": 44,
      "y": 21,
      "item": "ITEM_ESCAPE_ROPE",
-     "key": "cuerda-huida"
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
     },
     {
      "x": 3,
      "y": 2,
      "item": "ITEM_MOON_STONE",
-     "key": "piedra-lunar"
+     "key": "piedra-lunar",
+     "sprite": "bola-suelo"
     }
    ],
    "caveWarps": [
@@ -442523,42 +442528,48 @@
      "y": 2,
      "item": "ITEM_TINY_MUSHROOM",
      "key": "seta-pequena",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 25,
      "y": 2,
      "item": "ITEM_TINY_MUSHROOM",
      "key": "seta-pequena",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 38,
      "y": 35,
      "item": "ITEM_TINY_MUSHROOM",
      "key": "seta-pequena",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 25,
      "y": 35,
      "item": "ITEM_BIG_MUSHROOM",
      "key": "seta-grande",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 6,
      "y": 11,
      "item": "ITEM_BIG_MUSHROOM",
      "key": "seta-grande",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 26,
      "y": 34,
      "item": "ITEM_BIG_MUSHROOM",
      "key": "seta-grande",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "caveWarps": [
@@ -444613,45 +444624,52 @@
      "x": 13,
      "y": 7,
      "item": "ITEM_DOME_FOSSIL",
-     "key": "fosil-domo"
+     "key": "fosil-domo",
+     "sprite": "fosil-suelo"
     },
     {
      "x": 14,
      "y": 7,
      "item": "ITEM_HELIX_FOSSIL",
-     "key": "fosil-helix"
+     "key": "fosil-helix",
+     "sprite": "fosil-suelo"
     },
     {
      "x": 30,
      "y": 26,
      "item": "ITEM_STAR_PIECE",
-     "key": "trocito-estrella"
+     "key": "trocito-estrella",
+     "sprite": "bola-suelo"
     },
     {
      "x": 24,
      "y": 6,
      "item": "ITEM_REVIVE",
-     "key": "revivir"
+     "key": "revivir",
+     "sprite": "bola-suelo"
     },
     {
      "x": 3,
      "y": 11,
      "item": "ITEM_ANTIDOTE",
-     "key": "antidoto"
+     "key": "antidoto",
+     "sprite": "bola-suelo"
     },
     {
      "x": 19,
      "y": 16,
      "item": "ITEM_MOON_STONE",
      "key": "piedra-lunar",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     },
     {
      "x": 38,
      "y": 10,
      "item": "ITEM_ETHER",
      "key": "eter",
-     "hidden": true
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "caveWarps": [
@@ -446795,13 +446813,15 @@
      "x": 33,
      "y": 22,
      "item": "ITEM_PEARL",
-     "key": "perla"
+     "key": "perla",
+     "sprite": "bola-suelo"
     },
     {
      "x": 22,
      "y": 22,
      "item": "ITEM_ESCAPE_ROPE",
-     "key": "cuerda-huida"
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
     }
    ],
    "caveWarps": [
@@ -449054,13 +449074,15 @@
      "x": 2,
      "y": 37,
      "item": "ITEM_REVIVE",
-     "key": "revivir"
+     "key": "revivir",
+     "sprite": "bola-suelo"
     },
     {
      "x": 9,
      "y": 2,
      "item": "ITEM_MAX_ETHER",
-     "key": "eter-maximo"
+     "key": "eter-maximo",
+     "sprite": "bola-suelo"
     }
    ],
    "caveWarps": [

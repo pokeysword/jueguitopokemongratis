@@ -93,7 +93,11 @@ function baseMap(def, id) {
     // Objetos del suelo del repo (bolas y fósiles de las cuevas): se dibujan
     // como una bola y se recogen al pisar su casilla. La bandera viaja en la
     // partida, así que un objeto recogido no vuelve.
-    items: (def.frItems || []).map((it, i) => ({ key: it.key, x: it.x, y: it.y, flag: `item_${id}_${i}` })),
+    items: (def.frItems || []).map((it, i) => ({
+      key: it.key, x: it.x, y: it.y, flag: `item_${id}_${i}`,
+      // Sprite de campo del repositorio (bola o fósil).
+      sprite: it.sprite || "bola-suelo"
+    })),
     zone: def.zone || null, music: def.kind === "cave" ? "cave" : MUSIC[def.kind] || "town",
     tiled: def, def
   };

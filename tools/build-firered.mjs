@@ -650,7 +650,9 @@ async function groundItems(pretName, objects, bgEvents) {
     if (!item || !Object.prototype.hasOwnProperty.call(ITEM_KEY, item)) continue;
     const key = ITEM_KEY[item];
     if (!key) continue;
-    out.push({ x: e.x, y: e.y, item, key });
+    // Sprite de campo del propio repo: la bola de objeto o el fósil.
+    const sprite = /FOSSIL$/.test(e.gfx) ? "fosil-suelo" : "bola-suelo";
+    out.push({ x: e.x, y: e.y, item, key, sprite });
   }
   // Objetos ocultos del decomp (los que en Rojo Fuego se encuentran con el
   // Buscaobjetos): aquí no hay Buscaobjetos, así que se colocan como una bola
@@ -660,7 +662,7 @@ async function groundItems(pretName, objects, bgEvents) {
     if (!Object.prototype.hasOwnProperty.call(ITEM_KEY, e.item)) continue;
     const key = ITEM_KEY[e.item];
     if (!key) continue;
-    out.push({ x: e.x, y: e.y, item: e.item, key, hidden: true });
+    out.push({ x: e.x, y: e.y, item: e.item, key, hidden: true, sprite: "bola-suelo" });
   }
   return out;
 }

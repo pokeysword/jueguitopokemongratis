@@ -973,7 +973,7 @@ export class World {
       drawKantoMap(ctx, map, cam, W, H);
       for (const it of map.items || []) {
         const bob = Math.sin(time / 380 + it.x) * 2;
-        drawBall(ctx, it.x * TILE + 16, it.y * TILE + 18 + bob);
+        drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
       }
       const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
       actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
@@ -992,7 +992,7 @@ export class World {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.drawTile(ctx, map, x, y, time);
     for (const it of map.items || []) {
       const bob = Math.sin(time / 380 + it.x) * 2;
-      drawBall(ctx, it.x * TILE + 16, it.y * TILE + 18 + bob);
+      drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
     }
     const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
     actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
@@ -1243,6 +1243,33 @@ export function drawSilvano(ctx, cx, cy, time) {
   ctx.beginPath(); ctx.arc(-4, -22, 1.8, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(4, -22, 1.8, 0, 7); ctx.fill();
   ctx.restore();
+}
+
+// Sprites de campo de los objetos del suelo (bola de objeto y fósil), sacados
+// del repositorio con tools/import-field-sprites.mjs. Se cachean como los
+// personajes y, mientras no han cargado, se dibuja la bola procedural.
+const ITEM_IMGS = new Map();
+function itemImage(key) {
+  if (!ITEM_IMGS.has(key)) {
+    const img = new Image();
+    img.src = `assets/items/${key}.png`;
+    ITEM_IMGS.set(key, img);
+  }
+  return ITEM_IMGS.get(key);
+}
+
+// Dibuja el objeto del suelo con el pie en (cx, bottomY).
+export function drawItemSprite(ctx, key, cx, bottomY) {
+  const img = key ? itemImage(key) : null;
+  if (img && img.complete && img.naturalWidth) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h);
+    ctx.restore();
+    return;
+  }
+  drawBall(ctx, cx, bottomY - 14);
 }
 
 export function drawBall(ctx, cx, cy) {
