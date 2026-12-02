@@ -611,6 +611,28 @@ async function nurseMenu() {
 function healParty() { game.party.forEach(fullHeal); }
 
 // ---------------- Combate ----------------
+// Aviso del tope ANTES de empezar: en combates de entrenador va en la
+// presentación (una caja) y en los salvajes sale como toast, con un minuto de
+// espera para no repetirlo en cada paso por la hierba.
+let capWarnAt = 0;
+async function avisoTopeAntes(cfg) {
+  const lead = game.party[0];
+  if (!lead) return;
+  const info = levelCapInfo(game.badges, !!game.flags.champion_win);
+  if (info.postgame || lead.level < info.cap) return;
+  const final = info.isLeague
+    ? `El tope es el del Alto Mando y el Campeón (Nv. ${info.cap}).`
+    : `El tope sube al ganar la siguiente medalla (ahora manda ${info.leader}).`;
+  const line = `Tu ${nameOf(lead)} está en el nivel máximo de la partida (Nv. ${info.cap}): no ganará EXP hasta que suba el tope.`;
+  if (cfg.trainer) {
+    await UI.say([[null, line], [null, final]]);
+    return;
+  }
+  if (performance.now() < capWarnAt) return;
+  capWarnAt = performance.now() + 60000;
+  UI.toast(line, 3000);
+}
+
 async function startBattle(cfg) {
   if (!game.party.length || game.party.every(isFainted)) { UI.toast("No tienes Pokémon en condiciones."); return false; }
   if (game.party[0] && isFainted(game.party[0])) {
@@ -618,6 +640,7 @@ async function startBattle(cfg) {
     const i = game.party.findIndex(p => !isFainted(p));
     if (i > 0) { const [p] = game.party.splice(i, 1); game.party.unshift(p); }
   }
+  await avisoTopeAntes(cfg);
   game.mode = "battle";
   // En la Liga, cada miembro del Alto Mando (y el Campeón) pelea con su paleta.
   const leagueFoe = [CHAMPION, ...E4].find(e => e.name === cfg.trainer) || null;

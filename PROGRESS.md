@@ -118,6 +118,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | La evolución se pregunta una vez por nivel | `checkEvolutions` corría en cada combate y repetía «¿Zubat está listo para evolucionar a Golbat?» aunque hubieras dicho «Ahora no». Ahora la negativa queda en `p.noEvolveAt` (campo nuevo en `createPokemon`, se guarda con el Pokémon) y la pregunta se salta mientras el nivel no cambie, como en los originales; al aceptar se limpia. Verificado en partida con un Zubat nv 24 y tope 23: el primer combate pregunta y «Ahora no» deja `noEvolveAt: 24`; el segundo combate no pregunta; al subir a nv 25 la pregunta vuelve y otro «Ahora no» deja 25; el combate siguiente calla; y a nv 26 con «¡Sí, evoluciona!» pasa a Golbat con `noEvolveAt: null` y la pantalla limpia al cerrar |
 
+| Aviso del tope antes del combate | `startBattle` llama a `avisoTopeAntes(cfg)`: si el líder del equipo está en el tope (y no estamos en postgame) sale «Tu X está en el nivel máximo de la partida (Nv. N): no ganará EXP hasta que suba el tope.» más la pista del líder, como dos cajas antes de la presentación en combates de entrenador, y como toast de 3 s en los salvajes con 60 s de espera (`capWarnAt`) para no repetirlo en cada paso por la hierba. Verificado en partida: Charizard nv 23 con tope 23 contra el Joven Leo muestra las dos cajas antes de empezar; en un salvaje sale el toast y desaparece a los 3 s; el siguiente salvaje dentro del minuto no lo repite; con el líder a nv 10 (por debajo del tope) no sale nada; y con el Campeón vencido tampoco |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
