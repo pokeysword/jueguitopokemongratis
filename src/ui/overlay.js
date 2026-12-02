@@ -150,7 +150,14 @@ class UIEngine {
     if (i >= 0) this.stack.splice(i, 1);
     modal.cleanup?.();
     this.busy = this.stack.length > 0;
-    if (!this.busy) this.root.innerHTML = "";
+    // Los toasts viven en el mismo contenedor: al cerrar el último menú se
+    // limpia la interfaz, pero no los avisos que aún tienen que verse (por
+    // ejemplo «Poción usado en X»), que se quitan solos a los pocos segundos.
+    if (!this.busy) {
+      for (const el of [...this.root.children]) {
+        if (!el.classList.contains("toast")) el.remove();
+      }
+    }
   }
 
   // ---------------- Elección ----------------

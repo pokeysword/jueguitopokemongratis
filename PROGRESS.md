@@ -110,6 +110,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Equipo sin chip TOPE | Las filas del Equipo ya no llevan la píldora **TOPE**: se quitó de `partyScreen` en `ui/overlay.js` (y la variable `cap` que solo servía para eso) y de la lista de `openParty` en `ui/battle-ui.js`; la fila queda «Nv. 60 · Fuego/Volador · 168/168 PS». Se mantienen la línea «Nivel máximo: Nv. X (líder) · EN EL TOPE» de la ficha y el pie «Nivel máximo: Nv. 59 (Malvo)» del Equipo de combate. Verificado en partida con Charizard nv 60 y tope 59: ni la lista de la pausa ni la del combate muestran TOPE (la cadena no aparece en el DOM) y la ficha sigue marcando EN EL TOPE |
 
+| Avisos que sobreviven al cierre del menú | `finishModal` vaciaba `#ui` con `innerHTML = ""` al cerrarse el último menú, y se llevaba por delante el toast recién creado («Poción usado en Charizard.»), porque `menuUseItem` lo lanza antes de cerrar. Ahora `finishModal` retira solo los hijos que no llevan la clase `.toast`, así que los avisos se quedan sus 2,2 s y se van solos. Verificado en partida: Poción → «Poción usado en Charizard.» presente a 150 ms, 900 ms y 1,6 s y fuera a los 2,5 s, con el Charizard de 20 a 60 PS; Piedra Trueno sobre Charizard deja «Charizard no reacciona a esa piedra.» las mismas cuentas; y sobre Pikachu sale «¡Pikachu evoluciona en Raichu!» y la interfaz queda vacía al cerrar |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
