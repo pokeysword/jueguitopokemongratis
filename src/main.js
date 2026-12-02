@@ -121,6 +121,7 @@ function newGame() {
   game.party = []; game.bag = { pokeball: 0 }; game.money = 3000; game.badges = []; game.flags = {};
   game.dexSeen = new Set(); game.dexCaught = new Set(); game.box = [];
   game.playSeconds = 0; game.megaAllowed = false;
+  UI.setTextSpeed("normal");
   game.mode = "world";
   game.world = new World();
   game.world.flagsRef = game.flags;
@@ -290,6 +291,11 @@ function openMainMenu() {
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
   item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
+  item("💬", "Texto", `Velocidad: ${UI.textSpeedLabel}`, () => {
+    const order = ["normal", "fast", "instant"];
+    UI.setTextSpeed(order[(order.indexOf(UI.textSpeed) + 1) % order.length]);
+    UI.toast(`Texto ${UI.textSpeedLabel.toLowerCase()}. Se guarda con la partida.`);
+  });
   item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
   item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
   UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Shift para correr · C para elegir · X para cerrar" });
@@ -380,7 +386,7 @@ function saveGame() {
     dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
     mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
     x: game.world.player.x, y: game.world.player.y,
-    lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, savedAt: Date.now()
+    lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, textSpeed: UI.textSpeed, savedAt: Date.now()
   };
   localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   Audio.sfx("save");
@@ -398,6 +404,7 @@ function loadGame() {
       dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
       lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed
     });
+    UI.setTextSpeed(d.textSpeed || "normal");
     game.mode = "world";
     game.world = new World();
     document.getElementById("titleScreen").classList.add("hidden");

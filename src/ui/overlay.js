@@ -51,7 +51,18 @@ class UIEngine {
     this.textEl = null;
     this.fullText = "";
     this.toastLog = [];
+    // Velocidad del texto: caracteres por tick de 16 ms (0 = de golpe). Se
+    // cambia desde Pausa y se guarda con la partida.
+    this.textSpeeds = { normal: 2, fast: 6, instant: 0 };
+    this.textSpeed = "normal";
     this.onKeyBound = this.onKey.bind(this);
+  }
+  setTextSpeed(speed) {
+    if (speed in this.textSpeeds) this.textSpeed = speed;
+    return this.textSpeed;
+  }
+  get textSpeedLabel() {
+    return { normal: "Normal", fast: "Rápido", instant: "Instantáneo" }[this.textSpeed];
   }
   init() {
     this.root = $("#ui");
@@ -120,13 +131,19 @@ class UIEngine {
       this.fullText = text;
       this.textEl = tx;
       this.advance = resolve;
-      this.typing = true;
-      this.typed = 0;
-      this.typer = setInterval(() => {
-        this.typed += 2;
-        tx.textContent = text.slice(0, this.typed);
-        if (this.typed >= text.length) { clearInterval(this.typer); this.typer = null; this.typing = false; }
-      }, 16);
+      const perTick = this.textSpeeds[this.textSpeed] ?? 2;
+      this.typing = perTick > 0;
+      this.typed = perTick > 0 ? 0 : text.length;
+      if (!this.typing) {
+        tx.textContent = text;
+        this.typer = null;
+      } else {
+        this.typer = setInterval(() => {
+          this.typed += perTick;
+          tx.textContent = text.slice(0, this.typed);
+          if (this.typed >= text.length) { clearInterval(this.typer); this.typer = null; this.typing = false; }
+        }, 16);
+      }
       const clickHandler = () => this.dialogAdvance();
       box.addEventListener("click", clickHandler);
       this.stack.push({ type: "dialog", el: wrap, cleanup: () => { box.removeEventListener("click", clickHandler); wrap.remove(); } });
