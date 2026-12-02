@@ -22,6 +22,9 @@ const file = name => new URL(name, dir);
 // Paletas que el juego usa de verdad (terrainFor + los repintados de la Liga).
 const REQUIRED = [
   "grass", "longgrass", "cave", "water", "sand", "building", "building-gym",
+  "building-gym-pewter", "building-gym-cerulean", "building-gym-vermilion",
+  "building-gym-celadon", "building-gym-fuchsia", "building-gym-saffron",
+  "building-gym-cinnabar", "building-gym-viridian",
   "indoor-1", "indoor-2",
   "indoor-lorelei", "indoor-bruno", "indoor-agatha", "indoor-lance", "indoor-champion"
 ];
@@ -82,6 +85,17 @@ const painted = (img, x, y) => {
   return img.alpha[at] > 0 && (img.rgb[at * 3] + img.rgb[at * 3 + 1] + img.rgb[at * 3 + 2]) > 0;
 };
 
+// Color medio de lo pintado: sirve para comprobar que dos paletas no se ven
+// prácticamente iguales aunque sus bytes difieran.
+const avgRgb = img => {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < img.rgb.length; i += 3) {
+    if (img.alpha[i / 3] === 0) continue;
+    r += img.rgb[i]; g += img.rgb[i + 1]; b += img.rgb[i + 2]; n++;
+  }
+  return n ? [r / n, g / n, b / n] : [0, 0, 0];
+};
+
 const digest = img => {
   let h = 2166136261;
   for (let i = 0; i < img.rgb.length; i++) { h ^= img.rgb[i]; h = Math.imul(h, 16777619); }
@@ -91,6 +105,7 @@ const digest = img => {
 const palettes = readdirSync(dir).filter(f => f.endsWith(".pal")).sort();
 const mapsByTerrain = new Map();
 const digestBySkin = new Map();
+const avgBySkin = new Map();
 let composed = 0;
 
 for (const name of palettes) {
@@ -151,6 +166,7 @@ for (const name of palettes) {
     if (prev && !prev.equals(mapBuf)) fail(skin, `la geometría de ${terrain} cambia respecto a otra paleta`);
     else if (!prev) mapsByTerrain.set(terrain, mapBuf);
     digestBySkin.set(skin, digest(img));
+    avgBySkin.set(skin, avgRgb(img));
   } catch (err) {
     fail(skin, err.message);
   }
@@ -159,6 +175,28 @@ for (const name of palettes) {
 // Están todas las paletas que el juego pide.
 for (const skin of REQUIRED) {
   if (!existsSync(file(`${skin}.pal`))) fail(skin, "paleta que el juego usa y no existe");
+}
+
+// Cada gimnasio tiene que verse distinto de los demás y del gimnasio genérico.
+const gymSkins = ["pewter", "cerulean", "vermilion", "celadon", "fuchsia", "saffron", "cinnabar", "viridian"]
+  .map(t => `building-gym-${t}`);
+const seenGym = new Map([[digestBySkin.get("building-gym"), "building-gym"]]);
+for (const skin of gymSkins) {
+  const own = digestBySkin.get(skin);
+  if (!own) continue;
+  if (seenGym.has(own)) fail(skin, `se ve igual que ${seenGym.get(own)}`);
+  else seenGym.set(own, skin);
+}
+// Y además el color medio tiene que separarse: dos tintes distintos en bytes
+// pueden acabar en el mismo tono (pasaba con roca, eléctrico y tierra).
+const gymAll = ["building-gym", ...gymSkins];
+for (let i = 0; i < gymAll.length; i++) {
+  for (let j = i + 1; j < gymAll.length; j++) {
+    const a = avgBySkin.get(gymAll[i]), b = avgBySkin.get(gymAll[j]);
+    if (!a || !b) continue;
+    const d = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+    if (d < 12) fail(gymAll[j], `se parece demasiado a ${gymAll[i]} (color medio a ${d.toFixed(1)})`);
+  }
 }
 
 // Los cinco repintados de la Liga no pueden ser copias de los interiores base.

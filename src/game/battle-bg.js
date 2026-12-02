@@ -9,6 +9,10 @@ import { T } from "./world.js";
 const TILE = 8, COLS = 30, ROWS = 14;
 export const BATTLE_W = COLS * TILE, BATTLE_H = ROWS * TILE;
 const TERRAINS = ["grass", "longgrass", "cave", "water", "sand", "building", "indoor"];
+// Gimnasios con paleta propia (assets/battle/building-gym-<ciudad>.pal, ver
+// tools/build-gym-palettes.mjs): el decomp solo trae una paleta de gimnasio, así
+// que cada una es esa misma paleta teñida hacia el tipo del líder.
+const GYM_SKINS = new Set(["pewter", "cerulean", "vermilion", "celadon", "fuchsia", "saffron", "cinnabar", "viridian"]);
 
 // Fondo de combate según el mapa y la casilla donde empieza el combate: los
 // gimnasios y la Liga tienen sus paletas (como en el original, sobre el terreno
@@ -19,7 +23,10 @@ export function terrainFor(map, x, y, foe = null) {
   const id = map?.id || "";
   if (map?.kind === "interior" || id.startsWith("int:")) {
     const type = id.split(":")[2];
-    if (type === "gimnasio") return "building:gym";
+    if (type === "gimnasio") {
+      const town = id.split(":")[1];
+      return GYM_SKINS.has(town) ? `building:gym-${town}` : "building:gym";
+    }
     if (type === "liga") return foe?.palette ? `indoor:${foe.palette}` : "indoor:champion";
     if (type === "torre") return "indoor:2";
     return "indoor:1";

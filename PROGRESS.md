@@ -125,6 +125,8 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 
 | Prueba automática de los fondos de combate | `tools/test-battle-bg.mjs` compone en Node los siete terrenos con sus catorce paletas igual que `battle-bg.js` (usa `tools/png-decode.mjs`, el mapa de 30×14, los bancos por `e >> 12` y los volteos 0x400/0x800) y falla si el mapa no mide 840 B, si hay casillas vacías o índices fuera de la hoja, si alguna casilla, fila o columna queda en negro o transparente, si dos paletas del mismo terreno usan mapas distintos, si falta alguna de las quince paletas que pide `terrainFor` o si un repintado de la Liga es idéntico a `indoor-1`/`indoor-2`. Sustituye las veinte comprobaciones a mano de esta revisión: con todo en su sitio imprime «Fondos de combate OK: 14 paletas en 7 terrenos, 240×112 px, sin casillas vacías ni filas negras.» y sale con 0; probado metiendo una casilla vacía en `grass.map` (falla con «1 casillas vacías (4,5)» y «1 casillas en negro (4,5)», exit 1) y pintando `grass.pal` de negro (falla con 420 casillas y 14 filas negras, exit 1), y restaurado vuelve a salir con 0 |
 
+| Un fondo por gimnasio | El decomp solo trae una paleta de gimnasio (`indoor/gym.pal`), así que `tools/build-gym-palettes.mjs` genera ocho `building-gym-<ciudad>.pal` tiñendo esa misma paleta hacia el color del líder (tono del tipo, saturación mínima 0,35, 6 % menos de brillo y un 20 % del color mezclado también en los blancos, porque el terreno es casi todo blanco). `terrainFor` devuelve `building:gym-<ciudad>` para el mapa `int:<ciudad>:gimnasio:…`, con `building:gym` de reserva. Verificado: los ocho mapas de gimnasio dan su clave (`building:gym-pewter` … `building:gym-viridian`), un combate real contra Brock en Plateada usa `building:gym-pewter` y su lienzo de 240×112 se compone (listo, sin errores), y los colores medios quedan separados: genérico (246,247,245), Plateada (224,216,201), Celeste (197,210,241), Carmín (241,209,183), Azulona (205,233,192), Fucsia (231,192,226), Azafrán (238,228,189), Canela (238,195,186) y Verde (201,222,190). `tools/test-battle-bg.mjs` sube a 22 paletas y añade la comprobación de que ninguna se parece a otra (distancia de color medio ≥ 12), que fue la que detectó que un primer tinte por tipo dejaba Plateada, Carmín y Azafrán casi iguales |
+
 ## Incidencias y decisiones
 
 - **B-01** Formas mega con tipos `null` por un `map` sobre cadenas → corregido en el generador.
@@ -147,6 +149,7 @@ La Ruta 21 ya no es un pasillo recto: cada tramo de 24×50 sigue un sendero serp
 node tools/build-data.mjs
 node tools/test-battle.mjs
 node tools/test-battle-bg.mjs
+node tools/build-gym-palettes.mjs
 node tools/serve.mjs
 # Abrir http://127.0.0.1:8080/ y http://127.0.0.1:8080/progreso.html
 ```
