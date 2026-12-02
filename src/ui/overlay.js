@@ -1,7 +1,7 @@
 // Interfaz DOM: diálogos, menús, equipo, mochila, Pokédex y avisos.
 import { species, move as moveData, item as itemData, megaForm, typeName, spritePath } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf } from "../game/pokemon.js";
+import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf, expForLevel } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -279,6 +279,17 @@ class UIEngine {
     const nat = natureInfo(p.nature);
     const capInfo = levelCapInfo(game.badges || [], !!game.flags?.champion_win);
     const atCap = !capInfo.postgame && p.level >= capInfo.cap;
+    // EXP: cuánto falta para el siguiente nivel y qué parte del tramo está hecha.
+    const maxLvl = p.level >= 100;
+    const prevAt = expForLevel(sp.growth, p.level);
+    const nextAt = maxLvl ? prevAt : expForLevel(sp.growth, p.level + 1);
+    const expPct = maxLvl ? 100 : Math.max(0, Math.min(100, Math.round((p.exp - prevAt) / Math.max(1, nextAt - prevAt) * 100)));
+    const faltan = Math.max(0, nextAt - p.exp);
+    const expText = maxLvl
+      ? "Nivel máximo del juego (Nv. 100) · EXP al tope"
+      : atCap
+        ? `Faltan ${faltan} EXP para Nv. ${p.level + 1} · en el tope: no sube hasta la próxima medalla`
+        : `Faltan ${faltan} EXP para Nv. ${p.level + 1}`;
     const body = h("div");
     const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
     body.innerHTML = `<div class="detail">
@@ -293,6 +304,8 @@ class UIEngine {
         </div>
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
         <div class="small muted">PS ${p.hp}/${maxPs} · EXP ${p.exp}</div>
+        <div class="bar" style="margin:6px 0 4px;height:6px"><i style="width:${expPct}%"></i></div>
+        <div class="small muted">${expText}</div>
         <div class="small muted">Objeto: ${p.heldItem && itemData(p.heldItem) ? `<span class="heldIco">${iconTag(p.heldItem, itemData(p.heldItem).category)}${itemData(p.heldItem).name}</span>` : "ninguno"}</div>
         <div class="small muted">${capInfo.postgame ? `Sin tope: has vencido al Campeón, tu equipo puede llegar a <b style="color:var(--txt)">Nv. 100</b>` : `Nivel máximo: <b style="color:var(--txt)">Nv. ${capInfo.cap}</b> (${capInfo.leader})${atCap ? ' · <span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">EN EL TOPE</span>' : ""}`}</div>
         <div style="margin-top:8px">
@@ -463,6 +476,8 @@ class UIEngine {
     row("Medallas", `${game.badges.length}/8`, `<span class="cardDots">${dots}</span>`);
     row("Insignias", won.length ? won.join(" · ") : "Ninguna todavía");
     row("Nivel máximo", info.postgame ? "Sin tope" : `Nv. ${info.cap}`, `<span class="cardHint">${info.postgame ? "Campeón vencido · tu equipo puede llegar a Nv. 100" : `${info.isLeague ? "Alto Mando y Campeón" : info.leader} · su mejor Pokémon es Nv. ${info.top}`}</span>`);
+    const capCount = info.postgame ? 0 : game.party.filter(p => p.level >= info.cap).length;
+    row("En el tope", `${capCount} del equipo`, `<span class="cardHint">${info.postgame ? "Campeón vencido · sin tope" : capCount ? "no gana EXP hasta la próxima medalla" : "todo el equipo puede entrenar"}</span>`);
     row("Pokédex", `${game.dexSeen.size} vistos · ${game.dexCaught.size} capturados`);
     row("Equipo", `${game.party.length}/6 · Caja ${game.box.length}`);
     row("Tiempo", fmtTime(game.playSeconds));
