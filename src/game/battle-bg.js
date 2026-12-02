@@ -106,8 +106,10 @@ function compose(banks, map, cols, rows) {
   return cv;
 }
 
-// Plataforma del rival en el campo de 240x112: el sprite se dibuja en (352,132)
-// del lienzo de 480x224 con 112 px de alto, así que sus pies caen en (176,94).
+// Plataforma del rival en el campo de 240x112: es la losa que trae el fondo del
+// decomp, con el centro en (176,94). El sprite se dibuja un poco por encima de
+// ella (ver drawBattle), así que la plataforma no se mueve con él: el charco y
+// la sombra de vuelo se pintan sobre la losa del fondo, no bajo los pies.
 const FOE_PLATFORM = { cx: 176, cy: 94, rx: 31, ry: 9 };
 
 // Retoca solo la plataforma del rival según cómo se apoye: los acuáticos nadan

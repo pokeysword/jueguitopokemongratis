@@ -1023,9 +1023,9 @@ function drawBattle() {
     ctx.fillStyle = "#357a51";
     ctx.fillRect(0, 196, W, H - 196);
     ctx.fillStyle = "#3e8b5c";
-    ctx.beginPath(); ctx.ellipse(352, 178, 92, 22, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(352, 170, 92, 22, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#4a9c68";
-    ctx.beginPath(); ctx.ellipse(352, 174, 82, 17, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(352, 166, 82, 17, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#3e8b5c";
     ctx.beginPath(); ctx.ellipse(154, 252, 108, 26, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#4a9c68";
@@ -1035,7 +1035,11 @@ function drawBattle() {
   const shake = b.fx && b.fx.kind === "hit" && b.fx.t < 260 ? Math.sin(b.fx.t / 18) * 4 : 0;
   ctx.save();
   ctx.translate(shake, 0);
-  drawMonSprite(b, "f", 352, 132, 112);
+  // El rival va un poco más arriba que antes (era 132): con los pies justo
+  // sobre el panel de PS del jugador (y=148) se comía media silueta. La losa
+  // del fondo no se mueve (FOE_PLATFORM en battle-bg.js), así que el charco y
+  // la sombra de vuelo siguen donde estaban.
+  drawMonSprite(b, "f", 352, 124, 112);
   drawMonSprite(b, "p", 154, 214, 128, true);
   ctx.restore();
 
