@@ -165,6 +165,27 @@ function addFireredWarps(map, def, city, dx, dy) {
       });
     }
   }
+  openDoorThresholds(map);
+}
+
+// Las puertas del borde del mapa (la salida inferior de una sala del Alto Mando,
+// por ejemplo) traen el warp sobre la casilla de la pared y el umbral de delante
+// sólido, así que no se puede ni entrar por ellas ni pisarlas. Si detrás del
+// umbral ya hay suelo, se abre esa casilla: se aparece en la puerta y se puede
+// volver a salir chocando con ella.
+function openDoorThresholds(map) {
+  const steps = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const inside = (x, y) => y >= 0 && y < map.h && x >= 0 && x < map.w;
+  for (const w of map.warps) {
+    if (!w.door || !w.bump) continue;
+    const dir = w.y === map.h - 1 ? "up" : w.y === 0 ? "down" : w.x === map.w - 1 ? "left" : w.x === 0 ? "right" : null;
+    if (!dir) continue;
+    const [dx, dy] = steps[dir];
+    const x1 = w.x + dx, y1 = w.y + dy, x2 = w.x + dx * 2, y2 = w.y + dy * 2;
+    if (inside(x1, y1) && inside(x2, y2) && map.tiles[y1][x1] !== FLOOR && map.tiles[y2][x2] === FLOOR) {
+      map.tiles[y1][x1] = FLOOR;
+    }
+  }
 }
 
 // Entrada al interior: una celda por encima de la puerta, nunca sobre la puerta
