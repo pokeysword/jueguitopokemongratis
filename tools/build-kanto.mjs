@@ -74,6 +74,10 @@ const GRASS_LAYERS = new Set(["Grass"]);
 const isFenceGid = gid =>
   (gid >= 1351 && gid <= 1734) || (gid >= 2369 && gid <= 2393) || gid === 951;
 const isSignGid = gid => gid === 1305 || gid === 1306 || gid === 1307;
+// Estatuas (pilar de piedra) y pedruscos de la explanada de la Meseta Añil:
+// son props con volumen, así que bloquean el paso. Solo se usan en `indigo`.
+const isStatueGid = gid => gid === 1311;
+const isRockGid = gid => gid === 1319 || gid === 1327;
 // Buzones de correos junto a las casas: son props con volumen, no decoración
 // de suelo, así que también bloquean el paso.
 const isMailboxGid = gid => gid === 1323 || gid === 1324;
@@ -196,7 +200,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
       const g = layer.data[i];
       if (!g) continue;
       if (SOLID_LAYERS.has(layer.name)) solid[i] = true;
-      if (layer.name === "Objects" && (isFenceGid(g) || isSignGid(g) || isMailboxGid(g))) solid[i] = true;
+      if (layer.name === "Objects" && (isFenceGid(g) || isSignGid(g) || isMailboxGid(g) || isStatueGid(g) || isRockGid(g))) solid[i] = true;
       if (GRASS_LAYERS.has(layer.name)) grass[i] = true;
     }
   }
