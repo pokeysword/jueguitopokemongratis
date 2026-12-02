@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import { decodePng } from "./png-decode.mjs";
+import { CAVE_TRAINER_ES } from "./cave-trainers-es.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, ".firered", "cache");
@@ -196,6 +197,9 @@ async function attachTexts(pretName, objects) {
       const postSpoken = takeSpeaker(post);
       if (introSpoken.pages.length) o.intro = introSpoken.pages;
       if (postSpoken.pages.length) o.post = postSpoken.pages;
+      // Id del entrenador del decomp (`TRAINER_...`): de ahí salen su equipo y
+      // su traducción.
+      if (sp.trainer) o.trainerId = sp.trainer;
       const nm = sp.trainer && names.get(sp.trainer);
       if (nm) o.name = humanName(nm);
       else if (introSpoken.name) o.name = introSpoken.name;
@@ -661,6 +665,164 @@ async function groundItems(pretName, objects, bgEvents) {
   return out;
 }
 
+// -------------------------- Entrenadores de cueva -----------------------
+// Monte Luna y Túnel Roca traen entrenadores en sus `object_events`: el guion
+// de cada uno da el `TRAINER_...` del decomp, y con ese id salen la clase y el
+// equipo (`src/data/trainers.h` y `src/data/trainer_parties.h`, con los ids de
+// `include/constants/species.h`, que son los números de la Pokédex nacional).
+// Las frases van traducidas al español en `tools/cave-trainers-es.js`.
+const CAVE_GFX_SPRITE = {
+  LASS: "lass", BUG_CATCHER: "bug_catcher", SCIENTIST: "scientist",
+  YOUNGSTER: "youngster", HIKER: "hiker", PICNICKER: "picnicker",
+  POKE_MANIAC: "rocker", ROCKET_M: "rocket_m"
+};
+let speciesTable = null;
+async function speciesIds() {
+  if (speciesTable) return speciesTable;
+  speciesTable = new Map();
+  const src = await getText("include/constants/species.h");
+  for (const m of src.matchAll(/^#define SPECIES_([A-Z0-9_]+)\s+(\d+)/gm)) speciesTable.set(m[1], +m[2]);
+  return speciesTable;
+}
+let trainerPartyRefsCache = null;
+async function trainerPartyRefs() {
+  if (trainerPartyRefsCache) return trainerPartyRefsCache;
+  trainerPartyRefsCache = new Map();
+  const src = await getText("src/data/trainers.h");
+  const re = /\[(TRAINER_[A-Z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n\s{0,8}\},/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const p = /\.party\s*=\s*(?:\w+\s*\(\s*)?(sParty_[A-Za-z0-9_]+)/.exec(m[2]);
+    if (p) trainerPartyRefsCache.set(m[1], p[1]);
+  }
+  return trainerPartyRefsCache;
+}
+let partyTable = null;
+async function trainerParties() {
+  if (partyTable) return partyTable;
+  partyTable = new Map();
+  const src = await getText("src/data/trainer_parties.h");
+  const dex = await speciesIds();
+  const re = /(sParty_[A-Za-z0-9_]+)\[\]\s*=\s*\{([\s\S]*?)\n\};/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const team = [];
+    // Cada Pokémon es un bloque `{ ... },`; el orden de los campos cambia
+    // (especie y nivel no siempre van seguidos), así que se lee por bloques.
+    for (const entry of m[2].split(/\n\s*\},/)) {
+      const sp = /\.species\s*=\s*SPECIES_([A-Z0-9_]+)/.exec(entry);
+      const lv = /\.lvl\s*=\s*(\d+)/.exec(entry);
+      if (!sp || !lv) continue;
+      const id = dex.get(sp[1]);
+      if (id) team.push([id, +lv[1]]);
+    }
+    if (team.length) partyTable.set(m[1], team);
+  }
+  return partyTable;
+}
+
+// Entrenadores de una cueva, con la celda y el sprite de su `object_event` y
+// el equipo del decomp. El nombre del decomp (IRIS, MARCOS…) se queda tal
+// cual; la clase y las frases, en español.
+async function caveTrainers(objects) {
+  const parties = await trainerParties();
+  const refs = await trainerPartyRefs();
+  const out = [];
+  for (const o of objects || []) {
+    if (!/TRAINER_TYPE_(?!NONE)/.test(o.trainer || "")) continue;
+    const gfx = o.gfx.replace(/^OBJ_EVENT_GFX_/, "");
+    const es = CAVE_TRAINER_ES[o.trainerId];
+    const team = parties.get(refs.get(o.trainerId) || "");
+    if (!es || !team?.length) {
+      warnings.push(`${o.script}: entrenador sin traducción o sin equipo en el decomp`);
+      continue;
+    }
+    out.push({
+      kind: "trainer", gfx, sprite: CAVE_GFX_SPRITE[gfx] || null,
+      x: o.x, y: o.y, dir: o.dir || "down",
+      name: es.name || o.name || "Entrenador", cls: es.cls, team,
+      // Premio orientativo: como en Rojo Fuego, crece con el nivel del equipo.
+      reward: 10 * Math.max(...team.map(t => t[1])),
+      intro: es.intro, post: es.post
+    });
+  }
+  return out;
+}
+
+// Componentes pisables de una cueva con una serie de casillas ocupadas.
+function caveComponents(entry, taken) {
+  const { w, h } = entry;
+  const comp = new Int32Array(w * h).fill(-1);
+  let n = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (comp[i] >= 0 || entry.solid[i] === "1" || taken.has(i)) continue;
+    const q = [i]; comp[i] = n;
+    while (q.length) {
+      const j = q.pop(), x = j % w, y = (j / w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const k = ny * w + nx;
+        if (comp[k] >= 0 || entry.solid[k] === "1" || taken.has(k)) continue;
+        comp[k] = n; q.push(k);
+      }
+    }
+    n++;
+  }
+  return comp;
+}
+// Firma de qué nudos (escaleras, bocas, objetos y entrada) siguen comunicados.
+// Comparar las parejas alcanzables antes y después de poner a alguien es lo que
+// garantiza que un entrenador no corta un paso.
+function caveReachSig(entry, taken, nodes) {
+  const { w } = entry;
+  const comp = caveComponents(entry, taken);
+  let sig = "";
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = comp[nodes[i][1] * w + nodes[i][0]], b = comp[nodes[j][1] * w + nodes[j][0]];
+    sig += a >= 0 && a === b ? "1" : "0";
+  }
+  return sig;
+}
+// Coloca a los entrenadores en su celda del decomp. Si esa celda es roca, el
+// hueco lo ocupa un objeto del suelo o su presencia cortaría el paso, se baja
+// a la casilla libre más cercana (hasta 6 de radio).
+function placeTrainers(entry, trainers, warps, items) {
+  const { w, h } = entry;
+  const warpsAt = new Set((warps || []).map(x => x.y * w + x.x));
+  const itemsAt = new Set((items || []).map(x => x.y * w + x.x));
+  const nodes = [
+    ...(warps || []).map(x => [x.x, x.y]),
+    ...(items || []).map(x => [x.x, x.y]),
+    [entry.entry.x, entry.entry.y]
+  ];
+  const taken = new Set();
+  const baseSig = caveReachSig(entry, taken, nodes);
+  const free = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 &&
+    entry.solid[y * w + x] === "0" && !taken.has(y * w + x) &&
+    !warpsAt.has(y * w + x) && !itemsAt.has(y * w + x);
+  const out = [];
+  for (const tr of trainers) {
+    let spot = null;
+    const cands = [[tr.x, tr.y]];
+    for (let r = 1; r <= 6 && !spot; r++) {
+      for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        cands.push([tr.x + dx, tr.y + dy]);
+      }
+    }
+    for (const [x, y] of cands) {
+      if (!free(x, y)) continue;
+      taken.add(y * w + x);
+      if (caveReachSig(entry, taken, nodes) === baseSig) { spot = { x, y }; break; }
+      taken.delete(y * w + x);
+    }
+    if (!spot) { warnings.push(`${entry.pretName}: sin hueco para ${tr.name}`); continue; }
+    out.push({ ...tr, x: spot.x, y: spot.y });
+  }
+  return out;
+}
+
 // ------------------------------- Cuevas --------------------------------
 // Monte Luna y Túnel Roca tal cual están en el decomp: todas sus plantas y
 // escaleras, en vez de la sala propia de un solo piso. Se conservan los ids del
@@ -749,6 +911,15 @@ export async function generateCaves(outDir, dataDir) {
       }
     }
     rec.entry.entry = entry;
+    // Entrenadores del decomp: su celda del mapa, su equipo y sus frases en
+    // español. `placeTrainers` comprueba que nadie corta el paso entre
+    // escaleras, objetos y entrada.
+    rec.entry.frNpcs = placeTrainers(
+      rec.entry,
+      await caveTrainers(rec.objects),
+      rec.entry.caveWarps,
+      rec.entry.frItems
+    );
     entries.push(rec.entry);
   }
   writeFileSync(

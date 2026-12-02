@@ -153,6 +153,75 @@ for (const id of CAVES) {
   console.log(`${id}: ${list.length} objeto(s) del suelo (${list.map(i => i.key).join(", ") || "ninguno"})`);
 }
 
+// 5. Entrenadores de cueva: vienen del decomp con celda, equipo y frases en
+// español, están sobre suelo pisable (ni sobre una escalera ni sobre un
+// objeto) y, colocados, dejan comunicados todos los nudos de la cueva
+// (escaleras, bocas, objetos y entrada) igual que antes de ponerlos.
+const dexIds = new Set(JSON.parse(readFileSync(new URL("data/pokedex.json", ROOT), "utf8")).map(p => p.id));
+const components = (m, taken) => {
+  const comp = new Int32Array(m.w * m.h).fill(-1);
+  let n = 0;
+  for (let i = 0; i < m.w * m.h; i++) {
+    if (comp[i] >= 0 || m.solid[i] === "1" || taken.has(i)) continue;
+    const q = [i]; comp[i] = n;
+    while (q.length) {
+      const j = q.pop(), x = j % m.w, y = (j / m.w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
+        const k = ny * m.w + nx;
+        if (comp[k] >= 0 || m.solid[k] === "1" || taken.has(k)) continue;
+        comp[k] = n; q.push(k);
+      }
+    }
+    n++;
+  }
+  return comp;
+};
+const reachSig = (m, taken, nodes) => {
+  const comp = components(m, taken);
+  let sig = "";
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = comp[nodes[i].y * m.w + nodes[i].x], b = comp[nodes[j].y * m.w + nodes[j].x];
+    sig += a >= 0 && a === b ? "1" : "0";
+  }
+  return sig;
+};
+for (const id of CAVES) {
+  const m = BY_ID.get(id);
+  if (!m) continue;
+  const list = m.frNpcs || [];
+  if (!list.length) { console.log(`${id}: sin entrenadores`); continue; }
+  const nodes = [
+    ...(m.caveWarps || []).map(w => ({ x: w.x, y: w.y })),
+    ...(m.items || []).map(i => ({ x: i.x, y: i.y })),
+    ...(m.entry ? [m.entry] : [])
+  ];
+  const before = reachSig(m, new Set(), nodes);
+  const cells = new Set();
+  for (const n of list) {
+    if (n.kind !== "trainer") fail(`${id}: ${n.name} no es entrenador`);
+    if (!walkable(m, n.x, n.y)) fail(`${id}: ${n.name} en roca (${n.x},${n.y})`);
+    if (m.caveWarps?.some(w => w.x === n.x && w.y === n.y)) fail(`${id}: ${n.name} sobre una escalera (${n.x},${n.y})`);
+    if (m.frItems?.some(i => i.x === n.x && i.y === n.y)) fail(`${id}: ${n.name} sobre un objeto (${n.x},${n.y})`);
+    if (cells.has(`${n.x},${n.y}`)) fail(`${id}: dos entrenadores en (${n.x},${n.y})`);
+    cells.add(`${n.x},${n.y}`);
+    if (!n.team?.length) fail(`${id}: ${n.name} sin equipo`);
+    for (const [sp, lv] of n.team || []) {
+      if (!dexIds.has(sp)) fail(`${id}: ${n.name} con especie ${sp}, que no existe`);
+      if (!(lv >= 1 && lv <= 100)) fail(`${id}: ${n.name} con nivel ${lv}`);
+    }
+    if (!n.intro?.length || !n.post?.length) fail(`${id}: ${n.name} sin frases`);
+    for (const page of [...(n.intro || []), ...(n.post || [])]) {
+      if (/POKéMON|POKéDEX/.test(page)) fail(`${id}: ${n.name} conserva texto sin traducir: ${page}`);
+    }
+    if (!(n.reward > 0)) fail(`${id}: ${n.name} sin premio`);
+  }
+  const taken = new Set(list.map(n => n.y * m.w + n.x));
+  if (reachSig(m, taken, nodes) !== before) fail(`${id}: los entrenadores cortan un paso`);
+  console.log(`${id}: ${list.length} entrenador(es) (${list.map(n => `${n.name} Nv.${Math.max(...n.team.map(t => t[1]))}`).join(", ")})`);
+}
+
 if (fails.length) {
   console.error(`Cuevas: ${fails.length} fallo(s)\n  ` + fails.join("\n  "));
   process.exit(1);

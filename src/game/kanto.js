@@ -79,7 +79,17 @@ function townSpawnNear(city, x, y) {
 function baseMap(def, id) {
   return {
     id, name: def.name, kind: def.kind, w: def.w, h: def.h,
-    tiles: tilesOf(def), npcs: [], warps: [],
+    tiles: tilesOf(def),
+    // Entrenadores de las cuevas (Lass, Hiker, Picnicker y reclutas del Team
+    // Rocket de Monte Luna y Túnel Roca): vienen del decomp con su celda, su
+    // equipo y sus frases en español. La bandera de vencido viaja en la partida.
+    npcs: (def.frNpcs || []).map((n, i) => ({
+      id: `frcave_${id}_${i}`, kind: n.kind, name: n.name, cls: n.cls,
+      x: n.x, y: n.y, dir: n.dir || "down", sprite: n.sprite || null,
+      team: n.team, reward: n.reward, flag: `cavetr_${id}_${i}`,
+      intro: n.intro, post: n.post
+    })),
+    warps: [],
     // Objetos del suelo del repo (bolas y fósiles de las cuevas): se dibujan
     // como una bola y se recogen al pisar su casilla. La bandera viaja en la
     // partida, así que un objeto recogido no vuelve.
