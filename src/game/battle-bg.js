@@ -133,29 +133,63 @@ function paintPlatform(cv, deco) {
     return;
   }
   if (deco === "flying") {
-    // Color del suelo alrededor de la plataforma, para taparla sin costuras.
+    // Color del suelo alrededor de la plataforma, para taparla sin costuras. Se
+    // muestrea un anillo más ancho y el relleno se funde con el suelo en el
+    // borde: el óvalo plano de antes se veía como un manchón sobre el campo.
     const data = c.getImageData(0, 0, cv.width, cv.height).data;
     let r = 0, g = 0, b = 0, n = 0;
-    for (let i = 0; i < 32; i++) {
-      const a = (i / 32) * Math.PI * 2;
-      const x = Math.round(cx + Math.cos(a) * (rx + 5));
-      const y = Math.round(cy + Math.sin(a) * (ry + 4));
+    for (let i = 0; i < 64; i++) {
+      const a = (i / 64) * Math.PI * 2;
+      const x = Math.round(cx + Math.cos(a) * (rx + 7));
+      const y = Math.round(cy + Math.sin(a) * (ry + 6));
       if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
       const at = (y * cv.width + x) * 4;
       r += data[at]; g += data[at + 1]; b += data[at + 2]; n++;
     }
     if (n) {
-      c.save();
-      c.fillStyle = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
-      ellipse(cx, cy, rx + 1, ry + 1);
-      c.restore();
+      // Se tapa la losa con la franja de terreno que hay justo encima, con el
+      // borde difuminado: un relleno de color plano dejaba un óvalo liso
+      // (sobre hierba se comía los mechones) con pinta de manchón. Encima va
+      // una veladura suave del color medio del anillo para unir las costuras.
+      const ar = r / n, ag = g / n, ab = b / n;
+      const R = rx + 9, Ry = ry + 9, dy = Math.round(ry * 2);
+      const wet = 0.22;
+      const px = data;
+      for (let y = Math.max(0, Math.floor(cy - Ry)); y <= Math.min(cv.height - 1, Math.ceil(cy + Ry)); y++) {
+        for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(cv.width - 1, Math.ceil(cx + R)); x++) {
+          const nx = (x - cx) / R, ny = (y - cy) / Ry;
+          const d = Math.sqrt(nx * nx + ny * ny);
+          if (d > 1) continue;
+          const dst = (y * cv.width + x) * 4;
+          const src = (y - dy) * cv.width + x;
+          const a = d <= 0.8 ? 1 : Math.max(0, (1 - d) / 0.2);
+          const s = src >= 0 ? src * 4 : dst;
+          px[dst] = px[s] * a + px[dst] * (1 - a);
+          px[dst + 1] = px[s + 1] * a + px[dst + 1] * (1 - a);
+          px[dst + 2] = px[s + 2] * a + px[dst + 2] * (1 - a);
+          px[dst] = px[dst] * (1 - wet) + ar * wet;
+          px[dst + 1] = px[dst + 1] * (1 - wet) + ag * wet;
+          px[dst + 2] = px[dst + 2] * (1 - wet) + ab * wet;
+        }
+      }
+      c.putImageData(new ImageData(px, cv.width, cv.height), 0, 0);
     }
+    // Sombra de vuelo: baja y marcada. El panel del jugador (drawHpBox) cubre
+    // el campo hasta y≈100 del lienzo de 240x112, así que una sombra pegada al
+    // cuerpo queda debajo del panel y no se ve: el centro va en `cy + 9`, ya
+    // por debajo, con degradado radial aplanado (núcleo oscuro y borde suave)
+    // en vez de óvalos planos, que daban un manchón negro de bordes duros.
+    const sy = cy + 9;
     c.save();
-    c.globalAlpha = 0.3;
-    c.fillStyle = "#000";
-    ellipse(cx, cy + 1, 15, 4);
-    c.globalAlpha = 0.18;
-    ellipse(cx, cy - 3, 9, 2.5);
+    c.translate(cx, sy);
+    c.scale(1, 0.26);
+    const sg = c.createRadialGradient(0, 0, 1, 0, 0, 20);
+    sg.addColorStop(0, "rgba(0,0,0,.62)");
+    sg.addColorStop(0.55, "rgba(0,0,0,.4)");
+    sg.addColorStop(0.85, "rgba(0,0,0,.12)");
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = sg;
+    c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.fill();
     c.restore();
   }
 }
