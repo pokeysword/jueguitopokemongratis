@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T09:20:07.481Z",
+ "generatedAt": "2026-12-03T09:37:48.076Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -4704,7 +4704,7 @@
     "x": 23,
     "y": 25
    },
-   "label": "Casa",
+   "label": "Escondite Rocket",
    "type": null,
    "town": null,
    "door": null,
@@ -4781,7 +4781,7 @@
     "x": 2,
     "y": 5
    },
-   "label": "Tienda Pokémon",
+   "label": "Ascensor",
    "type": null,
    "town": null,
    "door": null,
@@ -4789,12 +4789,76 @@
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
     },
     {
      "x": 2,
      "y": 6,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
     }
    ],
    "npc": null,
@@ -5120,7 +5184,7 @@
     "x": 30,
     "y": 2
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5183,7 +5247,7 @@
     "x": 2,
     "y": 4
    },
-   "label": "Casa",
+   "label": "Ascensor",
    "type": null,
    "town": null,
    "door": null,
@@ -5191,7 +5255,75 @@
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:SilphCo_1F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "2F",
+       "to": "fr:SilphCo_2F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "3F",
+       "to": "fr:SilphCo_3F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "4F",
+       "to": "fr:SilphCo_4F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "5F",
+       "to": "fr:SilphCo_5F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "6F",
+       "to": "fr:SilphCo_6F",
+       "tx": 20,
+       "ty": 3
+      },
+      {
+       "label": "7F",
+       "to": "fr:SilphCo_7F",
+       "tx": 23,
+       "ty": 3
+      },
+      {
+       "label": "8F",
+       "to": "fr:SilphCo_8F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "9F",
+       "to": "fr:SilphCo_9F",
+       "tx": 24,
+       "ty": 3
+      },
+      {
+       "label": "10F",
+       "to": "fr:SilphCo_10F",
+       "tx": 13,
+       "ty": 3
+      },
+      {
+       "label": "11F",
+       "to": "fr:SilphCo_11F",
+       "tx": 13,
+       "ty": 3
+      }
+     ]
     }
    ],
    "npc": null,
@@ -5316,7 +5448,7 @@
     "x": 23,
     "y": 9
    },
-   "label": "Casa",
+   "label": "Escondite Rocket",
    "type": null,
    "town": null,
    "door": null,
@@ -5365,7 +5497,7 @@
     "x": 2,
     "y": 4
    },
-   "label": "Casa",
+   "label": "Ascensor",
    "type": null,
    "town": null,
    "door": null,
@@ -5373,12 +5505,52 @@
     {
      "x": 1,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "B1F",
+       "to": "fr:RocketHideout_B1F",
+       "tx": 23,
+       "ty": 25
+      },
+      {
+       "label": "B2F",
+       "to": "fr:RocketHideout_B2F",
+       "tx": 28,
+       "ty": 16
+      },
+      {
+       "label": "B4F",
+       "to": "fr:RocketHideout_B4F",
+       "tx": 20,
+       "ty": 23
+      }
+     ]
     },
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "B1F",
+       "to": "fr:RocketHideout_B1F",
+       "tx": 23,
+       "ty": 25
+      },
+      {
+       "label": "B2F",
+       "to": "fr:RocketHideout_B2F",
+       "tx": 28,
+       "ty": 16
+      },
+      {
+       "label": "B4F",
+       "to": "fr:RocketHideout_B4F",
+       "tx": 20,
+       "ty": 23
+      }
+     ]
     }
    ],
    "npc": null,
@@ -5452,7 +5624,7 @@
     "x": 3,
     "y": 19
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5536,7 +5708,7 @@
     "x": 28,
     "y": 2
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5599,7 +5771,7 @@
     "x": 26,
     "y": 2
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5710,7 +5882,7 @@
     "x": 15,
     "y": 18
    },
-   "label": "Casa",
+   "label": "Escondite Rocket",
    "type": null,
    "town": null,
    "door": null,
@@ -5801,7 +5973,7 @@
     "x": 10,
     "y": 19
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5864,7 +6036,7 @@
     "x": 27,
     "y": 2
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5920,7 +6092,7 @@
     "x": 12,
     "y": 8
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -5983,7 +6155,7 @@
     "x": 9,
     "y": 4
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -6077,7 +6249,7 @@
     "x": 20,
     "y": 23
    },
-   "label": "Casa",
+   "label": "Escondite Rocket",
    "type": null,
    "town": null,
    "door": null,
@@ -6175,7 +6347,7 @@
     "x": 2,
     "y": 4
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,
@@ -6210,7 +6382,7 @@
     "x": 8,
     "y": 2
    },
-   "label": "Casa",
+   "label": "Silph S.A.",
    "type": null,
    "town": null,
    "door": null,

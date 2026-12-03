@@ -364,6 +364,25 @@ async function tilesetDirs() {
 }
 
 // ------------------------------- Mapas ---------------------------------
+// Los ascensores y las plantas del Escondite Rocket no tienen puerta propia a
+// la calle, así que el tipo por nombre los dejaba en «Casa».
+function mapName(pretName, type) {
+  if (/_Elevator$/.test(pretName)) return "Ascensor";
+  if (/^SilphCo_\d+F$/.test(pretName)) return "Silph S.A.";
+  if (/^RocketHideout_B\d+F$/.test(pretName)) return "Escondite Rocket";
+  return labelFor(type);
+}
+
+// Orden de las plantas de un ascensor: los pisos por número y, tras ellos, los
+// sótanos del más cercano a la calle al más profundo (B1F, B2F, B4F), que es el
+// orden en el que se recorren. Lo que no sea una planta, al final.
+function floorRank(label) {
+  const basement = /^B(\d+)F$/.exec(label);
+  if (basement) return 100 + parseInt(basement[1], 10);
+  const n = parseInt(label, 10);
+  return Number.isFinite(n) ? n : 99;
+}
+
 function labelFor(type) {
   return {
     centro: "Centro Pokémon", tienda: "Tienda Pokémon", gimnasio: "Gimnasio Pokémon",
@@ -560,7 +579,7 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
 
   return {
     entry: {
-      id: "fr:" + pretName, pretName, name: labelFor(type),
+      id: "fr:" + pretName, pretName, name: mapName(pretName, type),
       file: `/assets/maps/firered/${file}`,
       w, h, tilewidth: BLOCK, tileheight: BLOCK, kind: "interior", zone: null,
       tilesets: [{
@@ -1290,7 +1309,25 @@ export async function generateFirered(outDir, dataDir, towns) {
   for (const [name, b] of built) {
     const where = townOf.get(name) || null;
     const frWarps = [];
+    // El ascensor no tiene salidas propias en el decomp (`MAP_DYNAMIC`, la lista
+    // de plantas la abre el guion): su botón ofrece como plantas los mapas que
+    // llevan a ese ascensor. Sin esto la cabina se quedaba sin warps y el
+    // jugador que entraba en ella no podía salir.
+    const elevatorFloors = [];
+    if (ELEVATOR.test(name)) {
+      const byMap = new Map(); // una planta por mapa: varias casillas de botón
+      for (const c of elevatorCells.get(name) || []) {
+        if (c.map === name || byMap.has(c.map)) continue;
+        const label = (/(B?\d+F|Roof)$/.exec(c.map) || [c.map])[1];
+        byMap.set(c.map, { label, to: "fr:" + c.map, tx: c.x, ty: c.y });
+      }
+      elevatorFloors.push(...[...byMap.values()].sort((a, b) => floorRank(a.label) - floorRank(b.label)));
+    }
     for (const w of b.warps) {
+      if (elevatorFloors.length) {
+        frWarps.push({ x: w.x, y: w.y, to: "elevator", floors: elevatorFloors });
+        continue;
+      }
       // Warp dentro del mismo mapa (las placas del gimnasio de Azafrán): no es
       // una salida, es un teletransporte a otra placa.
       if (w.dest === name) {
@@ -1314,7 +1351,7 @@ export async function generateFirered(outDir, dataDir, towns) {
               label: (/(\d+F)$/.exec(c.map) || [c.map])[1],
               to: "fr:" + c.map, tx: c.x, ty: c.y
             }))
-            .sort((a, b) => parseInt(a.label, 10) - parseInt(b.label, 10));
+            .sort((a, b) => floorRank(a.label) - floorRank(b.label));
           frWarps.push({ x: w.x, y: w.y, to: "elevator", floors });
         }
       } else if (w.dest && (failed.has(w.dest) || interiorFlag.get(w.dest) === true || LINK_ROOMS.test(w.dest))) {

@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T09:20:07.757Z",
+  "importedAt": "2026-12-03T09:37:48.355Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -398272,7 +398272,7 @@
   {
    "id": "fr:CeladonCity_DepartmentStore_Elevator",
    "pretName": "CeladonCity_DepartmentStore_Elevator",
-   "name": "Tienda Pokémon",
+   "name": "Ascensor",
    "file": "/assets/maps/firered/CeladonCity_DepartmentStore_Elevator.png",
    "w": 5,
    "h": 7,
@@ -398358,12 +398358,76 @@
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
     },
     {
      "x": 2,
      "y": 6,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:CeladonCity_DepartmentStore_1F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "2F",
+       "to": "fr:CeladonCity_DepartmentStore_2F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "3F",
+       "to": "fr:CeladonCity_DepartmentStore_3F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "4F",
+       "to": "fr:CeladonCity_DepartmentStore_4F",
+       "tx": 6,
+       "ty": 1
+      },
+      {
+       "label": "5F",
+       "to": "fr:CeladonCity_DepartmentStore_5F",
+       "tx": 6,
+       "ty": 1
+      }
+     ]
     }
    ],
    "frType": null,
@@ -417122,7 +417186,7 @@
   {
    "id": "fr:RocketHideout_B1F",
    "pretName": "RocketHideout_B1F",
-   "name": "Casa",
+   "name": "Escondite Rocket",
    "file": "/assets/maps/firered/RocketHideout_B1F.png",
    "w": 28,
    "h": 34,
@@ -418188,7 +418252,7 @@
   {
    "id": "fr:RocketHideout_B2F",
    "pretName": "RocketHideout_B2F",
-   "name": "Casa",
+   "name": "Escondite Rocket",
    "file": "/assets/maps/firered/RocketHideout_B2F.png",
    "w": 32,
    "h": 22,
@@ -418995,7 +419059,7 @@
   {
    "id": "fr:RocketHideout_B3F",
    "pretName": "RocketHideout_B3F",
-   "name": "Casa",
+   "name": "Escondite Rocket",
    "file": "/assets/maps/firered/RocketHideout_B3F.png",
    "w": 22,
    "h": 27,
@@ -419659,7 +419723,7 @@
   {
    "id": "fr:RocketHideout_B4F",
    "pretName": "RocketHideout_B4F",
-   "name": "Casa",
+   "name": "Escondite Rocket",
    "file": "/assets/maps/firered/RocketHideout_B4F.png",
    "w": 24,
    "h": 26,
@@ -420364,7 +420428,7 @@
   {
    "id": "fr:RocketHideout_Elevator",
    "pretName": "RocketHideout_Elevator",
-   "name": "Casa",
+   "name": "Ascensor",
    "file": "/assets/maps/firered/RocketHideout_Elevator.png",
    "w": 5,
    "h": 7,
@@ -420450,12 +420514,52 @@
     {
      "x": 1,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "B1F",
+       "to": "fr:RocketHideout_B1F",
+       "tx": 23,
+       "ty": 25
+      },
+      {
+       "label": "B2F",
+       "to": "fr:RocketHideout_B2F",
+       "tx": 28,
+       "ty": 16
+      },
+      {
+       "label": "B4F",
+       "to": "fr:RocketHideout_B4F",
+       "tx": 20,
+       "ty": 23
+      }
+     ]
     },
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "B1F",
+       "to": "fr:RocketHideout_B1F",
+       "tx": 23,
+       "ty": 25
+      },
+      {
+       "label": "B2F",
+       "to": "fr:RocketHideout_B2F",
+       "tx": 28,
+       "ty": 16
+      },
+      {
+       "label": "B4F",
+       "to": "fr:RocketHideout_B4F",
+       "tx": 20,
+       "ty": 23
+      }
+     ]
     }
    ],
    "frType": null,
@@ -423601,7 +423705,7 @@
   {
    "id": "fr:SilphCo_10F",
    "pretName": "SilphCo_10F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_10F.png",
    "w": 17,
    "h": 19,
@@ -424038,7 +424142,7 @@
   {
    "id": "fr:SilphCo_11F",
    "pretName": "SilphCo_11F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_11F.png",
    "w": 17,
    "h": 20,
@@ -425363,7 +425467,7 @@
   {
    "id": "fr:SilphCo_2F",
    "pretName": "SilphCo_2F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_2F.png",
    "w": 36,
    "h": 22,
@@ -426280,7 +426384,7 @@
   {
    "id": "fr:SilphCo_3F",
    "pretName": "SilphCo_3F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_3F.png",
    "w": 36,
    "h": 22,
@@ -427230,7 +427334,7 @@
   {
    "id": "fr:SilphCo_4F",
    "pretName": "SilphCo_4F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_4F.png",
    "w": 36,
    "h": 22,
@@ -428147,7 +428251,7 @@
   {
    "id": "fr:SilphCo_5F",
    "pretName": "SilphCo_5F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_5F.png",
    "w": 36,
    "h": 22,
@@ -429064,7 +429168,7 @@
   {
    "id": "fr:SilphCo_6F",
    "pretName": "SilphCo_6F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_6F.png",
    "w": 31,
    "h": 19,
@@ -429756,7 +429860,7 @@
   {
    "id": "fr:SilphCo_7F",
    "pretName": "SilphCo_7F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_7F.png",
    "w": 31,
    "h": 19,
@@ -430459,7 +430563,7 @@
   {
    "id": "fr:SilphCo_8F",
    "pretName": "SilphCo_8F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_8F.png",
    "w": 31,
    "h": 19,
@@ -431173,7 +431277,7 @@
   {
    "id": "fr:SilphCo_9F",
    "pretName": "SilphCo_9F",
-   "name": "Casa",
+   "name": "Silph S.A.",
    "file": "/assets/maps/firered/SilphCo_9F.png",
    "w": 31,
    "h": 19,
@@ -431865,7 +431969,7 @@
   {
    "id": "fr:SilphCo_Elevator",
    "pretName": "SilphCo_Elevator",
-   "name": "Casa",
+   "name": "Ascensor",
    "file": "/assets/maps/firered/SilphCo_Elevator.png",
    "w": 5,
    "h": 7,
@@ -431947,7 +432051,75 @@
     {
      "x": 2,
      "y": 5,
-     "to": "town"
+     "to": "elevator",
+     "floors": [
+      {
+       "label": "1F",
+       "to": "fr:SilphCo_1F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "2F",
+       "to": "fr:SilphCo_2F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "3F",
+       "to": "fr:SilphCo_3F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "4F",
+       "to": "fr:SilphCo_4F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "5F",
+       "to": "fr:SilphCo_5F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "6F",
+       "to": "fr:SilphCo_6F",
+       "tx": 20,
+       "ty": 3
+      },
+      {
+       "label": "7F",
+       "to": "fr:SilphCo_7F",
+       "tx": 23,
+       "ty": 3
+      },
+      {
+       "label": "8F",
+       "to": "fr:SilphCo_8F",
+       "tx": 22,
+       "ty": 3
+      },
+      {
+       "label": "9F",
+       "to": "fr:SilphCo_9F",
+       "tx": 24,
+       "ty": 3
+      },
+      {
+       "label": "10F",
+       "to": "fr:SilphCo_10F",
+       "tx": 13,
+       "ty": 3
+      },
+      {
+       "label": "11F",
+       "to": "fr:SilphCo_11F",
+       "tx": 13,
+       "ty": 3
+      }
+     ]
     }
    ],
    "frType": null,

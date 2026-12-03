@@ -446,7 +446,13 @@ function clearLinkLedges(map) {
 export function buildKantoInterior(id) {
   const parts = id.split(":");
   const city = parts[1], type = parts[2];
-  const dx = parts[3] ?? 13, dy = parts[4] ?? 8;
+  // Las puertas de la calle escriben la casilla junta (`int:celadon:casino:34,27`)
+  // y las escaleras la separan en dos partes (`int:celadon:casino:34:27`): se
+  // aceptan las dos formas. Si no, con la coma la coordenada entera caía en `dx`
+  // y la puerta perdía su interior del repositorio (o no encontraba ninguno).
+  let dx = parts[3], dy = parts[4];
+  if (dy == null && String(dx).includes(",")) [dx, dy] = String(dx).split(",");
+  dx = dx ?? 13; dy = dy ?? 8;
   // Interior real del repositorio para esta puerta, si existe.
   const own = FIRERED_DOORS[`${city}:${dx},${dy}`] || FIXED_INTERIORS[id] || null;
   const ownDef = own ? KANTO_BY_ID["fr:" + own.name] : null;
