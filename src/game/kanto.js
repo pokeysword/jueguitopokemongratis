@@ -410,7 +410,37 @@ export function buildKantoMap(id) {
     addFireredWarps(map, def, def.frTown, def.frDoor?.x, def.frDoor?.y);
   }
   if (def.altar) map.altar = def.altar;
+  clearLinkLedges(map);
   return map;
+}
+
+// La boca de un enlace tiene que poder cruzarse en los dos sentidos. En los
+// mapas del repositorio el borde de ladrillo de la calle cae a veces justo
+// sobre ella (la salida norte de Ciudad Celeste), y como desnivel dejaría el
+// enlace de ida pero no de vuelta: se quita el desnivel de la boca y de la
+// casilla de dentro para que el pasillo quede llano.
+function clearLinkLedges(map) {
+  const def = map.tiled;
+  if (!def?.ledge) return;
+  const w = map.w, h = map.h;
+  const src = String(def.ledge);
+  let grid = null;
+  const clear = (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const i = y * w + x;
+    if (src[i] !== "1") return;
+    if (!grid) grid = src.split("");
+    grid[i] = "0";
+  };
+  const inward = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] };
+  for (const wp of map.warps) {
+    if (!wp.edge) continue;
+    const [dx, dy] = inward[wp.dir] || [0, 0];
+    clear(wp.x, wp.y);
+    clear(wp.x + dx, wp.y + dy);
+    clear(wp.x + dx * 2, wp.y + dy * 2);
+  }
+  if (grid) map.ledge = grid.join("");
 }
 
 export function buildKantoInterior(id) {
