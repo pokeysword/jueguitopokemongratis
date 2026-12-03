@@ -587,10 +587,24 @@ const ITEM_KEY = {
   ITEM_ETHER: "eter",
   ITEM_TINY_MUSHROOM: "seta-pequena",
   ITEM_BIG_MUSHROOM: "seta-grande",
-  // El juego no tiene sistema de MT ni de repelente: esas bolas se quedan sin
-  // cargar porque el objeto no se podría usar.
+  // Objetos que también salen en las rutas del repositorio.
+  ITEM_SUPER_POTION: "superpocion",
+  ITEM_BURN_HEAL: "antiquemar",
+  ITEM_AWAKENING: "despertar",
+  ITEM_GREAT_BALL: "superball",
+  ITEM_ORAN_BERRY: "baya-oran",
+  ITEM_SITRUS_BERRY: "baya-sitrus",
+  ITEM_LUM_BERRY: "baya-lum",
+  // El juego no tiene sistema de MT, ni objetos X, ni repelente, ni las bayas
+  // que faltan en `data/items.json`: esas bolas se quedan sin cargar porque el
+  // objeto no se podría usar.
+  ITEM_TM05: null,
   ITEM_TM09: null,
+  ITEM_TM40: null,
+  ITEM_TM43: null,
+  ITEM_TM45: null,
   ITEM_TM46: null,
+  ITEM_X_DEFEND: null,
   ITEM_REPEL: null
 };
 // Etiqueta de script -> constante de objeto del decomp.
@@ -678,6 +692,39 @@ async function groundItems(pretName, objects, bgEvents) {
     const key = ITEM_KEY[e.item];
     if (!key) continue;
     out.push({ x: e.x, y: e.y, item: e.item, key, hidden: true, sprite: "bola-suelo" });
+  }
+  return out;
+}
+
+// --------------------------- Objetos de las rutas -----------------------
+// Las rutas del juego son los mapas Tiled del repositorio de Kanto, que no
+// miden lo mismo que los layouts del decomp, así que aquí solo se leen las
+// coordenadas del repositorio y `build-kanto.mjs` las lleva a la casilla
+// pisable más cercana sin cortar los enlaces (`placeRouteItems`). Se importan
+// las bolas (`ITEM_BALL`) de los `object_events` y, como en las cuevas, los
+// `bg_events` ocultos, que se ven porque el juego no tiene Buscaobjetos.
+const REPO_ROUTES = [
+  ["Route1", "route1"], ["Route2", "route2"], ["Route3", "route3"],
+  ["Route4", "route4"], ["Route5", "route5"], ["Route6", "route6"],
+  ["Route7", "route7"], ["Route8", "route8"], ["Route9", "route9"],
+  ["Route10", "route10"], ["Route11", "route11"], ["Route24", "route24"],
+  ["Route25", "route25"]
+];
+
+export async function repoRouteGroundItems() {
+  const out = [];
+  for (const [pret, id] of REPO_ROUTES) {
+    let mj;
+    try { mj = await getJson(`data/maps/${pret}/map.json`); } catch { continue; }
+    const layout = (await layouts()).find(l => l.id === mj.layout);
+    const objects = (mj.object_events || []).map(e => ({
+      gfx: String(e.graphics_id || ""),
+      script: String(e.script || ""),
+      x: e.x, y: e.y
+    }));
+    const items = await groundItems(pret, objects, mj.bg_events);
+    if (!items.length) continue;
+    out.push({ id, pret, decW: layout?.width || 0, decH: layout?.height || 0, items });
   }
   return out;
 }

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered, generateCaves, generateRoute21 } from "./build-firered.mjs";
+import { generateFirered, generateCaves, generateRoute21, repoRouteGroundItems } from "./build-firered.mjs";
 import { decodePng } from "./png-decode.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -523,6 +523,75 @@ for (const entry of route21.entries) {
   const i = maps.findIndex(m => m.id === entry.id);
   if (i >= 0) maps[i] = entry; else maps.push(entry);
 }
+// Objetos del suelo de las rutas del repositorio: el decomp da la casilla y el
+// objeto, y aquí se lleva a la casilla pisable más cercana del mapa Tiled sin
+// cortar el camino entre sus enlaces, la misma protección que `placeItems` usa
+// en las cuevas (la bola bloquea el paso hasta que se recoge).
+function placeRouteItems(def, items, decW, decH) {
+  const { w, h } = def;
+  const walk = i => def.solid[i] === "0";
+  const at = (x, y) => y * w + x;
+  // Bocas del mapa: casillas de los enlaces que lo tocan (no se pisan).
+  const links = [];
+  for (const l of LINKS) {
+    if (l.from === def.id) links.push([l.x, l.y]);
+    if (l.to === def.id) links.push([l.tx, l.ty]);
+  }
+  const nodes = links.filter(([x, y]) => walk(at(x, y))).map(([x, y]) => at(x, y));
+  if (!nodes.length) return [];
+  const bfs = blocked => {
+    const seen = new Set([nodes[0]]);
+    const q = [nodes[0]];
+    while (q.length) {
+      const i = q.pop();
+      const x = i % w, y = (i - x) / w;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (seen.has(j) || blocked.has(j) || !walk(j)) continue;
+        seen.add(j); q.push(j);
+      }
+    }
+    return seen;
+  };
+  const base = bfs(new Set());
+  const taken = new Set(nodes);
+  const out = [];
+  for (const it of items) {
+    const tx = Math.round((it.x / Math.max(1, decW - 1)) * (w - 1));
+    const ty = Math.round((it.y / Math.max(1, decH - 1)) * (h - 1));
+    // Igual que en las cuevas, la bola no se pone en el borde del mapa.
+    const inside = i => { const x = i % w, y = (i - x) / w; return x > 0 && y > 0 && x < w - 1 && y < h - 1; };
+    const cands = [...base].filter(i => !taken.has(i) && inside(i));
+    const dist = i => (i % w - tx) ** 2 + (((i - i % w) / w) - ty) ** 2;
+    cands.sort((a, b) => dist(a) - dist(b) || a - b);
+    let spot = null;
+    for (const i of cands) {
+      // La bola cierra su casilla: solo vale si el resto del mapa sigue
+      // conectado y todas las bocas siguen siendo alcanzables.
+      const after = bfs(new Set([i]));
+      if (after.size !== base.size - 1) continue;
+      if (!nodes.every(n => after.has(n))) continue;
+      spot = i; break;
+    }
+    if (spot == null) continue;
+    taken.add(spot);
+    out.push({ ...it, x: spot % w, y: (spot - (spot % w)) / w });
+  }
+  return out;
+}
+
+const routeGround = await repoRouteGroundItems();
+const routeItemsLeft = [];
+for (const r of routeGround) {
+  const def = maps.find(m => m.id === r.id);
+  if (!def) { routeItemsLeft.push(`${r.pret} (sin mapa en el juego)`); continue; }
+  const placed = placeRouteItems(def, r.items, r.decW, r.decH);
+  if (placed.length) def.frItems = placed;
+  if (placed.length !== r.items.length) routeItemsLeft.push(`${r.pret}: ${r.items.length - placed.length} sin hueco`);
+}
+if (routeItemsLeft.length) console.log("Rutas sin todos sus objetos:", routeItemsLeft.join(" · "));
 const fireredDoors = {};
 for (const [key, name] of Object.entries(firered.doors)) {
   const m = firered.meta[name];
