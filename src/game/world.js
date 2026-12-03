@@ -784,6 +784,14 @@ export class World {
     return !!n && n.kind !== "sign";
   }
 
+  // Desnivel de una casilla (borde de ladrillo, `ledge` en el mapa): es el
+  // escalón de Rojo Fuego. No se sube ni se cruza de lado y, hacia abajo, se
+  // salta por encima y se aterriza en la casilla de después (`beginStep`).
+  ledgeAt(x, y) {
+    const l = this.map?.ledge;
+    return !!l && l[y * this.map.w + x] === "1";
+  }
+
   // Dirección que impone la flecha de esa casilla, si la hay.
   slideAt(x, y) { return this.map?.slides?.get(x + "," + y) || null; }
   // Casilla amarilla con cuadraditos: corta el empujón de las flechas.
@@ -826,7 +834,9 @@ export class World {
       // avance es entero para que no tiemble y la pose cambia al llegar a cada
       // casilla, así que correr solo acorta el paso, no la animación.
       const corriendo = !!input?.isDown?.("shift");
-      const speed = corriendo ? 0.28125 : 0.1875; // casillas por fotograma de 16 ms aprox.
+      // El salto de un desnivel cruza dos casillas: va al ritmo del trote para
+      // que dure lo mismo que un paso normal.
+      const speed = corriendo || p.hop ? 0.28125 : 0.1875; // casillas por fotograma de 16 ms aprox.
       const step = speed * (dt / 16);
       p.walking += dt;
       const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
@@ -836,6 +846,7 @@ export class World {
       if (Math.max(Math.abs(dx), Math.abs(dy)) <= avance) {
         p.px = p.tx * TILE; p.py = p.ty * TILE; p.x = p.tx; p.y = p.ty;
         p.moving = false;
+        p.hop = 0;
         // Casillas amarillas: fin del empujón. Cada flecha que se pisa manda,
         // también a mitad del empujón: si el jugador pasa por otra flecha que
         // apunta a otro lado, la dirección pasa a ser la de esa última flecha,
@@ -870,7 +881,8 @@ export class World {
     if (this.slide) {
       const sd = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[this.slide];
       const sx = p.x + sd[0], sy = p.y + sd[1];
-      if (!this.map || sx < 0 || sy < 0 || sx >= this.map.w || sy >= this.map.h || this.blocked(sx, sy)) {
+      if (!this.map || sx < 0 || sy < 0 || sx >= this.map.w || sy >= this.map.h ||
+        this.blocked(sx, sy) || this.ledgeAt(sx, sy)) {
         this.slide = null;
         return null;
       }
@@ -893,6 +905,16 @@ export class World {
       // un enlace, se pasa al mapa siguiente.
       const w = this.edgeWarpAt(p.x, p.y, dir);
       return w ? { warp: w } : { bump: true };
+    }
+    // Desnivel: de frente (arriba o de lado) no se pasa; al ir hacia abajo se
+    // salta por encima de la casilla y se cae en la de detrás, así que el paso
+    // recorre dos casillas de una vez y el sprite dibuja el arco del salto.
+    if (this.ledgeAt(nx, ny)) {
+      if (dir !== "down") return { bump: true };
+      const ay = ny + 1;
+      if (ay >= this.map.h || this.blocked(nx, ay) || this.ledgeAt(nx, ay)) return { bump: true };
+      p.tx = nx; p.ty = ay; p.moving = true; p.walking = 1; p.hop = 1;
+      return null;
     }
     if (this.blocked(nx, ny)) {
       const w = this.warpAt(nx, ny);
@@ -1138,7 +1160,14 @@ export class World {
     // La pose cambia al llegar a cada casilla, una por paso, y se dibuja en
     // píxeles enteros para que el sprite no tiemble al avanzar.
     const frame = p.moving ? (p.x + p.y) % 2 : 0;
-    const cx = Math.round(p.px) + 16, bottom = Math.round(p.py) + 32;
+    // Salto de desnivel: el sprite sube y baja en arco mientras cruza las dos
+    // casillas (la de la línea y la de aterrizaje).
+    let hop = 0;
+    if (p.hop && p.moving) {
+      const falta = Math.abs(p.tx * TILE - p.px) + Math.abs(p.ty * TILE - p.py);
+      hop = -Math.sin(Math.PI * (1 - Math.min(1, falta / (2 * TILE)))) * 12;
+    }
+    const cx = Math.round(p.px) + 16, bottom = Math.round(p.py + hop) + 32;
     if (drawCharacterSprite(ctx, "red", cx, bottom, p.dir, p.moving, frame)) return;
     drawTrainer(ctx, cx, bottom - 8, p.dir, p.style, frame);
   }

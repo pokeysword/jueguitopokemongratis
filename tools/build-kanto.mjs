@@ -95,6 +95,13 @@ const PROP_GIDS = new Set([
   945, 946, 947, 1315, 1316, 1333, 1334, 1340, 1341, 1342, 1343,
   1344, 1345, 1346, 1347, 1348, 1349                               // macetas, papeleras, bicis
 ]);
+// Borde de ladrillo del suelo: es el desnivel de una casilla del juego (lo que
+// en Rojo Fuego se sube por un lado y se salta por el otro). Se guarda en la
+// máscara `ledge` y el movimiento lo trata como escalón: no se sube ni se
+// cruza de lado, y hacia abajo se salta por encima de la casilla. Sigue sin
+// marcar colisión en `solid`, así las auditorías de calles y enlaces no cambian.
+const LEDGE_GIDS = new Set([1083, 1087, 1101]);
+
 // Props que deben seguir siendo pisables porque son el único paso entre dos
 // zonas de la calle principal. Se calculan con tools/audit-kanto-mapas.mjs y el
 // diagnóstico de corredores: aquí solo se dejan de marcar sólidos (el tile no se
@@ -273,6 +280,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   // árboles, montaña o agua. Hierba alta = encuentros.
   const solid = new Array(w * h).fill(false);
   const grass = new Array(w * h).fill(false);
+  const ledge = new Array(w * h).fill(false);
   const propPass = new Set((PROP_PASS[id] || []).map(([x, y]) => y * w + x));
   for (const layer of layers) {
     for (let i = 0; i < w * h; i++) {
@@ -281,6 +289,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
       if (SOLID_LAYERS.has(layer.name)) solid[i] = true;
       if (layer.name === "Objects" && isPropGid(g) && !propPass.has(i)) solid[i] = true;
       if (GRASS_LAYERS.has(layer.name)) grass[i] = true;
+      if (layer.name === "Objects" && LEDGE_GIDS.has(g)) ledge[i] = true;
     }
   }
   // Puertas: cada fachada se detecta por su fila inferior. No se parte del
@@ -527,6 +536,10 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
       if (DOOR_GIDS.has(building.data[i])) solid[i] = true;
     }
   }
+  // El desnivel solo existe donde se puede pisar: si otra capa cierra la
+  // casilla (un árbol dibujado encima del borde, una valla), manda la colisión
+  // y ahí no hay salto.
+  for (let i = 0; i < w * h; i++) if (ledge[i] && solid[i]) ledge[i] = false;
   // Bordes: nunca sólidos en las celdas de salida (se abren en el cargador si hay enlace).
   maps.push({
     id, name, file: "/" + relative(ROOT, join(OUT, relative(SRC, file))).split("\\").join("/"),
@@ -535,7 +548,8 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
     open: OPEN_PATHS[id] || [],
     roof: roof.map(Number).join(""),
     solid: solid.map(Number).join(""),
-    grass: grass.map(Number).join("")
+    grass: grass.map(Number).join(""),
+    ledge: ledge.map(Number).join("")
   });
 }
 const custom = generateCustom(OUT, DATA);

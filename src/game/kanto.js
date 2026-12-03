@@ -98,6 +98,9 @@ function baseMap(def, id) {
       // Sprite de campo del repositorio (bola o fósil).
       sprite: it.sprite || "bola-suelo"
     })),
+    // Desniveles del mapa: casillas de borde de ladrillo que se saltan hacia
+    // abajo y no se suben (`ledgeAt` en world.js).
+    ledge: def.ledge || null,
     zone: def.zone || null, music: def.kind === "cave" ? "cave" : MUSIC[def.kind] || "town",
     tiled: def, def
   };
