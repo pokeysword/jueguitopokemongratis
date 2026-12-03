@@ -29,6 +29,8 @@ const game = {
   name: "Fer",
   gender: "m",
   money: 3000,
+  // Fichas del Casino (máximo 9.999, como el MONEDERO de Rojo Fuego).
+  coins: 0,
   badges: [],
   flags: {},
   bag: {},
@@ -120,7 +122,8 @@ function wireInput() {
 
 // ---------------- Partida ----------------
 function newGame() {
-  game.party = []; game.bag = { pokeball: 0 }; game.money = 3000; game.badges = []; game.flags = {};
+  game.party = []; game.bag = { pokeball: 0 }; game.money = 3000; game.coins = 0;
+  game.badges = []; game.flags = {};
   game.dexSeen = new Set(); game.dexCaught = new Set(); game.box = [];
   game.playSeconds = 0; game.megaAllowed = false;
   UI.setTextSpeed("normal");
@@ -185,10 +188,16 @@ async function interact() {
   const npc = w.npcInFront();
   if (npc) {
     if (npc.kind === "sign") {
+      // Las tragamonedas del Casino se pueden jugar; las averiadas, las
+      // reservadas y las que tienen llaves detrás solo se leen.
+      if (npc.slot === "play") return slotMachine(npc);
       // Los carteles del repo pueden traer varias páginas; los propios, una sola.
       const pages = npc.pages?.length ? npc.pages : [npc.text];
       return UI.say(pages.filter(Boolean).map(t => [null, frLine(t)]));
     }
+    // Mesas del Casino: la de cambio de fichas y el hombre que regala diez.
+    if (npc.role === "coins") return coinsClerk(npc);
+    if (npc.role === "coins10") return gamblerCoins(npc);
     if (npc.kind === "nurse") return nurseMenu(npc);
     if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
     if (npc.kind === "leader") return gymMenu(npc);
@@ -405,12 +414,14 @@ function migrateSave(d) {
   const v = d.v || 1;
   // v2: velocidad del texto (Pausa → Texto). Las partidas viejas iban a normal.
   if (v < 2) d.textSpeed = d.textSpeed || "normal";
+  // v3: fichas del Casino.
+  if (d.coins == null) d.coins = 0;
   d.v = SAVE_VERSION;
   return d;
 }
 function saveGame({ auto = false } = {}) {
   const data = {
-    v: SAVE_VERSION, name: game.name, gender: game.gender, money: game.money, badges: game.badges,
+    v: SAVE_VERSION, name: game.name, gender: game.gender, money: game.money, coins: game.coins, badges: game.badges,
     flags: game.flags, bag: game.bag, party: game.party, box: game.box,
     dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
     mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
@@ -432,7 +443,8 @@ function loadGame() {
   try {
     const d = migrateSave(JSON.parse(raw));
     Object.assign(game, {
-      name: d.name, gender: d.gender || "m", money: d.money, badges: d.badges || [], flags: d.flags || {},
+      name: d.name, gender: d.gender || "m", money: d.money, coins: d.coins || 0,
+      badges: d.badges || [], flags: d.flags || {},
       bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
       dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
       lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null
@@ -983,12 +995,85 @@ function doWarp(w) {
   if (w.door) game.world.warpLock = true;
 }
 
+// ---------------- Casino ----------------
+// Fichas y tragamonedas: el decomp vende 50 fichas por 1.000₽ y 500 por 10.000₽
+// (con el MONEDERO lleno a las 9.999), y sus menús están en `frCoins`. El giro
+// es propio del juego: tres fichas por tirada y premios de 300 (tres sietes),
+// 100 (tres iguales), 18 (dos sietes) o 8 (pareja).
+const MAX_COINS = 9999;
+const COIN_PACKS = [
+  { coins: 50, price: 1000, label: "50 FICHAS — 1.000₽" },
+  { coins: 500, price: 10000, label: "500 FICHAS — 10.000₽" }
+];
+const SLOT_SYMBOLS = ["7", "BAR", "CEREZA", "CAMPANA", "UVA", "ESTRELLA"];
+const coinLine = (pages, fallback) => frLine((pages?.[0] || fallback));
+
+async function coinsClerk(npc) {
+  const t = game.world.map.tiled?.frCoins || {};
+  if (t.welcome?.length) await UI.say([[npc.name, frLine(t.welcome[0])], [npc.name, frLine(t.welcome[1] || "")]].filter(p => p[1]));
+  const i = await UI.ask(`Tienes ${game.money}₽ y ${game.coins} FICHAS.\n¿Cuántas quieres?`,
+    [...COIN_PACKS.map(p => ({ label: p.label })), { label: "Ahora no" }]);
+  const pack = COIN_PACKS[i];
+  if (!pack) return;
+  if (game.coins + pack.coins > MAX_COINS) {
+    return UI.say([[null, coinLine(t.full, "¡Vaya!\nTu MONEDERO está lleno.")]]);
+  }
+  if (game.money < pack.price) {
+    return UI.say([[null, coinLine(t.poor, "No te llega el dinero.")]]);
+  }
+  game.money -= pack.price;
+  game.coins += pack.coins;
+  Audio.sfx("select");
+  autoSave();
+  return UI.say([[null, coinLine(t.here, "Gracias.\n¡Aquí tienes tus FICHAS!")],
+    [null, `Ahora tienes ${game.coins} FICHAS.`]]);
+}
+
+async function gamblerCoins(npc) {
+  const t = game.world.map.tiled?.frCoins || {};
+  if (game.flags.fichas_pescador) {
+    const line = coinLine(t.winsComeAndGo, npc.lines?.[0] || "Las rachas van y vienen.");
+    return UI.say([[npc.name, line]]);
+  }
+  if (game.coins + 10 > MAX_COINS) {
+    return UI.say([[null, coinLine(t.coins10Full, "¡No te hacen falta mis FICHAS!")]]);
+  }
+  game.coins += 10;
+  game.flags.fichas_pescador = true;
+  Audio.sfx("select");
+  autoSave();
+  return UI.say([[null, coinLine(t.coins10, "{PLAYER} ha recibido 10 FICHAS del hombre.")]]);
+}
+
+async function slotMachine(npc) {
+  const pregunta = `${frLine(npc.pages?.[0] || npc.text || "Una tragaperras.")}\nTienes ${game.coins} FICHAS.`;
+  const i = await UI.ask(pregunta, [{ label: "Jugar (3 FICHAS)" }, { label: "Ahora no" }]);
+  if (i !== 0) return;
+  if (game.coins < 3) {
+    return UI.say([[null, `Te faltan FICHAS.\nHacen falta 3 para jugar y tienes ${game.coins}.`]]);
+  }
+  game.coins -= 3;
+  const reels = [0, 1, 2].map(() => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]);
+  const sietes = reels.filter(r => r === "7").length;
+  const triple = reels.every(r => r === reels[0]);
+  const pareja = !triple && (reels[0] === reels[1] || reels[1] === reels[2] || reels[0] === reels[2]);
+  const premio = triple && sietes === 3 ? 300 : triple ? 100 : sietes === 2 ? 18 : pareja ? 8 : 0;
+  game.coins = Math.min(MAX_COINS, game.coins + premio);
+  Audio.sfx(premio ? "select" : "click");
+  autoSave();
+  await UI.say([[null, `La máquina gira…\n${reels.join("  ·  ")}`]]);
+  return UI.say([[null, premio ? `¡Has ganado ${premio} FICHAS!` : "No has ganado nada."],
+    [null, `Te quedan ${game.coins} FICHAS.`]]);
+}
+
 // Selector de planta del ascensor del centro comercial (en Rojo Fuego el menú
-// está dentro de la cabina; aquí se abre al pisar el botón).
+// está dentro de la cabina; aquí se abre al pisar el botón). Cada planta lleva
+// el texto que le da el decomp ("2P: MERCADO DEL ENTRENADOR"); las de Silph,
+// que en el original son solo el número, se quedan con su planta.
 async function elevatorMenu(w) {
   const floors = w.elevator || [];
   if (!floors.length) return;
-  const i = await UI.ask("¿A qué planta quieres ir?", floors.map(f => ({ label: `Planta ${f.label}` })));
+  const i = await UI.ask("¿A qué planta quieres ir?", floors.map(f => ({ label: f.desc || `Planta ${f.label}` })));
   if (i < 0 || i >= floors.length) return;
   const f = floors[i];
   Audio.sfx("select");

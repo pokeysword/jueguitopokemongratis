@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T10:01:03.522Z",
+ "generatedAt": "2026-12-03T10:12:26.240Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -426,7 +426,12 @@
      "gfx": "WORKER_M",
      "x": 6,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "role": "coins",
+     "text": [
+      "¡Bienvenido al SALÓN RECREATIVO ROCKET!",
+      "¿Necesitas FICHAS para jugar?\n¿Quieres comprar algunas?"
+     ]
     },
     {
      "kind": "npc",
@@ -455,6 +460,7 @@
      "x": 4,
      "y": 7,
      "dir": "right",
+     "role": "coins10",
      "text": [
       "Chaval, ¿quieres jugar?"
      ]
@@ -1296,8 +1302,8 @@
      "y": 3,
      "dir": "left",
      "text": [
-      "¿Qué tal va tu BICI nueva?\n¿Te gusta cómo rueda?",
-      "Puedes sacarla al CAMINO DE BICIS\n¡y hasta meterte en cuevas!"
+      "Hi!\nWelcome to our BIKE SHOP.",
+      "Have we got just the BIKE for\nyou!"
      ]
     },
     {
@@ -2807,7 +2813,11 @@
      "gfx": "JIGGLYPUFF",
      "x": 2,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Jigglypuff",
+     "text": [
+      "Puu pupuu!"
+     ]
     },
     {
      "kind": "npc",
@@ -4795,31 +4805,36 @@
        "label": "1F",
        "to": "fr:CeladonCity_DepartmentStore_1F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "1P: MOSTRADOR DE ATENCIÓN"
       },
       {
        "label": "2F",
        "to": "fr:CeladonCity_DepartmentStore_2F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "2P: MERCADO DEL ENTRENADOR"
       },
       {
        "label": "3F",
        "to": "fr:CeladonCity_DepartmentStore_3F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "3P: TIENDA DE VIDEOJUEGOS"
       },
       {
        "label": "4F",
        "to": "fr:CeladonCity_DepartmentStore_4F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "4P: REGALOS DEL SABIO"
       },
       {
        "label": "5F",
        "to": "fr:CeladonCity_DepartmentStore_5F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "5P: FARMACIA"
       }
      ]
     },
@@ -4832,31 +4847,36 @@
        "label": "1F",
        "to": "fr:CeladonCity_DepartmentStore_1F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "1P: MOSTRADOR DE ATENCIÓN"
       },
       {
        "label": "2F",
        "to": "fr:CeladonCity_DepartmentStore_2F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "2P: MERCADO DEL ENTRENADOR"
       },
       {
        "label": "3F",
        "to": "fr:CeladonCity_DepartmentStore_3F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "3P: TIENDA DE VIDEOJUEGOS"
       },
       {
        "label": "4F",
        "to": "fr:CeladonCity_DepartmentStore_4F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "4P: REGALOS DEL SABIO"
       },
       {
        "label": "5F",
        "to": "fr:CeladonCity_DepartmentStore_5F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "5P: FARMACIA"
       }
      ]
     }

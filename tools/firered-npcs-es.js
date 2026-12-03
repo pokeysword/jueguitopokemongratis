@@ -435,6 +435,19 @@ const NPCS_RAW = {
   // ------------------------ Silph S.A. de Azafrán --------------------------
   "Welcome.": "Bienvenido.",
   "The PRESIDENT is in the boardroom\non 11F.": "El PRESIDENTE está en la sala\nde juntas, en el 11F.",
+  // ----------------- Casino: mesa de cambio de fichas ----------------------
+  // El dependiente de las fichas es un menú del decomp: estas frases no salen
+  // en su `msgbox`, sino en `frCoins`, y el juego las enseña en su pantalla.
+  "Welcome to ROCKET GAME CORNER!": "¡Bienvenido al SALÓN RECREATIVO ROCKET!",
+  "Do you need some game COINS?\nWould you like to buy some?": "¿Necesitas FICHAS para jugar?\n¿Quieres comprar algunas?",
+  "Whoops!\nYour COIN CASE is full.": "¡Vaya!\nTu MONEDERO está lleno.",
+  "You can't afford the COINS.": "No te llega el dinero.",
+  "Thank you.\nHere are your COINS!": "Gracias.\n¡Aquí tienes tus FICHAS!",
+  "Oh, I'm sorry.\nYou don't have a COIN CASE.": "Lo siento.\nNo tienes MONEDERO.",
+  "A COIN CASE is required…": "Hace falta un MONEDERO…",
+  "{PLAYER} received 10 COINS\nfrom the man.": "{PLAYER} ha recibido 10 FICHAS\ndel hombre.",
+  "You don't need my COINS!": "¡No te hacen falta mis FICHAS!",
+  "Wins seem to come and go.\nNothing's a sure thing.": "Las rachas van y vienen.\nNada es seguro.",
   // ------------------- Carteles de los interiores del repo ------------------
   // Los `bg_events` de tipo `sign` del decomp: se leen igual que los carteles
   // de los mapas propios y usan esta misma tabla, porque solo cambia el texto.

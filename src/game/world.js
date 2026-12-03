@@ -505,6 +505,8 @@ export class World {
     const npc = {
       id: "fr_" + key, name, dir: ex.dir || "down", palette,
       kind: isTrainer ? "trainer" : "npc",
+      // Guiones con menú propio (la mesa de fichas del Casino).
+      ...(ex.role ? { role: ex.role } : {}),
       lines: ex.text?.length ? ex.text : (ex.post?.length ? ex.post : [line])
     };
     if (isTrainer) {
@@ -553,7 +555,8 @@ export class World {
       if ((map.items || []).some(it => it.x === x && it.y === y)) continue;
       map.npcs.push({
         id: `sign_${map.id}_${x}_${y}`, kind: "sign", name: "Cartel",
-        x, y, dir: "down", pages: s.text, text: s.text[0]
+        x, y, dir: "down", pages: s.text, text: s.text[0],
+        ...(s.slot ? { slot: s.slot } : {})
       });
     }
   }

@@ -105,7 +105,7 @@ function frPages(raw) {
 // Frases que dice un object_event: las de su propio script y, si termina en un
 // goto (ramas como la del Gym Guy), las de la primera rama.
 function scriptSpeech(labels, start) {
-  const out = { intro: [], defeat: [], trainer: null, before: [], after: [] };
+  const out = { intro: [], defeat: [], trainer: null, before: [], after: [], say: [] };
   const seen = new Set();
   // Recorre un bloque; las ramas (goto/call) solo se siguen si el bloque no
   // tiene frase propia, para no quedarse con la rama de después de ganar.
@@ -119,8 +119,12 @@ function scriptSpeech(labels, start) {
     for (const raw of blk.lines) {
       const t = raw.trim();
       if (!t || t.startsWith("@") || t.startsWith(".")) continue;
-      let m = /^msgbox\s+([A-Za-z0-9_]+)/.exec(t);
+      let       m = /^msgbox\s+([A-Za-z0-9_]+)/.exec(t);
       if (m) { (out.trainer ? out.after : out.before).push(m[1]); found = true; continue; }
+      // `message` es el msgbox de los guiones con menú (el dependiente de las
+      // fichas del Casino, por ejemplo): su frase va en una caja aparte.
+      m = /^message\s+([A-Za-z0-9_]+)/.exec(t);
+      if (m) { out.say.push(m[1]); found = true; continue; }
       m = /^trainerbattle_(?:single|double|no_intro)\s+([A-Za-z0-9_]+)(?:\s*,\s*([A-Za-z0-9_]+))?(?:\s*,\s*([A-Za-z0-9_]+))?/.exec(t);
       if (m) {
         out.trainer = out.trainer || m[1];
@@ -168,9 +172,53 @@ async function interiorSigns(pretName, bgEvents) {
       warnings.push(`${pretName}: cartel ${s.script} sin texto`);
       continue;
     }
-    out.push({ x: s.x, y: s.y, text: pages });
+    // Las tragamonedas del Casino se marcan para que el juego ofrezca jugar;
+    // las averiadas, reservadas y las que tienen llaves detrás se leen y ya.
+    const slot = /_EventScript_SlotMachine\d+$/.test(s.script) ? "play" : null;
+    out.push({ x: s.x, y: s.y, text: pages, ...(slot ? { slot } : {}) });
   }
   return out;
+}
+
+// Diálogos de la mesa de cambio de fichas del Casino: el guion del dependiente
+// es un menú ("message" + multichoice), así que sus frases no cuelgan de un
+// `msgbox` del NPC y se leen aquí por su etiqueta del `text.inc`.
+async function casinoCoinTexts(pretName) {
+  const src = await getText(`data/maps/${pretName}/text.inc`);
+  if (!src) return null;
+  const labels = parseInc(src);
+  const page = name => enEspanol(frPages(labels.get(`CeladonCity_GameCorner_Text_${name}`)?.strings.join("") || ""));
+  const out = {
+    welcome: page("WelcomeBuySomeCoins"),
+    here: page("HereAreYourCoins"),
+    full: page("CoinCaseIsFull"),
+    poor: page("CantAffordCoins"),
+    noCase: page("SorryDontHaveCoinCase"),
+    needCase: page("CoinCaseIsRequired"),
+    coins10: page("Received10CoinsFromMan"),
+    coins10Full: page("DontNeedMyCoins"),
+    winsComeAndGo: page("WinsComeAndGo")
+  };
+  return out.welcome.length ? out : null;
+}
+
+// Menú del ascensor del Centro Comercial: el decomp enseña una línea por planta
+// (`CeladonCity_DepartmentStore_1F_Text_FloorDescriptions`), que aquí se usa como
+// etiqueta de cada planta al elegir adónde ir.
+let deptFloorsCache = null;
+async function deptStoreFloorLabels() {
+  if (deptFloorsCache) return deptFloorsCache;
+  deptFloorsCache = new Map();
+  const src = await getText("data/maps/CeladonCity_DepartmentStore_1F/text.inc");
+  if (!src) return deptFloorsCache;
+  const label = parseInc(src).get("CeladonCity_DepartmentStore_1F_Text_FloorDescriptions");
+  const ingles = frPages(label?.strings.join("") || "");
+  const espanol = enEspanol(ingles);
+  ingles.forEach((p, i) => {
+    const m = /^(\d+F|ROOFTOP)/.exec(p);
+    if (m) deptFloorsCache.set(m[1] === "ROOFTOP" ? "Roof" : m[1], espanol[i]);
+  });
+  return deptFloorsCache;
 }
 
 // Nombres reales de los entrenadores ("LIAM" en src/data/trainers.h).
@@ -239,7 +287,7 @@ async function attachTexts(pretName, objects) {
       else if (introSpoken.name) o.name = introSpoken.name;
       else if (postSpoken.name) o.name = postSpoken.name;
     } else {
-      const own = pages(sp.before[0]);
+      const own = pages(sp.before[0] || sp.say[0]);
       const spoken = takeSpeaker(own.length ? own : pages(sp.after[0]));
       if (spoken.name && !o.name) o.name = spoken.name;
       if (spoken.pages.length) o.text = spoken.pages;
@@ -1270,6 +1318,13 @@ const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|
 // manteniendo el corte en páginas de las cajas del juego.
 const enEspanol = arr => (Array.isArray(arr) ? arr.map(t => NPC_ES[t] ?? t) : arr);
 
+// Personajes cuyo guion es un menú y no una frase suelta: el juego les da su
+// propia pantalla (las fichas del Casino).
+const NPC_ROLE = {
+  CeladonCity_GameCorner_EventScript_CoinsClerk: "coins",
+  CeladonCity_GameCorner_EventScript_Fisher: "coins10"
+};
+
 function secondaryObjects(objects, main) {
   if (!objects?.length) return [];
   return objects
@@ -1279,6 +1334,8 @@ function secondaryObjects(objects, main) {
       kind: /TRAINER_TYPE_(?!NONE)/.test(o.trainer) ? "trainer" : "npc",
       gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""),
       x: o.x, y: o.y, dir: o.dir,
+      // Papel de guion de algunos personajes con menú propio (el Casino).
+      ...(NPC_ROLE[o.script] ? { role: NPC_ROLE[o.script] } : {}),
       // Solo si el decomp trae texto/nombre para este personaje.
       ...(o.name ? { name: o.name } : {}),
       ...(o.text ? { text: enEspanol(o.text) } : {}),
@@ -1476,9 +1533,21 @@ export async function generateFirered(outDir, dataDir, towns) {
     b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
     b.entry.frNpcs = where || leagueRoom ? secondaryObjects(b.objects, mainObj) : [];
     b.entry.frWarps = frWarps;
+    // El ascensor del Centro Comercial enseña en su menú lo que hay en cada
+    // planta, con el texto del decomp; los demás ascendores usan su número.
+    if (/DepartmentStore_Elevator/.test(name)) {
+      const desc = await deptStoreFloorLabels();
+      if (desc.size) for (const w of frWarps) for (const f of w.floors || []) {
+        if (desc.has(f.label)) f.desc = desc.get(f.label);
+      }
+    }
     // Carteles del repo: cada `bg_events` de tipo `sign` con su texto, que el
     // juego coloca en su celda como los carteles de los mapas propios.
-    b.entry.frSigns = (b.signs || []).map(s => ({ x: s.x, y: s.y, text: enEspanol(s.text) }));
+    b.entry.frSigns = (b.signs || []).map(s => ({
+      x: s.x, y: s.y, text: enEspanol(s.text), ...(s.slot ? { slot: s.slot } : {})
+    }));
+    // Diálogos de la mesa de cambio de fichas del Casino.
+    if (b.entry.frNpcs.some(n => n.role)) b.entry.frCoins = await casinoCoinTexts(name);
     // Bolas de objeto y fósiles del suelo de este interior (Silph, Escondite
     // Rocket, Torre Pokémon, laboratorio de Canela): la misma colocación que en
     // las cuevas, sin tapar salidas ni cortar el paso entre ellas.

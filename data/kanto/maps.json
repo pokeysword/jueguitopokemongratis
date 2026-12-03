@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T10:01:03.827Z",
+  "importedAt": "2026-12-03T10:12:26.554Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -389665,7 +389665,12 @@
      "gfx": "WORKER_M",
      "x": 6,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "role": "coins",
+     "text": [
+      "¡Bienvenido al SALÓN RECREATIVO ROCKET!",
+      "¿Necesitas FICHAS para jugar?\n¿Quieres comprar algunas?"
+     ]
     },
     {
      "kind": "npc",
@@ -389694,6 +389699,7 @@
      "x": 4,
      "y": 7,
      "dir": "right",
+     "role": "coins10",
      "text": [
       "Chaval, ¿quieres jugar?"
      ]
@@ -389799,28 +389805,32 @@
      "y": 7,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 0,
      "y": 9,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 0,
      "y": 10,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 5,
      "y": 6,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 5,
@@ -389834,70 +389844,80 @@
      "y": 9,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 5,
      "y": 10,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 6,
      "y": 6,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 6,
      "y": 7,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 6,
      "y": 9,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 11,
      "y": 6,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 11,
      "y": 7,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 11,
      "y": 8,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 11,
      "y": 10,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 12,
      "y": 6,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 12,
@@ -389911,14 +389931,16 @@
      "y": 9,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 12,
      "y": 10,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 17,
@@ -389932,21 +389954,24 @@
      "y": 7,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 17,
      "y": 8,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 17,
      "y": 9,
      "text": [
       "¡Una tragaperras!\n¿Quieres jugar?"
-     ]
+     ],
+     "slot": "play"
     },
     {
      "x": 11,
@@ -389957,6 +389982,36 @@
      ]
     }
    ],
+   "frCoins": {
+    "welcome": [
+     "¡Bienvenido al SALÓN RECREATIVO ROCKET!",
+     "¿Necesitas FICHAS para jugar?\n¿Quieres comprar algunas?"
+    ],
+    "here": [
+     "Gracias.\n¡Aquí tienes tus FICHAS!"
+    ],
+    "full": [
+     "¡Vaya!\nTu MONEDERO está lleno."
+    ],
+    "poor": [
+     "No te llega el dinero."
+    ],
+    "noCase": [
+     "Lo siento.\nNo tienes MONEDERO."
+    ],
+    "needCase": [
+     "Hace falta un MONEDERO…"
+    ],
+    "coins10": [
+     "{PLAYER} ha recibido 10 FICHAS\ndel hombre."
+    ],
+    "coins10Full": [
+     "¡No te hacen falta mis FICHAS!"
+    ],
+    "winsComeAndGo": [
+     "Las rachas van y vienen.\nNada es seguro."
+    ]
+   },
    "frItems": [],
    "frType": "casino",
    "frTown": "celadon",
@@ -398699,31 +398754,36 @@
        "label": "1F",
        "to": "fr:CeladonCity_DepartmentStore_1F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "1P: MOSTRADOR DE ATENCIÓN"
       },
       {
        "label": "2F",
        "to": "fr:CeladonCity_DepartmentStore_2F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "2P: MERCADO DEL ENTRENADOR"
       },
       {
        "label": "3F",
        "to": "fr:CeladonCity_DepartmentStore_3F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "3P: TIENDA DE VIDEOJUEGOS"
       },
       {
        "label": "4F",
        "to": "fr:CeladonCity_DepartmentStore_4F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "4P: REGALOS DEL SABIO"
       },
       {
        "label": "5F",
        "to": "fr:CeladonCity_DepartmentStore_5F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "5P: FARMACIA"
       }
      ]
     },
@@ -398736,31 +398796,36 @@
        "label": "1F",
        "to": "fr:CeladonCity_DepartmentStore_1F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "1P: MOSTRADOR DE ATENCIÓN"
       },
       {
        "label": "2F",
        "to": "fr:CeladonCity_DepartmentStore_2F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "2P: MERCADO DEL ENTRENADOR"
       },
       {
        "label": "3F",
        "to": "fr:CeladonCity_DepartmentStore_3F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "3P: TIENDA DE VIDEOJUEGOS"
       },
       {
        "label": "4F",
        "to": "fr:CeladonCity_DepartmentStore_4F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "4P: REGALOS DEL SABIO"
       },
       {
        "label": "5F",
        "to": "fr:CeladonCity_DepartmentStore_5F",
        "tx": 6,
-       "ty": 1
+       "ty": 1,
+       "desc": "5P: FARMACIA"
       }
      ]
     }
@@ -399098,27 +399163,6 @@
      "y": 3,
      "text": [
       "AZOTEA:\nMÁQUINAS EXPENDEDORAS"
-     ]
-    },
-    {
-     "x": 10,
-     "y": 3,
-     "text": [
-      "¡No tengo sed!"
-     ]
-    },
-    {
-     "x": 11,
-     "y": 3,
-     "text": [
-      "¡No tengo sed!"
-     ]
-    },
-    {
-     "x": 12,
-     "y": 3,
-     "text": [
-      "¡No tengo sed!"
      ]
     }
    ],
@@ -399795,8 +399839,8 @@
      "y": 3,
      "dir": "left",
      "text": [
-      "¿Qué tal va tu BICI nueva?\n¿Te gusta cómo rueda?",
-      "Puedes sacarla al CAMINO DE BICIS\n¡y hasta meterte en cuevas!"
+      "Hi!\nWelcome to our BIKE SHOP.",
+      "Have we got just the BIKE for\nyou!"
      ]
     },
     {
@@ -411877,7 +411921,11 @@
      "gfx": "JIGGLYPUFF",
      "x": 2,
      "y": 2,
-     "dir": "down"
+     "dir": "down",
+     "name": "Jigglypuff",
+     "text": [
+      "Puu pupuu!"
+     ]
     },
     {
      "kind": "npc",
@@ -421662,15 +421710,7 @@
      ]
     }
    ],
-   "frSigns": [
-    {
-     "x": 0,
-     "y": 2,
-     "text": [
-      "Parece que necesita una llave."
-     ]
-    }
-   ],
+   "frSigns": [],
    "frItems": [],
    "frType": null,
    "frTown": null,
