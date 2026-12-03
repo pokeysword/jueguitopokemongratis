@@ -17,6 +17,7 @@ import { decodePng } from "./png-decode.mjs";
 import { CAVE_TRAINER_ES } from "./cave-trainers-es.js";
 import { NPC_ES } from "./firered-npcs-es.js";
 import { ROUTE_TRAINER_ES } from "./route-trainers-es.js";
+import { GYM_PUZZLES } from "../src/game/gym-puzzles.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, ".firered", "cache");
@@ -151,7 +152,15 @@ function scriptSpeech(labels, start) {
 // con `msgbox` y esa frase está en el `text.inc` del mapa, así que se leen con
 // el mismo recorrido que las de los NPC y se guardan con sus páginas.
 async function interiorSigns(pretName, bgEvents) {
-  const signs = (bgEvents || []).filter(e => e.type === "sign" && e.script);
+  // Los `bg_events` de los cubos de basura de Carmín y de las placas del
+  // cuestionario de Canela también son de tipo `sign`, pero no son carteles: son
+  // los interruptores del enigma que cierra el paso al líder. Si se convirtieran
+  // en cartel, hablarles leería su texto y el enigma no se dispararía nunca, así
+  // que se dejan libres para `puzzleNode` (`src/game/gym-puzzles.js`).
+  const puzzle = GYM_PUZZLES[pretName];
+  const puzzleCells = new Set();
+  for (const n of puzzle?.cans || puzzle?.plaques || []) puzzleCells.add(`${n.x},${n.y}`);
+  const signs = (bgEvents || []).filter(e => e.type === "sign" && e.script && !puzzleCells.has(`${e.x},${e.y}`));
   if (!signs.length) return [];
   const [scripts, texts] = await Promise.all([
     getText(`data/maps/${pretName}/scripts.inc`),
