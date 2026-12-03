@@ -41,7 +41,8 @@ const game = {
   playSeconds: 0,
   mapId: "pallet",
   mapName: "",
-  lastCenter: "pallet",
+  // Última ciudad con Centro Pokémon: es adonde se vuelve al perder un combate.
+  lastCenter: "viridian",
   battle: null,
   battleText: "",
   megaAllowed: false,
@@ -144,6 +145,15 @@ const AUTO_SCRIPTS = {
   route23: { script: "anil_silvano", minBadges: 8 }
 };
 
+// Ciudades con Centro Pokémon: la tabla de puertas es la que sabe qué edificio
+// es cada uno. Pallet y la Meseta Añil no tienen, así que al perder se vuelve a
+// la primera ciudad que sí lo tenga (Verde para quien empieza en Pallet).
+const townHasCenter = id => Object.values(DOOR_TYPES[id] || {}).includes("centro");
+function centerTownOf(id) {
+  if (townHasCenter(id)) return id;
+  return Object.keys(DOOR_TYPES).find(townHasCenter) || "viridian";
+}
+
 function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   const map = game.world.enter(id, fromDir, spawn, arriveDir);
   game.mapId = map.id;
@@ -153,7 +163,9 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   Audio.startMusic(music);
   if (map.id.startsWith("int:")) {
     const town = map.id.split(":")[1];
-    if (MAP_BY_ID[town]?.nurse) game.lastCenter = town;
+    // Solo cuenta la ciudad que de verdad tiene Centro: entrar al laboratorio
+    // de Oak (Pallet) no puede dejar el blanqueo sin Centro adonde volver.
+    if (MAP_BY_ID[town]?.nurse && townHasCenter(town)) game.lastCenter = town;
   }
   // Salón de la Fama: al entrar se lee la placa con el equipo que ganó la Liga
   // (se guarda al vencer al Campeón, en `runLeague`).
@@ -409,13 +421,14 @@ function pcScreen() {
 // ---------------- Guardado ----------------
 // Versión del formato del guardado: al subirla hay que añadir su paso en
 // `migrateSave` para que las partidas viejas se adapten sin perderse.
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 function migrateSave(d) {
   const v = d.v || 1;
   // v2: velocidad del texto (Pausa → Texto). Las partidas viejas iban a normal.
   if (v < 2) d.textSpeed = d.textSpeed || "normal";
-  // v3: fichas del Casino.
+  // v3: fichas del Casino y blanqueo en una ciudad con Centro.
   if (d.coins == null) d.coins = 0;
+  if (!townHasCenter(d.lastCenter)) d.lastCenter = "viridian";
   d.v = SAVE_VERSION;
   return d;
 }
@@ -447,7 +460,7 @@ function loadGame() {
       badges: d.badges || [], flags: d.flags || {},
       bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
       dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
-      lastCenter: d.lastCenter || "pallet", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null
+      lastCenter: d.lastCenter || "viridian", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null
     });
     UI.setTextSpeed(d.textSpeed || "normal");
     game.mode = "world";
@@ -779,6 +792,7 @@ async function startBattle(cfg) {
     game.money -= loss;
     await UI.say([[null, "Corres al Centro Pokémon más cercano…"]]);
     healParty();
+    game.lastCenter = centerTownOf(game.lastCenter);
     enterMap(game.lastCenter, "south");
     const cDoor = Object.entries(DOOR_TYPES[game.lastCenter] || {}).find(([, t]) => t === "centro");
     if (cDoor) { const [cx, cy] = cDoor[0].split(","); enterMap(`int:${game.lastCenter}:centro:${cx}:${cy}`, "south"); }

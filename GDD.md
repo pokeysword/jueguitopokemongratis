@@ -193,7 +193,7 @@ El hilo del Skiddo sostiene la trama de punta a punta, así que los diálogos lo
 - 8 medallas canónicas: Roca (Plateada), Cascada (Celeste), Trueno (Carmín), Hoja (Azulona), Alma (Fucsia), Mente (Azafrán), Llama (Canela) y Tierra (Verde).
 - Kanto es abierto: el jugador puede recorrer rutas y ciudades en el orden que permita la geografía; el Gimnasio de Verde (Giovanni) es el más duro y la Liga exige las ocho medallas. Su suelo conserva la mecánica original: las flechas empujan al jugador en su dirección hasta que choca con una pared o pisa una casilla amarilla con cuadraditos, que frena el empujón; si a mitad del deslizamiento se pasa por otra flecha que apunta a otro lado, manda esa última (como en Rojo Fuego), salvo que devuelva al jugador por donde vino.
 - Niveles recomendados: 5 (inicio), 12–15 (gimnasio 1), 18–24 (2–3), 24–32 (4–5), 36–44 (6–7), 45–50 (8), 48–57 (Liga).
-- Dinero inicial 3.000 ₽; recompensas de entrenadores y gimnasios; derrota = mitad del dinero y regreso al último Centro Pokémon.
+- Dinero inicial 3.000 ₽; recompensas de entrenadores y gimnasios; derrota = mitad del dinero y regreso al último Centro Pokémon: el punto de retorno solo lo marcan las ciudades que tienen Centro en su tabla de puertas (`DOOR_TYPES`), y como Pueblo Paleta y la Meseta Añil no tienen, perder sin haber pisado otro Centro devuelve al de Ciudad Verde, nunca a una calle sin enfermera.
 - Post-game: altar del Santuario con los 54 legendarios/míticos, repetible hasta capturarlos a todos.
 
 ## 7. Interfaz
