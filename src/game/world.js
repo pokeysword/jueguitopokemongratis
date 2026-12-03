@@ -756,6 +756,11 @@ export class World {
     const p = this.player;
     p.x = x; p.y = y; p.tx = x; p.ty = y; p.px = x * TILE; p.py = y * TILE;
     p.moving = false; p.dir = "down"; p.walking = 0;
+    // Un warp, un guion o una carga de partida pueden pillar al jugador a mitad
+    // del salto de un desnivel: la marca se limpia aquí, o el siguiente paso
+    // saldría flotando (el arco se dibuja mientras `hop` siga puesta) y al
+    // ritmo del salto en vez del de andar.
+    p.hop = 0;
     this.slide = null;
   }
 
