@@ -64,6 +64,7 @@ node tools/build-firered.mjs # solo: convierte los interiores de pret (lo llama 
 # el decomp clonado en tools/pokefirered: git clone https://github.com/pret/pokefirered
 node tools/build-characters.mjs # recorta y genera las hojas de pret/pokefirered
 node tools/test-battle.mjs   # 40 combates automáticos sin navegador
+npm run check                # mapas y objetos: test-items, test-caves y audit-kanto-mapas de una vez
 node tools/serve.mjs        # servidor estático en 127.0.0.1:8080
 ```
 
