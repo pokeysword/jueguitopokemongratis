@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered, generateCaves } from "./build-firered.mjs";
+import { generateFirered, generateCaves, generateRoute21 } from "./build-firered.mjs";
 import { decodePng } from "./png-decode.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -513,6 +513,13 @@ maps.push(...firered.entries);
 // salas propias de un piso y traen sus plantas y escaleras del decomp.
 const caves = await generateCaves(join(ROOT, "assets", "maps", "firered"), DATA);
 for (const entry of caves.entries) {
+  const i = maps.findIndex(m => m.id === entry.id);
+  if (i >= 0) maps[i] = entry; else maps.push(entry);
+}
+// Ruta 21 real del repositorio (Route21_North y Route21_South): sustituye a los
+// dos tramos que se dibujaban a mano en `kanto-custom.mjs`.
+const route21 = await generateRoute21(join(ROOT, "assets", "maps", "firered"));
+for (const entry of route21.entries) {
   const i = maps.findIndex(m => m.id === entry.id);
   if (i >= 0) maps[i] = entry; else maps.push(entry);
 }

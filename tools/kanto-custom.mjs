@@ -348,25 +348,9 @@ export function generateCustom(OUT, DATA) {
   }
 
   maps.push(route({ id: "route12", name: "Ruta 12", w: 24, h: 28, zone: "ruta_mar", pond: { x: 3, y: 4, w: 6, h: 5 }, edges: [{ side: "w", x: 0, y: 10 }, { side: "e", x: 23, y: 14 }] }));
-  // Ruta 21 como en pret/pokefirered: dos tramos de 24x50 (Route21_North y
-  // Route21_South) encadenados por su borde, no un único mapa corto.
-  // La Ruta 21 son dos tramos de 24x50 unidos por el borde. En vez del pasillo
-  // recto, cada tramo serpentea entre lagunas y salientes de roca, para que el
-  // viaje tenga curvas, agua y obstáculos que sortear.
-  maps.push(route({
-    id: "route21n", name: "Ruta 21 (norte)", w: 24, h: 50, zone: "ruta_mar",
-    waypoints: [[12, 0], [12, 9], [19, 9], [19, 20], [6, 20], [6, 31], [13, 31], [13, 41], [12, 41], [12, 49]],
-    lakes: [{ x: 2, y: 12, w: 6, h: 7 }, { x: 2, y: 33, w: 7, h: 7 }, { x: 16, y: 32, w: 6, h: 6 }],
-    cliffs: [{ x: 8, y: 22, w: 5, h: 4 }, { x: 15, y: 11, w: 3, h: 4 }],
-    edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }]
-  }));
-  maps.push(route({
-    id: "route21s", name: "Ruta 21 (sur)", w: 24, h: 50, zone: "ruta_mar",
-    waypoints: [[12, 0], [12, 7], [5, 7], [5, 17], [18, 17], [18, 28], [5, 28], [5, 38], [12, 38], [12, 49]],
-    lakes: [{ x: 14, y: 9, w: 8, h: 6 }, { x: 2, y: 19, w: 7, h: 7 }, { x: 10, y: 30, w: 9, h: 6 }],
-    cliffs: [{ x: 13, y: 19, w: 4, h: 5 }, { x: 8, y: 8, w: 4, h: 4 }],
-    edges: [{ side: "n", x: 12, y: 0 }, { side: "s", x: 12, y: 49 }]
-  }));
+  // La Ruta 21 ya no se dibuja aquí: sus dos tramos (Route21_North y
+  // Route21_South) se convierten del decomp en `tools/build-firered.mjs`
+  // (`generateRoute21`), con sus rocas y su canal tal cual.
   maps.push(route({ id: "route22", name: "Ruta 22", w: 22, h: 20, zone: "ruta_anil", rocks: true, edges: [{ side: "e", x: 21, y: 10 }, { side: "n", x: 11, y: 0 }] }));
   maps.push(route({ id: "route23", name: "Ruta 23", w: 22, h: 30, zone: "ruta_anil", rocks: true, edges: [{ side: "s", x: 11, y: 29 }, { side: "n", x: 11, y: 0 }] }));
 

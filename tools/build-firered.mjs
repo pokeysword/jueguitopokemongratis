@@ -955,6 +955,50 @@ export async function generateCaves(outDir, dataDir) {
   return { entries };
 }
 
+// La Ruta 21 del decomp: Route21_North y Route21_South, de 24x50 cada una, con
+// sus rocas, salientes y el canal central, en vez de los dos tramos dibujados a
+// mano. En Rojo Fuego se cruza surfeando, pero la colisión del repositorio deja
+// el agua pisable (solo las rocas y los bordes son sólidos), así que la ruta se
+// puede recorrer a pie sin HM. Se conservan los ids del juego (route21n,
+// route21s) para no tocar enlaces, zonas de encuentros ni historia.
+const ROUTE21 = [
+  { pret: "Route21_North", id: "route21n", name: "Ruta 21 (norte)" },
+  { pret: "Route21_South", id: "route21s", name: "Ruta 21 (sur)" }
+];
+
+export async function generateRoute21(outDir) {
+  const entries = [];
+  for (const r of ROUTE21) {
+    // El mismo conversor que los interiores y las cuevas: compone los metatiles
+    // del layout con sus paletas y saca la colisión de cada bloque.
+    const rec = await buildInterior(r.pret, "ruta", outDir, new Set());
+    const entry = rec.entry;
+    entry.id = r.id;
+    entry.name = r.name;
+    entry.kind = "route";
+    entry.zone = "ruta_mar";
+    entry.frType = null;
+    entry.frTown = null;
+    entry.frDoor = null;
+    entry.doors = [];
+    // La ruta no tiene warps en el mapa: se entra y se sale por los enlaces de
+    // `kanto-links.js`. La casilla de entrada es la primera pisable del borde
+    // norte (o sur), por si un warp de la ruta la necesita.
+    const edge = (y, nx) => {
+      for (let d = 0; d < entry.w; d++) {
+        for (const x of [nx - d, nx + d]) {
+          if (x < 0 || x >= entry.w) continue;
+          if (entry.solid[y * entry.w + x] === "0") return { x, y };
+        }
+      }
+      return { x: nx, y };
+    };
+    entry.entry = edge(1, Math.floor(entry.w / 2));
+    entries.push(entry);
+  }
+  return { entries };
+}
+
 // Personaje principal del edificio en el decomp: a quién representa el NPC
 // (enfermera, dependiente, líder, profesor) y dónde está.
 const LEADER_GFX = /(BROCK|MISTY|LT_SURGE|SURGE|ERIKA|KOGA|SABRINA|BLAINE|GIOVANNI)/;

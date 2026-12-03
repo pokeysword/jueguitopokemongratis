@@ -33,9 +33,10 @@ export const LINKS = [
   { from: "route11", x: 71, y: 30, to: "route12", tx: 1, ty: 10, dir: "right" },
   { from: "route12", x: 23, y: 14, to: "fuchsia", tx: 1, ty: 19, dir: "right" },
 
-  // Ruta 21 en dos tramos de 24x50, como Route21_North / Route21_South del
-  // repositorio: Paleta baja al norte, y el sur desemboca en Isla Canela.
-  { from: "pallet", x: 10, y: 19, to: "route21n", tx: 12, ty: 1, dir: "down" },
+  // Ruta 21 en dos tramos de 24x50, los del repositorio (Route21_North /
+  // Route21_South): Paleta baja al norte por el canal de x=10, y el sur
+  // desemboca en Isla Canela.
+  { from: "pallet", x: 10, y: 19, to: "route21n", tx: 10, ty: 1, dir: "down" },
   { from: "route21n", x: 12, y: 49, to: "route21s", tx: 12, ty: 1, dir: "down" },
   { from: "route21s", x: 12, y: 49, to: "cinnabar", tx: 19, ty: 1, dir: "down" },
 
