@@ -842,9 +842,10 @@ export class World {
       // avance es entero para que no tiemble y la pose cambia al llegar a cada
       // casilla, así que correr solo acorta el paso, no la animación.
       const corriendo = !!input?.isDown?.("shift");
-      // El salto de un desnivel cruza dos casillas: va al ritmo del trote para
-      // que dure lo mismo que un paso normal.
-      const speed = corriendo || p.hop ? 0.28125 : 0.1875; // casillas por fotograma de 16 ms aprox.
+      // El salto de un desnivel cruza dos casillas y tiene su propio ritmo: 16
+      // fotogramas (unos 0,27 s), lo que duraba el salto en Rojo Fuego. Con el
+      // ritmo del trote pasaba volando (0,13 s) y no se veía el arco.
+      const speed = p.hop ? 0.125 : corriendo ? 0.28125 : 0.1875; // casillas por fotograma de 16 ms aprox.
       const step = speed * (dt / 16);
       p.walking += dt;
       const dx = p.tx * TILE - p.px, dy = p.ty * TILE - p.py;
@@ -1173,7 +1174,7 @@ export class World {
     let hop = 0;
     if (p.hop && p.moving) {
       const falta = Math.abs(p.tx * TILE - p.px) + Math.abs(p.ty * TILE - p.py);
-      hop = -Math.sin(Math.PI * (1 - Math.min(1, falta / (2 * TILE)))) * 12;
+      hop = -Math.sin(Math.PI * (1 - Math.min(1, falta / (2 * TILE)))) * 16;
     }
     const cx = Math.round(p.px) + 16, bottom = Math.round(p.py + hop) + 32;
     if (drawCharacterSprite(ctx, "red", cx, bottom, p.dir, p.moving, frame)) return;
