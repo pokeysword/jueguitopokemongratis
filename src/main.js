@@ -972,6 +972,11 @@ function doWarp(w) {
   const sameMap = w.to === game.world.map?.id;
   const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty, exact: sameMap } : null;
   enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
+  // Las puertas cortan la marcha: el jugador aparece en la casilla de la
+  // fachada (o del felpudo) y no sigue andando por la dirección que llevaba
+  // pulsada. Los enlaces de ruta, cuevas y escaleras no se tocan: ahí el paso
+  // puede seguir al cruzar.
+  if (w.door) game.world.warpLock = true;
 }
 
 // Selector de planta del ascensor del centro comercial (en Rojo Fuego el menú

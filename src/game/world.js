@@ -68,6 +68,10 @@ export class World {
     this.player = { x: 9, y: 12, dir: "down", px: 9 * TILE, py: 12 * TILE, moving: false, tx: 9, ty: 12, sx: 0, sy: 0, step: 0, walking: 0, style: "hero" };
     this.steps = 0;
     this.slide = null; // empujón activo de una flecha del gimnasio de Verde
+    // Al cruzar una puerta se corta el paso: la dirección que ya venía pulsada
+    // no arrastra al jugador a la casilla de al lado, así que se aparece justo
+    // en la casilla de la fachada y ahí se queda hasta soltar y volver a pulsar.
+    this.warpLock = false;
     this.time = 0;
     this.encounterCooldown = 0;
     this.flowers = [];
@@ -836,9 +840,17 @@ export class World {
     this.time += dt;
     this.updateNpcs(dt);
     if (this.encounterCooldown > 0) this.encounterCooldown -= dt;
+    // Tras cruzar una puerta (ver `doWarp`): no se arranca ningún paso hasta
+    // que el jugador suelte la dirección. Sin esto, salir del Museo con la
+    // flecha pulsada aterrizaba en (21,14) y seguía andando hasta (21,17).
+    if (this.warpLock) {
+      const held = input?.isDown?.("up") || input?.isDown?.("down") ||
+        input?.isDown?.("left") || input?.isDown?.("right");
+      if (!held) this.warpLock = false;
+    }
     // Arrancar el paso antes de interpolar: si se empieza al final del
     // fotograma, cada casilla costaba un fotograma de más y se notaba tirón.
-    if (!p.moving) {
+    if (!p.moving && !this.warpLock) {
       const r = this.beginStep(input);
       if (r) return r;
     }
