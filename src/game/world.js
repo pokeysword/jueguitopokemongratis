@@ -355,7 +355,7 @@ export class World {
   interior(id) {
     if (this.interiors.has(id)) return this.interiors.get(id);
     const itype = id.split(":")[2];
-    if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre"].includes(itype)) {
+    if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre", "bici"].includes(itype)) {
       const map = buildKantoInterior(id);
       if (map) {
         this.fillKantoInterior(map);
@@ -525,6 +525,10 @@ export class World {
   }
 
   fillKantoInterior(map) {
+    // Los personajes del repo llegan sin nombre desde `baseMap`; aquí se vuelven
+    // a colocar con su nombre, su paleta y sus frases, así que se quitan los
+    // genéricos para no tener a cada uno dos veces en el mismo sitio.
+    map.npcs = [];
     // Flechas que empujan y casillas que frenan (gimnasio de Verde en el repo).
     map.slides = new Map((map.tiled?.frSpins || []).map(([x, y, dir]) => [x + "," + y, dir]));
     map.stops = new Set((map.tiled?.frStops || []).map(([x, y]) => x + "," + y));
@@ -624,6 +628,7 @@ export class World {
         n.lines = []; // el repo la trae con una frase en inglés; manda el guion
       }
     }
+    if (type === "bici") map.name = "Tienda de Bicis";
     map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";
     // Nunca un NPC encima de una puerta, escalera o ascensor: bloquearía el paso.
     map.npcs = map.npcs.filter(n => !map.warps.some(w => w.x === n.x && w.y === n.y));

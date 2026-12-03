@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateFirered, generateCaves } from "./build-firered.mjs";
+import { decodePng } from "./png-decode.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "tools", "kanto", "Pokemon-Kanto-Tiled-Maps-main");
@@ -137,6 +138,44 @@ const DOOR_EXCLUDE = {
   // desplazaba los interiores de las casas de la ciudad.
   saffron: new Set(["35,54", "42,39", "29,31"])
 };
+
+// Puertas que el detector por fachada no ve: la tienda de bicis de Ciudad
+// Celeste tiene la suya bajo el toldo, entre los dos soportes, así que se
+// declara aquí para poder entrar (interior CeruleanCity_BikeShop del repo).
+const EXTRA_DOORS = {
+  cerulean: [{ x: 13, y: 28, type: "bici" }]
+};
+
+// Color medio de un tile del tileset: sirve para leer el tejado de cada
+// edificio y saber si es el Centro Pokémon o la tienda.
+const pngCache = new Map();
+function tilesetPng(path) {
+  if (!pngCache.has(path)) {
+    try { pngCache.set(path, decodePng(readFileSync(join(ROOT, path)))); } catch { pngCache.set(path, null); }
+  }
+  return pngCache.get(path);
+}
+function tileRgb(tilesets, gid) {
+  if (!gid) return null;
+  let ts = tilesets[0];
+  for (const s of tilesets) if (gid >= s.firstgid) ts = s;
+  const p = tilesetPng(ts.image);
+  if (!p) return null;
+  const tid = gid - ts.firstgid;
+  const sx = (tid % ts.columns) * ts.tilewidth, sy = Math.floor(tid / ts.columns) * ts.tileheight;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let y = 0; y < ts.tileheight; y++) for (let x = 0; x < ts.tilewidth; x++) {
+    const i = ((sy + y) * p.width + (sx + x)) * 4;
+    if (p.rgba[i + 3] < 200) continue;
+    r += p.rgba[i]; g += p.rgba[i + 1]; b += p.rgba[i + 2]; n++;
+  }
+  return n ? [r / n, g / n, b / n] : null;
+}
+// Tejados de Rojo Fuego: rojo el del Centro Pokémon, azul el de la tienda y
+// tostado el del gimnasio.
+const TEJADO_CENTRO = [206, 126, 118], TEJADO_TIENDA = [120, 170, 215], TEJADO_GIMNASIO = [170, 154, 112];
+const mismoTejado = (c, ref) =>
+  c && Math.abs(c[0] - ref[0]) + Math.abs(c[1] - ref[1]) + Math.abs(c[2] - ref[2]) < 34;
 
 // Tramos de bosque/montaña que se abren para que todas las salidas de una ruta
 // pertenezcan a la misma zona transitable. Se eligen celdas de Trees/Mountains:
@@ -366,6 +405,34 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
     if (best && bestD <= 4) best.type = type;
     else if (kx >= 0 && ky >= 0 && kx < w && ky < h) doors.push({ x: kx, y: ky, w: 1, h: 1, area: 1, type });
   }
+  // Puertas declaradas a mano (la tienda de bicis).
+  for (const e of EXTRA_DOORS[id] || []) {
+    if (!doors.some(d => d.x === e.x && d.y === e.y)) doors.push({ x: e.x, y: e.y, w: 4, h: 1, area: 4, ...e });
+  }
+  // Cada edificio abre lo que enseña su tejado: el Centro Pokémon lleva el
+  // rojo del Centro y la tienda el azul de la tienda. Así no queda una
+  // enfermera en un edificio azul ni un dependiente en uno rojo; si una ciudad
+  // no tiene ese color (no hay Centro o no hay tienda) no se toca nada.
+  const tejado = d => {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let k = 1; k <= 4; k++) {
+      const c = tileRgb(tilesets, buildingGid(d.x, d.y - k));
+      if (!c) continue;
+      r += c[0]; g += c[1]; b += c[2]; n++;
+    }
+    return n ? [r / n, g / n, b / n] : null;
+  };
+  const pintadas = doors.map(d => ({ d, c: tejado(d) }));
+  const quedaUna = (ref, tipo) => {
+    const cands = pintadas.filter(p => mismoTejado(p.c, ref)).sort((a, b) => (b.d.area || 1) - (a.d.area || 1));
+    if (!cands.length) return;
+    const win = cands[0].d;
+    for (const d of doors) if (d !== win && d.type === tipo) d.type = "casa";
+    win.type = tipo;
+  };
+  quedaUna(TEJADO_GIMNASIO, "gimnasio");
+  quedaUna(TEJADO_CENTRO, "centro");
+  quedaUna(TEJADO_TIENDA, "tienda");
   // Solo la puerta queda transitable; el resto de la fachada sigue sólido.
   for (const d of doors) solid[d.y * w + d.x] = false;
   // La puerta necesita un acceso: si justo delante hay una valla, se abre una
@@ -441,6 +508,7 @@ maps.push(...custom);
 const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"));
 maps.push(...firered.entries);
 
+
 // Cuevas reales del repositorio (Monte Luna y Túnel Roca): sustituyen a las
 // salas propias de un piso y traen sus plantas y escaleras del decomp.
 const caves = await generateCaves(join(ROOT, "assets", "maps", "firered"), DATA);
@@ -449,7 +517,11 @@ for (const entry of caves.entries) {
   if (i >= 0) maps[i] = entry; else maps.push(entry);
 }
 const fireredDoors = {};
-for (const [key, name] of Object.entries(firered.doors)) fireredDoors[key] = { name, entry: firered.meta[name].entry };
+for (const [key, name] of Object.entries(firered.doors)) {
+  const m = firered.meta[name];
+  if (!m) continue;                       // interior que el repo no deja convertir
+  fireredDoors[key] = { name, entry: m.entry };
+}
 
 maps.sort((a, b) => (a.kind === b.kind ? a.id.localeCompare(b.id) : a.kind === "town" ? -1 : 1));
 

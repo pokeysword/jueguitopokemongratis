@@ -1025,6 +1025,7 @@ function pickFor(town, type, index) {
   if (type === "laboratorio") return town === "pallet" ? "PalletTown_ProfessorOaksLab"
     : town === "cinnabar" ? "CinnabarIsland_PokemonLab_Entrance" : null;
   if (type === "torre") return "PokemonTower_1F";
+  if (type === "bici") return town === "cerulean" ? "CeruleanCity_BikeShop" : null;
   // La Liga entra por la sala de Nívea: el resto del Alto Mando y la sala del
   // Campeón se encadenan desde sus warps, como en el juego original.
   if (type === "liga") return "PokemonLeague_LoreleisRoom";
@@ -1037,6 +1038,9 @@ export async function generateFirered(outDir, dataDir, towns) {
   const doors = {};                       // "ciudad:x,y" -> nombre del repo
   const townOf = new Map();               // nombre -> { town, x, y } de su puerta
   const wanted = new Map();               // nombre -> tipo (para la etiqueta)
+  // Cada puerta del juego apunta al interior del repositorio que le toca. El
+  // tipo (Centro, tienda, gimnasio, casa) lo pone tools/build-kanto.mjs mirando
+  // el tejado de cada edificio, así que aquí solo se traduce a su mapa.
   for (const town of towns) {
     let houseIndex = 0;
     for (const d of town.doors || []) {
@@ -1045,7 +1049,7 @@ export async function generateFirered(outDir, dataDir, towns) {
       if (!name) continue;
       if (type === "casa") houseIndex++;
       doors[`${town.id}:${d.x},${d.y}`] = name;
-      if (!wanted.has(name)) wanted.set(name, type === "casa" && name.includes("PlayersHouse") ? "casa" : type);
+      if (!wanted.has(name)) wanted.set(name, type);
       if (!townOf.has(name)) townOf.set(name, { town: town.id, x: d.x, y: d.y });
     }
   }

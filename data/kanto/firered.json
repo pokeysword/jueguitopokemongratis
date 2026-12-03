@@ -1,31 +1,32 @@
 {
- "generatedAt": "2026-12-02T13:28:58.272Z",
+ "generatedAt": "2026-12-03T07:34:23.971Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
   "celadon:41,35": "Route12_FishingHouse",
   "celadon:49,35": "VermilionCity_House1",
   "celadon:34,27": "CeladonCity_House1",
-  "celadon:27,24": "CeladonCity_PokemonCenter_1F",
-  "celadon:11,21": "Route16_House",
-  "celadon:15,21": "SaffronCity_House",
-  "celadon:20,17": "Route12_FishingHouse",
-  "celadon:22,17": "VermilionCity_House1",
-  "celadon:48,17": "CeladonCity_House1",
+  "celadon:27,24": "Route16_House",
+  "celadon:11,21": "SaffronCity_House",
+  "celadon:15,21": "Route12_FishingHouse",
+  "celadon:20,17": "VermilionCity_House1",
+  "celadon:22,17": "CeladonCity_House1",
+  "celadon:48,17": "CeladonCity_PokemonCenter_1F",
   "celadon:48,27": "CeladonCity_DepartmentStore_1F",
   "cerulean:23,28": "CeruleanCity_House1",
-  "cerulean:29,28": "CeruleanCity_PokemonCenter_1F",
+  "cerulean:29,28": "CeruleanCity_Mart",
   "cerulean:31,21": "CeruleanCity_Gym",
-  "cerulean:22,19": "CeruleanCity_House2",
-  "cerulean:15,17": "CeruleanCity_House3",
-  "cerulean:10,11": "CeruleanCity_House4",
-  "cerulean:17,11": "CeruleanCity_House5",
-  "cerulean:30,11": "CeruleanCity_Mart",
-  "cinnabar:20,11": "CinnabarIsland_Gym",
-  "cinnabar:25,11": "SaffronCity_House",
-  "cinnabar:11,9": "Route12_FishingHouse",
-  "cinnabar:26,4": "CinnabarIsland_PokemonCenter_1F",
-  "cinnabar:12,3": "VermilionCity_House1",
+  "cerulean:22,19": "CeruleanCity_PokemonCenter_1F",
+  "cerulean:15,17": "CeruleanCity_House2",
+  "cerulean:10,11": "CeruleanCity_House3",
+  "cerulean:17,11": "CeruleanCity_House4",
+  "cerulean:30,11": "CeruleanCity_House5",
+  "cerulean:13,28": "CeruleanCity_BikeShop",
+  "cinnabar:20,11": "CinnabarIsland_PokemonCenter_1F",
+  "cinnabar:25,11": "CinnabarIsland_Mart",
+  "cinnabar:11,9": "SaffronCity_House",
+  "cinnabar:26,4": "CinnabarIsland_Gym",
+  "cinnabar:12,3": "Route12_FishingHouse",
   "cinnabar:14,4": "CinnabarIsland_PokemonLab_Entrance",
   "fuchsia:9,33": "FuchsiaCity_Gym",
   "fuchsia:25,32": "FuchsiaCity_PokemonCenter_1F",
@@ -34,40 +35,40 @@
   "fuchsia:24,6": "FuchsiaCity_House2",
   "lavender:5,16": "LavenderTown_House1",
   "lavender:10,16": "LavenderTown_House2",
-  "lavender:20,15": "LavenderTown_VolunteerPokemonHouse",
-  "lavender:10,11": "LavenderTown_Mart",
+  "lavender:20,15": "LavenderTown_Mart",
+  "lavender:10,11": "LavenderTown_VolunteerPokemonHouse",
   "lavender:18,6": "PokemonTower_1F",
   "lavender:6,4": "LavenderTown_PokemonCenter_1F",
   "pallet:22,13": "PalletTown_ProfessorOaksLab",
   "pallet:12,7": "PalletTown_PlayersHouse_1F",
   "pallet:21,7": "PalletTown_RivalsHouse",
-  "pewter:13,36": "PewterCity_Mart",
+  "pewter:13,36": "PewterCity_House1",
   "pewter:21,31": "PewterCity_PokemonCenter_1F",
-  "pewter:32,24": "PewterCity_House1",
-  "pewter:19,22": "PewterCity_House2",
-  "pewter:37,17": "VermilionCity_House1",
-  "pewter:21,13": "PewterCity_Gym",
-  "saffron:24,39": "SaffronCity_House",
-  "saffron:43,39": "SaffronCity_MrPsychicsHouse",
-  "saffron:27,22": "SaffronCity_CopycatsHouse_1F",
-  "saffron:40,22": "CeladonCity_House1",
-  "saffron:47,22": "Route16_House",
-  "saffron:22,15": "SaffronCity_Gym",
-  "saffron:46,13": "SaffronCity_House",
-  "saffron:50,12": "Route12_FishingHouse",
-  "saffron:35,8": "SaffronCity_PokemonCenter_1F",
-  "saffron:62,29": "SaffronCity_Mart",
+  "pewter:32,24": "PewterCity_Mart",
+  "pewter:19,22": "PewterCity_Gym",
+  "pewter:37,17": "PewterCity_House2",
+  "pewter:21,13": "VermilionCity_House1",
+  "saffron:24,39": "SaffronCity_PokemonCenter_1F",
+  "saffron:43,39": "SaffronCity_House",
+  "saffron:27,22": "SaffronCity_MrPsychicsHouse",
+  "saffron:40,22": "SaffronCity_Mart",
+  "saffron:47,22": "SaffronCity_CopycatsHouse_1F",
+  "saffron:22,15": "CeladonCity_House1",
+  "saffron:46,13": "SaffronCity_Gym",
+  "saffron:50,12": "Route16_House",
+  "saffron:35,8": "SaffronCity_House",
+  "saffron:62,29": "Route12_FishingHouse",
   "vermilion:19,25": "VermilionCity_Gym",
   "vermilion:33,24": "VermilionCity_House1",
   "vermilion:17,17": "VermilionCity_House2",
   "vermilion:24,17": "VermilionCity_House3",
-  "vermilion:34,17": "CeladonCity_House1",
-  "vermilion:14,6": "Route16_House",
+  "vermilion:34,17": "VermilionCity_Mart",
+  "vermilion:14,6": "CeladonCity_House1",
   "vermilion:20,6": "VermilionCity_PokemonCenter_1F",
-  "vermilion:32,6": "VermilionCity_Mart",
+  "vermilion:32,6": "Route16_House",
   "viridian:26,26": "ViridianCity_PokemonCenter_1F",
-  "viridian:36,19": "ViridianCity_House",
-  "viridian:25,18": "ViridianCity_Mart",
+  "viridian:36,19": "ViridianCity_Mart",
+  "viridian:25,18": "ViridianCity_House",
   "viridian:25,11": "Route12_FishingHouse",
   "viridian:36,10": "ViridianCity_Gym"
  },
@@ -369,6 +370,126 @@
     }
    ]
   },
+  "Route16_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 27,
+    "y": 24
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 4,
+     "y": 2,
+     "dir": null,
+     "text": [
+      "Oh, dear.\nYou've found my secret retreat.",
+      "Please don't tell anyone I'm here.\nI'll make it up to you with this!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "FEAROW",
+     "x": 9,
+     "y": 3,
+     "dir": null,
+     "name": "Fearow",
+     "text": [
+      "Kyueen!"
+     ]
+    }
+   ]
+  },
+  "SaffronCity_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "celadon",
+   "door": {
+    "x": 11,
+    "y": 21
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "PIDGEY",
+     "x": 0,
+     "y": 5,
+     "dir": null,
+     "name": "Pidgey",
+     "text": [
+      "Kurukkoo!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 4,
+     "y": 4,
+     "dir": "right",
+     "text": [
+      "…Thank you for writing.\nI hope to see you soon!",
+      "…Hey!\nDon't look at my letter!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 6,
+     "y": 2,
+     "dir": "down",
+     "text": [
+      "The COPYCAT is cute!\nI'm getting her a Poké DOLL."
+     ]
+    }
+   ]
+  },
   "CeladonCity_PokemonCenter_1F": {
    "entry": {
     "x": 7,
@@ -378,8 +499,8 @@
    "type": "centro",
    "town": "celadon",
    "door": {
-    "x": 27,
-    "y": 24
+    "x": 48,
+    "y": 17
    },
    "warps": [
     {
@@ -441,126 +562,6 @@
      "dir": "down",
      "text": [
       "If I had a BIKE, I would go to\nCYCLING ROAD!"
-     ]
-    }
-   ]
-  },
-  "Route16_House": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 11,
-    "y": 21
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_1",
-     "x": 4,
-     "y": 2,
-     "dir": null,
-     "text": [
-      "Oh, dear.\nYou've found my secret retreat.",
-      "Please don't tell anyone I'm here.\nI'll make it up to you with this!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "FEAROW",
-     "x": 9,
-     "y": 3,
-     "dir": null,
-     "name": "Fearow",
-     "text": [
-      "Kyueen!"
-     ]
-    }
-   ]
-  },
-  "SaffronCity_House": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 15,
-    "y": 21
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "PIDGEY",
-     "x": 0,
-     "y": 5,
-     "dir": null,
-     "name": "Pidgey",
-     "text": [
-      "Kurukkoo!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "LASS",
-     "x": 4,
-     "y": 4,
-     "dir": "right",
-     "text": [
-      "…Thank you for writing.\nI hope to see you soon!",
-      "…Hey!\nDon't look at my letter!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 6,
-     "y": 2,
-     "dir": "down",
-     "text": [
-      "The COPYCAT is cute!\nI'm getting her a Poké DOLL."
      ]
     }
    ]
@@ -704,13 +705,13 @@
     }
    ]
   },
-  "CeruleanCity_PokemonCenter_1F": {
+  "CeruleanCity_Mart": {
    "entry": {
-    "x": 7,
-    "y": 7
+    "x": 4,
+    "y": 6
    },
-   "label": "Centro Pokémon",
-   "type": "centro",
+   "label": "Tienda Pokémon",
+   "type": "tienda",
    "town": "cerulean",
    "door": {
     "x": 29,
@@ -718,79 +719,48 @@
    },
    "warps": [
     {
-     "x": 6,
-     "y": 8,
+     "x": 3,
+     "y": 7,
      "to": "town"
     },
     {
-     "x": 7,
-     "y": 8,
+     "x": 4,
+     "y": 7,
      "to": "town"
     },
     {
-     "x": 8,
-     "y": 8,
+     "x": 5,
+     "y": 7,
      "to": "town"
-    },
-    {
-     "x": 1,
-     "y": 6,
-     "to": "fr:CeruleanCity_PokemonCenter_2F",
-     "tx": 1,
-     "ty": 6
     }
    ],
    "npc": {
-    "x": 7,
-    "y": 2,
-    "dir": "down"
+    "x": 2,
+    "y": 3,
+    "dir": "right"
    },
    "npcs": [
     {
      "kind": "npc",
-     "gfx": "GENTLEMAN",
-     "x": 12,
-     "y": 5,
-     "dir": "down",
-     "text": [
-      "Have you heard about BILL?",
-      "Everyone calls him a PokéMANIAC!",
-      "I think people are just jealous of\nBILL, though.",
-      "Who wouldn't want to boast about\ntheir Pokémon?"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "ROCKER",
-     "x": 5,
-     "y": 4,
+     "gfx": "WOMAN_1",
+     "x": 9,
+     "y": 2,
      "dir": null,
      "text": [
-      "That BILL!",
-      "I heard that he'll do whatever it\ntakes to get rare Pokémon.",
-      "He's not above doing all sorts\nof things, I've heard."
+      "Do you know about RARE CANDY?\nThey don't sell it in shops.",
+      "I think it makes Pokémon grow\nvery quickly all of a sudden."
      ]
     },
     {
      "kind": "npc",
      "gfx": "YOUNGSTER",
-     "x": 4,
-     "y": 8,
-     "dir": null,
+     "x": 1,
+     "y": 7,
+     "dir": "up",
      "text": [
-      "BILL has lots of Pokémon!\nHe collects rare ones, too!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "LASS",
-     "x": 3,
-     "y": 3,
-     "dir": "right",
-     "text": [
-      "Why don't you go upstairs and try\ntrading Pokémon with your friends?",
-      "You could get a lot more variety\nby trading.",
-      "The Pokémon you get in trades grow\nquickly, too."
+      "REPEL not only keeps bugs away,\nit also works on weak Pokémon.",
+      "Put your strongest Pokémon at the\nleft of the Pokémon LIST.",
+      "If your first Pokémon is strong,\nREPEL's effect is boosted."
      ]
     }
    ]
@@ -877,6 +847,97 @@
     }
    ]
   },
+  "CeruleanCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "cerulean",
+   "door": {
+    "x": 22,
+    "y": 19
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CeruleanCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 12,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "Have you heard about BILL?",
+      "Everyone calls him a PokéMANIAC!",
+      "I think people are just jealous of\nBILL, though.",
+      "Who wouldn't want to boast about\ntheir Pokémon?"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 5,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "That BILL!",
+      "I heard that he'll do whatever it\ntakes to get rare Pokémon.",
+      "He's not above doing all sorts\nof things, I've heard."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 4,
+     "y": 8,
+     "dir": null,
+     "text": [
+      "BILL has lots of Pokémon!\nHe collects rare ones, too!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 3,
+     "y": 3,
+     "dir": "right",
+     "text": [
+      "Why don't you go upstairs and try\ntrading Pokémon with your friends?",
+      "You could get a lot more variety\nby trading.",
+      "The Pokémon you get in trades grow\nquickly, too."
+     ]
+    }
+   ]
+  },
   "CeruleanCity_House2": {
    "entry": {
     "x": 4,
@@ -886,8 +947,8 @@
    "type": "casa",
    "town": "cerulean",
    "door": {
-    "x": 22,
-    "y": 19
+    "x": 15,
+    "y": 17
    },
    "warps": [
     {
@@ -948,8 +1009,8 @@
    "type": "casa",
    "town": "cerulean",
    "door": {
-    "x": 15,
-    "y": 17
+    "x": 10,
+    "y": 11
    },
    "warps": [
     {
@@ -1000,7 +1061,7 @@
    "type": "casa",
    "town": "cerulean",
    "door": {
-    "x": 10,
+    "x": 17,
     "y": 11
    },
    "warps": [
@@ -1034,7 +1095,7 @@
    "type": "casa",
    "town": "cerulean",
    "door": {
-    "x": 17,
+    "x": 30,
     "y": 11
    },
    "warps": [
@@ -1060,16 +1121,174 @@
     }
    ]
   },
-  "CeruleanCity_Mart": {
+  "CeruleanCity_BikeShop": {
+   "entry": {
+    "x": 5,
+    "y": 7
+   },
+   "label": "Interior",
+   "type": "bici",
+   "town": "cerulean",
+   "door": {
+    "x": 13,
+    "y": 28
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 9,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "MAN",
+     "x": 9,
+     "y": 3,
+     "dir": "left",
+     "text": [
+      "How do you like your new BICYCLE?\nDo you like how it rides?",
+      "You can take it out on CYCLING\nROAD and even into caves!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 9,
+     "y": 7,
+     "dir": null,
+     "text": [
+      "These bikes are cool, but they're\nway expensive!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_2",
+     "x": 5,
+     "y": 5,
+     "dir": null,
+     "text": [
+      "A plain city bike is good enough\nfor me.",
+      "After all, you can't put a shopping\nbasket on a mountain bike."
+     ]
+    }
+   ]
+  },
+  "CinnabarIsland_PokemonCenter_1F": {
+   "entry": {
+    "x": 6,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "cinnabar",
+   "door": {
+    "x": 20,
+    "y": 11
+   },
+   "warps": [
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:CinnabarIsland_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 2,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "I came to visit the CINNABAR GYM,\nbut the door is locked tight.",
+      "There should be a key for it\nsomewhere.",
+      "Could it be in that burned-out\nmansion?",
+      "The GYM LEADER's friend used to\nlive there, they say."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 9,
+     "y": 7,
+     "dir": null,
+     "text": [
+      "Do you have lots of friends?",
+      "Linking up with the usual friends\nis fun, of course.",
+      "But how about visiting the\nUNION ROOM every so often?",
+      "Who knows, you may end up making\nnew friends.",
+      "I think it would be worth your time\nto check the UNION ROOM."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 14,
+     "y": 6,
+     "dir": "left",
+     "text": [
+      "Pokémon can still learn techniques\nafter canceling evolution.",
+      "Evolution can wait until new moves\nhave been learned."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "BILL",
+     "x": 11,
+     "y": 5,
+     "dir": "down",
+     "name": "Bill",
+     "text": [
+      "Hey, you kept me waiting!\nReady to set sail to ONE ISLAND?"
+     ]
+    }
+   ]
+  },
+  "CinnabarIsland_Mart": {
    "entry": {
     "x": 4,
     "y": 6
    },
    "label": "Tienda Pokémon",
    "type": "tienda",
-   "town": "cerulean",
+   "town": "cinnabar",
    "door": {
-    "x": 30,
+    "x": 25,
     "y": 11
    },
    "warps": [
@@ -1097,25 +1316,23 @@
    "npcs": [
     {
      "kind": "npc",
-     "gfx": "WOMAN_1",
-     "x": 9,
+     "gfx": "WOMAN_2",
+     "x": 6,
      "y": 2,
-     "dir": null,
+     "dir": "up",
      "text": [
-      "Do you know about RARE CANDY?\nThey don't sell it in shops.",
-      "I think it makes Pokémon grow\nvery quickly all of a sudden."
+      "Don't they have X ATTACK?",
+      "I like it because it raises the\nATTACK stat in battle."
      ]
     },
     {
      "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 1,
-     "y": 7,
+     "gfx": "SCIENTIST",
+     "x": 8,
+     "y": 2,
      "dir": "up",
      "text": [
-      "REPEL not only keeps bugs away,\nit also works on weak Pokémon.",
-      "Put your strongest Pokémon at the\nleft of the Pokémon LIST.",
-      "If your first Pokémon is strong,\nREPEL's effect is boosted."
+      "It never hurts to have extra items.\nYou never know what might happen."
      ]
     }
    ]
@@ -1129,8 +1346,8 @@
    "type": "gimnasio",
    "town": "cinnabar",
    "door": {
-    "x": 20,
-    "y": 11
+    "x": 26,
+    "y": 4
    },
    "warps": [
     {
@@ -1268,99 +1485,6 @@
       "The hotheaded BLAINE is a FIRE\nPokémon pro.",
       "Douse his spirits with water!",
       "You'd better take some\nBURN HEALS, too."
-     ]
-    }
-   ]
-  },
-  "CinnabarIsland_PokemonCenter_1F": {
-   "entry": {
-    "x": 6,
-    "y": 7
-   },
-   "label": "Centro Pokémon",
-   "type": "centro",
-   "town": "cinnabar",
-   "door": {
-    "x": 26,
-    "y": 4
-   },
-   "warps": [
-    {
-     "x": 7,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 6,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 8,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 1,
-     "y": 6,
-     "to": "fr:CinnabarIsland_PokemonCenter_2F",
-     "tx": 1,
-     "ty": 6
-    }
-   ],
-   "npc": {
-    "x": 7,
-    "y": 2,
-    "dir": "down"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "COOLTRAINER_F",
-     "x": 2,
-     "y": 4,
-     "dir": null,
-     "text": [
-      "I came to visit the CINNABAR GYM,\nbut the door is locked tight.",
-      "There should be a key for it\nsomewhere.",
-      "Could it be in that burned-out\nmansion?",
-      "The GYM LEADER's friend used to\nlive there, they say."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "GENTLEMAN",
-     "x": 9,
-     "y": 7,
-     "dir": null,
-     "text": [
-      "Do you have lots of friends?",
-      "Linking up with the usual friends\nis fun, of course.",
-      "But how about visiting the\nUNION ROOM every so often?",
-      "Who knows, you may end up making\nnew friends.",
-      "I think it would be worth your time\nto check the UNION ROOM."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 14,
-     "y": 6,
-     "dir": "left",
-     "text": [
-      "Pokémon can still learn techniques\nafter canceling evolution.",
-      "Evolution can wait until new moves\nhave been learned."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "BILL",
-     "x": 11,
-     "y": 5,
-     "dir": "down",
-     "name": "Bill",
-     "text": [
-      "Hey, you kept me waiting!\nReady to set sail to ONE ISLAND?"
      ]
     }
    ]
@@ -1917,6 +2041,77 @@
     }
    ]
   },
+  "LavenderTown_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "lavender",
+   "door": {
+    "x": 20,
+    "y": 15
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 6,
+     "y": 2,
+     "dir": null,
+     "text": [
+      "I'm searching for items that raise\nthe stats of Pokémon.",
+      "They're effective over the course\nof a single battle.",
+      "X ATTACK, X DEFEND, X SPEED,\nand X SPECIAL are what I'm after.",
+      "Do you know where I can get them?"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 9,
+     "y": 2,
+     "dir": null,
+     "text": [
+      "Did you buy some REVIVES?\nThey revive any fainted Pokémon!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 9,
+     "y": 5,
+     "dir": "left",
+     "text": [
+      "Sometimes, a TRAINER duo will\nchallenge you with two Pokémon\nat the same time.",
+      "If that happens, you have to send\nout two Pokémon to battle, too."
+     ]
+    }
+   ]
+  },
   "LavenderTown_VolunteerPokemonHouse": {
    "entry": {
     "x": 4,
@@ -1926,8 +2121,8 @@
    "type": "casa",
    "town": "lavender",
    "door": {
-    "x": 20,
-    "y": 15
+    "x": 10,
+    "y": 11
    },
    "warps": [
     {
@@ -2014,77 +2209,6 @@
       "This is really MR. FUJI's house.",
       "He's really kind.",
       "He looks after abandoned and\norphaned Pokémon."
-     ]
-    }
-   ]
-  },
-  "LavenderTown_Mart": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Tienda Pokémon",
-   "type": "tienda",
-   "town": "lavender",
-   "door": {
-    "x": 10,
-    "y": 11
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": {
-    "x": 2,
-    "y": 3,
-    "dir": "right"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "BALDING_MAN",
-     "x": 6,
-     "y": 2,
-     "dir": null,
-     "text": [
-      "I'm searching for items that raise\nthe stats of Pokémon.",
-      "They're effective over the course\nof a single battle.",
-      "X ATTACK, X DEFEND, X SPEED,\nand X SPECIAL are what I'm after.",
-      "Do you know where I can get them?"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "ROCKER",
-     "x": 9,
-     "y": 2,
-     "dir": null,
-     "text": [
-      "Did you buy some REVIVES?\nThey revive any fainted Pokémon!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 9,
-     "y": 5,
-     "dir": "left",
-     "text": [
-      "Sometimes, a TRAINER duo will\nchallenge you with two Pokémon\nat the same time.",
-      "If that happens, you have to send\nout two Pokémon to battle, too."
      ]
     }
    ]
@@ -2433,13 +2557,13 @@
     }
    ]
   },
-  "PewterCity_Mart": {
+  "PewterCity_House1": {
    "entry": {
     "x": 4,
     "y": 6
    },
-   "label": "Tienda Pokémon",
-   "type": "tienda",
+   "label": "Casa",
+   "type": "casa",
    "town": "pewter",
    "door": {
     "x": 13,
@@ -2462,32 +2586,39 @@
      "to": "town"
     }
    ],
-   "npc": {
-    "x": 2,
-    "y": 3,
-    "dir": "right"
-   },
+   "npc": null,
    "npcs": [
     {
      "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 8,
+     "gfx": "BALDING_MAN",
+     "x": 1,
      "y": 2,
-     "dir": null,
+     "dir": "up",
      "text": [
-      "A shady old guy sucked me into\nbuying this weird fish Pokémon!",
-      "It's totally weak and it cost ¥500!"
+      "Our Pokémon's an outsider, so it's\nfinicky and hard to handle.",
+      "An outsider is a Pokémon that you\nget in a trade.",
+      "It grows fast, but it may ignore an\nunskilled TRAINER in battle.",
+      "If only we had some BADGES…"
      ]
     },
     {
      "kind": "npc",
-     "gfx": "BOY",
-     "x": 6,
-     "y": 4,
-     "dir": null,
+     "gfx": "LITTLE_BOY",
+     "x": 5,
+     "y": 3,
+     "dir": "right",
      "text": [
-      "Good things can happen if you raise\nPokémon diligently.",
-      "Even the weak ones can surprise\nyou if you don't give up on them."
+      "NIDORAN, sit!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "NIDORAN_M",
+     "x": 6,
+     "y": 3,
+     "dir": "left",
+     "text": [
+      "NIDORAN♂: Bowbow!"
      ]
     }
    ]
@@ -2595,13 +2726,13 @@
     }
    ]
   },
-  "PewterCity_House1": {
+  "PewterCity_Mart": {
    "entry": {
     "x": 4,
     "y": 6
    },
-   "label": "Casa",
-   "type": "casa",
+   "label": "Tienda Pokémon",
+   "type": "tienda",
    "town": "pewter",
    "door": {
     "x": 32,
@@ -2624,95 +2755,32 @@
      "to": "town"
     }
    ],
-   "npc": null,
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
    "npcs": [
     {
      "kind": "npc",
-     "gfx": "BALDING_MAN",
-     "x": 1,
+     "gfx": "YOUNGSTER",
+     "x": 8,
      "y": 2,
-     "dir": "up",
+     "dir": null,
      "text": [
-      "Our Pokémon's an outsider, so it's\nfinicky and hard to handle.",
-      "An outsider is a Pokémon that you\nget in a trade.",
-      "It grows fast, but it may ignore an\nunskilled TRAINER in battle.",
-      "If only we had some BADGES…"
+      "A shady old guy sucked me into\nbuying this weird fish Pokémon!",
+      "It's totally weak and it cost ¥500!"
      ]
     },
     {
      "kind": "npc",
-     "gfx": "LITTLE_BOY",
-     "x": 5,
-     "y": 3,
-     "dir": "right",
-     "text": [
-      "NIDORAN, sit!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "NIDORAN_M",
+     "gfx": "BOY",
      "x": 6,
-     "y": 3,
-     "dir": "left",
+     "y": 4,
+     "dir": null,
      "text": [
-      "NIDORAN♂: Bowbow!"
-     ]
-    }
-   ]
-  },
-  "PewterCity_House2": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "pewter",
-   "door": {
-    "x": 19,
-    "y": 22
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "OLD_MAN_1",
-     "x": 3,
-     "y": 3,
-     "dir": "right",
-     "text": [
-      "Pokémon learn new techniques as\nthey grow.",
-      "But some moves must be taught to\nthem by people."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "LITTLE_BOY",
-     "x": 5,
-     "y": 3,
-     "dir": "down",
-     "text": [
-      "A Pokémon becomes easier to\ncatch if it has a status problem.",
-      "Sleep, poison, burn, or paralysis…\nThose are all effective.",
-      "But catching Pokémon is never\na sure thing!"
+      "Good things can happen if you raise\nPokémon diligently.",
+      "Even the weak ones can surprise\nyou if you don't give up on them."
      ]
     }
    ]
@@ -2726,8 +2794,8 @@
    "type": "gimnasio",
    "town": "pewter",
    "door": {
-    "x": 21,
-    "y": 13
+    "x": 19,
+    "y": 22
    },
    "warps": [
     {
@@ -2782,6 +2850,138 @@
     }
    ]
   },
+  "PewterCity_House2": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "pewter",
+   "door": {
+    "x": 37,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 3,
+     "y": 3,
+     "dir": "right",
+     "text": [
+      "Pokémon learn new techniques as\nthey grow.",
+      "But some moves must be taught to\nthem by people."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "LITTLE_BOY",
+     "x": 5,
+     "y": 3,
+     "dir": "down",
+     "text": [
+      "A Pokémon becomes easier to\ncatch if it has a status problem.",
+      "Sleep, poison, burn, or paralysis…\nThose are all effective.",
+      "But catching Pokémon is never\na sure thing!"
+     ]
+    }
+   ]
+  },
+  "SaffronCity_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "saffron",
+   "door": {
+    "x": 24,
+    "y": 39
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:SaffronCity_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 14,
+     "y": 6,
+     "dir": "left",
+     "text": [
+      "SILPH CO. is widely known to all.",
+      "It's a victim of its own fame - it\nattracted TEAM ROCKET."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_3",
+     "x": 4,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "Pokémon growth rates differ from\nspecies to species."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 9,
+     "y": 6,
+     "dir": null,
+     "text": [
+      "Sigh…\nWouldn't this be great?",
+      "If the ELITE FOUR came and\nstomped TEAM ROCKET?"
+     ]
+    }
+   ]
+  },
   "SaffronCity_MrPsychicsHouse": {
    "entry": {
     "x": 4,
@@ -2791,8 +2991,8 @@
    "type": "casa",
    "town": "saffron",
    "door": {
-    "x": 43,
-    "y": 39
+    "x": 27,
+    "y": 22
    },
    "warps": [
     {
@@ -2826,6 +3026,64 @@
     }
    ]
   },
+  "SaffronCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "saffron",
+   "door": {
+    "x": 40,
+    "y": 22
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 1,
+     "y": 7,
+     "dir": "right",
+     "text": [
+      "MAX REPEL keeps weaker Pokémon\nfrom appearing.",
+      "MAX REPEL stays effective longer\nthan SUPER REPEL."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 9,
+     "y": 5,
+     "dir": null,
+     "text": [
+      "REVIVE is costly, but it revives\nfainted Pokémon!"
+     ]
+    }
+   ]
+  },
   "SaffronCity_CopycatsHouse_1F": {
    "entry": {
     "x": 4,
@@ -2835,7 +3093,7 @@
    "type": "casa",
    "town": "saffron",
    "door": {
-    "x": 27,
+    "x": 47,
     "y": 22
    },
    "warps": [
@@ -2907,8 +3165,8 @@
    "type": "gimnasio",
    "town": "saffron",
    "door": {
-    "x": 22,
-    "y": 15
+    "x": 46,
+    "y": 13
    },
    "warps": [
     {
@@ -3264,140 +3522,6 @@
     }
    ]
   },
-  "SaffronCity_PokemonCenter_1F": {
-   "entry": {
-    "x": 7,
-    "y": 7
-   },
-   "label": "Centro Pokémon",
-   "type": "centro",
-   "town": "saffron",
-   "door": {
-    "x": 35,
-    "y": 8
-   },
-   "warps": [
-    {
-     "x": 6,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 7,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 8,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 1,
-     "y": 6,
-     "to": "fr:SaffronCity_PokemonCenter_2F",
-     "tx": 1,
-     "ty": 6
-    }
-   ],
-   "npc": {
-    "x": 7,
-    "y": 2,
-    "dir": "down"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "GENTLEMAN",
-     "x": 14,
-     "y": 6,
-     "dir": "left",
-     "text": [
-      "SILPH CO. is widely known to all.",
-      "It's a victim of its own fame - it\nattracted TEAM ROCKET."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_3",
-     "x": 4,
-     "y": 4,
-     "dir": null,
-     "text": [
-      "Pokémon growth rates differ from\nspecies to species."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 9,
-     "y": 6,
-     "dir": null,
-     "text": [
-      "Sigh…\nWouldn't this be great?",
-      "If the ELITE FOUR came and\nstomped TEAM ROCKET?"
-     ]
-    }
-   ]
-  },
-  "SaffronCity_Mart": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Tienda Pokémon",
-   "type": "tienda",
-   "town": "saffron",
-   "door": {
-    "x": 62,
-    "y": 29
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": {
-    "x": 2,
-    "y": 3,
-    "dir": "right"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 1,
-     "y": 7,
-     "dir": "right",
-     "text": [
-      "MAX REPEL keeps weaker Pokémon\nfrom appearing.",
-      "MAX REPEL stays effective longer\nthan SUPER REPEL."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "LASS",
-     "x": 9,
-     "y": 5,
-     "dir": null,
-     "text": [
-      "REVIVE is costly, but it revives\nfainted Pokémon!"
-     ]
-    }
-   ]
-  },
   "VermilionCity_Gym": {
    "entry": {
     "x": 5,
@@ -3609,6 +3733,66 @@
     }
    ]
   },
+  "VermilionCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "vermilion",
+   "door": {
+    "x": 34,
+    "y": 17
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "COOLTRAINER_F",
+     "x": 4,
+     "y": 2,
+     "dir": "left",
+     "text": [
+      "I think Pokémon can be good or\nbad. It depends on the TRAINER."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 9,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "There are wicked people who will\nuse Pokémon for criminal acts.",
+      "TEAM ROCKET traffics in rare\nPokémon, for example.",
+      "They also abandon Pokémon that\nthey consider unpopular or useless.",
+      "That's the sort of horrid people\nthey are, TEAM ROCKET."
+     ]
+    }
+   ]
+  },
   "VermilionCity_PokemonCenter_1F": {
    "entry": {
     "x": 7,
@@ -3693,66 +3877,6 @@
     }
    ]
   },
-  "VermilionCity_Mart": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Tienda Pokémon",
-   "type": "tienda",
-   "town": "vermilion",
-   "door": {
-    "x": 32,
-    "y": 6
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": {
-    "x": 2,
-    "y": 3,
-    "dir": "right"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "COOLTRAINER_F",
-     "x": 4,
-     "y": 2,
-     "dir": "left",
-     "text": [
-      "I think Pokémon can be good or\nbad. It depends on the TRAINER."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "BALDING_MAN",
-     "x": 9,
-     "y": 4,
-     "dir": null,
-     "text": [
-      "There are wicked people who will\nuse Pokémon for criminal acts.",
-      "TEAM ROCKET traffics in rare\nPokémon, for example.",
-      "They also abandon Pokémon that\nthey consider unpopular or useless.",
-      "That's the sort of horrid people\nthey are, TEAM ROCKET."
-     ]
-    }
-   ]
-  },
   "ViridianCity_PokemonCenter_1F": {
    "entry": {
     "x": 7,
@@ -3830,6 +3954,64 @@
     }
    ]
   },
+  "ViridianCity_Mart": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Tienda Pokémon",
+   "type": "tienda",
+   "town": "viridian",
+   "door": {
+    "x": 36,
+    "y": 19
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": {
+    "x": 2,
+    "y": 3,
+    "dir": "right"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 6,
+     "y": 2,
+     "dir": null,
+     "text": [
+      "I've got to buy some POTIONS.",
+      "You never know when your Pokémon\nwill need quick healing."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 9,
+     "y": 5,
+     "dir": null,
+     "text": [
+      "This shop does good business in\nANTIDOTES, I've heard."
+     ]
+    }
+   ]
+  },
   "ViridianCity_House": {
    "entry": {
     "x": 4,
@@ -3839,8 +4021,8 @@
    "type": "casa",
    "town": "viridian",
    "door": {
-    "x": 36,
-    "y": 19
+    "x": 25,
+    "y": 18
    },
    "warps": [
     {
@@ -3891,64 +4073,6 @@
      "name": "Speary",
      "text": [
       "Tetweet!"
-     ]
-    }
-   ]
-  },
-  "ViridianCity_Mart": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Tienda Pokémon",
-   "type": "tienda",
-   "town": "viridian",
-   "door": {
-    "x": 25,
-    "y": 18
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": {
-    "x": 2,
-    "y": 3,
-    "dir": "right"
-   },
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 6,
-     "y": 2,
-     "dir": null,
-     "text": [
-      "I've got to buy some POTIONS.",
-      "You never know when your Pokémon\nwill need quick healing."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_1",
-     "x": 9,
-     "y": 5,
-     "dir": null,
-     "text": [
-      "This shop does good business in\nANTIDOTES, I've heard."
      ]
     }
    ]
@@ -4453,27 +4577,6 @@
    "npc": null,
    "npcs": []
   },
-  "SaffronCity_CopycatsHouse_2F": {
-   "entry": {
-    "x": 10,
-    "y": 2
-   },
-   "label": "Casa",
-   "type": null,
-   "town": null,
-   "door": null,
-   "warps": [
-    {
-     "x": 10,
-     "y": 2,
-     "to": "fr:SaffronCity_CopycatsHouse_1F",
-     "tx": 10,
-     "ty": 2
-    }
-   ],
-   "npc": null,
-   "npcs": []
-  },
   "SaffronCity_PokemonCenter_2F": {
    "entry": {
     "x": 9,
@@ -4490,6 +4593,27 @@
      "to": "fr:SaffronCity_PokemonCenter_1F",
      "tx": 1,
      "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SaffronCity_CopycatsHouse_2F": {
+   "entry": {
+    "x": 10,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 10,
+     "y": 2,
+     "to": "fr:SaffronCity_CopycatsHouse_1F",
+     "tx": 10,
+     "ty": 2
     }
    ],
    "npc": null,
