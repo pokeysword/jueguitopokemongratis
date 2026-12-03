@@ -617,24 +617,38 @@ async function itemBallItems() {
 // la Fuerza) no se importan porque el juego no tiene esas mecánicas.
 // Una bola o un fósil sobre roca (los objetos ocultos del decomp están pegados
 // a la pared) se coloca en la casilla pisable más cercana, como los NPC, para
-// que se pueda recoger. Sin hueco libre en 4 casillas, el objeto se descarta.
-function placeItems(entry, items) {
+// que se pueda recoger. En el juego la bola bloquea el paso hasta que se coge
+// (ver `World.blocked`), así que tampoco puede quedarse en una casilla que
+// corte el camino entre escaleras y bocas: si la de su `object_event` lo corta,
+// se prueba la libre más cercana. Sin hueco en 6 casillas, el objeto se
+// descarta.
+function placeItems(entry, items, warps) {
   const { w, h } = entry;
-  const free = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 && entry.solid[y * w + x] === "0";
+  const warpsAt = new Set((warps || []).map(x => x.y * w + x.x));
+  const entryAt = entry.entry ? entry.entry.y * w + entry.entry.x : -1;
+  const nodes = [
+    ...(warps || []).map(x => [x.x, x.y]),
+    ...(entry.entry ? [[entry.entry.x, entry.entry.y]] : [])
+  ];
+  const baseSig = caveReachSig(entry, new Set(), nodes);
   const taken = new Set();
+  const free = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 &&
+    entry.solid[y * w + x] === "0" && !taken.has(y * w + x) &&
+    !warpsAt.has(y * w + x) && y * w + x !== entryAt;
   const out = [];
   for (const it of items) {
-    let spot = free(it.x, it.y) ? { x: it.x, y: it.y } : null;
-    for (let r = 1; r <= 4 && !spot; r++) {
-      for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        if (free(it.x + dx, it.y + dy)) spot = { x: it.x + dx, y: it.y + dy };
-      }
+    let spot = null;
+    const cands = [[it.x, it.y]];
+    for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === r) cands.push([it.x + dx, it.y + dy]);
+    }
+    for (const [x, y] of cands) {
+      if (!free(x, y)) continue;
+      taken.add(y * w + x);
+      if (caveReachSig(entry, taken, nodes) === baseSig) { spot = { x, y }; break; }
+      taken.delete(y * w + x);
     }
     if (!spot) { warnings.push(`${entry.pretName}: sin hueco para ${it.item}`); continue; }
-    const key = spot.x + "," + spot.y;
-    if (taken.has(key)) continue;
-    taken.add(key);
     out.push({ ...it, x: spot.x, y: spot.y });
   }
   return out;
@@ -866,9 +880,9 @@ export async function generateCaves(outDir, dataDir) {
     rec.entry.frType = null;
     rec.entry.frTown = null;
     rec.entry.frDoor = null;
-    // Objetos del suelo del decomp: el juego los pinta como una bola y se
-    // recogen pisándolos y pulsando el botón de acción.
-    rec.entry.frItems = placeItems(rec.entry, rec.items || []);
+    // Objetos del suelo del decomp: se colocan en el segundo recorrido, cuando
+    // ya se conocen las escaleras y la entrada (bloquean el paso hasta que se
+    // recogen, así que no pueden cortar un camino).
     built.set(c.pret, { c, rec });
   }
   const entries = [];
@@ -913,6 +927,9 @@ export async function generateCaves(outDir, dataDir) {
       }
     }
     rec.entry.entry = entry;
+    // Objetos del suelo: en su celda del decomp o en la libre más cercana, sin
+    // cortar el paso entre escaleras y bocas.
+    rec.entry.frItems = placeItems(rec.entry, rec.items || [], rec.entry.caveWarps);
     // Entrenadores del decomp: su celda del mapa, su equipo y sus frases en
     // español. `placeTrainers` comprueba que nadie corta el paso entre
     // escaleras, objetos y entrada.

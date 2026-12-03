@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-02T13:06:50.903Z",
+  "importedAt": "2026-12-02T13:28:58.446Z",
   "tileSize": 32,
   "mapCount": 124,
   "objectLayers": 0
@@ -440216,6 +440216,40 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "caveWarps": [
+    {
+     "x": 5,
+     "y": 6,
+     "to": "mtmoon_b1f",
+     "tx": 3,
+     "ty": 3,
+     "dir": "up"
+    },
+    {
+     "x": 19,
+     "y": 14,
+     "to": "mtmoon_b1f",
+     "tx": 25,
+     "ty": 4,
+     "dir": "up"
+    },
+    {
+     "x": 31,
+     "y": 16,
+     "to": "mtmoon_b1f",
+     "tx": 43,
+     "ty": 21,
+     "dir": "up"
+    },
+    {
+     "x": 18,
+     "y": 37,
+     "to": "route4",
+     "tx": 29,
+     "ty": 21,
+     "dir": "down"
+    }
+   ],
    "frItems": [
     {
      "x": 2,
@@ -440251,40 +440285,6 @@
      "item": "ITEM_MOON_STONE",
      "key": "piedra-lunar",
      "sprite": "bola-suelo"
-    }
-   ],
-   "caveWarps": [
-    {
-     "x": 5,
-     "y": 6,
-     "to": "mtmoon_b1f",
-     "tx": 3,
-     "ty": 3,
-     "dir": "up"
-    },
-    {
-     "x": 19,
-     "y": 14,
-     "to": "mtmoon_b1f",
-     "tx": 25,
-     "ty": 4,
-     "dir": "up"
-    },
-    {
-     "x": 31,
-     "y": 16,
-     "to": "mtmoon_b1f",
-     "tx": 43,
-     "ty": 21,
-     "dir": "up"
-    },
-    {
-     "x": 18,
-     "y": 37,
-     "to": "route4",
-     "tx": 29,
-     "ty": 21,
-     "dir": "down"
     }
    ],
    "frNpcs": [
@@ -442522,56 +442522,6 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [
-    {
-     "x": 45,
-     "y": 2,
-     "item": "ITEM_TINY_MUSHROOM",
-     "key": "seta-pequena",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 25,
-     "y": 2,
-     "item": "ITEM_TINY_MUSHROOM",
-     "key": "seta-pequena",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 38,
-     "y": 35,
-     "item": "ITEM_TINY_MUSHROOM",
-     "key": "seta-pequena",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 25,
-     "y": 35,
-     "item": "ITEM_BIG_MUSHROOM",
-     "key": "seta-grande",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 6,
-     "y": 11,
-     "item": "ITEM_BIG_MUSHROOM",
-     "key": "seta-grande",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 26,
-     "y": 34,
-     "item": "ITEM_BIG_MUSHROOM",
-     "key": "seta-grande",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    }
-   ],
    "caveWarps": [
     {
      "x": 3,
@@ -442636,6 +442586,56 @@
      "tx": 42,
      "ty": 21,
      "dir": "down"
+    }
+   ],
+   "frItems": [
+    {
+     "x": 44,
+     "y": 3,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 25,
+     "y": 2,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 38,
+     "y": 35,
+     "item": "ITEM_TINY_MUSHROOM",
+     "key": "seta-pequena",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 25,
+     "y": 35,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 6,
+     "y": 11,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 26,
+     "y": 34,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frNpcs": []
@@ -444619,6 +444619,40 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "caveWarps": [
+    {
+     "x": 25,
+     "y": 21,
+     "to": "mtmoon_b1f",
+     "tx": 22,
+     "ty": 18,
+     "dir": "up"
+    },
+    {
+     "x": 31,
+     "y": 11,
+     "to": "mtmoon_b1f",
+     "tx": 17,
+     "ty": 5,
+     "dir": "up"
+    },
+    {
+     "x": 17,
+     "y": 31,
+     "to": "mtmoon_b1f",
+     "tx": 26,
+     "ty": 36,
+     "dir": "up"
+    },
+    {
+     "x": 5,
+     "y": 10,
+     "to": "mtmoon_b1f",
+     "tx": 39,
+     "ty": 4,
+     "dir": "up"
+    }
+   ],
    "frItems": [
     {
      "x": 13,
@@ -444628,8 +444662,8 @@
      "sprite": "fosil-suelo"
     },
     {
-     "x": 14,
-     "y": 7,
+     "x": 13,
+     "y": 6,
      "item": "ITEM_HELIX_FOSSIL",
      "key": "fosil-helix",
      "sprite": "fosil-suelo"
@@ -444670,40 +444704,6 @@
      "key": "eter",
      "hidden": true,
      "sprite": "bola-suelo"
-    }
-   ],
-   "caveWarps": [
-    {
-     "x": 25,
-     "y": 21,
-     "to": "mtmoon_b1f",
-     "tx": 22,
-     "ty": 18,
-     "dir": "up"
-    },
-    {
-     "x": 31,
-     "y": 11,
-     "to": "mtmoon_b1f",
-     "tx": 17,
-     "ty": 5,
-     "dir": "up"
-    },
-    {
-     "x": 17,
-     "y": 31,
-     "to": "mtmoon_b1f",
-     "tx": 26,
-     "ty": 36,
-     "dir": "up"
-    },
-    {
-     "x": 5,
-     "y": 10,
-     "to": "mtmoon_b1f",
-     "tx": 39,
-     "ty": 4,
-     "dir": "up"
     }
    ],
    "frNpcs": [
@@ -446808,22 +446808,6 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [
-    {
-     "x": 33,
-     "y": 22,
-     "item": "ITEM_PEARL",
-     "key": "perla",
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 22,
-     "y": 22,
-     "item": "ITEM_ESCAPE_ROPE",
-     "key": "cuerda-huida",
-     "sprite": "bola-suelo"
-    }
-   ],
    "caveWarps": [
     {
      "x": 17,
@@ -446872,6 +446856,22 @@
      "tx": 8,
      "ty": 64,
      "dir": "down"
+    }
+   ],
+   "frItems": [
+    {
+     "x": 33,
+     "y": 22,
+     "item": "ITEM_PEARL",
+     "key": "perla",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 22,
+     "y": 22,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
     }
    ],
    "frNpcs": [
@@ -449069,22 +449069,6 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [
-    {
-     "x": 2,
-     "y": 37,
-     "item": "ITEM_REVIVE",
-     "key": "revivir",
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 9,
-     "y": 2,
-     "item": "ITEM_MAX_ETHER",
-     "key": "eter-maximo",
-     "sprite": "bola-suelo"
-    }
-   ],
    "caveWarps": [
     {
      "x": 38,
@@ -449117,6 +449101,22 @@
      "tx": 45,
      "ty": 21,
      "dir": "up"
+    }
+   ],
+   "frItems": [
+    {
+     "x": 2,
+     "y": 37,
+     "item": "ITEM_REVIVE",
+     "key": "revivir",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "item": "ITEM_MAX_ETHER",
+     "key": "eter-maximo",
+     "sprite": "bola-suelo"
     }
    ],
    "frNpcs": [

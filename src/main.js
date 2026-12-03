@@ -170,16 +170,18 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
 }
 
 async function interact() {
-  const here = game.world.map.items?.find(i => i.x === game.world.player.x && i.y === game.world.player.y && !game.flags[i.flag]);
+  const w = game.world;
+  const p = w.player;
+  const f = w.facingTile();
+  // Objetos en el suelo: se cogen de frente (la casilla bloquea hasta que se
+  // recogen) o, en partidas antiguas, bajo los propios pies.
+  const here = w.itemAt(f.x, f.y) || w.itemAt(p.x, p.y);
   if (here) {
     game.flags[here.flag] = true;
     game.bag[here.key] = (game.bag[here.key] || 0) + 1;
     Audio.sfx("select");
     return UI.say([[null, `¡Has encontrado ${itemData(here.key)?.name || here.key}!`]]);
   }
-  const w = game.world;
-  const p = w.player;
-  const f = w.facingTile();
   const npc = w.npcInFront();
   if (npc) {
     if (npc.kind === "sign") return UI.say([[null, npc.text]]);
@@ -198,14 +200,6 @@ async function interact() {
   // del muro, así que se leen mirándolas de frente.
   const puzzle = w.puzzleNode(f.x, f.y);
   if (puzzle) return gymPuzzle(w, puzzle);
-  // Objetos en el suelo (no hay NPC enfrente): buscar en la casilla del jugador.
-  const item = w.map.items?.find(i => i.x === p.x && i.y === p.y && !game.flags[i.flag]);
-  if (item) {
-    game.flags[item.flag] = true;
-    game.bag[item.key] = (game.bag[item.key] || 0) + 1;
-    Audio.sfx("select");
-    return UI.say([[null, `¡Has encontrado ${itemData(item.key)?.name || item.key}!`]]);
-  }
   // Hablar mirando al altar.
   const t = w.tileAt(f.x, f.y);
   if (w.map.kind === "sanctuary" && t === 14) return runScript("altar");

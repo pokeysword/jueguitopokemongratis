@@ -757,6 +757,12 @@ export class World {
     return this.map.tiles[y][x];
   }
   npcAt(x, y) { return this.map?.npcs.find(n => n.x === x && n.y === y) || null; }
+  // Objeto del suelo sin recoger en una casilla. Bloquea el paso (como la bola
+  // de Rojo Fuego) hasta que se coge, y entonces la casilla queda libre.
+  itemAt(x, y) {
+    const it = this.map?.items?.find(i => i.x === x && i.y === y);
+    return it && !this.flagsRef?.[it.flag] ? it : null;
+  }
   // Los warps `edge` ocupan la última casilla del mapa y se activan al chocar
   // contra el borde (su dirección de salida apunta fuera del mapa), no al
   // pisarlos: así las últimas casillas se pueden usar con normalidad.
@@ -768,6 +774,7 @@ export class World {
   }
   blocked(x, y) {
     if (!isWalkableTile(this.tileAt(x, y))) return true;
+    if (this.itemAt(x, y)) return true;
     const n = this.npcAt(x, y);
     return !!n && n.kind !== "sign";
   }
