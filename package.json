@@ -8,6 +8,6 @@
     "start": "node tools/serve.mjs",
     "data": "node tools/build-data.mjs",
     "test": "node tools/test-battle.mjs",
-    "check": "node tools/test-items.mjs && node tools/test-caves.mjs && node tools/audit-kanto-mapas.mjs"
+    "check": "node tools/test-items.mjs && node tools/test-caves.mjs && node tools/test-doors.mjs && node tools/audit-kanto-mapas.mjs"
   }
 }

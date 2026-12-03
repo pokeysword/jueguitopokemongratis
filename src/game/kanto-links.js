@@ -59,17 +59,29 @@ export const LINKS = [
 
 // Puertas: coordenada del alero inferior del edificio y tipo de interior.
 // Las puertas detectadas no listadas se abren como casa.
+//
+// La tabla es el espejo de lo que deja el reparto del importador
+// (`tools/build-kanto.mjs`): el color del tejado decide quién es Centro, tienda
+// y gimnasio, `EXTRA_DOORS` y `FORCED_TYPES` los edificios con nombre propio, y
+// aquí queda lo que abre cada puerta. Se mantiene al día porque es la que usa
+// el juego para volver al Centro Pokémon al perder un combate (`main.js`) —la
+// coordenada tiene que ser la del Centro de verdad, no la de una casa— y porque
+// el importador siembra el tipo de cada puerta desde aquí. Las puertas de casa
+// que el detector de fachada no ve (la del edificio de (32,6) en Carmín o la
+// del (62,29) en Azafrán, sin arte de puerta) están puestas a mano para que el
+// edificio no se quede sin entrada. `tools/test-doors.mjs` comprueba que la
+// tabla y los mapas digan lo mismo.
 export const DOOR_TYPES = {
   pallet: { "22,13": "laboratorio" },
-  viridian: { "36,10": "gimnasio", "26,26": "centro", "25,18": "tienda" },
-  pewter: { "21,13": "gimnasio", "21,31": "centro", "13,36": "tienda" },
-  cerulean: { "31,21": "gimnasio", "29,28": "centro", "30,11": "tienda" },
-  vermilion: { "19,25": "gimnasio", "20,6": "centro", "32,6": "tienda" },
-  celadon: { "11,36": "gimnasio", "27,24": "centro", "48,27": "tienda" },
-  lavender: { "18,6": "torre", "6,4": "centro", "10,11": "tienda" },
+  viridian: { "36,10": "gimnasio", "26,26": "centro", "36,19": "tienda" },
+  pewter: { "19,22": "gimnasio", "21,31": "centro", "32,24": "tienda", "21,13": "museo" },
+  cerulean: { "31,21": "gimnasio", "22,19": "centro", "29,28": "tienda", "13,28": "bici" },
+  vermilion: { "19,25": "gimnasio", "20,6": "centro", "34,17": "tienda", "32,6": "casa" },
+  celadon: { "11,36": "gimnasio", "48,17": "centro", "48,27": "tienda", "34,27": "casino" },
+  lavender: { "18,6": "torre", "6,4": "centro", "20,15": "tienda" },
   fuchsia: { "9,33": "gimnasio", "25,32": "centro", "11,16": "tienda" },
-  saffron: { "22,15": "gimnasio", "35,8": "centro", "62,29": "tienda" },
-  cinnabar: { "19,11": "gimnasio", "14,4": "laboratorio", "26,4": "centro" }
+  saffron: { "46,13": "gimnasio", "24,39": "centro", "40,22": "tienda", "40,13": "dojo", "33,31": "silph", "62,29": "casa" },
+  cinnabar: { "26,4": "gimnasio", "20,11": "centro", "25,11": "tienda", "14,4": "laboratorio", "12,3": "casa" }
 };
 
 // Entradas especiales (cuevas, Liga y Santuario). Las cuevas son las del

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T08:50:53.273Z",
+ "generatedAt": "2026-12-03T09:20:07.481Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -57,9 +57,9 @@
   "saffron:46,13": "SaffronCity_Gym",
   "saffron:50,12": "Route16_House",
   "saffron:35,8": "SaffronCity_House",
-  "saffron:62,29": "Route12_FishingHouse",
   "saffron:40,13": "SaffronCity_Dojo",
   "saffron:33,31": "SilphCo_1F",
+  "saffron:62,29": "Route12_FishingHouse",
   "vermilion:19,25": "VermilionCity_Gym",
   "vermilion:33,24": "VermilionCity_House1",
   "vermilion:17,17": "VermilionCity_House2",

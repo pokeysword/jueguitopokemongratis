@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T08:50:53.553Z",
+  "importedAt": "2026-12-03T09:20:07.757Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -21952,8 +21952,7 @@
      "y": 24,
      "w": 6,
      "h": 1,
-     "area": 6,
-     "type": "casa"
+     "area": 6
     },
     {
      "x": 11,
@@ -35564,15 +35563,14 @@
      "y": 11,
      "w": 7,
      "h": 1,
-     "area": 7,
-     "type": "casa"
+     "area": 7
     },
     {
      "x": 13,
      "y": 28,
-     "w": 4,
+     "w": 1,
      "h": 1,
-     "area": 4,
+     "area": 1,
      "type": "bici"
     }
    ],
@@ -41349,7 +41347,8 @@
      "y": 3,
      "w": 2,
      "h": 1,
-     "area": 2
+     "area": 2,
+     "type": "casa"
     },
     {
      "x": 14,
@@ -66732,8 +66731,7 @@
      "y": 11,
      "w": 5,
      "h": 1,
-     "area": 5,
-     "type": "casa"
+     "area": 5
     },
     {
      "x": 18,
@@ -91095,8 +91093,7 @@
      "y": 36,
      "w": 5,
      "h": 1,
-     "area": 5,
-     "type": "casa"
+     "area": 5
     },
     {
      "x": 21,
@@ -124521,8 +124518,7 @@
      "y": 15,
      "w": 12,
      "h": 1,
-     "area": 12,
-     "type": "casa"
+     "area": 12
     },
     {
      "x": 46,
@@ -124545,8 +124541,23 @@
      "w": 4,
      "h": 1,
      "area": 4,
-     "twinX": 34,
-     "type": "casa"
+     "twinX": 34
+    },
+    {
+     "x": 40,
+     "y": 13,
+     "w": 1,
+     "h": 1,
+     "area": 1,
+     "type": "dojo"
+    },
+    {
+     "x": 33,
+     "y": 31,
+     "w": 1,
+     "h": 1,
+     "area": 1,
+     "type": "silph"
     },
     {
      "x": 62,
@@ -124555,22 +124566,6 @@
      "h": 1,
      "area": 1,
      "type": "casa"
-    },
-    {
-     "x": 40,
-     "y": 13,
-     "w": 4,
-     "h": 1,
-     "area": 4,
-     "type": "dojo"
-    },
-    {
-     "x": 33,
-     "y": 31,
-     "w": 4,
-     "h": 1,
-     "area": 4,
-     "type": "silph"
     }
    ],
    "open": [
@@ -161913,8 +161908,7 @@
      "y": 18,
      "w": 5,
      "h": 1,
-     "area": 5,
-     "type": "casa"
+     "area": 5
     },
     {
      "x": 25,
