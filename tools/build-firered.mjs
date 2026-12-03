@@ -141,6 +141,38 @@ function scriptSpeech(labels, start) {
   return out;
 }
 
+// Carteles del repositorio: los `bg_events` de tipo `sign` no son objetos ni
+// personas, son texto fijo que se lee al mirarlos de frente (`player_facing_dir`
+// casi siempre es ANY). Su guion (`Mapa_EventScript_FloorSign`) enseña la frase
+// con `msgbox` y esa frase está en el `text.inc` del mapa, así que se leen con
+// el mismo recorrido que las de los NPC y se guardan con sus páginas.
+async function interiorSigns(pretName, bgEvents) {
+  const signs = (bgEvents || []).filter(e => e.type === "sign" && e.script);
+  if (!signs.length) return [];
+  const [scripts, texts] = await Promise.all([
+    getText(`data/maps/${pretName}/scripts.inc`),
+    getText(`data/maps/${pretName}/text.inc`)
+  ]);
+  if (!scripts) return [];
+  const labels = parseInc(scripts);
+  const textLabels = texts ? parseInc(texts) : new Map();
+  const out = [];
+  for (const s of signs) {
+    const sp = scriptSpeech(labels, s.script);
+    const pages = [];
+    for (const label of sp.before) {
+      const raw = textLabels.get(label)?.strings.join("") || "";
+      pages.push(...frPages(raw));
+    }
+    if (!pages.length) {
+      warnings.push(`${pretName}: cartel ${s.script} sin texto`);
+      continue;
+    }
+    out.push({ x: s.x, y: s.y, text: pages });
+  }
+  return out;
+}
+
 // Nombres reales de los entrenadores ("LIAM" en src/data/trainers.h).
 let trainerTable = null;
 async function trainerNames() {
@@ -569,6 +601,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   await attachTexts(pretName, objects);
   // Bolas de objeto y fósiles del suelo de este mapa.
   const items = await groundItems(pretName, objects, mj.bg_events);
+  // Carteles del mapa del repositorio (`bg_events` de tipo `sign`).
+  const signs = await interiorSigns(pretName, mj.bg_events);
   const street = warps.filter(c => !c.dest || !interiorNames.has(c.dest));
   const doorGroup = street.length ? street : warps;
   const door = doorGroup[Math.floor(doorGroup.length / 2)] || { x: Math.floor(w / 2), y: h - 2 };
@@ -590,7 +624,7 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
       layers: [{ name: "Ground", data }],
       solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry
     },
-    w, h, door: { x: door.x, y: door.y }, warps, objects, items,
+    w, h, door: { x: door.x, y: door.y }, warps, objects, items, signs,
     spin: { arrows, stops }
   };
 }
@@ -1371,6 +1405,9 @@ export async function generateFirered(outDir, dataDir, towns) {
     b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
     b.entry.frNpcs = where || leagueRoom ? secondaryObjects(b.objects, mainObj) : [];
     b.entry.frWarps = frWarps;
+    // Carteles del repo: cada `bg_events` de tipo `sign` con su texto, que el
+    // juego coloca en su celda como los carteles de los mapas propios.
+    b.entry.frSigns = (b.signs || []).map(s => ({ x: s.x, y: s.y, text: enEspanol(s.text) }));
     // Flechas y casillas que frenan (gimnasio de Verde), si el mapa las tiene.
     if (b.spin?.arrows.length) {
       b.entry.frSpins = b.spin.arrows;

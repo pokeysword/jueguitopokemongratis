@@ -184,7 +184,11 @@ async function interact() {
   }
   const npc = w.npcInFront();
   if (npc) {
-    if (npc.kind === "sign") return UI.say([[null, npc.text]]);
+    if (npc.kind === "sign") {
+      // Los carteles del repo pueden traer varias páginas; los propios, una sola.
+      const pages = npc.pages?.length ? npc.pages : [npc.text];
+      return UI.say(pages.filter(Boolean).map(t => [null, frLine(t)]));
+    }
     if (npc.kind === "nurse") return nurseMenu(npc);
     if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
     if (npc.kind === "leader") return gymMenu(npc);

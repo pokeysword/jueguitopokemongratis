@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T09:47:54.581Z",
+  "importedAt": "2026-12-03T09:54:36.312Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -389306,6 +389306,16 @@
      "ty": 2
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 1,
+     "text": [
+      "¡Artículos de primera para ENTRENADORES!",
+      "2P: MERCADO DEL ENTRENADOR"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -389782,6 +389792,170 @@
      "ty": 2
     }
    ],
+   "frSigns": [
+    {
+     "x": 0,
+     "y": 7,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 0,
+     "y": 10,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 6,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "text": [
+      "FUERA DE SERVICIO\nEstá averiada."
+     ]
+    },
+    {
+     "x": 5,
+     "y": 9,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 10,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 6,
+     "y": 6,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 6,
+     "y": 9,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 7,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 8,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 10,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 12,
+     "y": 6,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 12,
+     "y": 8,
+     "text": [
+      "HORA DE COMER\nEstá reservada."
+     ]
+    },
+    {
+     "x": 12,
+     "y": 9,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 12,
+     "y": 10,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 17,
+     "y": 6,
+     "text": [
+      "¡Las llaves de alguien!\nVolverá enseguida."
+     ]
+    },
+    {
+     "x": 17,
+     "y": 7,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 17,
+     "y": 8,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 17,
+     "y": 9,
+     "text": [
+      "¡Una tragaperras!\n¿Quieres jugar?"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "text": [
+      "¡Eh!",
+      "¿Un interruptor detrás del póster?\n¡Vamos a pulsarlo!"
+     ]
+    }
+   ],
    "frType": "casino",
    "frTown": "celadon",
    "frDoor": {
@@ -390229,6 +390403,24 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 16,
+     "text": [
+      "GIMNASIO Pokémon de AZULONA\nLÍDER: ERIKA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 8,
+     "y": 16,
+     "text": [
+      "GIMNASIO Pokémon de AZULONA\nLÍDER: ERIKA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "celadon",
    "frDoor": {
@@ -390440,6 +390632,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -390628,6 +390821,16 @@
      "x": 4,
      "y": 8,
      "to": "town"
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 9,
+     "y": 1,
+     "text": [
+      "Es una tabla en blanco.",
+      "Tiene huecos para anotar\nalgún tipo de récord."
+     ]
     }
    ],
    "frType": "casa",
@@ -390830,6 +391033,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -391020,6 +391224,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -397434,6 +397639,27 @@
      "ty": 2
     }
    ],
+   "frSigns": [
+    {
+     "x": 9,
+     "y": 11,
+     "text": [
+      "1P: MOSTRADOR DE ATENCIÓN",
+      "2P: MERCADO DEL ENTRENADOR",
+      "3P: TIENDA DE VIDEOJUEGOS",
+      "4P: REGALOS DEL SABIO",
+      "5P: FARMACIA",
+      "AZOTEA: MÁQUINAS EXPENDEDORAS"
+     ]
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "text": [
+      "1P: MOSTRADOR DE ATENCIÓN"
+     ]
+    }
+   ],
    "frType": "tienda",
    "frTown": "celadon",
    "frDoor": {
@@ -397713,6 +397939,85 @@
      "ty": 2
     }
    ],
+   "frSigns": [
+    {
+     "x": 8,
+     "y": 1,
+     "text": [
+      "3P: TIENDA DE VIDEOJUEGOS"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 8,
+     "text": [
+      "¡Un juego de rol!\n¡No hay tiempo para eso!"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "text": [
+      "¡Un juego de deportes!\n¡A papá le gustará!"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 11,
+     "text": [
+      "¡Un juego de puzles!\n¡Parece adictivo!"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 11,
+     "text": [
+      "¡Un juego de lucha!\n¡Parece difícil!"
+     ]
+    },
+    {
+     "x": 1,
+     "y": 8,
+     "text": [
+      "Es una Super NES."
+     ]
+    },
+    {
+     "x": 1,
+     "y": 11,
+     "text": [
+      "Es una Super NES."
+     ]
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "text": [
+      "Es una Super NES."
+     ]
+    },
+    {
+     "x": 4,
+     "y": 11,
+     "text": [
+      "Es una Super NES."
+     ]
+    },
+    {
+     "x": 2,
+     "y": 4,
+     "text": [
+      "¡Rojo y Verde!\n¡Los dos son Pokémon!"
+     ]
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "text": [
+      "¡Rojo y Verde!\n¡Los dos son Pokémon!"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -397987,6 +398292,16 @@
      "to": "fr:CeladonCity_DepartmentStore_5F",
      "tx": 9,
      "ty": 2
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 1,
+     "text": [
+      "¡Exprésate con regalos!\n4P: REGALOS DEL SABIO",
+      "¡Especial evolución!\n¡PIEDRAS elementales a la venta!"
+     ]
     }
    ],
    "frType": null,
@@ -398265,6 +398580,15 @@
      "ty": 6
     }
    ],
+   "frSigns": [
+    {
+     "x": 8,
+     "y": 1,
+     "text": [
+      "5P: FARMACIA"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -398430,6 +398754,7 @@
      ]
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -398755,6 +399080,36 @@
      "ty": 2
     }
    ],
+   "frSigns": [
+    {
+     "x": 14,
+     "y": 3,
+     "text": [
+      "AZOTEA:\nMÁQUINAS EXPENDEDORAS"
+     ]
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "text": [
+      "¡No tengo sed!"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 3,
+     "text": [
+      "¡No tengo sed!"
+     ]
+    },
+    {
+     "x": 12,
+     "y": 3,
+     "text": [
+      "¡No tengo sed!"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -399028,6 +399383,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "celadon",
    "frDoor": {
@@ -399248,6 +399604,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -399464,6 +399821,64 @@
      "x": 6,
      "y": 9,
      "to": "town"
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 3,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 4,
+     "y": 4,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 3,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 1,
+     "y": 4,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 8,
+     "text": [
+      "¡Una BICI nueva y reluciente!"
+     ]
     }
    ],
    "frType": "bici",
@@ -399934,6 +400349,24 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 6,
+     "y": 17,
+     "text": [
+      "GIMNASIO Pokémon de CELESTE\nLÍDER: MISTY",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 10,
+     "y": 17,
+     "text": [
+      "GIMNASIO Pokémon de CELESTE\nLÍDER: MISTY",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "cerulean",
    "frDoor": {
@@ -400134,6 +400567,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400336,6 +400770,15 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 1,
+     "text": [
+      "¡El TEAM ROCKET dejó una salida!"
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400533,6 +400976,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400704,6 +401148,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400876,6 +401321,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -401081,6 +401527,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "cerulean",
    "frDoor": {
@@ -401372,6 +401819,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "cerulean",
    "frDoor": {
@@ -401592,6 +402040,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -402537,6 +402986,168 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 23,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de CANELA\nLÍDER: BLAINE",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 27,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de CANELA\nLÍDER: BLAINE",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 22,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿CATERPIE evoluciona a METAPOD?"
+     ]
+    },
+    {
+     "x": 23,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿CATERPIE evoluciona a METAPOD?"
+     ]
+    },
+    {
+     "x": 15,
+     "y": 2,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Hay nueve MEDALLAS oficiales\nde la LIGA Pokémon?"
+     ]
+    },
+    {
+     "x": 16,
+     "y": 2,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Hay nueve MEDALLAS oficiales\nde la LIGA Pokémon?"
+     ]
+    },
+    {
+     "x": 13,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿POLIWAG evoluciona tres veces?"
+     ]
+    },
+    {
+     "x": 14,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿POLIWAG evoluciona tres veces?"
+     ]
+    },
+    {
+     "x": 13,
+     "y": 17,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Los movimientos eléctricos son\neficaces contra Pokémon de tipo TIERRA?"
+     ]
+    },
+    {
+     "x": 14,
+     "y": 17,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Los movimientos eléctricos son\neficaces contra Pokémon de tipo TIERRA?"
+     ]
+    },
+    {
+     "x": 1,
+     "y": 18,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Dos Pokémon iguales y del mismo\nnivel no son idénticos?"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 18,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿Dos Pokémon iguales y del mismo\nnivel no son idénticos?"
+     ]
+    },
+    {
+     "x": 1,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿La MT28 contiene TOMBSTONY?"
+     ]
+    },
+    {
+     "x": 2,
+     "y": 10,
+     "text": [
+      "¡Concurso Pokémon!",
+      "Si aciertas, la puerta se abre\na la sala siguiente.",
+      "Si fallas, ¡te enfrentas a\nun ENTRENADOR!",
+      "Si quieres reservar tus\nPokémon para el LÍDER…",
+      "¡Pues acierta!\n¡Allá vamos!",
+      "¿La MT28 contiene TOMBSTONY?"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "cinnabar",
    "frDoor": {
@@ -402740,6 +403351,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403033,6 +403645,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403253,6 +403866,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -403673,6 +404287,36 @@
      "ty": 9
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 1,
+     "text": [
+      "Una foto del fundador del LAB…\n¿¡El DR. FUJI!?"
+     ]
+    },
+    {
+     "x": 12,
+     "y": 5,
+     "text": [
+      "LABORATORIO Pokémon\nSala de reuniones"
+     ]
+    },
+    {
+     "x": 18,
+     "y": 5,
+     "text": [
+      "LABORATORIO Pokémon\nSala de I+D"
+     ]
+    },
+    {
+     "x": 24,
+     "y": 5,
+     "text": [
+      "LABORATORIO Pokémon\nSala de pruebas"
+     ]
+    }
+   ],
    "frType": "laboratorio",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403900,6 +404544,7 @@
      "ty": 5
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -404124,6 +404769,7 @@
      "ty": 5
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -404346,6 +404992,28 @@
      "to": "fr:CinnabarIsland_PokemonLab_Entrance",
      "tx": 19,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 6,
+     "y": 1,
+     "text": [
+      "¡Una tubería de ámbar!"
+     ]
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "text": [
+      "Hay un correo electrónico.",
+      "… … …",
+      "Hay tres Pokémon pájaro\nlegendarios.",
+      "Son ARTICUNO, ZAPDOS y\nMOLTRES.",
+      "Se desconoce su paradero.",
+      "Pensamos explorar la cueva\ncerca de CELESTE.",
+      "De: EQUIPO DE INVESTIGACIÓN Pokémon…"
+     ]
     }
    ],
    "frType": null,
@@ -404879,6 +405547,24 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 19,
+     "text": [
+      "GIMNASIO Pokémon de FUCSIA\nLÍDER: KOGA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 10,
+     "y": 19,
+     "text": [
+      "GIMNASIO Pokémon de FUCSIA\nLÍDER: KOGA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405091,6 +405777,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405291,6 +405978,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405494,6 +406182,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405771,6 +406460,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405991,6 +406681,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -406520,6 +407211,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -406737,6 +407429,7 @@
      "ty": 14
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -406935,6 +407628,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -407124,6 +407818,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -407340,6 +408035,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "lavender",
    "frDoor": {
@@ -407624,6 +408320,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "lavender",
    "frDoor": {
@@ -407844,6 +408541,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -408096,6 +408794,35 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 5,
+     "y": 4,
+     "text": [
+      "REVISTA PARA FANS Pokémon\n¡Sorteo mensual del gran premio!",
+      "El formulario de inscripción…",
+      "¡Ha desaparecido! Lo han recortado.\nAlguien se habrá inscrito ya."
+     ]
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "text": [
+      "La estantería está llena de\nrevistas Pokémon.",
+      "POKÉMON INSIDER…",
+      "POKÉMON FAN…"
+     ]
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "text": [
+      "La estantería está llena de\nrevistas Pokémon.",
+      "POKÉMON INSIDER…",
+      "POKÉMON FAN…"
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -408327,6 +409054,15 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 6,
+     "y": 1,
+     "text": [
+      "Uy, lado equivocado…"
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "pallet",
    "frDoor": {
@@ -408495,6 +409231,24 @@
      "to": "fr:PalletTown_PlayersHouse_1F",
      "tx": 10,
      "ty": 2
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 6,
+     "y": 5,
+     "text": [
+      "{PLAYER} jugó con la NES.",
+      "…¡Vale!\n¡Es hora de irse!"
+     ]
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "text": [
+      "Es un aviso…",
+      "Si te pierdes, ¡pide AYUDA!\n¡Pulsa el botón L o R!"
+     ]
     }
    ],
    "frType": null,
@@ -408800,6 +409554,46 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 2,
+     "y": 1,
+     "text": [
+      "Aquí hay un correo electrónico.",
+      "…",
+      "¡Por fin!\n¡Los mejores ENTRENADORES de la\nLIGA Pokémon están listos para\naceptar a cualquiera!",
+      "¡Trae a tus mejores Pokémon y\ncomprueba tu valía como ENTRENADOR!",
+      "CUARTEL DE LA LIGA Pokémon\nMESETA AÑIL",
+      "¡PROF. OAK, visítanos!\n…"
+     ]
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "text": [
+      "Aquí hay un correo electrónico.",
+      "…",
+      "¡Por fin!\n¡Los mejores ENTRENADORES de la\nLIGA Pokémon están listos para\naceptar a cualquiera!",
+      "¡Trae a tus mejores Pokémon y\ncomprueba tu valía como ENTRENADOR!",
+      "CUARTEL DE LA LIGA Pokémon\nMESETA AÑIL",
+      "¡PROF. OAK, visítanos!\n…"
+     ]
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "text": [
+      "¡Pulsa START para abrir el MENÚ!"
+     ]
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "text": [
+      "La opción GUARDAR está en el MENÚ.\nÚsala a menudo."
+     ]
+    }
+   ],
    "frType": "laboratorio",
    "frTown": "pallet",
    "frDoor": {
@@ -409019,6 +409813,29 @@
      "x": 3,
      "y": 8,
      "to": "town"
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 12,
+     "y": 1,
+     "text": [
+      "Las estanterías están repletas de\nlibros sobre Pokémon."
+     ]
+    },
+    {
+     "x": 11,
+     "y": 1,
+     "text": [
+      "Las estanterías están repletas de\nlibros sobre Pokémon."
+     ]
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "text": [
+      "«La adorable y dulce\nCLEFAIRY»"
+     ]
     }
    ],
    "frType": "casa",
@@ -409340,6 +410157,24 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 12,
+     "text": [
+      "GIMNASIO Pokémon de PLATEADO\nLÍDER: BROCK",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 8,
+     "y": 12,
+     "text": [
+      "GIMNASIO Pokémon de PLATEADO\nLÍDER: BROCK",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "pewter",
    "frDoor": {
@@ -409551,6 +410386,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "pewter",
    "frDoor": {
@@ -409752,6 +410588,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "pewter",
    "frDoor": {
@@ -409956,6 +410793,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "pewter",
    "frDoor": {
@@ -410435,6 +411273,22 @@
      "ty": 8
     }
    ],
+   "frSigns": [
+    {
+     "x": 4,
+     "y": 4,
+     "text": [
+      "Fósil de AERODACTYL\nUn Pokémon primitivo y raro."
+     ]
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "text": [
+      "Fósil de KABUTOPS\nUn Pokémon primitivo y raro."
+     ]
+    }
+   ],
    "frType": "museo",
    "frTown": "pewter",
    "frDoor": {
@@ -410685,6 +411539,64 @@
      "to": "fr:PewterCity_Museum_1F",
      "tx": 8,
      "ty": 8
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 3,
+     "y": 6,
+     "text": [
+      "Un meteorito caído en el MONTE LUNA.\nSe cree que es una PIEDRA LUNAR."
+     ]
+    },
+    {
+     "x": 15,
+     "y": 5,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 14,
+     "y": 5,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 16,
+     "y": 5,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 15,
+     "y": 4,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 16,
+     "y": 4,
+     "text": [
+      "Transbordador espacial"
+     ]
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "text": [
+      "Un meteorito caído en el MONTE LUNA.\nSe cree que es una PIEDRA LUNAR."
+     ]
     }
    ],
    "frType": null,
@@ -410987,6 +411899,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "pewter",
    "frDoor": {
@@ -411207,6 +412120,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -411459,6 +412373,7 @@
      "ty": 13
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -411709,6 +412624,7 @@
      "ty": 12
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -412054,6 +412970,7 @@
      "ty": 12
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -412264,6 +413181,7 @@
      "ty": 2
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -413023,6 +413941,7 @@
      "ty": 19
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -413274,6 +414193,7 @@
      "ty": 12
     }
    ],
+   "frSigns": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -413887,6 +414807,7 @@
      "ty": 10
     }
    ],
+   "frSigns": [],
    "frType": "torre",
    "frTown": "lavender",
    "frDoor": {
@@ -414440,6 +415361,7 @@
      "ty": 9
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -414990,6 +415912,7 @@
      "ty": 10
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -415540,6 +416463,7 @@
      "ty": 10
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -416090,6 +417014,7 @@
      "ty": 10
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -416640,6 +417565,7 @@
      "ty": 10
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -417179,6 +418105,7 @@
      "ty": 16
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -418245,6 +419172,7 @@
      "ty": 5
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -419052,6 +419980,7 @@
      "ty": 5
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -419716,6 +420645,7 @@
      "ty": 15
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -420421,6 +421351,7 @@
      "ty": 5
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -420559,6 +421490,15 @@
        "tx": 20,
        "ty": 23
       }
+     ]
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 0,
+     "y": 2,
+     "text": [
+      "Parece que necesita una llave."
      ]
     }
    ],
@@ -420811,6 +421751,7 @@
      "ty": 2
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "saffron",
    "frDoor": {
@@ -420979,6 +421920,24 @@
      "to": "fr:SaffronCity_CopycatsHouse_1F",
      "tx": 10,
      "ty": 2
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 1,
+     "y": 1,
+     "text": [
+      "…",
+      "¡Mis secretos!",
+      "¡Habilidad: imitación!\n¡Afición: coleccionar muñecas!\n¡Pokémon favorito: CLEFAIRY!"
+     ]
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "text": [
+      "¡Un juego con MARIO con un cubo\nen la cabeza!"
+     ]
     }
    ],
    "frType": null,
@@ -421341,6 +422300,36 @@
      "x": 7,
      "y": 14,
      "to": "town"
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 3,
+     "y": 13,
+     "text": [
+      "DOJO KARATE"
+     ]
+    },
+    {
+     "x": 9,
+     "y": 13,
+     "text": [
+      "DOJO KARATE"
+     ]
+    },
+    {
+     "x": 5,
+     "y": 2,
+     "text": [
+      "¡Enemigos por todas partes!"
+     ]
+    },
+    {
+     "x": 7,
+     "y": 2,
+     "text": [
+      "Todo vuelve."
+     ]
     }
    ],
    "frType": "dojo",
@@ -422600,6 +423589,24 @@
      "ty": 20
     }
    ],
+   "frSigns": [
+    {
+     "x": 12,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de AZAFRÁN\nLÍDER: SABRINA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 16,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de AZAFRÁN\nLÍDER: SABRINA",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "saffron",
    "frDoor": {
@@ -422810,6 +423817,17 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 5,
+     "y": 4,
+     "text": [
+      "Me regalaron un MÁS PP.",
+      "Sirve para aumentar los PP de\nun movimiento Pokémon.",
+      "Debería usarlo en un movimiento\npotente con pocos PP."
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -423013,6 +424031,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "saffron",
    "frDoor": {
@@ -423202,6 +424221,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "saffron",
    "frDoor": {
@@ -423478,6 +424498,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "saffron",
    "frDoor": {
@@ -423698,6 +424719,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -424135,6 +425157,15 @@
      "ty": 5
     }
    ],
+   "frSigns": [
+    {
+     "x": 7,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n10P"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -424554,6 +425585,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 8,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n11P"
+     ]
     }
    ],
    "frType": null,
@@ -425455,6 +426495,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 30,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n1P"
+     ]
     }
    ],
    "frType": "silph",
@@ -426375,6 +427424,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 29,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n2P"
+     ]
     }
    ],
    "frType": null,
@@ -427327,6 +428385,15 @@
      "ty": 5
     }
    ],
+   "frSigns": [
+    {
+     "x": 29,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n3P"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -428242,6 +429309,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 29,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n4P"
+     ]
     }
    ],
    "frType": null,
@@ -429161,6 +430237,39 @@
      "ty": 5
     }
    ],
+   "frSigns": [
+    {
+     "x": 28,
+     "y": 11,
+     "text": [
+      "¡Es un INFORME Pokémon!",
+      "Se ha confirmado que algunos Pokémon\nevolucionan al intercambiarlos."
+     ]
+    },
+    {
+     "x": 30,
+     "y": 13,
+     "text": [
+      "¡Es un INFORME Pokémon!",
+      "Se han confirmado más de 350\ntécnicas Pokémon."
+     ]
+    },
+    {
+     "x": 25,
+     "y": 15,
+     "text": [
+      "¡Es un INFORME Pokémon!",
+      "El LABORATORIO Pokémon creó a PORYGON,\nel primer Pokémon de realidad virtual."
+     ]
+    },
+    {
+     "x": 29,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n5P"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -429851,6 +430960,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 25,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n6P"
+     ]
     }
    ],
    "frType": null,
@@ -430554,6 +431672,15 @@
      "to": "fr:SilphCo_Elevator",
      "tx": 2,
      "ty": 5
+    }
+   ],
+   "frSigns": [
+    {
+     "x": 20,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n7P"
+     ]
     }
    ],
    "frType": null,
@@ -431270,6 +432397,15 @@
      "ty": 5
     }
    ],
+   "frSigns": [
+    {
+     "x": 27,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n8P"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -431962,6 +433098,15 @@
      "ty": 5
     }
    ],
+   "frSigns": [
+    {
+     "x": 17,
+     "y": 1,
+     "text": [
+      "SEDE DE SILPH S.A.\n9P"
+     ]
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -432122,6 +433267,7 @@
      ]
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -432498,6 +433644,129 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 3,
+     "y": 17,
+     "text": [
+      "GIMNASIO Pokémon de CARMÍN\nLÍDER: TENIENTE SURGE",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 7,
+     "y": 17,
+     "text": [
+      "GIMNASIO Pokémon de CARMÍN\nLÍDER: TENIENTE SURGE",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 1,
+     "y": 10,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 3,
+     "y": 10,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 5,
+     "y": 10,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 9,
+     "y": 10,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 1,
+     "y": 12,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 3,
+     "y": 12,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 5,
+     "y": 12,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 7,
+     "y": 12,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 9,
+     "y": 12,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 1,
+     "y": 14,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 3,
+     "y": 14,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 5,
+     "y": 14,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 7,
+     "y": 14,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    },
+    {
+     "x": 9,
+     "y": 14,
+     "text": [
+      "¡Nada!\nAquí solo hay basura."
+     ]
+    }
+   ],
    "frType": "gimnasio",
    "frTown": "vermilion",
    "frDoor": {
@@ -432687,6 +433956,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "casa",
    "frTown": "vermilion",
    "frDoor": {
@@ -432897,6 +434167,17 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 6,
+     "y": 4,
+     "text": [
+      "Querida PIPPI:\nEspero verte pronto.",
+      "He oído que AZAFRÁN tiene problemas\ncon el TEAM ROCKET.",
+      "CARMÍN parece estar a salvo."
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "vermilion",
    "frDoor": {
@@ -433102,6 +434383,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "vermilion",
    "frDoor": {
@@ -433386,6 +434668,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "vermilion",
    "frDoor": {
@@ -433606,6 +434889,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -434292,6 +435576,24 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 15,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de VERDE\nLÍDER: ¿?",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    },
+    {
+     "x": 19,
+     "y": 20,
+     "text": [
+      "GIMNASIO Pokémon de VERDE\nLÍDER: ¿?",
+      "ENTRENADORES GANADORES:\n{RIVAL}"
+     ]
+    }
+   ],
    "frSpins": [
     [
      19,
@@ -434618,6 +435920,15 @@
      "to": "town"
     }
    ],
+   "frSigns": [
+    {
+     "x": 7,
+     "y": 1,
+     "text": [
+      "SPEAROW\nNombre: SPEARY"
+     ]
+    }
+   ],
    "frType": "casa",
    "frTown": "viridian",
    "frDoor": {
@@ -434821,6 +436132,7 @@
      "to": "town"
     }
    ],
+   "frSigns": [],
    "frType": "tienda",
    "frTown": "viridian",
    "frDoor": {
@@ -435098,6 +436410,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": "centro",
    "frTown": "viridian",
    "frDoor": {
@@ -435318,6 +436631,7 @@
      "ty": 6
     }
    ],
+   "frSigns": [],
    "frType": null,
    "frTown": null,
    "frDoor": null

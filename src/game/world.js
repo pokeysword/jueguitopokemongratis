@@ -88,6 +88,9 @@ export class World {
         this.fillKantoInterior(map);
         map.filled = true;
       }
+      // Carteles del repo también en las plantas que no pasan por
+      // `fillKantoInterior` por no tener puerta a la calle (las de Silph S.A.).
+      if (map.kind === "interior") this.addFrSigns(map);
       this.cache.set(id, map);
       return map;
     }
@@ -536,11 +539,28 @@ export class World {
     }
   }
 
+  // Carteles del repositorio (`bg_events` de tipo `sign`): como los de los mapas
+  // propios, no tienen cuerpo ni bloquean el paso; se leen de frente. Muchos van
+  // sobre el muro, que es donde el arte del repo ya los dibuja.
+  addFrSigns(map) {
+    for (const s of map.tiled?.frSigns || []) {
+      const { x, y } = s;
+      if (!s.text?.length) continue;
+      if (!(x >= 0 && y >= 0 && x < map.w && y < map.h)) continue;
+      if (map.npcs.some(n => n.x === x && n.y === y)) continue;
+      map.npcs.push({
+        id: `sign_${map.id}_${x}_${y}`, kind: "sign", name: "Cartel",
+        x, y, dir: "down", pages: s.text, text: s.text[0]
+      });
+    }
+  }
+
   fillKantoInterior(map) {
     // Los personajes del repo llegan sin nombre desde `baseMap`; aquí se vuelven
     // a colocar con su nombre, su paleta y sus frases, así que se quitan los
     // genéricos para no tener a cada uno dos veces en el mismo sitio.
     map.npcs = [];
+    this.addFrSigns(map);
     // Flechas que empujan y casillas que frenan (gimnasio de Verde en el repo).
     map.slides = new Map((map.tiled?.frSpins || []).map(([x, y, dir]) => [x + "," + y, dir]));
     map.stops = new Set((map.tiled?.frStops || []).map(([x, y]) => x + "," + y));
