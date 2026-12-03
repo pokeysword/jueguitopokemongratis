@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T09:37:48.355Z",
+  "importedAt": "2026-12-03T09:47:54.581Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -389645,8 +389645,8 @@
      "y": 2,
      "dir": "down",
      "text": [
-      "Welcome!",
-      "You can exchange your COINS for\nfabulous prizes next door."
+      "¡Bienvenido!",
+      "Puedes cambiar tus FICHAS por\npremios fabulosos ahí al lado."
      ]
     },
     {
@@ -389663,8 +389663,8 @@
      "y": 6,
      "dir": "left",
      "text": [
-      "Keep this quiet.",
-      "It's rumored that this place is run\nby TEAM ROCKET."
+      "Que quede entre nosotros.",
+      "Se rumorea que este sitio lo\ncontrola el TEAM ROCKET."
      ]
     },
     {
@@ -389674,7 +389674,7 @@
      "y": 8,
      "dir": "left",
      "text": [
-      "I think these machines have\ndifferent odds."
+      "Creo que estas máquinas tienen\ndistintas probabilidades."
      ]
     },
     {
@@ -389684,7 +389684,7 @@
      "y": 7,
      "dir": "right",
      "text": [
-      "Kid, do you want to play?"
+      "Chaval, ¿quieres jugar?"
      ]
     },
     {
@@ -389694,12 +389694,12 @@
      "y": 10,
      "dir": "left",
      "text": [
-      "Hey!",
-      "You have better things to do,\nchamp in the making!",
-      "CELADON GYM's LEADER is ERIKA.",
-      "She is a user of GRASS-type\nPokémon, and at one with nature.",
-      "She might appear docile because of\nher flower arranging…",
-      "But she's not one to be taken\nlightly!"
+      "¡Eh!",
+      "¡Tienes cosas mejores que hacer,\ncampeón en potencia!",
+      "La LÍDER del GIMNASIO de AZULONA\nes ERIKA.",
+      "Usa Pokémon de tipo PLANTA\ny vive en armonía con la naturaleza.",
+      "Puede parecer dócil por lo de\nlos arreglos florales…",
+      "¡Pero no es de las que se dejan\ntomar a la ligera!"
      ]
     },
     {
@@ -389709,7 +389709,7 @@
      "y": 8,
      "dir": "left",
      "text": [
-      "These slot games…\nWin or lose, it's only by luck."
+      "Estas tragaperras…\nGanes o pierdas, todo es suerte."
      ]
     },
     {
@@ -389719,7 +389719,7 @@
      "y": 9,
      "dir": "right",
      "text": [
-      "Games are scary!\nIt's so easy to get hooked!"
+      "¡Los juegos dan miedo!\n¡Es facilísimo engancharse!"
      ]
     },
     {
@@ -389729,7 +389729,7 @@
      "y": 7,
      "dir": "left",
      "text": [
-      "What's up?\nWant some COINS?"
+      "¿Qué pasa?\n¿Quieres unas FICHAS?"
      ]
     },
     {
@@ -389739,7 +389739,7 @@
      "y": 10,
      "dir": "right",
      "text": [
-      "Hey, what? You're throwing me off!\nHere are some COINS, so shoo!"
+      "¡Eh, ¿qué?! ¡Me desconcentras!\nToma unas FICHAS y vete."
      ]
     },
     {
@@ -389750,11 +389750,11 @@
      "dir": "up",
      "name": "Grunt",
      "intro": [
-      "I'm guarding this poster!\nGo away, or else!"
+      "¡Vigilo este póster!\n¡Lárgate o atente a las consecuencias!"
      ],
      "post": [
-      "The TEAM ROCKET HIDEOUT might\nbe discovered!",
-      "I better tell BOSS!"
+      "¡Podrían descubrir el ESCONDITE\ndel TEAM ROCKET!",
+      "¡Será mejor que avise al JEFE!"
      ]
     }
    ],
@@ -410344,7 +410344,7 @@
      "y": 5,
      "dir": "left",
      "text": [
-      "Please enjoy yourself."
+      "Disfruta de la visita."
      ]
     },
     {
@@ -410354,8 +410354,8 @@
      "y": 4,
      "dir": "right",
      "text": [
-      "I should be grateful for my long\nlife.",
-      "Never did I think I would get to\nsee the bones of a dragon!"
+      "Debería estar agradecido por\nmi larga vida.",
+      "¡Nunca pensé que llegaría a ver\nlos huesos de un dragón!"
      ]
     },
     {
@@ -410365,12 +410365,12 @@
      "y": 3,
      "dir": "down",
      "text": [
-      "Ssh! Listen, I need to share a\nsecret with someone.",
-      "I think that this chunk of AMBER\ncontains Pokémon DNA!",
-      "It would be a shattering scientific\nbreakthrough if Pokémon could be\nresurrected from it.",
-      "But, my colleagues just ignore\nwhat I have to say.",
-      "So, I have a favor to ask!",
-      "I want you to get this examined at\na Pokémon LAB somewhere."
+      "¡Ssh! Escucha, necesito contarle\nun secreto a alguien.",
+      "¡Creo que este trozo de ÁMBAR\ncontiene ADN de Pokémon!",
+      "Sería un avance científico\nespectacular si se pudiera\nresucitar a un Pokémon con él.",
+      "Pero mis colegas no hacen caso\na lo que tengo que decir.",
+      "Así que tengo un favor que pedirte.",
+      "Quiero que lo mandes examinar\nen algún LABORATORIO Pokémon."
      ]
     },
     {
@@ -410380,7 +410380,7 @@
      "y": 3,
      "dir": "down",
      "text": [
-      "There is a beautiful piece of\nAMBER in a clear gold color."
+      "Hay un trozo precioso de ÁMBAR\nde un dorado limpio."
      ]
     },
     {
@@ -410390,7 +410390,7 @@
      "y": 4,
      "dir": "right",
      "text": [
-      "We have two fossils of rare,\nprehistoric Pokémon on exhibit."
+      "Exhibimos dos fósiles de Pokémon\nprehistóricos y raros."
      ]
     },
     {
@@ -421255,11 +421255,11 @@
      "dir": "left",
      "name": "Hitoshi",
      "intro": [
-      "Hwaah!",
-      "You're trespassing in our\nFIGHTING DOJO!"
+      "¡Huaaah!",
+      "¡Estás allanando nuestro\nDOJO KARATE!"
      ],
      "post": [
-      "The prime fighters across the land\ntrain here."
+      "Aquí entrenan los mejores\nluchadores de la región."
      ]
     },
     {
@@ -421270,10 +421270,10 @@
      "dir": "right",
      "name": "Hideki",
      "intro": [
-      "I hear you're good!\nShow me!"
+      "¡Dicen que eres bueno!\n¡Demuéstralo!"
      ],
      "post": [
-      "Our MASTER is a pro fighter.\nBe prepared to lose!"
+      "Nuestro MAESTRO es un luchador\nprofesional. ¡Prepárate para perder!"
      ]
     },
     {
@@ -421284,11 +421284,11 @@
      "dir": "left",
      "name": "Aaron",
      "intro": [
-      "Hiyah!\nI have no fear for anything tough!",
-      "I shatter boulders for training\nevery day!"
+      "¡Hiyah!\n¡No le temo a nada resistente!",
+      "¡Todos los días rompo rocas\npara entrenar!"
      ],
      "post": [
-      "The only thing that frightens us is\npsychic power!"
+      "¡Lo único que nos asusta es\nel poder psíquico!"
      ]
     },
     {
@@ -421299,10 +421299,10 @@
      "dir": "right",
      "name": "Mike",
      "intro": [
-      "Hoargh!\nTake your shoes off!"
+      "¡Hoargh!\n¡Quítate los zapatos!"
      ],
      "post": [
-      "You wait 'til you see our MASTER!\nI'm a small fry compared to him!"
+      "¡Espera a ver a nuestro MAESTRO!\n¡A su lado soy poca cosa!"
      ]
     },
     {
@@ -421313,16 +421313,16 @@
      "dir": "down",
      "name": "Koichi",
      "intro": [
-      "Grunt!",
-      "I am the KARATE MASTER!\nI am the LEADER here!",
-      "You wish to challenge us?\nExpect no mercy!",
-      "Fwaaa!"
+      "¡Grunf!",
+      "¡Soy el MAESTRO KÁRATE!\n¡Aquí el LÍDER soy yo!",
+      "¿Quieres desafiarnos?\n¡No esperes clemencia!",
+      "¡Fuaaa!"
      ],
      "post": [
-      "Indeed, I have lost!",
-      "But, I beseech you, do not take\nour emblem as your trophy!",
-      "In return, I will give you a prized\nFIGHTING Pokémon!",
-      "Choose whichever one you like!"
+      "¡En efecto, he perdido!",
+      "Pero te lo ruego: ¡no te lleves\nnuestro emblema como trofeo!",
+      "A cambio te daré un Pokémon\nde LUCHA muy valioso.",
+      "¡Elige el que más te guste!"
      ]
     }
    ],
@@ -425421,8 +425421,8 @@
      "y": 7,
      "dir": "down",
      "text": [
-      "Welcome.",
-      "The PRESIDENT is in the boardroom\non 11F."
+      "Bienvenido.",
+      "El PRESIDENTE está en la sala\nde juntas, en el 11F."
      ]
     }
    ],

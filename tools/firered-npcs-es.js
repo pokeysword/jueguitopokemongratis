@@ -1,5 +1,7 @@
 // Frases de los NPC secundarios de los interiores importados de Rojo Fuego,
-// traducidas al español. Se indexan por la página original del decomp: la
+// traducidas al español. Misma tabla para todos ellos, también los de los
+// interiores que abren el Casino, el Dojo, el Museo y Silph. Se indexan por la
+// página original del decomp: la
 // celda, el sprite, el nombre y el equipo siguen saliendo del repositorio, solo
 // cambia lo que dicen. Los saltos de línea respetan el corte de las cajas del
 // juego (`\n`), y los marcadores `{PLAYER}` y `{RIVAL}` se sustituyen solos.
@@ -379,6 +381,60 @@ const NPCS_RAW = {
   "If my Pokémon were as good at\nkarate as I…": "Si mis Pokémon fueran tan buenos\nen kárate como yo…",
   "You can go on to the Pokémon\nLEAGUE only by defeating our GYM\nLEADER!": "¡Solo podrás ir a la LIGA\nPokémon si vences a nuestro\nLÍDER de GIMNASIO!",
   "The LEADER will scold me for\nlosing this way…": "El LÍDER me reñirá por perder\nasí­…",
+  // ------------------------- Casino de Azulona -----------------------------
+  "Welcome!": "¡Bienvenido!",
+  "You can exchange your COINS for\nfabulous prizes next door.": "Puedes cambiar tus FICHAS por\npremios fabulosos ahí al lado.",
+  "Keep this quiet.": "Que quede entre nosotros.",
+  "It's rumored that this place is run\nby TEAM ROCKET.": "Se rumorea que este sitio lo\ncontrola el TEAM ROCKET.",
+  "I think these machines have\ndifferent odds.": "Creo que estas máquinas tienen\ndistintas probabilidades.",
+  "Kid, do you want to play?": "Chaval, ¿quieres jugar?",
+  "Hey!": "¡Eh!",
+  "You have better things to do,\nchamp in the making!": "¡Tienes cosas mejores que hacer,\ncampeón en potencia!",
+  "CELADON GYM's LEADER is ERIKA.": "La LÍDER del GIMNASIO de AZULONA\nes ERIKA.",
+  "She is a user of GRASS-type\nPokémon, and at one with nature.": "Usa Pokémon de tipo PLANTA\ny vive en armonía con la naturaleza.",
+  "She might appear docile because of\nher flower arranging…": "Puede parecer dócil por lo de\nlos arreglos florales…",
+  "But she's not one to be taken\nlightly!": "¡Pero no es de las que se dejan\ntomar a la ligera!",
+  "These slot games…\nWin or lose, it's only by luck.": "Estas tragaperras…\nGanes o pierdas, todo es suerte.",
+  "Games are scary!\nIt's so easy to get hooked!": "¡Los juegos dan miedo!\n¡Es facilísimo engancharse!",
+  "What's up?\nWant some COINS?": "¿Qué pasa?\n¿Quieres unas FICHAS?",
+  "Hey, what? You're throwing me off!\nHere are some COINS, so shoo!": "¡Eh, ¿qué?! ¡Me desconcentras!\nToma unas FICHAS y vete.",
+  "I'm guarding this poster!\nGo away, or else!": "¡Vigilo este póster!\n¡Lárgate o atente a las consecuencias!",
+  "The TEAM ROCKET HIDEOUT might\nbe discovered!": "¡Podrían descubrir el ESCONDITE\ndel TEAM ROCKET!",
+  "I better tell BOSS!": "¡Será mejor que avise al JEFE!",
+  // ----------------------- Dojo Karate de Azafrán --------------------------
+  "Hwaah!": "¡Huaaah!",
+  "You're trespassing in our\nFIGHTING DOJO!": "¡Estás allanando nuestro\nDOJO KARATE!",
+  "The prime fighters across the land\ntrain here.": "Aquí entrenan los mejores\nluchadores de la región.",
+  "I hear you're good!\nShow me!": "¡Dicen que eres bueno!\n¡Demuéstralo!",
+  "Our MASTER is a pro fighter.\nBe prepared to lose!": "Nuestro MAESTRO es un luchador\nprofesional. ¡Prepárate para perder!",
+  "Hiyah!\nI have no fear for anything tough!": "¡Hiyah!\n¡No le temo a nada resistente!",
+  "I shatter boulders for training\nevery day!": "¡Todos los días rompo rocas\npara entrenar!",
+  "The only thing that frightens us is\npsychic power!": "¡Lo único que nos asusta es\nel poder psíquico!",
+  "Hoargh!\nTake your shoes off!": "¡Hoargh!\n¡Quítate los zapatos!",
+  "You wait 'til you see our MASTER!\nI'm a small fry compared to him!": "¡Espera a ver a nuestro MAESTRO!\n¡A su lado soy poca cosa!",
+  "Grunt!": "¡Grunf!",
+  "I am the KARATE MASTER!\nI am the LEADER here!": "¡Soy el MAESTRO KÁRATE!\n¡Aquí el LÍDER soy yo!",
+  "You wish to challenge us?\nExpect no mercy!": "¿Quieres desafiarnos?\n¡No esperes clemencia!",
+  "Fwaaa!": "¡Fuaaa!",
+  "Indeed, I have lost!": "¡En efecto, he perdido!",
+  "But, I beseech you, do not take\nour emblem as your trophy!": "Pero te lo ruego: ¡no te lleves\nnuestro emblema como trofeo!",
+  "In return, I will give you a prized\nFIGHTING Pokémon!": "A cambio te daré un Pokémon\nde LUCHA muy valioso.",
+  "Choose whichever one you like!": "¡Elige el que más te guste!",
+  // -------------------- Museo de Ciencias de Plateado ----------------------
+  "Please enjoy yourself.": "Disfruta de la visita.",
+  "I should be grateful for my long\nlife.": "Debería estar agradecido por\nmi larga vida.",
+  "Never did I think I would get to\nsee the bones of a dragon!": "¡Nunca pensé que llegaría a ver\nlos huesos de un dragón!",
+  "Ssh! Listen, I need to share a\nsecret with someone.": "¡Ssh! Escucha, necesito contarle\nun secreto a alguien.",
+  "I think that this chunk of AMBER\ncontains Pokémon DNA!": "¡Creo que este trozo de ÁMBAR\ncontiene ADN de Pokémon!",
+  "It would be a shattering scientific\nbreakthrough if Pokémon could be\nresurrected from it.": "Sería un avance científico\nespectacular si se pudiera\nresucitar a un Pokémon con él.",
+  "But, my colleagues just ignore\nwhat I have to say.": "Pero mis colegas no hacen caso\na lo que tengo que decir.",
+  "So, I have a favor to ask!": "Así que tengo un favor que pedirte.",
+  "I want you to get this examined at\na Pokémon LAB somewhere.": "Quiero que lo mandes examinar\nen algún LABORATORIO Pokémon.",
+  "There is a beautiful piece of\nAMBER in a clear gold color.": "Hay un trozo precioso de ÁMBAR\nde un dorado limpio.",
+  "We have two fossils of rare,\nprehistoric Pokémon on exhibit.": "Exhibimos dos fósiles de Pokémon\nprehistóricos y raros.",
+  // ------------------------ Silph S.A. de Azafrán --------------------------
+  "Welcome.": "Bienvenido.",
+  "The PRESIDENT is in the boardroom\non 11F.": "El PRESIDENTE está en la sala\nde juntas, en el 11F.",
 };
 
 // Al copiar los textos se cuelan guiones blandos (U+00AD): se quitan para que
