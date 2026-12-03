@@ -355,7 +355,10 @@ export class World {
   interior(id) {
     if (this.interiors.has(id)) return this.interiors.get(id);
     const itype = id.split(":")[2];
-    if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre", "bici"].includes(itype)) {
+    // Interiores de Kanto con mapa propio: los tipos de siempre más los
+    // edificios con nombre propio (Museo, Casino, Dojo Karate y Silph S.A.).
+    if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre", "bici",
+      "museo", "casino", "dojo", "silph"].includes(itype)) {
       const map = buildKantoInterior(id);
       if (map) {
         this.fillKantoInterior(map);

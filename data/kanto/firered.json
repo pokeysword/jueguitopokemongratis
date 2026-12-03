@@ -1,16 +1,16 @@
 {
- "generatedAt": "2026-12-03T08:24:26.444Z",
+ "generatedAt": "2026-12-03T08:34:24.992Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
   "celadon:41,35": "Route12_FishingHouse",
   "celadon:49,35": "VermilionCity_House1",
-  "celadon:34,27": "CeladonCity_House1",
-  "celadon:27,24": "Route16_House",
-  "celadon:11,21": "SaffronCity_House",
-  "celadon:15,21": "Route12_FishingHouse",
-  "celadon:20,17": "VermilionCity_House1",
-  "celadon:22,17": "CeladonCity_House1",
+  "celadon:34,27": "CeladonCity_GameCorner",
+  "celadon:27,24": "CeladonCity_House1",
+  "celadon:11,21": "Route16_House",
+  "celadon:15,21": "SaffronCity_House",
+  "celadon:20,17": "Route12_FishingHouse",
+  "celadon:22,17": "VermilionCity_House1",
   "celadon:48,17": "CeladonCity_PokemonCenter_1F",
   "celadon:48,27": "CeladonCity_DepartmentStore_1F",
   "cerulean:23,28": "CeruleanCity_House1",
@@ -47,7 +47,7 @@
   "pewter:32,24": "PewterCity_Mart",
   "pewter:19,22": "PewterCity_Gym",
   "pewter:37,17": "PewterCity_House2",
-  "pewter:21,13": "VermilionCity_House1",
+  "pewter:21,13": "PewterCity_Museum_1F",
   "saffron:24,39": "SaffronCity_PokemonCenter_1F",
   "saffron:43,39": "SaffronCity_House",
   "saffron:27,22": "SaffronCity_MrPsychicsHouse",
@@ -58,6 +58,8 @@
   "saffron:50,12": "Route16_House",
   "saffron:35,8": "SaffronCity_House",
   "saffron:62,29": "Route12_FishingHouse",
+  "saffron:40,13": "SaffronCity_Dojo",
+  "saffron:33,31": "SilphCo_1F",
   "vermilion:19,25": "VermilionCity_Gym",
   "vermilion:33,24": "VermilionCity_House1",
   "vermilion:17,17": "VermilionCity_House2",
@@ -370,6 +372,165 @@
     }
    ]
   },
+  "CeladonCity_GameCorner": {
+   "entry": {
+    "x": 10,
+    "y": 12
+   },
+   "label": "Casino",
+   "type": "casino",
+   "town": "celadon",
+   "door": {
+    "x": 34,
+    "y": 27
+   },
+   "warps": [
+    {
+     "x": 9,
+     "y": 13,
+     "to": "town"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "to": "town"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "to": "town"
+    },
+    {
+     "x": 15,
+     "y": 2,
+     "to": "fr:RocketHideout_B1F",
+     "tx": 12,
+     "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WORKER_F",
+     "x": 4,
+     "y": 2,
+     "dir": "down",
+     "text": [
+      "Welcome!",
+      "You can exchange your COINS for\nfabulous prizes next door."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WORKER_M",
+     "x": 6,
+     "y": 2,
+     "dir": "down"
+    },
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 1,
+     "y": 6,
+     "dir": "left",
+     "text": [
+      "Keep this quiet.",
+      "It's rumored that this place is run\nby TEAM ROCKET."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_2",
+     "x": 1,
+     "y": 8,
+     "dir": "left",
+     "text": [
+      "I think these machines have\ndifferent odds."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 4,
+     "y": 7,
+     "dir": "right",
+     "text": [
+      "Kid, do you want to play?"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "GYM_GUY",
+     "x": 7,
+     "y": 10,
+     "dir": "left",
+     "text": [
+      "Hey!",
+      "You have better things to do,\nchamp in the making!",
+      "CELADON GYM's LEADER is ERIKA.",
+      "She is a user of GRASS-type\nPokémon, and at one with nature.",
+      "She might appear docile because of\nher flower arranging…",
+      "But she's not one to be taken\nlightly!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 7,
+     "y": 8,
+     "dir": "left",
+     "text": [
+      "These slot games…\nWin or lose, it's only by luck."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_2",
+     "x": 10,
+     "y": 9,
+     "dir": "right",
+     "text": [
+      "Games are scary!\nIt's so easy to get hooked!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 13,
+     "y": 7,
+     "dir": "left",
+     "text": [
+      "What's up?\nWant some COINS?"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 16,
+     "y": 10,
+     "dir": "right",
+     "text": [
+      "Hey, what? You're throwing me off!\nHere are some COINS, so shoo!"
+     ]
+    },
+    {
+     "kind": "trainer",
+     "gfx": "ROCKET_M",
+     "x": 11,
+     "y": 2,
+     "dir": "up",
+     "name": "Grunt",
+     "intro": [
+      "I'm guarding this poster!\nGo away, or else!"
+     ],
+     "post": [
+      "The TEAM ROCKET HIDEOUT might\nbe discovered!",
+      "I better tell BOSS!"
+     ]
+    }
+   ]
+  },
   "Route16_House": {
    "entry": {
     "x": 4,
@@ -379,8 +540,8 @@
    "type": "casa",
    "town": "celadon",
    "door": {
-    "x": 27,
-    "y": 24
+    "x": 11,
+    "y": 21
    },
    "warps": [
     {
@@ -434,7 +595,7 @@
    "type": "casa",
    "town": "celadon",
    "door": {
-    "x": 11,
+    "x": 15,
     "y": 21
    },
    "warps": [
@@ -612,33 +773,9 @@
     {
      "x": 6,
      "y": 1,
-     "to": "elevator",
-     "floors": [
-      {
-       "label": "2F",
-       "to": "fr:CeladonCity_DepartmentStore_2F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "3F",
-       "to": "fr:CeladonCity_DepartmentStore_3F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "4F",
-       "to": "fr:CeladonCity_DepartmentStore_4F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "5F",
-       "to": "fr:CeladonCity_DepartmentStore_5F",
-       "tx": 6,
-       "ty": 1
-      }
-     ]
+     "to": "fr:CeladonCity_DepartmentStore_Elevator",
+     "tx": 2,
+     "ty": 5
     },
     {
      "x": 4,
@@ -1126,7 +1263,7 @@
     "x": 5,
     "y": 7
    },
-   "label": "Interior",
+   "label": "Tienda de Bicis",
    "type": "bici",
    "town": "cerulean",
    "door": {
@@ -2906,6 +3043,119 @@
     }
    ]
   },
+  "PewterCity_Museum_1F": {
+   "entry": {
+    "x": 15,
+    "y": 8
+   },
+   "label": "Museo de Ciencias",
+   "type": "museo",
+   "town": "pewter",
+   "door": {
+    "x": 21,
+    "y": 13
+   },
+   "warps": [
+    {
+     "x": 13,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 14,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 15,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 21,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 22,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "fr:PewterCity_Museum_2F",
+     "tx": 11,
+     "ty": 8
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WORKER_M",
+     "x": 16,
+     "y": 5,
+     "dir": "left",
+     "text": [
+      "Please enjoy yourself."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "OLD_MAN_1",
+     "x": 2,
+     "y": 4,
+     "dir": "right",
+     "text": [
+      "I should be grateful for my long\nlife.",
+      "Never did I think I would get to\nsee the bones of a dragon!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 21,
+     "y": 3,
+     "dir": "down",
+     "text": [
+      "Ssh! Listen, I need to share a\nsecret with someone.",
+      "I think that this chunk of AMBER\ncontains Pokémon DNA!",
+      "It would be a shattering scientific\nbreakthrough if Pokémon could be\nresurrected from it.",
+      "But, my colleagues just ignore\nwhat I have to say.",
+      "So, I have a favor to ask!",
+      "I want you to get this examined at\na Pokémon LAB somewhere."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "OLD_AMBER",
+     "x": 22,
+     "y": 3,
+     "dir": "down",
+     "text": [
+      "There is a beautiful piece of\nAMBER in a clear gold color."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 26,
+     "y": 4,
+     "dir": "right",
+     "text": [
+      "We have two fossils of rare,\nprehistoric Pokémon on exhibit."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 26,
+     "y": 7,
+     "dir": "right"
+    }
+   ]
+  },
   "SaffronCity_PokemonCenter_1F": {
    "entry": {
     "x": 7,
@@ -3518,6 +3768,175 @@
       "Los Pokémon de SABRINA usan el\npoder psíquico, no la fuerza.",
       "Los Pokémon de LUCHA son muy\ndébiles contra los PSÍQUICOS.",
       "¡Quedan destrozados antes de\npoder dar un puñetazo!"
+     ]
+    }
+   ]
+  },
+  "SaffronCity_Dojo": {
+   "entry": {
+    "x": 6,
+    "y": 13
+   },
+   "label": "Dojo Karate",
+   "type": "dojo",
+   "town": "saffron",
+   "door": {
+    "x": 40,
+    "y": 13
+   },
+   "warps": [
+    {
+     "x": 5,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 14,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 11,
+     "y": 10,
+     "dir": "left",
+     "name": "Hitoshi",
+     "intro": [
+      "Hwaah!",
+      "You're trespassing in our\nFIGHTING DOJO!"
+     ],
+     "post": [
+      "The prime fighters across the land\ntrain here."
+     ]
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 1,
+     "y": 10,
+     "dir": "right",
+     "name": "Hideki",
+     "intro": [
+      "I hear you're good!\nShow me!"
+     ],
+     "post": [
+      "Our MASTER is a pro fighter.\nBe prepared to lose!"
+     ]
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 11,
+     "y": 8,
+     "dir": "left",
+     "name": "Aaron",
+     "intro": [
+      "Hiyah!\nI have no fear for anything tough!",
+      "I shatter boulders for training\nevery day!"
+     ],
+     "post": [
+      "The only thing that frightens us is\npsychic power!"
+     ]
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 1,
+     "y": 8,
+     "dir": "right",
+     "name": "Mike",
+     "intro": [
+      "Hoargh!\nTake your shoes off!"
+     ],
+     "post": [
+      "You wait 'til you see our MASTER!\nI'm a small fry compared to him!"
+     ]
+    },
+    {
+     "kind": "trainer",
+     "gfx": "BLACK_BELT",
+     "x": 6,
+     "y": 5,
+     "dir": "down",
+     "name": "Koichi",
+     "intro": [
+      "Grunt!",
+      "I am the KARATE MASTER!\nI am the LEADER here!",
+      "You wish to challenge us?\nExpect no mercy!",
+      "Fwaaa!"
+     ],
+     "post": [
+      "Indeed, I have lost!",
+      "But, I beseech you, do not take\nour emblem as your trophy!",
+      "In return, I will give you a prized\nFIGHTING Pokémon!",
+      "Choose whichever one you like!"
+     ]
+    }
+   ]
+  },
+  "SilphCo_1F": {
+   "entry": {
+    "x": 8,
+    "y": 19
+   },
+   "label": "Silph S.A.",
+   "type": "silph",
+   "town": "saffron",
+   "door": {
+    "x": 33,
+    "y": 31
+   },
+   "warps": [
+    {
+     "x": 7,
+     "y": 21,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 20,
+     "to": "town"
+    },
+    {
+     "x": 9,
+     "y": 20,
+     "to": "town"
+    },
+    {
+     "x": 31,
+     "y": 2,
+     "to": "fr:SilphCo_2F",
+     "tx": 30,
+     "ty": 2
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WORKER_F",
+     "x": 3,
+     "y": 7,
+     "dir": "down",
+     "text": [
+      "Welcome.",
+      "The PRESIDENT is in the boardroom\non 11F."
      ]
     }
    ]
@@ -4280,6 +4699,62 @@
     }
    ]
   },
+  "RocketHideout_B1F": {
+   "entry": {
+    "x": 23,
+    "y": 25
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 12,
+     "y": 2,
+     "to": "fr:CeladonCity_GameCorner",
+     "tx": 15,
+     "ty": 2
+    },
+    {
+     "x": 17,
+     "y": 2,
+     "to": "fr:RocketHideout_B2F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 15,
+     "y": 30,
+     "to": "fr:RocketHideout_B2F",
+     "tx": 23,
+     "ty": 12
+    },
+    {
+     "x": 23,
+     "y": 25,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    },
+    {
+     "x": 24,
+     "y": 25,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    },
+    {
+     "x": 25,
+     "y": 25,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "CeladonCity_PokemonCenter_2F": {
    "entry": {
     "x": 9,
@@ -4301,6 +4776,30 @@
    "npc": null,
    "npcs": []
   },
+  "CeladonCity_DepartmentStore_Elevator": {
+   "entry": {
+    "x": 2,
+    "y": 5
+   },
+   "label": "Tienda Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 2,
+     "y": 5,
+     "to": "town"
+    },
+    {
+     "x": 2,
+     "y": 6,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "CeladonCity_DepartmentStore_2F": {
    "entry": {
     "x": 3,
@@ -4314,33 +4813,9 @@
     {
      "x": 6,
      "y": 1,
-     "to": "elevator",
-     "floors": [
-      {
-       "label": "1F",
-       "to": "fr:CeladonCity_DepartmentStore_1F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "3F",
-       "to": "fr:CeladonCity_DepartmentStore_3F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "4F",
-       "to": "fr:CeladonCity_DepartmentStore_4F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "5F",
-       "to": "fr:CeladonCity_DepartmentStore_5F",
-       "tx": 6,
-       "ty": 1
-      }
-     ]
+     "to": "fr:CeladonCity_DepartmentStore_Elevator",
+     "tx": 2,
+     "ty": 5
     },
     {
      "x": 3,
@@ -4577,6 +5052,27 @@
    "npc": null,
    "npcs": []
   },
+  "PewterCity_Museum_2F": {
+   "entry": {
+    "x": 11,
+    "y": 7
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 11,
+     "y": 8,
+     "to": "fr:PewterCity_Museum_1F",
+     "tx": 8,
+     "ty": 8
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "SaffronCity_PokemonCenter_2F": {
    "entry": {
     "x": 9,
@@ -4614,6 +5110,88 @@
      "to": "fr:SaffronCity_CopycatsHouse_1F",
      "tx": 10,
      "ty": 2
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_2F": {
+   "entry": {
+    "x": 30,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:SilphCo_3F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 2,
+     "y": 6,
+     "to": "fr:SilphCo_3F",
+     "tx": 33,
+     "ty": 5
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "to": "fr:SilphCo_8F",
+     "tx": 2,
+     "ty": 17
+    },
+    {
+     "x": 30,
+     "y": 2,
+     "to": "fr:SilphCo_1F",
+     "tx": 31,
+     "ty": 2
+    },
+    {
+     "x": 7,
+     "y": 19,
+     "to": "fr:SilphCo_6F",
+     "tx": 29,
+     "ty": 5
+    },
+    {
+     "x": 33,
+     "y": 19,
+     "to": "fr:SilphCo_8F",
+     "tx": 10,
+     "ty": 6
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_Elevator": {
+   "entry": {
+    "x": 2,
+    "y": 4
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 2,
+     "y": 5,
+     "to": "town"
     }
    ],
    "npc": null,
@@ -4733,6 +5311,79 @@
     }
    ]
   },
+  "RocketHideout_B2F": {
+   "entry": {
+    "x": 23,
+    "y": 9
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 21,
+     "y": 2,
+     "to": "fr:RocketHideout_B3F",
+     "tx": 18,
+     "ty": 2
+    },
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:RocketHideout_B1F",
+     "tx": 17,
+     "ty": 2
+    },
+    {
+     "x": 23,
+     "y": 12,
+     "to": "fr:RocketHideout_B1F",
+     "tx": 15,
+     "ty": 30
+    },
+    {
+     "x": 28,
+     "y": 16,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    },
+    {
+     "x": 29,
+     "y": 16,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "RocketHideout_Elevator": {
+   "entry": {
+    "x": 2,
+    "y": 4
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 5,
+     "to": "town"
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "CeladonCity_DepartmentStore_3F": {
    "entry": {
     "x": 9,
@@ -4746,33 +5397,9 @@
     {
      "x": 6,
      "y": 1,
-     "to": "elevator",
-     "floors": [
-      {
-       "label": "1F",
-       "to": "fr:CeladonCity_DepartmentStore_1F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "2F",
-       "to": "fr:CeladonCity_DepartmentStore_2F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "4F",
-       "to": "fr:CeladonCity_DepartmentStore_4F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "5F",
-       "to": "fr:CeladonCity_DepartmentStore_5F",
-       "tx": 6,
-       "ty": 1
-      }
-     ]
+     "to": "fr:CeladonCity_DepartmentStore_Elevator",
+     "tx": 2,
+     "ty": 5
     },
     {
      "x": 9,
@@ -4815,6 +5442,202 @@
      "to": "fr:PokemonTower_4F",
      "tx": 18,
      "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_3F": {
+   "entry": {
+    "x": 3,
+    "y": 19
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:SilphCo_2F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 4,
+     "y": 6,
+     "to": "fr:SilphCo_5F",
+     "tx": 15,
+     "ty": 7
+    },
+    {
+     "x": 13,
+     "y": 14,
+     "to": "fr:SilphCo_7F",
+     "tx": 5,
+     "ty": 4
+    },
+    {
+     "x": 30,
+     "y": 2,
+     "to": "fr:SilphCo_4F",
+     "tx": 30,
+     "ty": 2
+    },
+    {
+     "x": 2,
+     "y": 14,
+     "to": "fr:SilphCo_9F",
+     "tx": 9,
+     "ty": 4
+    },
+    {
+     "x": 3,
+     "y": 20,
+     "to": "fr:SilphCo_5F",
+     "tx": 2,
+     "ty": 20
+    },
+    {
+     "x": 29,
+     "y": 14,
+     "to": "self",
+     "tx": 32,
+     "ty": 20
+    },
+    {
+     "x": 32,
+     "y": 20,
+     "to": "self",
+     "tx": 29,
+     "ty": 14
+    },
+    {
+     "x": 33,
+     "y": 5,
+     "to": "fr:SilphCo_2F",
+     "tx": 2,
+     "ty": 6
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_8F": {
+   "entry": {
+    "x": 28,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 16,
+     "y": 2,
+     "to": "fr:SilphCo_9F",
+     "tx": 16,
+     "ty": 2
+    },
+    {
+     "x": 11,
+     "y": 10,
+     "to": "self",
+     "tx": 2,
+     "ty": 12
+    },
+    {
+     "x": 10,
+     "y": 6,
+     "to": "fr:SilphCo_2F",
+     "tx": 33,
+     "ty": 19
+    },
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:SilphCo_7F",
+     "tx": 27,
+     "ty": 2
+    },
+    {
+     "x": 2,
+     "y": 12,
+     "to": "self",
+     "tx": 11,
+     "ty": 10
+    },
+    {
+     "x": 2,
+     "y": 17,
+     "to": "fr:SilphCo_2F",
+     "tx": 15,
+     "ty": 6
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_6F": {
+   "entry": {
+    "x": 26,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 14,
+     "y": 2,
+     "to": "fr:SilphCo_7F",
+     "tx": 19,
+     "ty": 2
+    },
+    {
+     "x": 29,
+     "y": 5,
+     "to": "fr:SilphCo_2F",
+     "tx": 7,
+     "ty": 19
+    },
+    {
+     "x": 26,
+     "y": 2,
+     "to": "fr:SilphCo_5F",
+     "tx": 30,
+     "ty": 2
+    },
+    {
+     "x": 2,
+     "y": 6,
+     "to": "fr:SilphCo_4F",
+     "tx": 18,
+     "ty": 6
+    },
+    {
+     "x": 20,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
     }
    ],
    "npc": null,
@@ -4882,6 +5705,34 @@
     }
    ]
   },
+  "RocketHideout_B3F": {
+   "entry": {
+    "x": 15,
+    "y": 18
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 18,
+     "y": 2,
+     "to": "fr:RocketHideout_B2F",
+     "tx": 21,
+     "ty": 2
+    },
+    {
+     "x": 15,
+     "y": 18,
+     "to": "fr:RocketHideout_B4F",
+     "tx": 11,
+     "ty": 15
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "CeladonCity_DepartmentStore_4F": {
    "entry": {
     "x": 3,
@@ -4895,33 +5746,9 @@
     {
      "x": 6,
      "y": 1,
-     "to": "elevator",
-     "floors": [
-      {
-       "label": "1F",
-       "to": "fr:CeladonCity_DepartmentStore_1F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "2F",
-       "to": "fr:CeladonCity_DepartmentStore_2F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "3F",
-       "to": "fr:CeladonCity_DepartmentStore_3F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "5F",
-       "to": "fr:CeladonCity_DepartmentStore_5F",
-       "tx": 6,
-       "ty": 1
-      }
-     ]
+     "to": "fr:CeladonCity_DepartmentStore_Elevator",
+     "tx": 2,
+     "ty": 5
     },
     {
      "x": 3,
@@ -4964,6 +5791,237 @@
      "to": "fr:PokemonTower_3F",
      "tx": 18,
      "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_5F": {
+   "entry": {
+    "x": 10,
+    "y": 19
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:SilphCo_4F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 15,
+     "y": 7,
+     "to": "fr:SilphCo_3F",
+     "tx": 4,
+     "ty": 6
+    },
+    {
+     "x": 30,
+     "y": 2,
+     "to": "fr:SilphCo_6F",
+     "tx": 26,
+     "ty": 2
+    },
+    {
+     "x": 10,
+     "y": 20,
+     "to": "fr:SilphCo_9F",
+     "tx": 22,
+     "ty": 18
+    },
+    {
+     "x": 2,
+     "y": 20,
+     "to": "fr:SilphCo_3F",
+     "tx": 3,
+     "ty": 20
+    },
+    {
+     "x": 33,
+     "y": 5,
+     "to": "fr:SilphCo_7F",
+     "tx": 25,
+     "ty": 17
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_7F": {
+   "entry": {
+    "x": 27,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 19,
+     "y": 2,
+     "to": "fr:SilphCo_6F",
+     "tx": 14,
+     "ty": 2
+    },
+    {
+     "x": 5,
+     "y": 8,
+     "to": "fr:SilphCo_11F",
+     "tx": 2,
+     "ty": 5
+    },
+    {
+     "x": 25,
+     "y": 17,
+     "to": "fr:SilphCo_5F",
+     "tx": 33,
+     "ty": 5
+    },
+    {
+     "x": 27,
+     "y": 2,
+     "to": "fr:SilphCo_8F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "to": "fr:SilphCo_3F",
+     "tx": 13,
+     "ty": 14
+    },
+    {
+     "x": 23,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_4F": {
+   "entry": {
+    "x": 12,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 28,
+     "y": 2,
+     "to": "fr:SilphCo_5F",
+     "tx": 28,
+     "ty": 2
+    },
+    {
+     "x": 18,
+     "y": 6,
+     "to": "fr:SilphCo_6F",
+     "tx": 2,
+     "ty": 6
+    },
+    {
+     "x": 30,
+     "y": 2,
+     "to": "fr:SilphCo_3F",
+     "tx": 30,
+     "ty": 2
+    },
+    {
+     "x": 12,
+     "y": 9,
+     "to": "fr:SilphCo_10F",
+     "tx": 10,
+     "ty": 14
+    },
+    {
+     "x": 2,
+     "y": 20,
+     "to": "fr:SilphCo_10F",
+     "tx": 14,
+     "ty": 17
+    },
+    {
+     "x": 18,
+     "y": 14,
+     "to": "fr:SilphCo_10F",
+     "tx": 14,
+     "ty": 9
+    },
+    {
+     "x": 22,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_9F": {
+   "entry": {
+    "x": 9,
+    "y": 4
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 16,
+     "y": 2,
+     "to": "fr:SilphCo_8F",
+     "tx": 16,
+     "ty": 2
+    },
+    {
+     "x": 22,
+     "y": 18,
+     "to": "fr:SilphCo_5F",
+     "tx": 10,
+     "ty": 20
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "to": "fr:SilphCo_3F",
+     "tx": 2,
+     "ty": 14
+    },
+    {
+     "x": 18,
+     "y": 2,
+     "to": "fr:SilphCo_10F",
+     "tx": 8,
+     "ty": 2
+    },
+    {
+     "x": 24,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
     }
    ],
    "npc": null,
@@ -5014,6 +6072,41 @@
     }
    ]
   },
+  "RocketHideout_B4F": {
+   "entry": {
+    "x": 20,
+    "y": 23
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 11,
+     "y": 15,
+     "to": "fr:RocketHideout_B3F",
+     "tx": 15,
+     "ty": 18
+    },
+    {
+     "x": 20,
+     "y": 23,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    },
+    {
+     "x": 21,
+     "y": 23,
+     "to": "fr:RocketHideout_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "CeladonCity_DepartmentStore_5F": {
    "entry": {
     "x": 9,
@@ -5027,33 +6120,9 @@
     {
      "x": 6,
      "y": 1,
-     "to": "elevator",
-     "floors": [
-      {
-       "label": "1F",
-       "to": "fr:CeladonCity_DepartmentStore_1F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "2F",
-       "to": "fr:CeladonCity_DepartmentStore_2F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "3F",
-       "to": "fr:CeladonCity_DepartmentStore_3F",
-       "tx": 6,
-       "ty": 1
-      },
-      {
-       "label": "4F",
-       "to": "fr:CeladonCity_DepartmentStore_4F",
-       "tx": 6,
-       "ty": 1
-      }
-     ]
+     "to": "fr:CeladonCity_DepartmentStore_Elevator",
+     "tx": 2,
+     "ty": 5
     },
     {
      "x": 9,
@@ -5096,6 +6165,97 @@
      "to": "fr:PokemonTower_6F",
      "tx": 18,
      "ty": 10
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_11F": {
+   "entry": {
+    "x": 2,
+    "y": 4
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 7,
+     "y": 2,
+     "to": "fr:SilphCo_10F",
+     "tx": 6,
+     "ty": 2
+    },
+    {
+     "x": 2,
+     "y": 5,
+     "to": "fr:SilphCo_7F",
+     "tx": 5,
+     "ty": 8
+    },
+    {
+     "x": 13,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "SilphCo_10F": {
+   "entry": {
+    "x": 8,
+    "y": 2
+   },
+   "label": "Casa",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 6,
+     "y": 2,
+     "to": "fr:SilphCo_11F",
+     "tx": 7,
+     "ty": 2
+    },
+    {
+     "x": 10,
+     "y": 14,
+     "to": "fr:SilphCo_4F",
+     "tx": 12,
+     "ty": 9
+    },
+    {
+     "x": 14,
+     "y": 9,
+     "to": "fr:SilphCo_4F",
+     "tx": 18,
+     "ty": 14
+    },
+    {
+     "x": 8,
+     "y": 2,
+     "to": "fr:SilphCo_9F",
+     "tx": 18,
+     "ty": 2
+    },
+    {
+     "x": 14,
+     "y": 17,
+     "to": "fr:SilphCo_4F",
+     "tx": 2,
+     "ty": 20
+    },
+    {
+     "x": 13,
+     "y": 3,
+     "to": "fr:SilphCo_Elevator",
+     "tx": 2,
+     "ty": 5
     }
    ],
    "npc": null,

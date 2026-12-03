@@ -273,15 +273,22 @@ function parsePal(text) {
 
 // ------------------------------ Tilesets -------------------------------
 const tileCache = new Map();
+// Tilesets del decomp que no traen sus propios gráficos y los toman de otro
+// (`tiles` y `palettes` en src/data/tilesets/headers.h: gTileset_SilphCo usa
+// los de Condominiums). Sin esto, ni Silph S.A. ni el escondite Rocket ni el
+// ascensor del centro comercial se podían convertir (404 en tiles.png).
+const TILESET_GFX_ALIAS = { silph_co: "condominiums" };
 async function tileset(kind, dir) {
   const key = kind + "/" + dir;
   if (tileCache.has(key)) return tileCache.get(key);
   const base = `data/tilesets/${kind}/${dir}/`;
+  const gfxBase = `data/tilesets/${kind}/${TILESET_GFX_ALIAS[dir] || dir}/`;
   const ts = {
     base,
+    gfxBase,
     meta: await get(base + "metatiles.bin"),
     attrs: await get(base + "metatile_attributes.bin"),
-    tiles: decodeIndexed(await get(base + "tiles.png")),
+    tiles: decodeIndexed(await get(gfxBase + "tiles.png")),
     pals: new Map()
   };
   tileCache.set(key, ts);
@@ -290,7 +297,7 @@ async function tileset(kind, dir) {
 async function palette(ts, i) {
   if (ts.pals.has(i)) return ts.pals.get(i);
   let pal = null;
-  try { pal = parsePal((await get(`${ts.base}palettes/${String(i).padStart(2, "0")}.pal`)).toString("utf8")); } catch { pal = null; }
+  try { pal = parsePal((await get(`${ts.gfxBase}palettes/${String(i).padStart(2, "0")}.pal`)).toString("utf8")); } catch { pal = null; }
   ts.pals.set(i, pal);
   return pal;
 }
@@ -359,7 +366,9 @@ async function tilesetDirs() {
 function labelFor(type) {
   return {
     centro: "Centro Pokémon", tienda: "Tienda Pokémon", gimnasio: "Gimnasio Pokémon",
-    laboratorio: "Laboratorio Pokémon", torre: "Torre Pokémon", casa: "Casa", liga: "Sala de la Liga"
+    laboratorio: "Laboratorio Pokémon", torre: "Torre Pokémon", casa: "Casa", liga: "Sala de la Liga",
+    museo: "Museo de Ciencias", casino: "Casino", dojo: "Dojo Karate", silph: "Silph S.A.",
+    bici: "Tienda de Bicis"
   }[type] || "Interior";
 }
 
@@ -1122,6 +1131,12 @@ function pickFor(town, type, index) {
     : town === "cinnabar" ? "CinnabarIsland_PokemonLab_Entrance" : null;
   if (type === "torre") return "PokemonTower_1F";
   if (type === "bici") return town === "cerulean" ? "CeruleanCity_BikeShop" : null;
+  // Edificios con nombre propio que el detector de fachada no ve: cada uno
+  // lleva su mapa del repositorio (el Museo tiene planta baja y primera).
+  if (type === "museo") return town === "pewter" ? "PewterCity_Museum_1F" : null;
+  if (type === "casino") return town === "celadon" ? "CeladonCity_GameCorner" : null;
+  if (type === "dojo") return town === "saffron" ? "SaffronCity_Dojo" : null;
+  if (type === "silph") return town === "saffron" ? "SilphCo_1F" : null;
   // La Liga entra por la sala de Nívea: el resto del Alto Mando y la sala del
   // Campeón se encadenan desde sus warps, como en el juego original.
   if (type === "liga") return "PokemonLeague_LoreleisRoom";

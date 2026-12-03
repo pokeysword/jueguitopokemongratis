@@ -150,7 +150,23 @@ const DOOR_EXCLUDE = {
 // Celeste tiene la suya bajo el toldo, entre los dos soportes, así que se
 // declara aquí para poder entrar (interior CeruleanCity_BikeShop del repo).
 const EXTRA_DOORS = {
-  cerulean: [{ x: 13, y: 28, type: "bici" }]
+  cerulean: [{ x: 13, y: 28, type: "bici" }],
+  // El Dojo y la torre de Silph S.A. abren con puertas correderas que el
+  // detector de fachada no reconoce, así que su entrada se declara aquí. Las
+  // coordenadas salen del decomp (`warp_events` de SaffronCity) más el
+  // desplazamiento del mapa: Dojo (40,12) → (40,13) y Silph (33,30) → (33,31).
+  saffron: [
+    { x: 40, y: 13, type: "dojo" },
+    { x: 33, y: 31, type: "silph" }
+  ]
+};
+
+// Tipos que manda el edificio y no el tejado: el Museo de Plateado y el Casino
+// de Azulona tienen tejado de casa y la regla del color les daba un interior
+// de casa. Se fijan aquí y el importador les pone su mapa del repositorio.
+const FORCED_TYPES = {
+  pewter: { "21,13": "museo" },
+  celadon: { "34,27": "casino" }
 };
 
 // Color medio de un tile del tileset: sirve para leer el tejado de cada
@@ -455,6 +471,12 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   quedaUna(TEJADO_GIMNASIO, "gimnasio");
   quedaUna(TEJADO_CENTRO, "centro");
   quedaUna(TEJADO_TIENDA, "tienda");
+  // El Museo y el Casino van después de la regla del tejado: su edificio manda
+  // sobre el color y no deben acabar repartidos como Centro o tienda.
+  for (const [xy, tipo] of Object.entries(FORCED_TYPES[id] || {})) {
+    const d = doors.find(p => p.x + "," + p.y === xy);
+    if (d) d.type = tipo;
+  }
   // Solo la puerta queda transitable; el resto de la fachada sigue sólido. En
   // una puerta doble, las dos hojas.
   for (const d of doors) {
