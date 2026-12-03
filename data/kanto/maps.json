@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-03T09:54:36.312Z",
+  "importedAt": "2026-12-03T10:01:03.827Z",
   "tileSize": 32,
   "mapCount": 150,
   "objectLayers": 0
@@ -389316,6 +389316,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -389956,6 +389957,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casino",
    "frTown": "celadon",
    "frDoor": {
@@ -390421,6 +390423,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "celadon",
    "frDoor": {
@@ -390633,6 +390636,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -390833,6 +390837,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -391034,6 +391039,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -391225,6 +391231,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -397660,6 +397667,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "celadon",
    "frDoor": {
@@ -398018,6 +398026,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -398304,6 +398313,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -398589,6 +398599,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -398755,6 +398766,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -399110,6 +399122,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -399384,6 +399397,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "celadon",
    "frDoor": {
@@ -399605,6 +399619,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -399881,6 +399896,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "bici",
    "frTown": "cerulean",
    "frDoor": {
@@ -400367,6 +400383,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "cerulean",
    "frDoor": {
@@ -400568,6 +400585,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400779,6 +400797,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -400977,6 +400996,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -401149,6 +401169,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -401322,6 +401343,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "cerulean",
    "frDoor": {
@@ -401528,6 +401550,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "cerulean",
    "frDoor": {
@@ -401820,6 +401843,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "cerulean",
    "frDoor": {
@@ -402041,6 +402065,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -403148,6 +403173,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403352,6 +403378,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403646,6 +403673,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "cinnabar",
    "frDoor": {
@@ -403867,6 +403895,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -404317,6 +404346,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "laboratorio",
    "frTown": "cinnabar",
    "frDoor": {
@@ -404545,6 +404575,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -404770,6 +404801,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -405016,6 +405048,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -405565,6 +405598,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405778,6 +405812,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "fuchsia",
    "frDoor": {
@@ -405979,6 +406014,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "fuchsia",
    "frDoor": {
@@ -406183,6 +406219,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "fuchsia",
    "frDoor": {
@@ -406461,6 +406498,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "fuchsia",
    "frDoor": {
@@ -406682,6 +406720,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -407212,6 +407251,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -407430,6 +407470,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -407629,6 +407670,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -407819,6 +407861,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -408036,6 +408079,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "lavender",
    "frDoor": {
@@ -408321,6 +408365,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "lavender",
    "frDoor": {
@@ -408542,6 +408587,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -408823,6 +408869,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "lavender",
    "frDoor": {
@@ -409063,6 +409110,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "pallet",
    "frDoor": {
@@ -409251,6 +409299,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -409594,6 +409643,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "laboratorio",
    "frTown": "pallet",
    "frDoor": {
@@ -409838,6 +409888,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "pallet",
    "frDoor": {
@@ -410175,6 +410226,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "pewter",
    "frDoor": {
@@ -410387,6 +410439,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "pewter",
    "frDoor": {
@@ -410589,6 +410642,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "pewter",
    "frDoor": {
@@ -410794,6 +410848,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "pewter",
    "frDoor": {
@@ -411289,6 +411344,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "museo",
    "frTown": "pewter",
    "frDoor": {
@@ -411599,6 +411655,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -411900,6 +411957,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "pewter",
    "frDoor": {
@@ -412121,6 +412179,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -412374,6 +412433,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -412625,6 +412685,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -412971,6 +413032,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -413182,6 +413244,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -413942,6 +414005,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -414194,6 +414258,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "liga",
    "frTown": null,
    "frDoor": null
@@ -414808,6 +414873,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "torre",
    "frTown": "lavender",
    "frDoor": {
@@ -415362,6 +415428,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -415913,6 +415980,15 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 13,
+     "y": 2,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -416464,6 +416540,22 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 8,
+     "y": 11,
+     "item": "ITEM_AWAKENING",
+     "key": "despertar",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 11,
+     "y": 16,
+     "item": "ITEM_GREAT_BALL",
+     "key": "superball",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -417015,6 +417107,16 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 7,
+     "y": 3,
+     "item": "ITEM_BIG_MUSHROOM",
+     "key": "seta-grande",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -417566,6 +417668,15 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 5,
+     "y": 15,
+     "item": "ITEM_RARE_CANDY",
+     "key": "caramelo-raro",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -418106,6 +418217,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -419173,6 +419285,22 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 6,
+     "y": 15,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 1,
+     "y": 22,
+     "item": "ITEM_HYPER_POTION",
+     "key": "hiperpocion",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -419981,6 +420109,22 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 2,
+     "y": 5,
+     "item": "ITEM_MOON_STONE",
+     "key": "piedra-lunar",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 1,
+     "y": 14,
+     "item": "ITEM_SUPER_POTION",
+     "key": "superpocion",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -420646,6 +420790,15 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 12,
+     "y": 12,
+     "item": "ITEM_RARE_CANDY",
+     "key": "caramelo-raro",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -421352,6 +421505,22 @@
     }
    ],
    "frSigns": [],
+   "frItems": [
+    {
+     "x": 3,
+     "y": 15,
+     "item": "ITEM_MAX_ETHER",
+     "key": "eter-maximo",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 1,
+     "y": 17,
+     "item": "ITEM_CALCIUM",
+     "key": "calcio",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -421502,6 +421671,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -421752,6 +421922,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "saffron",
    "frDoor": {
@@ -421940,6 +422111,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -422332,6 +422504,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "dojo",
    "frTown": "saffron",
    "frDoor": {
@@ -423607,6 +423780,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "saffron",
    "frDoor": {
@@ -423828,6 +424002,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "celadon",
    "frDoor": {
@@ -424032,6 +424207,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "saffron",
    "frDoor": {
@@ -424222,6 +424398,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "saffron",
    "frDoor": {
@@ -424499,6 +424676,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "saffron",
    "frDoor": {
@@ -424720,6 +424898,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -425166,6 +425345,37 @@
      ]
     }
    ],
+   "frItems": [
+    {
+     "x": 5,
+     "y": 15,
+     "item": "ITEM_CARBOS",
+     "key": "carbos",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 2,
+     "y": 15,
+     "item": "ITEM_ULTRA_BALL",
+     "key": "ultraball",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 3,
+     "y": 17,
+     "item": "ITEM_RARE_CANDY",
+     "key": "caramelo-raro",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 9,
+     "y": 8,
+     "item": "ITEM_HP_UP",
+     "key": "mas-ps",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -425594,6 +425804,23 @@
      "text": [
       "SEDE DE SILPH S.A.\n11P"
      ]
+    }
+   ],
+   "frItems": [
+    {
+     "x": 15,
+     "y": 17,
+     "item": "ITEM_ZINC",
+     "key": "zinc",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 8,
+     "y": 18,
+     "item": "ITEM_REVIVE",
+     "key": "revivir",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frType": null,
@@ -426506,6 +426733,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "silph",
    "frTown": "saffron",
    "frDoor": {
@@ -427433,6 +427661,16 @@
      "text": [
       "SEDE DE SILPH S.A.\n2P"
      ]
+    }
+   ],
+   "frItems": [
+    {
+     "x": 10,
+     "y": 20,
+     "item": "ITEM_ULTRA_BALL",
+     "key": "ultraball",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frType": null,
@@ -428394,6 +428632,23 @@
      ]
     }
    ],
+   "frItems": [
+    {
+     "x": 8,
+     "y": 10,
+     "item": "ITEM_HYPER_POTION",
+     "key": "hiperpocion",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 33,
+     "y": 19,
+     "item": "ITEM_PROTEIN",
+     "key": "proteina",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -429318,6 +429573,37 @@
      "text": [
       "SEDE DE SILPH S.A.\n4P"
      ]
+    }
+   ],
+   "frItems": [
+    {
+     "x": 3,
+     "y": 11,
+     "item": "ITEM_MAX_REVIVE",
+     "key": "revivir-maximo",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 4,
+     "y": 12,
+     "item": "ITEM_ESCAPE_ROPE",
+     "key": "cuerda-huida",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 2,
+     "y": 13,
+     "item": "ITEM_FULL_HEAL",
+     "key": "cura-total",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 34,
+     "y": 19,
+     "item": "ITEM_IRON",
+     "key": "hierro",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frType": null,
@@ -430270,6 +430556,15 @@
      ]
     }
    ],
+   "frItems": [
+    {
+     "x": 4,
+     "y": 9,
+     "item": "ITEM_PROTEIN",
+     "key": "proteina",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -430969,6 +431264,23 @@
      "text": [
       "SEDE DE SILPH S.A.\n6P"
      ]
+    }
+   ],
+   "frItems": [
+    {
+     "x": 2,
+     "y": 14,
+     "item": "ITEM_HP_UP",
+     "key": "mas-ps",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 1,
+     "y": 7,
+     "item": "ITEM_CARBOS",
+     "key": "carbos",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frType": null,
@@ -431681,6 +431993,23 @@
      "text": [
       "SEDE DE SILPH S.A.\n7P"
      ]
+    }
+   ],
+   "frItems": [
+    {
+     "x": 1,
+     "y": 12,
+     "item": "ITEM_CALCIUM",
+     "key": "calcio",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 22,
+     "y": 10,
+     "item": "ITEM_ZINC",
+     "key": "zinc",
+     "hidden": true,
+     "sprite": "bola-suelo"
     }
    ],
    "frType": null,
@@ -432406,6 +432735,15 @@
      ]
     }
    ],
+   "frItems": [
+    {
+     "x": 24,
+     "y": 8,
+     "item": "ITEM_IRON",
+     "key": "hierro",
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -433107,6 +433445,24 @@
      ]
     }
    ],
+   "frItems": [
+    {
+     "x": 11,
+     "y": 14,
+     "item": "ITEM_MAX_POTION",
+     "key": "pocion-maxima",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "item": "ITEM_CALCIUM",
+     "key": "calcio",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    }
+   ],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -433268,6 +433624,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -433767,6 +434124,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "gimnasio",
    "frTown": "vermilion",
    "frDoor": {
@@ -433957,6 +434315,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "casa",
    "frTown": "vermilion",
    "frDoor": {
@@ -434178,6 +434537,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "vermilion",
    "frDoor": {
@@ -434384,6 +434744,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "vermilion",
    "frDoor": {
@@ -434669,6 +435030,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "vermilion",
    "frDoor": {
@@ -434890,6 +435252,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -435594,6 +435957,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frSpins": [
     [
      19,
@@ -435929,6 +436293,7 @@
      ]
     }
    ],
+   "frItems": [],
    "frType": "casa",
    "frTown": "viridian",
    "frDoor": {
@@ -436133,6 +436498,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "tienda",
    "frTown": "viridian",
    "frDoor": {
@@ -436411,6 +436777,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": "centro",
    "frTown": "viridian",
    "frDoor": {
@@ -436632,6 +436999,7 @@
     }
    ],
    "frSigns": [],
+   "frItems": [],
    "frType": null,
    "frTown": null,
    "frDoor": null
@@ -452919,24 +453287,7 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [
-    {
-     "x": 58,
-     "y": 6,
-     "item": "ITEM_ETHER",
-     "key": "eter",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    },
-    {
-     "x": 33,
-     "y": 8,
-     "item": "ITEM_ORAN_BERRY",
-     "key": "baya-oran",
-     "hidden": true,
-     "sprite": "bola-suelo"
-    }
-   ],
+   "frItems": [],
    "frNpcs": [
     {
      "kind": "trainer",

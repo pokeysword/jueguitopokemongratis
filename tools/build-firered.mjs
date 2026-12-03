@@ -650,7 +650,19 @@ const ITEM_KEY = {
   ITEM_ETHER: "eter",
   ITEM_TINY_MUSHROOM: "seta-pequena",
   ITEM_BIG_MUSHROOM: "seta-grande",
-  // Objetos que también salen en las rutas del repositorio.
+  // Objetos que también salen en los interiores (Silph, Escondite Rocket, Torre
+  // Pokémon y laboratorio de Canela), además de en las rutas.
+  ITEM_ULTRA_BALL: "ultraball",
+  ITEM_HYPER_POTION: "hiperpocion",
+  ITEM_MAX_POTION: "pocion-maxima",
+  ITEM_FULL_HEAL: "cura-total",
+  ITEM_MAX_REVIVE: "revivir-maximo",
+  ITEM_PROTEIN: "proteina",
+  ITEM_IRON: "hierro",
+  ITEM_CALCIUM: "calcio",
+  ITEM_ZINC: "zinc",
+  ITEM_CARBOS: "carbos",
+  ITEM_HP_UP: "mas-ps",
   ITEM_SUPER_POTION: "superpocion",
   ITEM_BURN_HEAL: "antiquemar",
   ITEM_AWAKENING: "despertar",
@@ -668,7 +680,31 @@ const ITEM_KEY = {
   ITEM_TM45: null,
   ITEM_TM46: null,
   ITEM_X_DEFEND: null,
-  ITEM_REPEL: null
+  ITEM_REPEL: null,
+  // Tampoco hay Nugget (Pepita), PP Up, Elixir, las bolas que no están en el
+  // catálogo, los objetos equipados que faltan ni las llaves del repositorio
+  // (llave imán, llave de tarjeta, Silph Scope): esas bolas se quedan fuera.
+  ITEM_NUGGET: null,
+  ITEM_PP_UP: null,
+  ITEM_ELIXIR: null,
+  ITEM_NEST_BALL: null,
+  ITEM_NET_BALL: null,
+  ITEM_CLEANSE_TAG: null,
+  ITEM_BLACK_GLASSES: null,
+  ITEM_SOOTHE_BELL: null,
+  ITEM_MACHO_BRACE: null,
+  ITEM_SILPH_SCOPE: null,
+  ITEM_LIFT_KEY: null,
+  ITEM_CARD_KEY: null,
+  ITEM_X_ACCURACY: null,
+  ITEM_X_SPEED: null,
+  ITEM_X_SPECIAL: null,
+  ITEM_TM01: null,
+  ITEM_TM08: null,
+  ITEM_TM12: null,
+  ITEM_TM21: null,
+  ITEM_TM41: null,
+  ITEM_TM49: null
 };
 // Etiqueta de script -> constante de objeto del decomp.
 async function scriptItems(rel) {
@@ -710,26 +746,61 @@ function placeItems(entry, items, warps) {
   ];
   const baseSig = caveReachSig(entry, new Set(), nodes);
   const taken = new Set();
-  const free = (x, y) => x > 0 && y > 0 && x < w - 1 && y < h - 1 &&
-    entry.solid[y * w + x] === "0" && !taken.has(y * w + x) &&
+  const free = (x, y, blocked) => x > 0 && y > 0 && x < w - 1 && y < h - 1 &&
+    entry.solid[y * w + x] === "0" && !blocked.has(y * w + x) &&
     !warpsAt.has(y * w + x) && y * w + x !== entryAt;
-  const out = [];
-  for (const it of items) {
-    let spot = null;
+  // Casilla libre más cercana (hasta 6) en la que la bola se puede coger: no
+  // corta el camino entre salidas y le queda al lado una casilla alcanzable.
+  const findSpot = (it, blocked) => {
     const cands = [[it.x, it.y]];
     for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) === r) cands.push([it.x + dx, it.y + dy]);
     }
     for (const [x, y] of cands) {
-      if (!free(x, y)) continue;
-      taken.add(y * w + x);
-      if (caveReachSig(entry, taken, nodes) === baseSig) { spot = { x, y }; break; }
-      taken.delete(y * w + x);
+      if (!free(x, y, blocked)) continue;
+      const next = new Set(blocked); next.add(y * w + x);
+      if (caveReachSig(entry, next, nodes) !== baseSig) continue;
+      if (!itemReachable(entry, next, nodes, x, y)) continue;
+      return { x, y };
     }
+    return null;
+  };
+  const out = [];
+  for (const it of items) {
+    const spot = findSpot(it, taken);
     if (!spot) { warnings.push(`${entry.pretName}: sin hueco para ${it.item}`); continue; }
+    taken.add(spot.y * w + spot.x);
     out.push({ ...it, x: spot.x, y: spot.y });
   }
+  // Las bolas se colocan una a una, así que una puede quedar encerrada por otra
+  // que llegó después (las salas del Escondite Rocket tienen pasos de una
+  // casilla): se reintenta con las demás ya puestas y, sin hueco, se descarta.
+  for (let i = 0; i < out.length; i++) {
+    const it = out[i];
+    if (itemReachable(entry, taken, nodes, it.x, it.y)) continue;
+    taken.delete(it.y * w + it.x);
+    const spot = findSpot(it, taken);
+    if (!spot) {
+      warnings.push(`${entry.pretName}: ${it.item} encerrado por otros objetos`);
+      out.splice(i, 1); i--;
+      continue;
+    }
+    taken.add(spot.y * w + spot.x);
+    out[i] = { ...it, x: spot.x, y: spot.y };
+  }
   return out;
+}
+
+// ¿Se puede coger una bola de esa casilla? Hace falta una casilla libre al lado
+// que sea alcanzable desde alguna salida (o desde la entrada).
+function itemReachable(entry, taken, nodes, x, y) {
+  const { w } = entry;
+  const comp = caveComponents(entry, taken);
+  const goals = new Set(nodes.map(([nx, ny]) => comp[ny * w + nx]).filter(c => c >= 0));
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+    const c = comp[(y + dy) * w + (x + dx)];
+    return c !== undefined && c >= 0 && goals.has(c);
+  });
 }
 
 async function groundItems(pretName, objects, bgEvents) {
@@ -1408,6 +1479,10 @@ export async function generateFirered(outDir, dataDir, towns) {
     // Carteles del repo: cada `bg_events` de tipo `sign` con su texto, que el
     // juego coloca en su celda como los carteles de los mapas propios.
     b.entry.frSigns = (b.signs || []).map(s => ({ x: s.x, y: s.y, text: enEspanol(s.text) }));
+    // Bolas de objeto y fósiles del suelo de este interior (Silph, Escondite
+    // Rocket, Torre Pokémon, laboratorio de Canela): la misma colocación que en
+    // las cuevas, sin tapar salidas ni cortar el paso entre ellas.
+    b.entry.frItems = placeItems(b.entry, b.items || [], b.warps.map(w => ({ x: w.x, y: w.y })));
     // Flechas y casillas que frenan (gimnasio de Verde), si el mapa las tiene.
     if (b.spin?.arrows.length) {
       b.entry.frSpins = b.spin.arrows;

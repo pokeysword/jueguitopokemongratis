@@ -518,6 +518,8 @@ export class World {
       map.tiles[y][x] === 0 &&
       !map.npcs.some(n => n.x === x && n.y === y) &&
       !map.warps.some(w => w.x === x && w.y === y) &&
+      // Las bolas del suelo del repo se cogen al pisarlas: nadie encima.
+      !(map.items || []).some(it => it.x === x && it.y === y) &&
       !(entry && entry.x === x && entry.y === y);
     const cands = [[ex.x, ex.y]];
     for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -548,6 +550,7 @@ export class World {
       if (!s.text?.length) continue;
       if (!(x >= 0 && y >= 0 && x < map.w && y < map.h)) continue;
       if (map.npcs.some(n => n.x === x && n.y === y)) continue;
+      if ((map.items || []).some(it => it.x === x && it.y === y)) continue;
       map.npcs.push({
         id: `sign_${map.id}_${x}_${y}`, kind: "sign", name: "Cartel",
         x, y, dir: "down", pages: s.text, text: s.text[0]
