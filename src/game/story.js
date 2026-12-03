@@ -12,6 +12,9 @@ export const MAPS = [
   { id: "route3", name: "Ruta 3", kind: "route", zone: "cueva_gris" },
   { id: "route4", name: "Ruta 4", kind: "route", zone: "cueva_gris" },
   { id: "cerulean", name: "Ciudad Celeste", kind: "town", nurse: true, gym: "cerulean" },
+  // Rutas del decomp al norte de la ciudad (Puente Pepita y cabo de Bill).
+  { id: "route24", name: "Ruta 24", kind: "route", zone: "ruta1" },
+  { id: "route25", name: "Ruta 25", kind: "route", zone: "ruta1" },
   { id: "route5", name: "Ruta 5", kind: "route", zone: "ruta_costa" },
   { id: "vermilion", name: "Ciudad Carmín", kind: "town", nurse: true, gym: "vermilion" },
   { id: "route6", name: "Ruta 6", kind: "route", zone: "ruta_costa" },
@@ -162,6 +165,13 @@ export const SCRIPTED_NPCS = {
   route4: [
     { id: "silvano_avistamiento", name: "Silvano", x: 20, y: 26, script: "silvano_avistamiento" }
   ],
+  route24: [
+    // El recluta que cierra el Puente Pepita: espera al norte, al lado de la
+    // casilla del disparador (10,15)/(11,15) del mapa del decomp. Su escena es
+    // la que bloquea el paso del puente hasta que la terminas (el Combate
+    // incluido) y deja la marca `pepita_done`.
+    { id: "pepita_recluta", name: "Recluta Rocket", x: 12, y: 15, script: "pepita_puente" }
+  ],
   celadon: [
     { id: "malvo1", name: "Malvo", x: 14, y: 30, script: "carmin_malvo" }
   ],
@@ -248,6 +258,19 @@ export const SCRIPTS = {
     { ifNotFlag: "hiedra_done", flag: "hiedra_done" },
     { ifNotFlag: "hiedra_blessing", flag: "hiedra_blessing" },
     { say: [["Maestra Hiedra", "Silvano lleva siglos protegiendo este bosque.\nSi el Team Umbral lo encuentra antes que tú, Kanto perderá su último sueño."]] }
+  ],
+  // Bloqueo del Puente Pepita (Ruta 24). Se dispara al pisar la salida norte
+  // del puente, como los `coord_events` del original, y no por hablarle: al
+  // ganar el combate queda `pepita_done` y la escena no vuelve a saltar.
+  pepita_puente: [
+    { ifFlag: "pepita_done", say: [["Recluta Rocket", "Con esa fuerza serías todo un líder del Team Rocket.\nPiénsalo, chaval.", "villain"]] },
+    { ifNotFlag: "pepita_done", say: [["Recluta Rocket", "¡Alto ahí! Has vencido a los cinco entrenadores del puente…\n¡y eso se paga con un premio fabuloso!", "villain"]] },
+    { ifNotFlag: "pepita_done", say: [["Recluta Rocket", "Un Lingote de oro, cortesía de unos amigos.\nY ahora, la oferta de verdad.", "villain"]] },
+    { ifNotFlag: "pepita_done", say: [["Recluta Rocket", "¿Te gustaría unirte al Team Rocket?\nSomos profesionales del crimen, ¡especializados en Pokémon!\n¿Que no? ¡Pues te convenzo a la fuerza!", "villain"]] },
+    { ifNotFlag: "pepita_done", battle: { trainer: "Recluta Rocket", cls: "Team Rocket", team: [[23, 15], [41, 15]], reward: 300, winFlag: "pepita_win" } },
+    { ifNotFlag: "pepita_done", say: [["Recluta Rocket", "¡Argh! ¡No está mal!", "villain"]] },
+    { ifNotFlag: "pepita_done", say: [["Recluta Rocket", "Anda, sigue tu camino. El cabo está al este…\ny Bill no recibe visitas.", "villain"]] },
+    { ifNotFlag: "pepita_done", flag: "pepita_done" }
   ],
   tejo_calle: [
     { say: [["Prof. Tejo", "El laboratorio está calle abajo. Sígueme, no te quedes atrás."]] }

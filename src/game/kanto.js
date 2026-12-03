@@ -101,6 +101,10 @@ function baseMap(def, id) {
     // Desniveles del mapa: casillas de borde de ladrillo que se saltan hacia
     // abajo y no se suben (`ledgeAt` en world.js).
     ledge: def.ledge || null,
+    // Casillas de guion (los `coord_events` del decomp): al pisarlas se lanza
+    // una escena una sola vez por partida. En la Ruta 24 son los disparadores
+    // del Puente Pepita, que es donde el recluta del Team Rocket te corta.
+    triggers: (def.triggers || []).map((t, i) => ({ ...t, flag: `trig_${id}_${i}` })),
     zone: def.zone || null, music: def.kind === "cave" ? "cave" : MUSIC[def.kind] || "town",
     tiled: def, def
   };

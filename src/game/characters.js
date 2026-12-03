@@ -22,7 +22,7 @@ const BY_LEADER = {
 
 const BY_SCRIPT = {
   prof_tejo: "prof_oak", mama: "mom", hiedra: "erika", malvo1: "malvo", malvo_final: "malvo",
-  umbral_jefe: "rocket_m", liga_guardia: "policeman"
+  umbral_jefe: "rocket_m", liga_guardia: "policeman", pepita_recluta: "rocket_m"
 };
 
 const BY_PALETTE = {

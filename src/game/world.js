@@ -771,6 +771,11 @@ export class World {
     const it = this.map?.items?.find(i => i.x === x && i.y === y);
     return it && !this.flagsRef?.[it.flag] ? it : null;
   }
+  // Casilla de guion pendiente (los `coord_events` del decomp): al terminar el
+  // paso sobre ella se lanza su escena, una sola vez por partida.
+  triggerAt(x, y) {
+    return this.map?.triggers?.find(t => t.x === x && t.y === y && !this.flagsRef?.[t.flag]) || null;
+  }
   // Los warps `edge` ocupan la última casilla del mapa y se activan al chocar
   // contra el borde (su dirección de salida apunta fuera del mapa), no al
   // pisarlos: así las últimas casillas se pueden usar con normalidad.

@@ -897,10 +897,19 @@ function update(dt) {
         const w = game.world.finishStep();
         if (w?.warp) { doWarp(w.warp); }
         else {
-          const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
-          if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
-            game.steps++;
-            if (Math.random() < 0.14) wildBattle(game.world.map);
+          // Casilla de guion (`coord_events` del decomp): la escena se lanza al
+          // terminar el paso y solo una vez. En la Ruta 24 así se dispara el
+          // bloqueo del Puente Pepita.
+          const tr = game.world.triggerAt(game.world.player.x, game.world.player.y);
+          if (tr) {
+            game.flags[tr.flag] = true;
+            runScript(tr.script).catch(err => console.error("script", tr.script, err));
+          } else {
+            const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
+            if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
+              game.steps++;
+              if (Math.random() < 0.14) wildBattle(game.world.map);
+            }
           }
         }
       }

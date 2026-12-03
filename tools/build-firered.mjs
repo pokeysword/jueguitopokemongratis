@@ -16,6 +16,7 @@ import { deflateSync } from "node:zlib";
 import { decodePng } from "./png-decode.mjs";
 import { CAVE_TRAINER_ES } from "./cave-trainers-es.js";
 import { NPC_ES } from "./firered-npcs-es.js";
+import { ROUTE_TRAINER_ES } from "./route-trainers-es.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, ".firered", "cache");
@@ -712,12 +713,13 @@ async function groundItems(pretName, objects, bgEvents) {
 // pisable más cercana sin cortar los enlaces (`placeRouteItems`). Se importan
 // las bolas (`ITEM_BALL`) de los `object_events` y, como en las cuevas, los
 // `bg_events` ocultos, que se ven porque el juego no tiene Buscaobjetos.
+// Las rutas convertidas del decomp (21, 24 y 25) no están aquí: sus objetos
+// entran en el propio mapa al generarlo (`generateRoutes`).
 const REPO_ROUTES = [
   ["Route1", "route1"], ["Route2", "route2"], ["Route3", "route3"],
   ["Route4", "route4"], ["Route5", "route5"], ["Route6", "route6"],
   ["Route7", "route7"], ["Route8", "route8"], ["Route9", "route9"],
-  ["Route10", "route10"], ["Route11", "route11"], ["Route24", "route24"],
-  ["Route25", "route25"]
+  ["Route10", "route10"], ["Route11", "route11"]
 ];
 
 export async function repoRouteGroundItems() {
@@ -1011,20 +1013,72 @@ export async function generateCaves(outDir, dataDir) {
   return { entries };
 }
 
-// La Ruta 21 del decomp: Route21_North y Route21_South, de 24x50 cada una, con
-// sus rocas, salientes y el canal central, en vez de los dos tramos dibujados a
-// mano. En Rojo Fuego se cruza surfeando, pero la colisión del repositorio deja
-// el agua pisable (solo las rocas y los bordes son sólidos), así que la ruta se
-// puede recorrer a pie sin HM. Se conservan los ids del juego (route21n,
-// route21s) para no tocar enlaces, zonas de encuentros ni historia.
-const ROUTE21 = [
-  { pret: "Route21_North", id: "route21n", name: "Ruta 21 (norte)" },
-  { pret: "Route21_South", id: "route21s", name: "Ruta 21 (sur)" }
+// Entrenadores de las rutas convertidas del decomp: el `object_event` da la
+// celda y el sprite, `route-trainers-es.js` la clase y las frases, y el equipo
+// sale de `trainers.h` y `trainer_parties.h` con el id que fija esa tabla.
+// El recluta del Puente Pepita no entra: es el bloqueo del puente y vive en
+// `SCRIPTED_NPCS` (src/game/story.js).
+async function routeTrainers(pretName, objects) {
+  const parties = await trainerParties();
+  const refs = await trainerPartyRefs();
+  const out = [];
+  for (const o of objects || []) {
+    if (!/TRAINER_TYPE_(?!NONE)/.test(o.trainer || "")) continue;
+    const who = /_EventScript_([A-Za-z0-9]+)$/.exec(o.script || "")?.[1];
+    const es = who ? ROUTE_TRAINER_ES[who] : null;
+    if (!es) {
+      warnings.push(`${pretName}: entrenador sin traducción (${o.script})`);
+      continue;
+    }
+    const team = parties.get(refs.get(es.trainer) || "");
+    if (!team?.length) {
+      warnings.push(`${pretName}: ${es.trainer} sin equipo en el decomp`);
+      continue;
+    }
+    out.push({
+      kind: "trainer", gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""), sprite: es.sprite,
+      x: o.x, y: o.y, dir: o.dir || "down", name: who, cls: es.cls, team,
+      // Premio orientativo: como en Rojo Fuego, crece con el nivel del equipo.
+      reward: 10 * Math.max(...team.map(t => t[1])),
+      intro: es.intro, post: es.post
+    });
+  }
+  return out;
+}
+
+// Rutas del decomp que se convierten enteras, con sus objetos y entrenadores en
+// la casilla exacta del repositorio.
+// - Ruta 21 (Route21_North + Route21_South, 24x50 cada una): sus rocas,
+//   salientes y el canal central, en vez de los dos tramos dibujados a mano. En
+//   Rojo Fuego se cruza surfeando, pero la colisión del repositorio deja el
+//   agua pisable (solo las rocas y los bordes son sólidos), así que se recorre
+//   a pie sin HM. Se conservan los ids del juego (route21n, route21s) para no
+//   tocar enlaces, zonas de encuentros ni historia.
+// - Ruta 24 (24x40) y Ruta 25 (72x20): el Puente Pepita, sus cinco entrenadores
+//   y la casa de Bill, al norte de Ciudad Celeste.
+// Guiones de casilla (`coord_events`) de esas rutas, con el nombre que tienen
+// en `SCRIPTS` (src/game/story.js): al pisarlos se dispara la escena una sola
+// vez. En la Ruta 24 son los dos disparadores del Puente Pepita, en la salida
+// norte del puente, donde el recluta del Team Rocket te corta el paso.
+const ROUTE_TRIGGERS = {
+  Route24: {
+    Route24_EventScript_RocketTriggerLeft: "pepita_puente",
+    Route24_EventScript_RocketTriggerRight: "pepita_puente"
+  }
+};
+
+const ROUTES = [
+  { pret: "Route21_North", id: "route21n", name: "Ruta 21 (norte)", zone: "ruta_mar" },
+  { pret: "Route21_South", id: "route21s", name: "Ruta 21 (sur)", zone: "ruta_mar" },
+  // Las dos rutas del Puente Pepita comparten la hierba de la Ruta 1: son rutas
+  // de campo, no de costa.
+  { pret: "Route24", id: "route24", name: "Ruta 24", zone: "ruta1" },
+  { pret: "Route25", id: "route25", name: "Ruta 25", zone: "ruta1" }
 ];
 
-export async function generateRoute21(outDir) {
+export async function generateRoutes(outDir) {
   const entries = [];
-  for (const r of ROUTE21) {
+  for (const r of ROUTES) {
     // El mismo conversor que los interiores y las cuevas: compone los metatiles
     // del layout con sus paletas y saca la colisión de cada bloque.
     const rec = await buildInterior(r.pret, "ruta", outDir, new Set());
@@ -1032,14 +1086,25 @@ export async function generateRoute21(outDir) {
     entry.id = r.id;
     entry.name = r.name;
     entry.kind = "route";
-    entry.zone = "ruta_mar";
+    entry.zone = r.zone;
     entry.frType = null;
     entry.frTown = null;
     entry.frDoor = null;
     entry.doors = [];
-    // La ruta no tiene warps en el mapa: se entra y se sale por los enlaces de
+    // Objetos del suelo y entrenadores, en su casilla del decomp: el mapa es el
+    // propio layout, así que no hay que proyectar coordenadas como en las rutas
+    // Tiled. La bola bloquea el paso hasta recogerse, de ahí `placeItems`.
+    entry.frItems = placeItems(entry, rec.items || [], []);
+    entry.frNpcs = await routeTrainers(r.pret, rec.objects || []);
+    // Botones de guion de la ruta (coordenada del `coord_event` del decomp).
+    const triggerNames = ROUTE_TRIGGERS[r.pret] || {};
+    const mj = await getJson(`data/maps/${r.pret}/map.json`);
+    entry.triggers = (mj.coord_events || [])
+      .filter(e => e.type === "trigger" && triggerNames[e.script])
+      .map(e => ({ x: e.x, y: e.y, script: triggerNames[e.script] }));
+    // La ruta no tiene warps propios: se entra y se sale por los enlaces de
     // `kanto-links.js`. La casilla de entrada es la primera pisable del borde
-    // norte (o sur), por si un warp de la ruta la necesita.
+    // norte, por si un warp de la ruta la necesita.
     const edge = (y, nx) => {
       for (let d = 0; d < entry.w; d++) {
         for (const x of [nx - d, nx + d]) {

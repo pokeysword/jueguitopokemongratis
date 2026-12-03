@@ -14,6 +14,17 @@ export const LINKS = [
   // que el enlace con la Ruta 9).
   { from: "route4", x: 117, y: 17, to: "cerulean", tx: 0, ty: 20, dir: "right" },
   { from: "cerulean", x: 0, y: 20, to: "route4", tx: 117, ty: 17, dir: "left" },
+  // Rutas 24 y 25 del decomp, al norte de Ciudad Celeste: la 24 sube por el
+  // camino del norte de la ciudad (Puente Pepita) y la 25 sigue al este hasta
+  // el cabo, donde está la casa de Bill. La 24 baja a la ciudad por la misma
+  // carretera y la 25 vuelve a la 24 por su borde oeste.
+  { from: "cerulean", x: 27, y: 0, to: "route24", tx: 11, ty: 39, dir: "up" },
+  { from: "route24", x: 11, y: 39, to: "cerulean", tx: 27, ty: 0, dir: "down" },
+  // La boca este de la Ruta 24 está en la calle horizontal del norte (filas
+  // 7-9): el hueco de las filas 3-5 queda cerrado por las vallas del mapa.
+  { from: "route24", x: 23, y: 8, to: "route25", tx: 0, ty: 8, dir: "right" },
+  { from: "route25", x: 0, y: 8, to: "route24", tx: 23, ty: 8, dir: "left" },
+
   { from: "cerulean", x: 20, y: 39, to: "route5", tx: 20, ty: 1, dir: "down" },
   { from: "route5", x: 28, y: 39, to: "vermilion", tx: 27, ty: 1, dir: "down" },
   { from: "vermilion", x: 27, y: 0, to: "route6", tx: 26, ty: 39, dir: "up" },
