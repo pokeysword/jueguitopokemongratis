@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T07:34:23.971Z",
+ "generatedAt": "2026-12-03T07:41:24.326Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -116,11 +116,11 @@
      "dir": "right",
      "name": "Kay",
      "intro": [
-      "I should tell you about this GYM.",
-      "Only real ladies are allowed in\nhere!"
+      "Debería hablarte de este GIMNASIO.",
+      "¡Aquí solo entran las verdaderas\ndamas!"
      ],
      "post": [
-      "Bleaah!\nI hope ERIKA wipes you out!"
+      "¡Buaaah!\n¡Ojalá ERIKA te borre del mapa!"
      ]
     },
     {
@@ -131,11 +131,11 @@
      "dir": "left",
      "name": "Bridget",
      "intro": [
-      "Oh, welcome.\nI was getting bored."
+      "Ah, bienvenida.\nMe estaba aburriendo."
      ],
      "post": [
-      "GRASS-type Pokémon are tough\nagainst the WATER type.",
-      "They also have an edge on ROCK-\nand GROUND-type Pokémon."
+      "Los Pokémon de PLANTA resisten\nbien al tipo AGUA.",
+      "También llevan ventaja contra los\nde ROCA y TIERRA."
      ]
     },
     {
@@ -146,10 +146,10 @@
      "dir": "down",
      "name": "Tina",
      "intro": [
-      "…Weren't you peeking in here\nearlier?"
+      "…¿No estabas mirando\nantes por aquí?"
      ],
      "post": [
-      "Oh, you were looking at ERIKA…\nYou weren't looking at me…"
+      "Ah, mirabas a ERIKA…\nNo me mirabas a mí…"
      ]
     },
     {
@@ -160,12 +160,12 @@
      "dir": "down",
      "name": "Tamia",
      "intro": [
-      "Look, look!\nSee my Pokémon!",
-      "I like the GRASS type.\nI like how they're easy to raise."
+      "¡Mira, mira!\n¡Mira a mis Pokémon!",
+      "Me gusta el tipo PLANTA.\nSon fáciles de criar."
      ],
      "post": [
-      "We only use GRASS-type Pokémon at\nour GYM.",
-      "Why? We also use them for making\nflower arrangements!"
+      "En nuestro GIMNASIO solo usamos\nPokémon de tipo PLANTA.",
+      "¿Por qué? ¡También los usamos\npara hacer ramos de flores!"
      ]
     },
     {
@@ -176,10 +176,10 @@
      "dir": "down",
      "name": "Lori",
      "intro": [
-      "Pleased to meet you.\nMy hobby is Pokémon training."
+      "Encantada.\nMi afición es entrenar Pokémon."
      ],
      "post": [
-      "I have a blind date coming up.\nI have to learn to be polite,\nespecially if I have to battle."
+      "Tengo una cita a ciegas pronto.\nTengo que aprender a ser amable,\nsobre todo si hay combate."
      ]
     },
     {
@@ -190,11 +190,11 @@
      "dir": "down",
      "name": "Lisa",
      "intro": [
-      "Oh, hey!",
-      "We don't like BUG- or FIRE-type\nPokémon in here!"
+      "¡Ah, hola!",
+      "¡Aquí no nos gustan los Pokémon\nde BICHO ni de FUEGO!"
      ],
      "post": [
-      "Our LEADER ERIKA might be quiet,\nbut she's famous around here."
+      "Nuestra LÍDER ERIKA es callada,\npero es famosa por aquí."
      ]
     },
     {
@@ -205,11 +205,11 @@
      "dir": "left",
      "name": "Mary",
      "intro": [
-      "Welcome to CELADON GYM!",
-      "You'd better not underestimate\nthe nice ladies here."
+      "¡Bienvenido al GIMNASIO de AZULONA!",
+      "Más te vale no subestimar a las\nchicas tan agradables de aquí."
      ],
      "post": [
-      "I didn't bring my best Pokémon.\nWait until next time!"
+      "No traje a mis mejores Pokémon.\n¡Espera a la próxima!"
      ]
     }
    ]
@@ -252,8 +252,8 @@
      "y": 2,
      "dir": "down",
      "text": [
-      "Hehehe!",
-      "The slots just reel in the dough,\nbig-time!"
+      "¡Jejeje!",
+      "Las tragaperras dan un montón\nde pasta, ¡y a lo grande!"
      ]
     },
     {
@@ -263,8 +263,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "CHIEF!",
-      "We just shipped two thousand\nmore Pokémon as slot prizes\nagain today!"
+      "¡JEFE!",
+      "Hoy hemos enviado otros dos mil\nPokémon como premios de las\ntragaperras. ¡Otra vez!"
      ]
     },
     {
@@ -274,8 +274,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "Don't touch the poster at the GAME\nCORNER!",
-      "There's no secret switch behind it!"
+      "¡No toques el póster del\nSALÓN RECREATIVO!",
+      "¡Que no hay ningún interruptor\nsecreto detrás!"
      ]
     }
    ]
@@ -318,9 +318,9 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "I'm the FISHING GURU's younger\nbrother.",
-      "I simply looove fishing!\nI can't bear to go without.",
-      "Tell me, do you like to fish?"
+      "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
+      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "Dime, ¿a ti te gusta pescar?"
      ]
     }
    ]
@@ -363,9 +363,9 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "I'm the FISHING GURU!",
-      "I simply looove fishing!\nI can't bear to go without.",
-      "Tell me, do you like to fish?"
+      "¡Soy el GURÚ DE LA PESCA!",
+      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "Dime, ¿a ti te gusta pescar?"
      ]
     }
    ]
@@ -408,8 +408,8 @@
      "y": 2,
      "dir": null,
      "text": [
-      "Oh, dear.\nYou've found my secret retreat.",
-      "Please don't tell anyone I'm here.\nI'll make it up to you with this!"
+      "Vaya, vaya.\nHas encontrado mi refugio secreto.",
+      "No le digas a nadie que estoy aquí.\n¡Te lo compensaré con esto!"
      ]
     },
     {
@@ -420,7 +420,7 @@
      "dir": null,
      "name": "Fearow",
      "text": [
-      "Kyueen!"
+      "¡Kiiien!"
      ]
     }
    ]
@@ -464,7 +464,7 @@
      "dir": null,
      "name": "Pidgey",
      "text": [
-      "Kurukkoo!"
+      "¡Kurukukú!"
      ]
     },
     {
@@ -474,8 +474,8 @@
      "y": 4,
      "dir": "right",
      "text": [
-      "…Thank you for writing.\nI hope to see you soon!",
-      "…Hey!\nDon't look at my letter!"
+      "…Gracias por escribir.\n¡Espero verte pronto!",
+      "…¡Oye!\n¡No mires mi carta!"
      ]
     },
     {
@@ -485,7 +485,7 @@
      "y": 2,
      "dir": "down",
      "text": [
-      "The COPYCAT is cute!\nI'm getting her a Poké DOLL."
+      "¡Copiona es monísima!\nLe voy a regalar un POKÉ MUÑECO."
      ]
     }
    ]
@@ -539,8 +539,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "A Poké FLUTE awakens sleeping\nPokémon. You know that.",
-      "It does so with a sound that only\nthey can hear."
+      "La POKÉFLAUTA despierta a los\nPokémon dormidos. Eso ya lo sabes.",
+      "Lo hace con un sonido que solo\nellos pueden oír."
      ]
     },
     {
@@ -550,8 +550,8 @@
      "y": 6,
      "dir": null,
      "text": [
-      "I rode here from FUCHSIA.",
-      "It's an uphill ride on CYCLING\nROAD, so I'm exhausted."
+      "He venido pedaleando desde FUCISA.",
+      "El CAMINO DE BICIS va cuesta arriba,\nasí que estoy agotado."
      ]
     },
     {
@@ -561,7 +561,7 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "If I had a BIKE, I would go to\nCYCLING ROAD!"
+      "¡Si tuviera una BICI, me iría\nal CAMINO DE BICIS!"
      ]
     }
    ]
@@ -698,9 +698,9 @@
      "y": 5,
      "dir": "right",
      "text": [
-      "Only skilled TRAINERS can collect\nPokémon BADGES.",
-      "I see you have at least one.",
-      "Those BADGES have amazing secrets,\ndid you know?"
+      "Solo los ENTRENADORES con talento\nconsiguen MEDALLAS Pokémon.",
+      "Veo que ya tienes al menos una.",
+      "Esas MEDALLAS guardan secretos\nasombrosos, ¿lo sabías?"
      ]
     }
    ]
@@ -747,8 +747,8 @@
      "y": 2,
      "dir": null,
      "text": [
-      "Do you know about RARE CANDY?\nThey don't sell it in shops.",
-      "I think it makes Pokémon grow\nvery quickly all of a sudden."
+      "¿Conoces el CARAMELO RARO?\nNo lo venden en las tiendas.",
+      "Creo que hace crecer a los Pokémon\nmuchísimo de golpe."
      ]
     },
     {
@@ -758,9 +758,9 @@
      "y": 7,
      "dir": "up",
      "text": [
-      "REPEL not only keeps bugs away,\nit also works on weak Pokémon.",
-      "Put your strongest Pokémon at the\nleft of the Pokémon LIST.",
-      "If your first Pokémon is strong,\nREPEL's effect is boosted."
+      "El REPELENTE no solo ahuyenta\nbichos: también a Pokémon débiles.",
+      "Pon a tu Pokémon más fuerte el\nprimero de la LISTA.",
+      "Si tu primer Pokémon es fuerte,\nel REPELENTE dura más."
      ]
     }
    ]
@@ -808,12 +808,12 @@
      "dir": "left",
      "name": "Luis",
      "intro": [
-      "Splash!",
-      "I'm first up!\nLet's do it!"
+      "¡Splash!",
+      "¡Soy la primera!\n¡Vamos allá!"
      ],
      "post": [
-      "MISTY is a TRAINER who's going to\nkeep improving.",
-      "She won't lose to someone like you!"
+      "MISTY es una ENTRENADORA que\nseguirá mejorando.",
+      "¡No perderá contra alguien como tú!"
      ]
     },
     {
@@ -824,11 +824,11 @@
      "dir": "right",
      "name": "Diana",
      "intro": [
-      "What? You?\nI'm more than good enough for you!",
-      "MISTY won't have to be bothered."
+      "¿Tú? ¡Ja!\n¡Yo ya soy mucho para ti!",
+      "MISTY no tendrá ni que molestarse."
      ],
      "post": [
-      "You have to face other TRAINERS\nto see how good you really are."
+      "Tienes que medirte con otros\nENTRENADORES para saber cuánto vales."
      ]
     },
     {
@@ -838,11 +838,11 @@
      "y": 16,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "Let me give you some advice!",
-      "The LEADER, MISTY, is a pro who\nuses WATER-type Pokémon.",
-      "You can drain all their water with\nGRASS-type Pokémon.",
-      "Or, you might use ELECTRIC-type\nPokémon and zap them!"
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "¡Déjame darte un consejo!",
+      "La LÍDER, MISTY, es una experta en\nPokémon de tipo AGUA.",
+      "Puedes secarles el agua con\nPokémon de tipo PLANTA.",
+      "O usar Pokémon de tipo ELÉCTRICO\ny darles un buen calambre."
      ]
     }
    ]
@@ -896,10 +896,10 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "Have you heard about BILL?",
-      "Everyone calls him a PokéMANIAC!",
-      "I think people are just jealous of\nBILL, though.",
-      "Who wouldn't want to boast about\ntheir Pokémon?"
+      "¿Has oído hablar de BILL?",
+      "Todo el mundo lo llama\nPOKÉMANIACO.",
+      "Aunque yo creo que la gente\nsimplemente le tiene envidia.",
+      "¿A quién no le gustaría presumir\nde sus Pokémon?"
      ]
     },
     {
@@ -909,9 +909,9 @@
      "y": 4,
      "dir": null,
      "text": [
-      "That BILL!",
-      "I heard that he'll do whatever it\ntakes to get rare Pokémon.",
-      "He's not above doing all sorts\nof things, I've heard."
+      "¡Ese BILL!",
+      "Dicen que hace lo que sea por\nconseguir Pokémon raros.",
+      "He oído que no se corta con nada."
      ]
     },
     {
@@ -921,7 +921,7 @@
      "y": 8,
      "dir": null,
      "text": [
-      "BILL has lots of Pokémon!\nHe collects rare ones, too!"
+      "¡BILL tiene un montón de Pokémon!\n¡Y colecciona los raros!"
      ]
     },
     {
@@ -931,9 +931,9 @@
      "y": 3,
      "dir": "right",
      "text": [
-      "Why don't you go upstairs and try\ntrading Pokémon with your friends?",
-      "You could get a lot more variety\nby trading.",
-      "The Pokémon you get in trades grow\nquickly, too."
+      "¿Por qué no subes a intercambiar\nPokémon con tus amigos?",
+      "Intercambiando consigues mucha\nmás variedad.",
+      "Los Pokémon que llegan por cambio\ntambién crecen rápido."
      ]
     }
    ]
@@ -981,11 +981,11 @@
      "y": 2,
      "dir": "down",
      "text": [
-      "Those miserable ROCKETS!",
-      "Look what they've done to my\nhouse!",
-      "They stole a TM for teaching\nPokémon how to DIG holes!",
-      "I was going to use it on a\nMANKEY or a SANDSHREW…",
-      "That cost me a bundle, it did!"
+      "¡Esos miserables del TEAM ROCKET!",
+      "¡Mira lo que le han hecho\na mi casa!",
+      "¡Me han robado la MT que enseña\na los Pokémon a EXCAVAR!",
+      "Iba a usarla con un MANKEY\no un SANDSHREW…",
+      "¡Y me costó un riñón!"
      ]
     },
     {
@@ -995,7 +995,7 @@
      "y": 6,
      "dir": null,
      "text": [
-      "TEAM ROCKET must be trying to DIG\ntheir way into no good!"
+      "¡El TEAM ROCKET seguro que EXCAVA\npara meterse en algún lío!"
      ]
     }
    ]
@@ -1045,9 +1045,9 @@
      "y": 5,
      "dir": "left",
      "text": [
-      "My husband likes trading Pokémon.",
-      "You're collecting Pokémon for your\nPokéDEX, aren't you?",
-      "Would you please trade with him?"
+      "A mi marido le gusta intercambiar\nPokémon.",
+      "Estás reuniendo Pokémon para la\nPOKÉDEX, ¿verdad?",
+      "¿Querrías intercambiar con él?"
      ]
     }
    ]
@@ -1080,8 +1080,8 @@
      "y": 3,
      "dir": "up",
      "text": [
-      "Sigh…\nToo much time, too little to do…",
-      "Is nothing entertaining happening\nanywhere?"
+      "Ay…\nDemasiado tiempo y nada que hacer…",
+      "¿No pasa nada divertido\nen ninguna parte?"
      ]
     }
    ]
@@ -1114,9 +1114,9 @@
      "y": 4,
      "dir": "right",
      "text": [
-      "I concoct a variety of medicine\nfrom BERRY POWDER.",
-      "Using good BERRY POWDER, I can\nmake any kind of medicine.",
-      "Now tell me, have you any interest\nin BERRIES?"
+      "Preparo medicinas de todo tipo\ncon POLVO DE BAYA.",
+      "Con buen POLVO DE BAYA puedo\nhacer cualquier medicina.",
+      "Ahora dime, ¿te interesan\nlas BAYAS?"
      ]
     }
    ]
@@ -1159,8 +1159,8 @@
      "y": 3,
      "dir": "left",
      "text": [
-      "How do you like your new BICYCLE?\nDo you like how it rides?",
-      "You can take it out on CYCLING\nROAD and even into caves!"
+      "¿Qué tal va tu BICI nueva?\n¿Te gusta cómo rueda?",
+      "Puedes sacarla al CAMINO DE BICIS\n¡y hasta meterte en cuevas!"
      ]
     },
     {
@@ -1170,7 +1170,7 @@
      "y": 7,
      "dir": null,
      "text": [
-      "These bikes are cool, but they're\nway expensive!"
+      "¡Estas bicis molan, pero son\ncarísimas!"
      ]
     },
     {
@@ -1180,8 +1180,8 @@
      "y": 5,
      "dir": null,
      "text": [
-      "A plain city bike is good enough\nfor me.",
-      "After all, you can't put a shopping\nbasket on a mountain bike."
+      "A mí me basta con una bici\nnormal de ciudad.",
+      "Al fin y al cabo, a una bici de\nmontaña no le pones cesta."
      ]
     }
    ]
@@ -1235,10 +1235,10 @@
      "y": 4,
      "dir": null,
      "text": [
-      "I came to visit the CINNABAR GYM,\nbut the door is locked tight.",
-      "There should be a key for it\nsomewhere.",
-      "Could it be in that burned-out\nmansion?",
-      "The GYM LEADER's friend used to\nlive there, they say."
+      "Vine a visitar el GIMNASIO de\nCANELA, pero la puerta está cerrada.",
+      "Debe de haber una llave\nen alguna parte.",
+      "¿Estará en esa mansión\nquemada?",
+      "Dicen que allí vivía un amigo\ndel LÍDER del GIMNASIO."
      ]
     },
     {
@@ -1248,11 +1248,11 @@
      "y": 7,
      "dir": null,
      "text": [
-      "Do you have lots of friends?",
-      "Linking up with the usual friends\nis fun, of course.",
-      "But how about visiting the\nUNION ROOM every so often?",
-      "Who knows, you may end up making\nnew friends.",
-      "I think it would be worth your time\nto check the UNION ROOM."
+      "¿Tienes muchos amigos?",
+      "Conectar con los amigos de siempre\nes divertido, claro.",
+      "Pero, ¿y pasarte de vez en cuando\npor la SALA UNIÓN?",
+      "Quién sabe, a lo mejor haces\namigos nuevos.",
+      "Creo que vale la pena que te pases\npor la SALA UNIÓN."
      ]
     },
     {
@@ -1262,8 +1262,8 @@
      "y": 6,
      "dir": "left",
      "text": [
-      "Pokémon can still learn techniques\nafter canceling evolution.",
-      "Evolution can wait until new moves\nhave been learned."
+      "Los Pokémon pueden aprender\ntécnicas tras cancelar la evolución.",
+      "La evolución puede esperar a que\naprendan sus nuevos ataques."
      ]
     },
     {
@@ -1274,7 +1274,7 @@
      "dir": "down",
      "name": "Bill",
      "text": [
-      "Hey, you kept me waiting!\nReady to set sail to ONE ISLAND?"
+      "¡Eh, me has hecho esperar!\n¿Listo para zarpar a la ISLA 1?"
      ]
     }
    ]
@@ -1321,8 +1321,8 @@
      "y": 2,
      "dir": "up",
      "text": [
-      "Don't they have X ATTACK?",
-      "I like it because it raises the\nATTACK stat in battle."
+      "¿No tienen ATAQUE X?",
+      "Me gusta porque sube el ATAQUE\nen combate."
      ]
     },
     {
@@ -1332,7 +1332,7 @@
      "y": 2,
      "dir": "up",
      "text": [
-      "It never hurts to have extra items.\nYou never know what might happen."
+      "Nunca sobran objetos.\nNunca sabes lo que puede pasar."
      ]
     }
    ]
@@ -1380,10 +1380,10 @@
      "dir": "down",
      "name": "Quinn",
      "intro": [
-      "I was a thief, but I went straight\nas a TRAINER."
+      "Fui ladrón, pero me reformé\ncomo ENTRENADOR."
      ],
      "post": [
-      "I get this uncontrollable urge to\nsteal other people's Pokémon."
+      "Me entran unas ganas locas de\nrobar los Pokémon ajenos."
      ]
     },
     {
@@ -1394,11 +1394,11 @@
      "dir": "down",
      "name": "Erik",
      "intro": [
-      "Do you know how hot Pokémon fire\nbreath can get?"
+      "¿Sabes lo caliente que puede ser\nel aliento de fuego de un Pokémon?"
      ],
      "post": [
-      "Fire, or to be more precise,\ncombustion…",
-      "…Oxygen in the air…\nBlah, blah, blah, blah…"
+      "El fuego, o mejor dicho,\nla combustión…",
+      "…El oxígeno del aire…\nBla, bla, bla, bla…"
      ]
     },
     {
@@ -1409,10 +1409,10 @@
      "dir": "down",
      "name": "Avery",
      "intro": [
-      "I've studied Pokémon thoroughly.\nYou can't win!"
+      "He estudiado a fondo a los Pokémon.\n¡No puedes ganar!"
      ],
      "post": [
-      "My theories are too complicated\nfor you to understand."
+      "Mis teorías son demasiado\ncomplejas para ti."
      ]
     },
     {
@@ -1423,10 +1423,10 @@
      "dir": "down",
      "name": "Ramon",
      "intro": [
-      "I like using FIRE-type Pokémon.\nI just do."
+      "Me gusta usar Pokémon de FUEGO.\nQué le voy a hacer."
      ],
      "post": [
-      "I wish there were a thief Pokémon.\nI'd use that!"
+      "Ojalá existiera un Pokémon ladrón.\n¡Lo usaría!"
      ]
     },
     {
@@ -1437,12 +1437,12 @@
      "dir": "down",
      "name": "Derek",
      "intro": [
-      "I know why BLAINE became a\nTRAINER."
+      "Sé por qué BLAINE se hizo\nENTRENADOR."
      ],
      "post": [
-      "Our LEADER, BLAINE, became lost\nin the mountains but good.",
-      "Night fell when a fiery bird\nPokémon appeared.",
-      "Its light allowed BLAINE to find\nhis way down safely."
+      "Nuestro LÍDER, BLAINE, se perdió\nen las montañas pero bien.",
+      "Cayó la noche y apareció un\nPokémon pájaro de fuego.",
+      "Su luz guió a BLAINE montaña\nabajo, sano y salvo."
      ]
     },
     {
@@ -1453,10 +1453,10 @@
      "dir": "down",
      "name": "Dusty",
      "intro": [
-      "I've been to many GYMS, but this\none best suits my style."
+      "He estado en muchos GIMNASIOS,\npero este es el que más me pega."
      ],
      "post": [
-      "PONYTA, NINETALES…\nThose are popular FIRE Pokémon."
+      "PONYTA, NINETALES…\nSon Pokémon de FUEGO muy queridos."
      ]
     },
     {
@@ -1467,11 +1467,11 @@
      "dir": "down",
      "name": "Zac",
      "intro": [
-      "Fire is weak against H2O."
+      "El fuego es débil contra el H2O."
      ],
      "post": [
-      "Water beats fire, of course.",
-      "But fire melts ice, so the FIRE\ntype beats ICE-type Pokémon."
+      "El agua gana al fuego, claro.",
+      "Pero el fuego derrite el hielo:\nel tipo FUEGO gana al HIELO."
      ]
     },
     {
@@ -1481,10 +1481,10 @@
      "y": 20,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "The hotheaded BLAINE is a FIRE\nPokémon pro.",
-      "Douse his spirits with water!",
-      "You'd better take some\nBURN HEALS, too."
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "El impulsivo BLAINE es todo un\nexperto en Pokémon de FUEGO.",
+      "¡Apaga su orgullo con agua!",
+      "Más te vale llevar también\nunas CURAS DE QUEMADURA."
      ]
     }
    ]
@@ -1589,13 +1589,13 @@
      "dir": "down",
      "name": "Kayden",
      "intro": [
-      "Strength isn't the key for Pokémon.\nDo you understand this?",
-      "Pokémon is about strategy!",
-      "I'll show you how strategy can\nbeat brute strength."
+      "La fuerza no lo es todo en Pokémon.\n¿Lo entiendes?",
+      "¡Los Pokémon son estrategia!",
+      "Te enseñaré cómo la estrategia\nvence a la fuerza bruta."
      ],
      "post": [
-      "So, you mix brawn with brains?\nGood strategy!",
-      "That's remarkable for a child\nTRAINER."
+      "Así que mezclas músculo y cabeza,\n¿eh? ¡Buena estrategia!",
+      "Es admirable para un ENTRENADOR\ntan joven."
      ]
     },
     {
@@ -1606,12 +1606,12 @@
      "dir": "left",
      "name": "Shawn",
      "intro": [
-      "Master KOGA comes from a long line\nof ninjas.",
-      "What did you descend from?"
+      "El maestro KOGA viene de una\nlarga estirpe de ninjas.",
+      "¿Y tú de qué desciendes?"
      ],
      "post": [
-      "Where there is light, there is\nshadow!",
-      "Light and shadow!\nWhich do you choose?"
+      "¡Donde hay luz, hay sombra!",
+      "¡Luz y sombra!\n¿Cuál eliges?"
      ]
     },
     {
@@ -1622,11 +1622,11 @@
      "dir": "right",
      "name": "Kirk",
      "intro": [
-      "I was a magician once upon a time.",
-      "But I dreamt of becoming a ninja,\nso I joined this GYM."
+      "Hubo un tiempo en que fui mago.",
+      "Pero soñaba con ser ninja,\nasí que me uní a este GIMNASIO."
      ],
      "post": [
-      "Even though I've lost, I will keep\ntraining according to the teachings\nof KOGA, my ninja master."
+      "Aunque he perdido, seguiré\nentrenando según las enseñanzas\nde KOGA, mi maestro ninja."
      ]
     },
     {
@@ -1637,11 +1637,11 @@
      "dir": null,
      "name": "Edgar",
      "intro": [
-      "I also study the way of the ninja\nwith Master KOGA!",
-      "Ninja have a long history of using\nanimals!"
+      "¡También estudio el camino del\nninja con el maestro KOGA!",
+      "¡Los ninjas llevan siglos\nusando animales!"
      ],
      "post": [
-      "I still have much to learn."
+      "Aún me queda mucho por aprender."
      ]
     },
     {
@@ -1652,12 +1652,12 @@
      "dir": null,
      "name": "Phil",
      "intro": [
-      "Stop right there!",
-      "The famed invisible walls of\nFUCHSIA GYM have you frustrated?"
+      "¡Alto ahí!",
+      "¿Te frustran los famosos muros\ninvisibles del GIMNASIO de FUCISA?"
      ],
      "post": [
-      "You impressed me!\nHere's a hint!",
-      "Look very closely for gaps in the\ninvisible walls!"
+      "¡Me has impresionado!\n¡Te doy una pista!",
+      "¡Fíjate bien en los huecos de\nlos muros invisibles!"
      ]
     },
     {
@@ -1668,10 +1668,10 @@
      "dir": "down",
      "name": "Nate",
      "intro": [
-      "Let's see you beat my special\ntechniques!"
+      "¡A ver si superas mis técnicas\nespeciales!"
      ],
      "post": [
-      "I like poison and sleep techniques,\nas they linger after battle!"
+      "Me gustan las técnicas de veneno\ny sueño: ¡duran tras el combate!"
      ]
     },
     {
@@ -1681,10 +1681,10 @@
      "y": 19,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "FUCHSIA GYM is a tricked-up place.\nIt's riddled with invisible walls!",
-      "KOGA might appear close, but he's\nblocked off.",
-      "You have to find gaps in the walls\nto reach him."
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "El GIMNASIO de FUCISA está lleno\nde trampas: ¡y de muros invisibles!",
+      "KOGA parece estar cerca, pero\nhay un muro de por medio.",
+      "Tienes que encontrar huecos en\nlos muros para llegar hasta él."
      ]
     }
    ]
@@ -1738,8 +1738,8 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "You can't become a good TRAINER\nwith just one strong Pokémon.",
-      "But raising many Pokémon evenly\nis no easy task, either."
+      "No se llega a buen ENTRENADOR\ncon un solo Pokémon fuerte.",
+      "Aunque criar a muchos por igual\ntampoco es tarea fácil."
      ]
     },
     {
@@ -1749,8 +1749,8 @@
      "y": 3,
      "dir": "up",
      "text": [
-      "There's a narrow trail west of\nVIRIDIAN CITY.",
-      "It goes to the Pokémon LEAGUE HQ.\nThe HQ governs all TRAINERS."
+      "Al oeste de CIUDAD VERDE hay\nun sendero estrecho.",
+      "Lleva a la sede de la LIGA Pokémon,\nque rige a todos los ENTRENADORES."
      ]
     },
     {
@@ -1760,8 +1760,8 @@
      "y": 8,
      "dir": null,
      "text": [
-      "If you're working on a PokéDEX,\nvisit the SAFARI ZONE.",
-      "All sorts of rare Pokémon breed\nthere."
+      "Si estás con la POKÉDEX, pásate\npor la ZONA SAFARI.",
+      "Allí se crían Pokémon raros\nde todas clases."
      ]
     }
    ]
@@ -1804,9 +1804,9 @@
      "y": 4,
      "dir": "left",
      "text": [
-      "Hmm?\nYou've met BILL?",
-      "He's my grandson!",
-      "He always liked collecting things,\neven as a child!"
+      "¿Mmm?\n¿Has conocido a BILL?",
+      "¡Es mi nieto!",
+      "¡Siempre le ha gustado coleccionar,\nincluso de pequeño!"
      ]
     },
     {
@@ -1816,8 +1816,8 @@
      "y": 2,
      "dir": "up",
      "text": [
-      "The SAFARI ZONE's WARDEN is old,\nbut he's still very much active.",
-      "All his teeth are false, though."
+      "El GUARDA de la ZONA SAFARI es\nmayor, pero sigue muy activo.",
+      "Eso sí, lleva la dentadura postiza."
      ]
     },
     {
@@ -1827,8 +1827,8 @@
      "y": 5,
      "dir": null,
      "text": [
-      "BILL files his own Pokémon data on\nhis PC.",
-      "Did he show you?"
+      "BILL guarda sus datos Pokémon\nen su PC.",
+      "¿Te los ha enseñado?"
      ]
     }
    ]
@@ -1875,8 +1875,8 @@
      "y": 3,
      "dir": null,
      "text": [
-      "Don't they have any pennants\npromoting the SAFARI ZONE?",
-      "How about some paper lanterns?\nAren't there even any calendars?"
+      "¿No tienen banderines que\nanuncien la ZONA SAFARI?",
+      "¿Y farolillos de papel?\n¿Ni siquiera calendarios?"
      ]
     },
     {
@@ -1886,7 +1886,7 @@
      "y": 5,
      "dir": null,
      "text": [
-      "Did you try X SPEED?\nIt speeds up a Pokémon in battle."
+      "¿Has probado la VELOCIDAD X?\nAcelera a un Pokémon en combate."
      ]
     }
    ]
@@ -1934,9 +1934,9 @@
      "y": 5,
      "dir": "right",
      "text": [
-      "I'm the FISHING GURU's older\nbrother.",
-      "I simply looove fishing!\nI can't bear to go without.",
-      "Tell me, do you like to fish?"
+      "Soy el hermano mayor del\nGURÚ DE LA PESCA.",
+      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "Dime, ¿a ti te gusta pescar?"
      ]
     }
    ]
@@ -1979,9 +1979,9 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "Those horrible ROCKETS!\nThey deserve no mercy!",
-      "That poor CUBONE's mother…",
-      "It was killed trying to escape from\nTEAM ROCKET."
+      "¡Esos horribles del TEAM ROCKET!\n¡No merecen piedad!",
+      "La madre de ese pobre CUBONE…",
+      "La mataron al intentar escapar\ndel TEAM ROCKET."
      ]
     },
     {
@@ -1992,7 +1992,7 @@
      "dir": null,
      "name": "Cubone",
      "text": [
-      "Kyarugoo!"
+      "¡Kyarugú!"
      ]
     }
    ]
@@ -2035,8 +2035,8 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "Hello, hello!\nI am the official NAME RATER!",
-      "Want me to rate the nicknames of\nyour Pokémon?"
+      "¡Hola, hola!\n¡Soy el EXAMINADOR DE NOMBRES!",
+      "¿Quieres que valore los motes\nde tus Pokémon?"
      ]
     }
    ]
@@ -2083,10 +2083,10 @@
      "y": 2,
      "dir": null,
      "text": [
-      "I'm searching for items that raise\nthe stats of Pokémon.",
-      "They're effective over the course\nof a single battle.",
-      "X ATTACK, X DEFEND, X SPEED,\nand X SPECIAL are what I'm after.",
-      "Do you know where I can get them?"
+      "Busco objetos que suban las\ncaracterísticas de los Pokémon.",
+      "Son eficaces durante un solo\ncombate.",
+      "Busco ATAQUE X, DEFENSA X,\nVELOCIDAD X y ESPECIAL X.",
+      "¿Sabes dónde puedo conseguirlos?"
      ]
     },
     {
@@ -2096,7 +2096,7 @@
      "y": 2,
      "dir": null,
      "text": [
-      "Did you buy some REVIVES?\nThey revive any fainted Pokémon!"
+      "¿Has comprado REVIVIR?\n¡Revive a cualquier Pokémon debilitado!"
      ]
     },
     {
@@ -2106,8 +2106,8 @@
      "y": 5,
      "dir": "left",
      "text": [
-      "Sometimes, a TRAINER duo will\nchallenge you with two Pokémon\nat the same time.",
-      "If that happens, you have to send\nout two Pokémon to battle, too."
+      "A veces una pareja de ENTRENADORES\nte reta con dos Pokémon a la vez.",
+      "Si pasa eso, tú también tienes que\nsacar a dos Pokémon a luchar."
      ]
     }
    ]
@@ -2152,9 +2152,9 @@
      "name": "Mr. Fuji",
      "text": [
       "{PLAYER}…",
-      "Your PokéDEX quest is one that\nrequires strong dedication.",
-      "Without deep love for Pokémon,\nyour quest may fail.",
-      "I'm not sure if this will help you,\nbut I'd like you to have it."
+      "La tarea de la POKÉDEX exige\nmucha dedicación.",
+      "Sin un amor profundo por los\nPokémon, tu misión puede fracasar.",
+      "No sé si te servirá de ayuda,\npero quiero que lo tengas."
      ]
     },
     {
@@ -2165,7 +2165,7 @@
      "dir": null,
      "name": "Nidorino",
      "text": [
-      "Gaoo!"
+      "¡Gaaao!"
      ]
     },
     {
@@ -2176,7 +2176,7 @@
      "dir": "up",
      "name": "Psyduck",
      "text": [
-      "Gwappa!"
+      "¡Guapa!"
      ]
     },
     {
@@ -2186,7 +2186,7 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "It's so warm!\nPokémon are so nice to hug."
+      "¡Qué calentito!\nAbrazar Pokémon es tan agradable."
      ]
     },
     {
@@ -2196,7 +2196,7 @@
      "y": 5,
      "dir": null,
      "text": [
-      "That's odd, MR. FUJI isn't here.\nWhere'd he go?"
+      "Qué raro, el SR. FUJI no está.\n¿Adónde habrá ido?"
      ]
     },
     {
@@ -2206,9 +2206,9 @@
      "y": 2,
      "dir": null,
      "text": [
-      "This is really MR. FUJI's house.",
-      "He's really kind.",
-      "He looks after abandoned and\norphaned Pokémon."
+      "Esta es la casa del SR. FUJI.",
+      "Es muy buena persona.",
+      "Cuida de los Pokémon abandonados\ny huérfanos."
      ]
     }
    ]
@@ -2262,7 +2262,7 @@
      "y": 13,
      "dir": "up",
      "text": [
-      "Pokémon TOWER was erected in the\nmemory of Pokémon that died."
+      "La TORRE Pokémon se levantó en\nmemoria de los Pokémon que murieron."
      ]
     },
     {
@@ -2272,7 +2272,7 @@
      "y": 6,
      "dir": "up",
      "text": [
-      "My GROWLITHE…\nWhy did you die?"
+      "Mi GROWLITHE…\n¿Por qué te fuiste?"
      ]
     },
     {
@@ -2282,8 +2282,8 @@
      "y": 8,
      "dir": null,
      "text": [
-      "Did you come to pay respects?",
-      "Bless your Pokémon-loving heart,\ngirl."
+      "¿Has venido a presentar\nrespetos?",
+      "Que los Pokémon te bendigan\npor quererlos tanto."
      ]
     },
     {
@@ -2293,8 +2293,8 @@
      "y": 12,
      "dir": null,
      "text": [
-      "I came to pray for my dearly\ndeparted CLEFAIRY.",
-      "Sniff!\nI'm awash in tears…"
+      "He venido a rezar por mi querida\nCLEFAIRY, que ya no está.",
+      "¡Snif!\nMe inundan las lágrimas…"
      ]
     }
    ]
@@ -2348,8 +2348,8 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "TEAM ROCKET will do anything for\nthe sake of money!",
-      "There is no job too dirty, no deed\ntoo heinous, no crime too wicked!"
+      "¡El TEAM ROCKET hace lo que sea\npor dinero!",
+      "¡No hay trabajo sucio, ni acto\natroz, ni crimen que no cometan!"
      ]
     },
     {
@@ -2359,8 +2359,8 @@
      "y": 6,
      "dir": null,
      "text": [
-      "I saw CUBONE's mother trying to\nescape from TEAM ROCKET.",
-      "She was killed trying to get away…"
+      "Vi a la madre de CUBONE intentar\nescapar del TEAM ROCKET.",
+      "La mataron cuando huía…"
      ]
     },
     {
@@ -2370,8 +2370,8 @@
      "y": 2,
      "dir": null,
      "text": [
-      "You know how the CUBONE species\nwears skulls, right?",
-      "People will pay a lot for one."
+      "Sabes que los CUBONE llevan\nun cráneo, ¿verdad?",
+      "Hay gente que paga mucho por uno."
      ]
     },
     {
@@ -2425,7 +2425,7 @@
      "y": 11,
      "dir": null,
      "text": [
-      "I study Pokémon as PROF. OAK's\nAIDE."
+      "Estudio a los Pokémon como AYUDANTE\ndel PROF. OAK."
      ]
     },
     {
@@ -2435,8 +2435,8 @@
      "y": 10,
      "dir": null,
      "text": [
-      "PROF. OAK may not look like much,\nbut he's the authority on Pokémon.",
-      "Many Pokémon TRAINERS hold him in\nhigh regard."
+      "El PROF. OAK no parece gran cosa,\npero es la eminencia en Pokémon.",
+      "Muchos ENTRENADORES lo tienen\nen gran estima."
      ]
     },
     {
@@ -2446,7 +2446,7 @@
      "y": 10,
      "dir": null,
      "text": [
-      "I study Pokémon as PROF. OAK's\nAIDE."
+      "Estudio a los Pokémon como AYUDANTE\ndel PROF. OAK."
      ]
     },
     {
@@ -2456,7 +2456,7 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "{RIVAL}: What, it's only {PLAYER}?\nGramps isn't around."
+      "{RIVAL}: ¿Cómo, solo eres {PLAYER}?\nEl abuelo no está."
      ]
     }
    ]
@@ -2507,7 +2507,7 @@
      "dir": "left",
      "name": "Mom",
      "text": [
-      "{PLAYER}!\nYou should take a quick rest."
+      "¡{PLAYER}!\nDeberías descansar un poco."
      ]
     }
    ]
@@ -2551,8 +2551,8 @@
      "dir": null,
      "name": "Daisy",
      "text": [
-      "Hi, {PLAYER}!",
-      "My brother, {RIVAL}, is out at\nGrandpa's LAB."
+      "¡Hola, {PLAYER}!",
+      "Mi hermano {RIVAL} está en el\nLABORATORIO del abuelo."
      ]
     }
    ]
@@ -2595,10 +2595,10 @@
      "y": 2,
      "dir": "up",
      "text": [
-      "Our Pokémon's an outsider, so it's\nfinicky and hard to handle.",
-      "An outsider is a Pokémon that you\nget in a trade.",
-      "It grows fast, but it may ignore an\nunskilled TRAINER in battle.",
-      "If only we had some BADGES…"
+      "Nuestro Pokémon es de fuera,\nasí que es caprichoso y difícil.",
+      "Un Pokémon de fuera es el que\nllega en un intercambio.",
+      "Crece rápido, pero puede ignorar\na un ENTRENADOR sin pericia.",
+      "Si al menos tuviéramos MEDALLAS…"
      ]
     },
     {
@@ -2608,7 +2608,7 @@
      "y": 3,
      "dir": "right",
      "text": [
-      "NIDORAN, sit!"
+      "¡NIDORAN, siéntate!"
      ]
     },
     {
@@ -2618,7 +2618,7 @@
      "y": 3,
      "dir": "left",
      "text": [
-      "NIDORAN♂: Bowbow!"
+      "NIDORAN♂: ¡Guau, guau!"
      ]
     }
    ]
@@ -2679,9 +2679,9 @@
      "y": 8,
      "dir": "left",
      "text": [
-      "What!?",
-      "TEAM ROCKET is at MT. MOON?\nHuh?",
-      "I'm on the phone!\nScram!"
+      "¡¿Qué?!",
+      "¿Que el TEAM ROCKET está en el\nMONTE LUNA? ¿Eh?",
+      "¡Estoy al teléfono!\n¡Lárgate!"
      ]
     },
     {
@@ -2691,9 +2691,9 @@
      "y": 2,
      "dir": "right",
      "text": [
-      "Yawn!",
-      "When JIGGLYPUFF sings, Pokémon get\ndrowsy…",
-      "…Me, too…\nSnore…"
+      "¡Uaaah!",
+      "Cuando JIGGLYPUFF canta, los\nPokémon se duermen…",
+      "…Yo también…\nZzz…"
      ]
     },
     {
@@ -2710,7 +2710,7 @@
      "y": 7,
      "dir": "right",
      "text": [
-      "I really want a PIKACHU, so I'm\ntrading my CLEFAIRY for one."
+      "Quiero un PIKACHU, así que cambio\nmi CLEFAIRY por uno."
      ]
     },
     {
@@ -2720,8 +2720,8 @@
      "y": 6,
      "dir": "left",
      "text": [
-      "I'm trading Pokémon with that kid\nthere.",
-      "I had two PIKACHU, so I figured\nI might as well trade one."
+      "Estoy intercambiando Pokémon con\nesa chica de ahí.",
+      "Tenía dos PIKACHU, así que pensé\nen cambiar uno."
      ]
     }
    ]
@@ -2768,8 +2768,8 @@
      "y": 2,
      "dir": null,
      "text": [
-      "A shady old guy sucked me into\nbuying this weird fish Pokémon!",
-      "It's totally weak and it cost ¥500!"
+      "¡Un viejo siniestro me lió para\nque comprara este pez rarísimo!",
+      "¡Es flojísimo y me costó 500 ₽!"
      ]
     },
     {
@@ -2779,8 +2779,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "Good things can happen if you raise\nPokémon diligently.",
-      "Even the weak ones can surprise\nyou if you don't give up on them."
+      "Pasan cosas buenas si crías a tus\nPokémon con constancia.",
+      "Hasta los más débiles te sorprenden\nsi no te rindes con ellos."
      ]
     }
    ]
@@ -2828,11 +2828,11 @@
      "dir": "right",
      "name": "Liam",
      "intro": [
-      "Stop right there, kid!",
-      "You're ten thousand light-years\nfrom facing BROCK!"
+      "¡Alto ahí, chaval!",
+      "¡Estás a diez mil años luz de\npoder enfrentarte a BROCK!"
      ],
      "post": [
-      "You're pretty hot.\n…But not as hot as BROCK!"
+      "Se te da bien.\n…¡Pero no tanto como a BROCK!"
      ]
     },
     {
@@ -2842,10 +2842,10 @@
      "y": 12,
      "dir": "down",
      "text": [
-      "Hiya!\nDo you want to dream big?",
-      "Do you dare to dream of becoming\nthe Pokémon champ?",
-      "I'm no TRAINER, but I can advise\nyou on how to win.",
-      "Let me take you to the top!"
+      "¡Hola!\n¿Quieres soñar a lo grande?",
+      "¿Te atreves a soñar con ser\nel campeón Pokémon?",
+      "No soy ENTRENADOR, pero puedo\naconsejarte para ganar.",
+      "¡Te llevaré a la cima!"
      ]
     }
    ]
@@ -2888,8 +2888,8 @@
      "y": 3,
      "dir": "right",
      "text": [
-      "Pokémon learn new techniques as\nthey grow.",
-      "But some moves must be taught to\nthem by people."
+      "Los Pokémon aprenden técnicas\nnuevas al crecer.",
+      "Pero algunos ataques tienen que\nenseñárselos las personas."
      ]
     },
     {
@@ -2899,9 +2899,9 @@
      "y": 3,
      "dir": "down",
      "text": [
-      "A Pokémon becomes easier to\ncatch if it has a status problem.",
-      "Sleep, poison, burn, or paralysis…\nThose are all effective.",
-      "But catching Pokémon is never\na sure thing!"
+      "Un Pokémon se captura más fácil\nsi tiene un problema de estado.",
+      "Sueño, veneno, quemadura o\nparálisis… Todo eso funciona.",
+      "¡Pero capturar Pokémon nunca\nes seguro del todo!"
      ]
     }
    ]
@@ -2955,8 +2955,8 @@
      "y": 6,
      "dir": "left",
      "text": [
-      "SILPH CO. is widely known to all.",
-      "It's a victim of its own fame - it\nattracted TEAM ROCKET."
+      "Todo el mundo conoce SILPH S.A.",
+      "Es víctima de su fama: atrajo\nal TEAM ROCKET."
      ]
     },
     {
@@ -2966,7 +2966,7 @@
      "y": 4,
      "dir": null,
      "text": [
-      "Pokémon growth rates differ from\nspecies to species."
+      "El ritmo de crecimiento cambia\nsegún la especie."
      ]
     },
     {
@@ -2976,8 +2976,8 @@
      "y": 6,
      "dir": null,
      "text": [
-      "Sigh…\nWouldn't this be great?",
-      "If the ELITE FOUR came and\nstomped TEAM ROCKET?"
+      "Ay…\n¿A que sería genial?",
+      "¿Que el ALTO MANDO viniera\ny aplastara al TEAM ROCKET?"
      ]
     }
    ]
@@ -3020,8 +3020,8 @@
      "y": 4,
      "dir": "left",
      "text": [
-      "…Wait! Don't say a word!",
-      "You wanted this!"
+      "…¡Espera! ¡No digas nada!",
+      "¡Querías esto!"
      ]
     }
    ]
@@ -3068,8 +3068,8 @@
      "y": 7,
      "dir": "right",
      "text": [
-      "MAX REPEL keeps weaker Pokémon\nfrom appearing.",
-      "MAX REPEL stays effective longer\nthan SUPER REPEL."
+      "El REPELENTE MÁX. evita que\nsalgan Pokémon más débiles.",
+      "Dura más que el SUPERREPELENTE."
      ]
     },
     {
@@ -3079,7 +3079,7 @@
      "y": 5,
      "dir": null,
      "text": [
-      "REVIVE is costly, but it revives\nfainted Pokémon!"
+      "REVIVIR cuesta caro, ¡pero revive\na los Pokémon debilitados!"
      ]
     }
    ]
@@ -3129,8 +3129,8 @@
      "y": 4,
      "dir": "left",
      "text": [
-      "My daughter likes to mimic people.\nIt's rather vexing.",
-      "Her mimicry has earned her the\nnickname COPYCAT around here."
+      "A mi hija le gusta imitar a la gente.\nEs bastante molesto.",
+      "Por imitar todo, aquí la llaman\nCOPIONA."
      ]
     },
     {
@@ -3140,7 +3140,7 @@
      "y": 3,
      "dir": "down",
      "text": [
-      "My daughter is so self-centered.\nShe has but a few friends."
+      "Mi hija es muy egoísta.\nTiene muy pocos amigos."
      ]
     },
     {
@@ -3151,7 +3151,7 @@
      "dir": null,
      "name": "Chansey",
      "text": [
-      "Chaan! Sii!"
+      "¡Chaan! ¡Sii!"
      ]
     }
    ]
@@ -3409,13 +3409,13 @@
      "dir": "down",
      "name": "Cameron",
      "intro": [
-      "SABRINA is young, but she's also\nour highly skilled LEADER.",
-      "You won't reach her easily!"
+      "SABRINA es joven, pero es nuestra\nLÍDER y muy capaz.",
+      "¡No llegarás a ella fácilmente!"
      ],
      "post": [
-      "There used to be two Pokémon GYMS\nin SAFFRON.",
-      "The FIGHTING DOJO next door lost\nits GYM status, though.",
-      "We simply creamed them when we\ndecided to have just one GYM."
+      "Antes había dos GIMNASIOS\nPokémon en AZAFRÁN.",
+      "El DOJO de LUCHA de al lado perdió\nsu título de GIMNASIO.",
+      "Les dimos una paliza cuando se\ndecidió dejar un solo GIMNASIO."
      ]
     },
     {
@@ -3426,10 +3426,10 @@
      "dir": "down",
      "name": "Johan",
      "intro": [
-      "Does our unseen power scare you?"
+      "¿Te asusta nuestro poder invisible?"
      ],
      "post": [
-      "PSYCHIC Pokémon fear only ghosts\nand bugs!"
+      "¡Los Pokémon PSÍQUICOS solo temen\na fantasmas y bichos!"
      ]
     },
     {
@@ -3440,11 +3440,11 @@
      "dir": "down",
      "name": "Preston",
      "intro": [
-      "SAFFRON Pokémon GYM is famous for\ntraining psychics.",
-      "You want to see SABRINA, don't\nyou? I can tell!"
+      "El GIMNASIO de AZAFRÁN es famoso\npor entrenar psíquicos.",
+      "Quieres ver a SABRINA, ¿verdad?\n¡Se te nota!"
      ],
      "post": [
-      "That's right! I used telepathy to\nread your mind!"
+      "¡Eso es! ¡Usé la telepatía para\nleerte la mente!"
      ]
     },
     {
@@ -3455,11 +3455,11 @@
      "dir": "down",
      "name": "Amanda",
      "intro": [
-      "SABRINA is far younger than I,\nbut she has earned my respect."
+      "SABRINA es mucho más joven que yo,\npero se ha ganado mi respeto."
      ],
      "post": [
-      "In a battle of equals, the one\nwith the stronger will wins.",
-      "If you wish to beat SABRINA, focus\nand will yourself to victory."
+      "Entre iguales gana el que tiene\nla voluntad más fuerte.",
+      "Si quieres vencer a SABRINA,\nconcéntrate y decídete a ganar."
      ]
     },
     {
@@ -3470,12 +3470,12 @@
      "dir": "down",
      "name": "Stacy",
      "intro": [
-      "Pokémon take on the appearance of\ntheir TRAINERS.",
-      "Your Pokémon must be tough, then!"
+      "Los Pokémon adoptan el aspecto\nde sus ENTRENADORES.",
+      "¡Entonces tus Pokémon serán duros!"
      ],
      "post": [
-      "I have much to learn still…",
-      "I must master PSYCHIC and teach it\nto my Pokémon…"
+      "Aún me queda mucho por aprender…",
+      "Debo dominar el PSÍQUICO y\nenseñárselo a mis Pokémon…"
      ]
     },
     {
@@ -3486,10 +3486,10 @@
      "dir": "down",
      "name": "Tasha",
      "intro": [
-      "You and I, our Pokémon shall\nbattle!"
+      "¡Tú y yo, nuestros Pokémon\nvan a luchar!"
      ],
      "post": [
-      "I knew that this was going to take\nplace."
+      "Sabía que esto iba a pasar."
      ]
     },
     {
@@ -3500,11 +3500,11 @@
      "dir": "down",
      "name": "Tyron",
      "intro": [
-      "You understand, don't you?",
-      "That power alone isn't enough to\nwin in the world of Pokémon?"
+      "Lo entiendes, ¿verdad?",
+      "¿Que el poder solo no basta\npara ganar en el mundo Pokémon?"
      ],
      "post": [
-      "SABRINA just wiped out the KARATE\nMASTER next door."
+      "SABRINA acaba de arrasar al\nMAESTRO KÁRATE de al lado."
      ]
     },
     {
@@ -3514,10 +3514,10 @@
      "y": 20,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "SABRINA's Pokémon use psychic\npower instead of force.",
-      "FIGHTING Pokémon are especially\nweak against PSYCHIC Pokémon.",
-      "They'll get destroyed before they\ncan even aim a punch!"
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "Los Pokémon de SABRINA usan el\npoder psíquico, no la fuerza.",
+      "Los Pokémon de LUCHA son muy\ndébiles contra los PSÍQUICOS.",
+      "¡Quedan destrozados antes de\npoder dar un puñetazo!"
      ]
     }
    ]
@@ -3565,12 +3565,12 @@
      "dir": null,
      "name": "Baily",
      "intro": [
-      "I'm a lightweight, but I'm good\nwith electricity!",
-      "That's why I joined this GYM."
+      "Soy un peso ligero, ¡pero se me\nda bien la electricidad!",
+      "Por eso me uní a este GIMNASIO."
      ],
      "post": [
-      "Okay, I'll talk!",
-      "LT. SURGE said he hid door\nswitches inside something."
+      "¡Vale, voy a hablar!",
+      "El TTE. SURGE dijo que escondió\nlos interruptores en algo."
      ]
     },
     {
@@ -3581,12 +3581,12 @@
      "dir": null,
      "name": "Dwayne",
      "intro": [
-      "This is no place for kids!\nNot even if you're good!"
+      "¡Esto no es sitio para críos!\n¡Ni aunque valgas!"
      ],
      "post": [
-      "LT. SURGE installed the traps in\nthe GYM himself.",
-      "He set up double locks everywhere.\nLet me give you a hint.",
-      "When you open the first lock, the\nsecond lock is right next to it."
+      "El TTE. SURGE instaló él mismo\nlas trampas del GIMNASIO.",
+      "Puso dobles cerraduras por todas\npartes. Te doy una pista.",
+      "Al abrir la primera cerradura,\nla segunda está justo al lado."
      ]
     },
     {
@@ -3596,14 +3596,14 @@
      "y": 17,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "LT. SURGE has a nickname.",
-      "People refer to him as the\nLightning American!",
-      "He's an expert on electric\nPokémon.",
-      "BIRD/WATER-type Pokémon match\npoorly against the ELECTRIC type.",
-      "Beware of paralysis, too.",
-      "LT. SURGE is very cautious.",
-      "He's locked himself in, so it won't\nbe easy getting to him."
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "El TTE. SURGE tiene un apodo.",
+      "La gente lo llama el\nAmericano Relámpago.",
+      "Es un experto en Pokémon\neléctricos.",
+      "Los Pokémon de tipo PÁJARO/AGUA\nlo pasan mal contra el ELÉCTRICO.",
+      "Cuidado también con la parálisis.",
+      "El TTE. SURGE es muy precavido.",
+      "Se ha encerrado, así que no será\nfácil llegar hasta él."
      ]
     },
     {
@@ -3614,12 +3614,12 @@
      "dir": "left",
      "name": "Tucker",
      "intro": [
-      "When I was in the Army, LT. SURGE\nwas my strict CO.",
-      "He was a hard taskmaster."
+      "En el Ejército, el TTE. SURGE\nera mi jefe, y bien estricto.",
+      "Era un hueso duro de roer."
      ],
      "post": [
-      "It's not easy opening that door.",
-      "LT. SURGE was always famous for\nhis cautious nature in the Army."
+      "No es fácil abrir esa puerta.",
+      "En el Ejército, el TTE. SURGE ya\nera famoso por su precaución."
      ]
     }
    ]
@@ -3662,8 +3662,8 @@
      "y": 4,
      "dir": "up",
      "text": [
-      "Hi!\nDo you have a ?",
-      "Want to trade it for my\n?"
+      "¡Hola!\n¿Tienes un ?",
+      "¿Quieres cambiarlo por mi\n?"
      ]
     }
    ]
@@ -3706,7 +3706,7 @@
      "y": 4,
      "dir": "left",
      "text": [
-      "I'm getting my PIDGEY to fly a\nletter to SAFFRON in the north."
+      "Voy a mandar a mi PIDGEY con\nuna carta a AZAFRÁN, al norte."
      ]
     },
     {
@@ -3717,7 +3717,7 @@
      "dir": null,
      "name": "Pidgey",
      "text": [
-      "Kurukkoo!"
+      "¡Kurukukú!"
      ]
     },
     {
@@ -3727,8 +3727,8 @@
      "y": 4,
      "dir": "down",
      "text": [
-      "I want to exchange MAIL with all\nsorts of people.",
-      "I send my PIDGEY to a UNION ROOM\nto exchange MAIL for me."
+      "Quiero intercambiar CARTAS con\ntodo tipo de gente.",
+      "Mando a mi PIDGEY a la SALA UNIÓN\npara que cambie CARTAS por mí."
      ]
     }
    ]
@@ -3775,7 +3775,7 @@
      "y": 2,
      "dir": "left",
      "text": [
-      "I think Pokémon can be good or\nbad. It depends on the TRAINER."
+      "Los Pokémon pueden ser buenos o\nmalos. Depende del ENTRENADOR."
      ]
     },
     {
@@ -3785,10 +3785,10 @@
      "y": 4,
      "dir": null,
      "text": [
-      "There are wicked people who will\nuse Pokémon for criminal acts.",
-      "TEAM ROCKET traffics in rare\nPokémon, for example.",
-      "They also abandon Pokémon that\nthey consider unpopular or useless.",
-      "That's the sort of horrid people\nthey are, TEAM ROCKET."
+      "Hay gente malvada que usa a los\nPokémon para delinquir.",
+      "El TEAM ROCKET trafica con\nPokémon raros, por ejemplo.",
+      "También abandonan a los que\nconsideran feos o inútiles.",
+      "Así es esa panda horrible,\nel TEAM ROCKET."
      ]
     }
    ]
@@ -3842,7 +3842,7 @@
      "y": 8,
      "dir": null,
      "text": [
-      "My Pokémon was poisoned!\nIt fainted while we were walking!"
+      "¡Mi Pokémon estaba envenenado!\n¡Se debilitó mientras andábamos!"
      ]
     },
     {
@@ -3852,8 +3852,8 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "Even if they are the same level,\nPokémon can have very different\nstats and abilities.",
-      "A Pokémon raised by a TRAINER is\nstronger than one in the wild."
+      "Aunque sean del mismo nivel, los\nPokémon pueden tener estadísticas\ny habilidades muy distintas.",
+      "Un Pokémon criado por un\nENTRENADOR es más fuerte que uno salvaje."
      ]
     },
     {
@@ -3863,9 +3863,9 @@
      "y": 4,
      "dir": null,
      "text": [
-      "It is true that a higher-level\nPokémon will be more powerful…",
-      "But, all Pokémon will have weak\npoints against specific types.",
-      "So, there appears to be no\nuniversally strong Pokémon."
+      "Es cierto que un Pokémon de más\nnivel será más poderoso…",
+      "Pero todos tienen puntos débiles\nfrente a ciertos tipos.",
+      "Así que no parece haber ningún\nPokémon fuerte contra todo."
      ]
     },
     {
@@ -3926,8 +3926,8 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "Please feel free to use that PC in\nthe corner.",
-      "The receptionist told me so.\nIt's so kind of her!"
+      "Usa el PC de la esquina\nsiempre que quieras.",
+      "Me lo ha dicho la recepcionista.\n¡Qué amable!"
      ]
     },
     {
@@ -3937,8 +3937,8 @@
      "y": 7,
      "dir": null,
      "text": [
-      "There's a Pokémon CENTER in every\ntown ahead.",
-      "They charge no money, so don't\nbe shy about healing Pokémon."
+      "Hay un CENTRO Pokémon en cada\nciudad que te encuentres.",
+      "No cobran nada, así que no dudes\nen curar a tus Pokémon."
      ]
     },
     {
@@ -3948,8 +3948,8 @@
      "y": 3,
      "dir": null,
      "text": [
-      "Pokémon CENTERS heal your tired,\nhurt, or fainted Pokémon.",
-      "They make all Pokémon completely\nhealthy."
+      "Los CENTROS Pokémon curan a tus\nPokémon cansados, heridos o debilitados.",
+      "Los dejan completamente sanos."
      ]
     }
    ]
@@ -3996,8 +3996,8 @@
      "y": 2,
      "dir": null,
      "text": [
-      "I've got to buy some POTIONS.",
-      "You never know when your Pokémon\nwill need quick healing."
+      "Tengo que comprar POCIONES.",
+      "Nunca sabes cuándo necesitarán\nuna cura rápida."
      ]
     },
     {
@@ -4007,7 +4007,7 @@
      "y": 5,
      "dir": null,
      "text": [
-      "This shop does good business in\nANTIDOTES, I've heard."
+      "He oído que aquí venden muchos\nANTÍDOTOS."
      ]
     }
    ]
@@ -4050,8 +4050,8 @@
      "y": 4,
      "dir": "left",
      "text": [
-      "Coming up with nicknames is fun,\nbut it's not so easy to do.",
-      "Clever names are nice, but simple\nnames are easier to remember."
+      "Poner motes es divertido, pero\ntampoco es tan fácil.",
+      "Los nombres ingeniosos molan, pero\nlos simples se recuerdan mejor."
      ]
     },
     {
@@ -4061,7 +4061,7 @@
      "y": 5,
      "dir": null,
      "text": [
-      "My daddy loves Pokémon, too."
+      "Mi papá también adora a los\nPokémon."
      ]
     },
     {
@@ -4072,7 +4072,7 @@
      "dir": null,
      "name": "Speary",
      "text": [
-      "Tetweet!"
+      "¡Pío, pío!"
      ]
     }
    ]
@@ -4120,10 +4120,10 @@
      "dir": "down",
      "name": "Takashi",
      "intro": [
-      "I'm the KARATE KING!\nYour fate rests with me!"
+      "¡Soy el REY DEL KÁRATE!\n¡Tu destino está en mis manos!"
      ],
      "post": [
-      "The Pokémon LEAGUE?\nYou? Don't get cocky!"
+      "¿La LIGA Pokémon?\n¿Tú? ¡No te creas tanto!"
      ]
     },
     {
@@ -4134,10 +4134,10 @@
      "dir": "down",
      "name": "Yuji",
      "intro": [
-      "Heh!\nYou must be running out of steam\nby now!"
+      "¡Je!\n¡A estas alturas ya estarás\nsin fuerzas!"
      ],
      "post": [
-      "You'll need power to keep up with\nour GYM LEADER."
+      "Necesitarás fuerza para seguir\nel ritmo de nuestro LÍDER."
      ]
     },
     {
@@ -4148,10 +4148,10 @@
      "dir": "up",
      "name": "Atsushi",
      "intro": [
-      "Rrrroar!\nI'm working myself into a rage!"
+      "¡Grrrr!\n¡Me estoy poniendo furioso!"
      ],
      "post": [
-      "I'm still not worthy!"
+      "¡Aún no estoy a la altura!"
      ]
     },
     {
@@ -4162,10 +4162,10 @@
      "dir": "down",
      "name": "Jason",
      "intro": [
-      "Pokémon and I, we make wonderful\nmusic together!"
+      "¡Los Pokémon y yo hacemos una\nmúsica maravillosa juntos!"
      ],
      "post": [
-      "Do you know the identity of our\nGYM LEADER?"
+      "¿Sabes quién es nuestro\nLÍDER de GIMNASIO?"
      ]
     },
     {
@@ -4176,10 +4176,10 @@
      "dir": "right",
      "name": "Cole",
      "intro": [
-      "Your Pokémon will cower at the\ncrack of my whip!"
+      "¡Tus Pokémon se acobardarán\ncon el chasquido de mi látigo!"
      ],
      "post": [
-      "Wait!\nI was just careless!"
+      "¡Espera!\n¡Solo me he despistado!"
      ]
     },
     {
@@ -4190,10 +4190,10 @@
      "dir": "left",
      "name": "Kiyo",
      "intro": [
-      "Karate is the ultimate form of\nmartial arts!"
+      "¡El kárate es la forma suprema\nde las artes marciales!"
      ],
      "post": [
-      "If my Pokémon were as good at\nkarate as I…"
+      "Si mis Pokémon fueran tan buenos\nen kárate como yo…"
      ]
     },
     {
@@ -4204,11 +4204,11 @@
      "dir": "down",
      "name": "Samuel",
      "intro": [
-      "VIRIDIAN GYM was closed for a\nlong time.",
-      "But now, our LEADER is back!"
+      "El GIMNASIO de CIUDAD VERDE\nestuvo cerrado mucho tiempo.",
+      "¡Pero ahora nuestro LÍDER\nha vuelto!"
      ],
      "post": [
-      "You can go on to the Pokémon\nLEAGUE only by defeating our GYM\nLEADER!"
+      "¡Solo podrás ir a la LIGA\nPokémon si vences a nuestro\nLÍDER de GIMNASIO!"
      ]
     },
     {
@@ -4219,10 +4219,10 @@
      "dir": "right",
      "name": "Warren",
      "intro": [
-      "The truly talented win with style."
+      "Los que valen de verdad ganan\ncon estilo."
      ],
      "post": [
-      "The LEADER will scold me for\nlosing this way…"
+      "El LÍDER me reñirá por perder\nasí…"
      ]
     },
     {
@@ -4232,10 +4232,10 @@
      "y": 20,
      "dir": "down",
      "text": [
-      "Yo!\nChamp in the making!",
-      "Even I don't know the VIRIDIAN\nLEADER's identity.",
-      "But one thing's certain.\nThis will be the toughest of all\nthe GYM LEADERS.",
-      "Also, I heard that the TRAINERS\nhere like GROUND-type Pokémon."
+      "¡Eh, tú!\n¡El futuro campeón!",
+      "Ni yo sé quién es el LÍDER\nde CIUDAD VERDE.",
+      "Pero una cosa es segura:\nserá el más duro de todos los\nLÍDERES de GIMNASIO.",
+      "Además, dicen que aquí los\nENTRENADORES usan el tipo TIERRA."
      ]
     }
    ]
@@ -4274,8 +4274,8 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "You're better than I thought.\nGo on ahead.",
-      "You only got a taste of the\nPokémon LEAGUE's power."
+      "Eres mejor de lo que creía.\nAdelante.",
+      "Solo has probado un poco del\npoder de la LIGA Pokémon."
      ]
     }
    ]
@@ -4728,7 +4728,7 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "My job is done.\nGo face your next challenge."
+      "Mi trabajo está hecho.\nVe a por tu siguiente reto."
      ]
     }
    ]
@@ -4875,9 +4875,9 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "You win!",
-      "I see what the old duff sees in\nyou now.",
-      "I have nothing else to say.\nRun along now, child!"
+      "¡Has ganado!",
+      "Ya veo lo que el viejo ve en ti.",
+      "No tengo nada más que decir.\n¡Vete ya, criatura!"
      ]
     }
    ]
@@ -5003,13 +5003,13 @@
      "y": 8,
      "dir": "down",
      "text": [
-      "I still can't believe my dragons\nlost to you, {PLAYER}.",
-      "You are now the Pokémon LEAGUE\nCHAMPION!",
-      "…Or, you would have been, but\nyou have one more challenge left.",
-      "There is one more TRAINER to face!\nHis name is…",
-      "{RIVAL}!",
-      "He beat the ELITE FOUR before\nyou.",
-      "He is the real Pokémon LEAGUE\nCHAMPION."
+      "Aún no me creo que mis dragones\nperdieran contigo, {PLAYER}.",
+      "¡Ya eres el CAMPEÓN de la\nLIGA Pokémon!",
+      "…O lo serías, pero te queda\nun reto más.",
+      "¡Queda un ENTRENADOR!\nSu nombre es…",
+      "¡{RIVAL}!",
+      "Él venció al ALTO MANDO antes\nque tú.",
+      "Él es el verdadero CAMPEÓN de\nla LIGA Pokémon."
      ]
     }
    ]

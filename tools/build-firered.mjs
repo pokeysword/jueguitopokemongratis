@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import { decodePng } from "./png-decode.mjs";
 import { CAVE_TRAINER_ES } from "./cave-trainers-es.js";
+import { NPC_ES } from "./firered-npcs-es.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, ".firered", "cache");
@@ -976,6 +977,10 @@ const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|
 
 // El resto de personas del mapa (ayudantes, viandantes, entrenadores del
 // gimnasio), sin el personaje principal, para poblar los interiores.
+// Las frases del decomp llegan en inglés: se traducen con `firered-npcs-es.js`
+// manteniendo el corte en páginas de las cajas del juego.
+const enEspanol = arr => (Array.isArray(arr) ? arr.map(t => NPC_ES[t] ?? t) : arr);
+
 function secondaryObjects(objects, main) {
   if (!objects?.length) return [];
   return objects
@@ -987,9 +992,9 @@ function secondaryObjects(objects, main) {
       x: o.x, y: o.y, dir: o.dir,
       // Solo si el decomp trae texto/nombre para este personaje.
       ...(o.name ? { name: o.name } : {}),
-      ...(o.text ? { text: o.text } : {}),
-      ...(o.intro ? { intro: o.intro } : {}),
-      ...(o.post ? { post: o.post } : {})
+      ...(o.text ? { text: enEspanol(o.text) } : {}),
+      ...(o.intro ? { intro: enEspanol(o.intro) } : {}),
+      ...(o.post ? { post: enEspanol(o.post) } : {})
     }));
 }
 
