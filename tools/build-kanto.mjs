@@ -348,13 +348,21 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
       else if (isOcc(x, g.y - 1)) gaps.push(x);
     }
     const doorTiles = tiles.filter(x => DOOR_GIDS.has(buildingGid(x, g.y)));
-    const chosen = [];
+    const chosen = [], twins = new Map();
     if (doorTiles.length) {
-      // Una puerta doble puede ocupar dos tiles de arte: se unifica en el
-      // derecho, que es la celda que usa el warp.
+      // Una puerta doble ocupa dos tiles de arte: el warp principal va en el
+      // derecho y el izquierdo se guarda como `twinX` para que las dos hojas
+      // teleporten al mismo interior.
+      const runs = [];
       for (const x of doorTiles) {
-        if (chosen.length && x === chosen[chosen.length - 1] + 1) chosen[chosen.length - 1] = x;
-        else chosen.push(x);
+        const last = runs[runs.length - 1];
+        if (last && x === last[last.length - 1] + 1) last.push(x);
+        else runs.push([x]);
+      }
+      for (const run of runs) {
+        const right = run[run.length - 1];
+        chosen.push(right);
+        if (run.length === 2) twins.set(right, run[0]);
       }
     } else if (gaps.length) {
       // Portales de tiendas departamentales: cada hueco es una entrada.
@@ -375,7 +383,12 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
         if (unique != null) chosen.push(unique);
       }
     }
-    for (const x of chosen) doors.push({ x, y: g.y, w: g.x1 - g.x0 + 1, h: 1, area: g.x1 - g.x0 + 1 });
+    for (const x of chosen) {
+      doors.push({
+        x, y: g.y, w: g.x1 - g.x0 + 1, h: 1, area: g.x1 - g.x0 + 1,
+        ...(twins.has(x) ? { twinX: twins.get(x) } : {})
+      });
+    }
   }
 
   // Descarta cornisas falsas: si la misma columna (o una contigua) ya tiene
@@ -433,18 +446,24 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   quedaUna(TEJADO_GIMNASIO, "gimnasio");
   quedaUna(TEJADO_CENTRO, "centro");
   quedaUna(TEJADO_TIENDA, "tienda");
-  // Solo la puerta queda transitable; el resto de la fachada sigue sólido.
-  for (const d of doors) solid[d.y * w + d.x] = false;
+  // Solo la puerta queda transitable; el resto de la fachada sigue sólido. En
+  // una puerta doble, las dos hojas.
+  for (const d of doors) {
+    solid[d.y * w + d.x] = false;
+    if (d.twinX != null) solid[d.y * w + d.twinX] = false;
+  }
   // La puerta necesita un acceso: si justo delante hay una valla, se abre una
   // cancela de fachada (el resto de la valla sigue bloqueando).
   for (const d of doors) {
-    const fx = d.x, fy = d.y + 1;
-    if (fx < 0 || fy < 0 || fx >= w || fy >= h) continue;
-    const i = fy * w + fx;
-    const obj = layers.find(l => l.name === "Objects");
-    if (obj && isPropGid(obj.data[i])) {
-      obj.data[i] = 0;
-      solid[i] = false;
+    for (const fx of [d.x, ...(d.twinX != null ? [d.twinX] : [])]) {
+      const fy = d.y + 1;
+      if (fx < 0 || fy < 0 || fx >= w || fy >= h) continue;
+      const i = fy * w + fx;
+      const obj = layers.find(l => l.name === "Objects");
+      if (obj && isPropGid(obj.data[i])) {
+        obj.data[i] = 0;
+        solid[i] = false;
+      }
     }
   }
   // Puertas sin acceso real (frente de agua, edificio o cartel) no se crean:
@@ -452,6 +471,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   for (let i = doors.length - 1; i >= 0; i--) {
     const d = doors[i], fy = d.y + 1;
     if (fy >= h || solid[fy * w + d.x]) doors.splice(i, 1);
+    else if (d.twinX != null && (fy >= h || solid[fy * w + d.twinX])) delete d.twinX;
   }
   // Una puerta solo sirve si su celda pertenece a la calle principal del mapa.
   // Las que quedan en patios cerrados se omiten para no crear un bucle.
@@ -487,6 +507,25 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   }
   for (let i = doors.length - 1; i >= 0; i--) {
     if (comp[doors[i].y * w + doors[i].x] !== main) doors.splice(i, 1);
+    // La hoja izquierda solo se abre si también da a la calle principal.
+    else if (doors[i].twinX != null && comp[doors[i].y * w + doors[i].twinX] !== main) delete doors[i].twinX;
+  }
+  // Ningún tile con arte de puerta se queda pisable sin warp: si su puerta se
+  // descartó (frente en el borde del mapa, en agua o fuera de la calle), la
+  // casilla vuelve a ser sólida para no dejar un hueco que no lleva a ningún
+  // sitio. Así toda puerta que se puede pisar teleporta.
+  const doorCells = new Set();
+  for (const d of doors) {
+    doorCells.add(d.y * w + d.x);
+    if (d.twinX != null) doorCells.add(d.y * w + d.twinX);
+  }
+  const building = layers.find(l => l.name === "Buildings" || l.name === "Building");
+  if (building) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (solid[i] || doorCells.has(i)) continue;
+      if (DOOR_GIDS.has(building.data[i])) solid[i] = true;
+    }
   }
   // Bordes: nunca sólidos en las celdas de salida (se abren en el cargador si hay enlace).
   maps.push({

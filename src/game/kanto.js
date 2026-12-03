@@ -373,7 +373,9 @@ export function buildKantoMap(id) {
       addWarp({ ...w, door: true, ...(bump ? { bump: true } : {}) });
     }
   }
-  if (def.kind === "town" || def.kind === "interior") {
+  // Las rutas también tienen casas y casetas con puerta (Ruta 2, 6, 10...): se
+  // abren igual que las de pueblo.
+  if (def.kind === "town" || def.kind === "interior" || def.kind === "route") {
     for (const d of def.doors || []) {
       if (map.warps.some(w => w.x === d.x && w.y === d.y)) continue;
       const type = d.type || DOOR_TYPES[id]?.[`${d.x},${d.y}`] || "casa";
@@ -381,10 +383,15 @@ export function buildKantoMap(id) {
       // celda de llegada; si no, se usa la plantilla genérica.
       const own = FIRERED_DOORS[`${id}:${d.x},${d.y}`];
       const entry = own ? own.entry : interiorEntry(type);
+      const to = `int:${id}:${type}:${d.x}:${d.y}`;
       addWarp({
-        x: d.x, y: d.y, to: `int:${id}:${type}:${d.x}:${d.y}`,
+        x: d.x, y: d.y, to,
         tx: entry.x, ty: entry.y, dir: "up", door: true
       });
+      // Puerta doble: la hoja izquierda lleva al mismo interior que la derecha.
+      if (d.twinX != null) {
+        addWarp({ x: d.twinX, y: d.y, to, tx: entry.x, ty: entry.y, dir: "up", door: true });
+      }
     }
   }
   // Plantas enlazadas de un mismo edificio (se llega por una escalera o
