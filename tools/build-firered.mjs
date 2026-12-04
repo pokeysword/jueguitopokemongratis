@@ -1319,7 +1319,10 @@ function mainObject(objects, type) {
 // Objetos que no son personas (objetos del suelo, muebles, carteles...).
 // Los nombres van anclados a guion bajo: sin anclar, /ROCK/ se comía a los
 // ROCKER y a los ROCKET_M (y /SEA/ a SEAGALLOP), que sí son personas.
-const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|TV|CUSHION|FLOWER|ROCK|TREE|DOOR|STATUE|SEA|DECORATION|NOTEBOOK|CLIPBOARD)(_|$)/;
+const PROP_GFX = /(^|_)(ITEM_BALL|POKEDEX|CUT_TREE|BOULDER|SIGN|FOSSIL|TOWN_MAP|TV|CUSHION|FLOWER|ROCK|TREE|DOOR|STATUE|SEA|DECORATION|NOTEBOOK|CLIPBOARD|ZAPDOS|ARTICUNO|MOLTRES|MEWTWO|MEW)(_|$)/;
+// Las aves legendarias y Mewtwo/Mew son `object_events` de encuentro, no
+// personas: sin esto el Zapdos de la Central Eléctrica entraba como un vecino
+// sin frase en mitad de la sala.
 
 // El resto de personas del mapa (ayudantes, viandantes, entrenadores del
 // gimnasio), sin el personaje principal, para poblar los interiores.
@@ -1373,6 +1376,27 @@ const HOUSES = {
 };
 // Casas de reserva para las fachadas que no tienen edificio propio en el repo.
 const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House1", "CeladonCity_House1", "Route16_House"];
+// Puertas de las casas, casetas y centros de las rutas: el mapa Tiled no dice
+// qué edificio hay detrás de cada fachada, así que se declara aquí la del
+// repositorio que le toca. Las que faltan en esta tabla se abren con la
+// plantilla genérica: son cabañas sin interior en el repositorio o, como la
+// casa sin usar de la Ruta 6 (35,14), con un mapa que no trae ni una salida.
+const ROUTE_DOORS = {
+  // Casetas de la Ruta 2: la entrada sur del Bosque Verde y el edificio del este.
+  "route2:20,52": "Route2_ViridianForest_SouthEntrance",
+  "route2:33,47": "Route2_EastBuilding",
+  // Centros Pokémon de las rutas 4 y 10 (con su enfermera, su planta alta y su
+  // salida a la ruta).
+  "route4:22,19": "Route4_PokemonCenter_1F",
+  "route10:13,25": "Route10_PokemonCenter_1F",
+  // Caseta de la entrada norte del Paso Subterráneo (Ruta 6) y la del oeste
+  // (Ruta 8).
+  "route6:27,7": "Route6_NorthEntrance",
+  "route8:14,8": "Route8_WestEntrance",
+  // Central Eléctrica: su portón da al mapa del repositorio (Zapdos y las
+  // bolas de objeto de dentro).
+  "route10:8,46": "PowerPlant"
+};
 // Raíces de interior que no salen de ninguna puerta de pueblo.
 const EXTRA_ROOTS = ["PokemonLeague_LoreleisRoom"];
 
@@ -1399,7 +1423,7 @@ function pickFor(town, type, index) {
   return pool[index] ?? SPARE[index % SPARE.length];
 }
 
-export async function generateFirered(outDir, dataDir, towns) {
+export async function generateFirered(outDir, dataDir, towns, routes = []) {
   mkdirSync(outDir, { recursive: true });
   const doors = {};                       // "ciudad:x,y" -> nombre del repo
   const townOf = new Map();               // nombre -> { town, x, y } de su puerta
@@ -1417,6 +1441,20 @@ export async function generateFirered(outDir, dataDir, towns) {
       doors[`${town.id}:${d.x},${d.y}`] = name;
       if (!wanted.has(name)) wanted.set(name, type);
       if (!townOf.has(name)) townOf.set(name, { town: town.id, x: d.x, y: d.y });
+    }
+  }
+  // Las rutas también tienen puertas: casetas del Paso Subterráneo, centros
+  // Pokémon y la Central Eléctrica (`ROUTE_DOORS`). Se reparten igual que las
+  // de pueblo, así que el interior sale al frente de su puerta y conserva sus
+  // personajes del repositorio.
+  for (const route of routes) {
+    for (const d of route.doors || []) {
+      const name = ROUTE_DOORS[`${route.id}:${d.x},${d.y}`];
+      if (!name) continue;
+      const type = d.type || "casa";
+      doors[`${route.id}:${d.x},${d.y}`] = name;
+      if (!wanted.has(name)) wanted.set(name, type);
+      if (!townOf.has(name)) townOf.set(name, { town: route.id, x: d.x, y: d.y });
     }
   }
 

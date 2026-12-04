@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T11:27:09.202Z",
+ "generatedAt": "2026-12-04T11:22:21.414Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -72,7 +72,14 @@
   "viridian:36,19": "ViridianCity_Mart",
   "viridian:25,18": "ViridianCity_House",
   "viridian:25,11": "Route12_FishingHouse",
-  "viridian:36,10": "ViridianCity_Gym"
+  "viridian:36,10": "ViridianCity_Gym",
+  "route2:20,52": "Route2_ViridianForest_SouthEntrance",
+  "route2:33,47": "Route2_EastBuilding",
+  "route4:22,19": "Route4_PokemonCenter_1F",
+  "route6:27,7": "Route6_NorthEntrance",
+  "route8:14,8": "Route8_WestEntrance",
+  "route10:13,25": "Route10_PokemonCenter_1F",
+  "route10:8,46": "PowerPlant"
  },
  "maps": {
   "CeladonCity_Gym": {
@@ -4669,6 +4676,443 @@
     }
    ]
   },
+  "Route2_ViridianForest_SouthEntrance": {
+   "entry": {
+    "x": 8,
+    "y": 9
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "route2",
+   "door": {
+    "x": 20,
+    "y": 52
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_2",
+     "x": 10,
+     "y": 6,
+     "dir": "left",
+     "text": [
+      "Are you going to VIRIDIAN FOREST?\nIt's a natural maze in there.\nBe careful you don't get lost."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "WOMAN_1",
+     "x": 4,
+     "y": 7,
+     "dir": null,
+     "text": [
+      "RATTATA may be small, but don't\nunderestimate its wicked bite.",
+      "Have you caught one already?"
+     ]
+    }
+   ]
+  },
+  "Route2_EastBuilding": {
+   "entry": {
+    "x": 8,
+    "y": 9
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "route2",
+   "door": {
+    "x": 33,
+    "y": 47
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 10,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 4,
+     "y": 6,
+     "dir": null,
+     "text": [
+      "Hi! Remember me?\nI'm one of PROF. OAK's AIDES.",
+      "If your PokéDEX has complete data\non ten species, I'm supposed to\ngive you a reward.",
+      "PROF. OAK entrusted me with\nHM05 for you.",
+      "So, {PLAYER}, let me ask you.",
+      "Have you gathered data on at least\nten kinds of Pokémon?"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "ROCKER",
+     "x": 10,
+     "y": 3,
+     "dir": null,
+     "text": [
+      "Once a Pokémon learns FLASH, you\ncan get through ROCK TUNNEL."
+     ]
+    }
+   ]
+  },
+  "Route4_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "route4",
+   "door": {
+    "x": 22,
+    "y": 19
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:Route4_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "BALDING_MAN",
+     "x": 1,
+     "y": 3,
+     "dir": null,
+     "name": "Man",
+     "text": [
+      "Well, I don't give refunds.\nYou knew what you were getting!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 12,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "TEAM ROCKET attacks CERULEAN\ncitizens…",
+      "Not a day goes by without TEAM\nROCKET being in the news."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "BOY",
+     "x": 5,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "Okay, set six Poké BALLS in my\nbelt…",
+      "Yeah, that'll do it. At most, you\ncan have six Pokémon with you."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 14,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "Sometimes, you'll have too many\nPokémon with you to add any more.",
+      "In that case, you should just\nstore some using any PC."
+     ]
+    }
+   ]
+  },
+  "Route6_NorthEntrance": {
+   "entry": {
+    "x": 4,
+    "y": 8
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "route6",
+   "door": {
+    "x": 27,
+    "y": 7
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 1,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 9,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 9,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "POLICEMAN",
+     "x": 7,
+     "y": 5,
+     "dir": "left",
+     "text": [
+      "Hi, how's it going?"
+     ]
+    }
+   ]
+  },
+  "Route8_WestEntrance": {
+   "entry": {
+    "x": 11,
+    "y": 4
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "route8",
+   "door": {
+    "x": 14,
+    "y": 8
+   },
+   "warps": [
+    {
+     "x": 1,
+     "y": 4,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 5,
+     "to": "town"
+    },
+    {
+     "x": 11,
+     "y": 5,
+     "to": "town"
+    },
+    {
+     "x": 11,
+     "y": 6,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "POLICEMAN",
+     "x": 6,
+     "y": 2,
+     "dir": "down",
+     "text": [
+      "Hi, how's it going?"
+     ]
+    }
+   ]
+  },
+  "Route10_PokemonCenter_1F": {
+   "entry": {
+    "x": 7,
+    "y": 7
+   },
+   "label": "Centro Pokémon",
+   "type": "centro",
+   "town": "route10",
+   "door": {
+    "x": 13,
+    "y": 25
+   },
+   "warps": [
+    {
+     "x": 6,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:Route10_PokemonCenter_2F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": {
+    "x": 7,
+    "y": 2,
+    "dir": "down"
+   },
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "GENTLEMAN",
+     "x": 9,
+     "y": 4,
+     "dir": null,
+     "text": [
+      "The types of Pokémon match up\ndifferently with each other.",
+      "Every type is stronger than some\ntypes and weaker than others."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "FAT_MAN",
+     "x": 2,
+     "y": 3,
+     "dir": null,
+     "text": [
+      "A NUGGET is totally useless.\nSo I sold it for ¥5000."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 14,
+     "y": 6,
+     "dir": "left",
+     "text": [
+      "I heard that ghosts haunt\nLAVENDER TOWN."
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "SCIENTIST",
+     "x": 12,
+     "y": 5,
+     "dir": "down",
+     "text": [
+      "Oh… {PLAYER}!\nI've been looking for you!",
+      "It's me, one of the ever-present\nAIDES to PROF. OAK.",
+      "If your PokéDEX has complete data\non twenty species, I'm supposed to\ngive you a reward from PROF. OAK.",
+      "He entrusted me with this\nEVERSTONE.",
+      "So, {PLAYER}, let me ask you.",
+      "Have you gathered data on at least\ntwenty kinds of Pokémon?"
+     ]
+    }
+   ]
+  },
+  "PowerPlant": {
+   "entry": {
+    "x": 6,
+    "y": 38
+   },
+   "label": "Interior",
+   "type": "planta",
+   "town": "route10",
+   "door": {
+    "x": 8,
+    "y": 46
+   },
+   "warps": [
+    {
+     "x": 4,
+     "y": 39,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 38,
+     "to": "town"
+    },
+    {
+     "x": 6,
+     "y": 39,
+     "to": "town"
+    },
+    {
+     "x": 1,
+     "y": 11,
+     "to": "town"
+    },
+    {
+     "x": 0,
+     "y": 13,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
   "PokemonLeague_LoreleisRoom": {
    "entry": {
     "x": 6,
@@ -5384,6 +5828,48 @@
      "x": 1,
      "y": 6,
      "to": "fr:ViridianCity_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "Route4_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:Route4_PokemonCenter_1F",
+     "tx": 1,
+     "ty": 6
+    }
+   ],
+   "npc": null,
+   "npcs": []
+  },
+  "Route10_PokemonCenter_2F": {
+   "entry": {
+    "x": 9,
+    "y": 1
+   },
+   "label": "Centro Pokémon",
+   "type": null,
+   "town": null,
+   "door": null,
+   "warps": [
+    {
+     "x": 1,
+     "y": 6,
+     "to": "fr:Route10_PokemonCenter_1F",
      "tx": 1,
      "ty": 6
     }

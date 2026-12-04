@@ -365,7 +365,7 @@ export class World {
     // Interiores de Kanto con mapa propio: los tipos de siempre más los
     // edificios con nombre propio (Museo, Casino, Dojo Karate y Silph S.A.).
     if (["centro", "tienda", "gimnasio", "casa", "laboratorio", "liga", "torre", "bici",
-      "museo", "casino", "dojo", "silph"].includes(itype)) {
+      "museo", "casino", "dojo", "silph", "planta"].includes(itype)) {
       const map = buildKantoInterior(id);
       if (map) {
         this.fillKantoInterior(map);
@@ -647,8 +647,10 @@ export class World {
       // Casa del jugador: la mamá del repo recibe (más abajo pasa a guion) y,
       // mientras no hayas empezado, el profesor espera sentado para presentarse.
       if (!this.flagsRef?.intro_done) add({ id: "tejo_casa", kind: "script", script: "intro", name: "Prof. Tejo", sprite: "prof_oak", dir: "right" }, Math.floor(w / 2) + 2, 4);
-    } else if (!extras.length) {
-      // Casa sin personajes en el repo: se mantiene el vecino de siempre.
+    } else if (!extras.length && type !== "planta") {
+      // Casa sin personajes en el repo: se mantiene el vecino de siempre. La
+      // Central Eléctrica se queda sin vecino: dentro están Zapdos y las bolas
+      // de objeto del repositorio.
       add({ id: "house_npc", kind: "npc", name: "Vecino", dir: "down", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" }, Math.floor(w / 2), 4);
     }
     // Gimnasios con enigma (cuestionario de Canela, valla de Carmín): hasta
@@ -667,6 +669,7 @@ export class World {
       }
     }
     if (type === "bici") map.name = "Tienda de Bicis";
+    if (type === "planta") map.name = "Central Eléctrica";
     map.music = type === "gimnasio" ? "gym" : type === "liga" ? "league" : "town";
     // Nunca un NPC encima de una puerta, escalera o ascensor: bloquearía el paso.
     map.npcs = map.npcs.filter(n => !map.warps.some(w => w.x === n.x && w.y === n.y));

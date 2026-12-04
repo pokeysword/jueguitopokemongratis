@@ -143,7 +143,11 @@ const DOOR_EXCLUDE = {
   // 29,31 es arte de puerta de una fachada que en el juego no tiene entrada
   // (queda tras una maceta); al dar colisión a los props se abría de más y
   // desplazaba los interiores de las casas de la ciudad.
-  saffron: new Set(["35,54", "42,39", "29,31"])
+  saffron: new Set(["35,54", "42,39", "29,31"]),
+  // 9,46 y 11,45 son cristaleras de la Central Eléctrica (Ruta 10), no puertas:
+  // el detector no ve el portón dibujado y marcaba las ventanas del lateral. La
+  // entrada buena se declara abajo, en `EXTRA_DOORS`.
+  route10: new Set(["9,46", "11,45"])
 };
 
 // Puertas que el detector por fachada no ve: la tienda de bicis de Ciudad
@@ -158,7 +162,12 @@ const EXTRA_DOORS = {
   saffron: [
     { x: 40, y: 13, type: "dojo" },
     { x: 33, y: 31, type: "silph" }
-  ]
+  ],
+  // La Central Eléctrica de la Ruta 10 no tiene una casilla de puerta en la
+  // fachada (el portón va dibujado entre dos cristaleras), así que su entrada
+  // se declara aquí: el umbral bajo el portón, con las dos hojas, abre el mapa
+  // `PowerPlant` del repositorio.
+  route10: [{ x: 8, y: 46, twinX: 7, w: 2, h: 1, area: 2, type: "planta" }]
 };
 
 // Tipos que manda el edificio y no el tejado: el Museo de Plateado y el Casino
@@ -580,7 +589,7 @@ maps.push(...custom);
 // Interiores reales de pret/pokefirered: cada puerta del juego apunta al mapa
 // del repositorio que le corresponde (laboratorio del Prof. Oak, gimnasios,
 // centros, tiendas, casas...).
-const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"));
+const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"), maps.filter(m => m.kind === "route"));
 maps.push(...firered.entries);
 
 
