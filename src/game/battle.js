@@ -252,7 +252,7 @@ export class Battle {
       this.bag[key]--;
       return this.tryCapture(it);
     }
-    if (it.effect?.heal || it.effect?.cure || it.effect?.revive || it.effect?.pp) {
+    if (it.effect?.heal || it.effect?.cure || it.effect?.revive || it.effect?.pp || it.effect?.ppAll) {
       const target = await this.ui.choosePartyTarget(this, it);
       if (target == null) return;
       const poke = this.playerTeam[target];
@@ -282,8 +282,16 @@ export class Battle {
       if (e.cure === "all") { used = !!poke.status || poke.hp < this.maxHp(poke); poke.status = null; poke.statusTurns = 0; }
       else { used = poke.status === e.cure; if (used) { poke.status = null; poke.statusTurns = 0; } }
       if (e.heal === 9999) poke.hp = this.maxHp(poke);
+    } else if (e.ppAll) {
+      // Elixir y Elixir Máximo: PP para todos los movimientos de golpe.
+      for (const m of poke.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; }
     } else if (e.pp) {
-      for (const m of poke.moves) { if (m.pp < m.maxPp) { m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp); used = true; } }
+      // Éter y Éter Máximo son de un solo movimiento: en combate se los lleva
+      // el que tenga más PP gastados en números absolutos, que es el que el
+      // jugador querría rellenar (un movimiento de 10 PP con 3 gastados no
+      // está más vacío que uno de 40 con 10). A igualdad, el primero.
+      const m = poke.moves.filter(x => x.pp < x.maxPp).sort((a, b) => (b.maxPp - b.pp) - (a.maxPp - a.pp))[0];
+      if (m) { m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp); used = true; }
     }
     if (used) this.ui.toast(`${nameOf(poke)}: ${it.name}`);
     return used;

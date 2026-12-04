@@ -1,7 +1,7 @@
 // Interfaz DOM: diálogos, menús, equipo, mochila, Pokédex y avisos.
 import { species, move as moveData, item as itemData, megaForm, typeName, spritePath } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf, expForLevel } from "../game/pokemon.js";
+import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf, expForLevel, raiseMaxPp, PP_UP_MAX } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -431,6 +431,9 @@ class UIEngine {
       row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta"><span>Nv. ${p.level}</span><span>${p.hp}/${max} PS</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}</div><div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
       row.addEventListener("click", () => {
         const e = it.effect || {};
+        // Éter y Más PP van a un movimiento concreto: se elige cuál antes de
+        // gastar el objeto. Elixir y Elixir Máximo dan PP a todos de golpe.
+        if (e.pp || e.ppUp) { this.menuItemMove(game, it, p, onDone); return; }
         let used = false;
         if (e.revive) { if (isFainted(p)) { p.hp = Math.max(1, Math.floor(max * e.revive)); used = true; } }
         else if (e.heal) { if (!isFainted(p) && p.hp < max) { p.hp = Math.min(max, p.hp + e.heal); used = true; } }
@@ -438,7 +441,7 @@ class UIEngine {
           if (e.cure === "all") { p.status = null; used = true; }
           else if (p.status === e.cure) { p.status = null; used = true; }
         }
-        if (e.pp) { for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp); used = true; } }
+        if (e.ppAll) { for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; } }
         if (!used) { this.toast("No tendría efecto ahora mismo."); return; }
         game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
         Audio.sfx("heal");
@@ -448,6 +451,34 @@ class UIEngine {
       body.append(row);
     });
     this.openMenu({ title: it.name, body, onClose: back });
+  }
+
+  // Movimiento al que se le da un objeto de PP de un solo movimiento (Éter y
+  // Más PP). La lista enseña los PP que quedan y los Más PP que lleva ya.
+  menuItemMove(game, it, p, onDone) {
+    const e = it.effect || {};
+    const body = h("div");
+    p.moves.forEach(m => {
+      const name = moveData(m.key)?.name || m.key;
+      const ups = m.ppUps || 0;
+      const ok = e.ppUp ? ups < PP_UP_MAX : m.pp < m.maxPp;
+      const b = h("button", "menuItem");
+      b.disabled = !ok;
+      b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP${ups ? ` · ${ups} Más PP` : ""}</small></span>`;
+      b.addEventListener("click", () => {
+        if (!ok) return;
+        if (e.ppUp) raiseMaxPp(m);
+        else m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp);
+        game.bag[it.key]--; if (game.bag[it.key] <= 0) delete game.bag[it.key];
+        Audio.sfx("heal");
+        this.toast(`${it.name}: ${name}.`);
+        this.closeMenu();
+        onDone?.();
+      });
+      body.append(b);
+    });
+    if (!p.moves.length) body.append(h("p", "emptyPad", "No tiene movimientos."));
+    this.openMenu({ title: `${it.name} · ${nameOf(p)}`, body, onClose: () => onDone?.() });
   }
 
   // ---------------- Pokédex ----------------

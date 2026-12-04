@@ -260,8 +260,7 @@ function takeSpeaker(pages) {
 // Cuelga de cada object_event su texto real: la frase al hablar y, en los
 // entrenadores, la presentación y la frase tras el combate.
 const textsByMap = new Map();
-async function attachTexts(pretName, objects) {
-  if (!objects.length) return;
+async function mapTexts(pretName) {
   if (!textsByMap.has(pretName)) {
     const [scripts, texts] = await Promise.all([
       getText(`data/maps/${pretName}/scripts.inc`),
@@ -272,7 +271,12 @@ async function attachTexts(pretName, objects) {
       texts: texts ? parseInc(texts) : new Map()
     });
   }
-  const { scripts, texts } = textsByMap.get(pretName);
+  return textsByMap.get(pretName);
+}
+
+async function attachTexts(pretName, objects) {
+  if (!objects.length) return;
+  const { scripts, texts } = await mapTexts(pretName);
   if (!scripts.size && !texts.size) return;
   const names = await trainerNames();
   const pages = label => frPages(label ? (texts.get(label)?.strings.join("") || "") : "");
@@ -554,13 +558,15 @@ async function isInteriorMap(name) {
 // `interiorNames` son los mapas del repositorio que también se convierten: un
 // warp hacia uno de ellos es una escalera o una puerta interior, no la calle.
 // Casillas que el mapa del repositorio exporta tapiadas y en el juego no lo
-// están. Cada entrada dice la casilla que se abre y de qué vecina se copia el
-// suelo, así que el hueco se dibuja como el piso de la sala de al lado. Hoy
-// solo el Museo de Plateado: su ala derecha (los dos fósiles, el científico del
-// ÁMBAR y su compañero) queda detrás del tabique dorado que separa las dos
-// salas, sin comunicación con la entrada ni con su puerta de la calle.
+// están. Cada entrada dice la casilla que se abre y con qué arte se dibuja el
+// hueco: `[x, y]` copia el suelo de esa vecina (un paso abierto sin más) y
+// "p:123"/"s:123" piden un metatil concreto del tileset primario o secundario,
+// que es como se remata el vano con una puerta o una alfombra. Hoy solo el
+// Museo de Plateado: su ala derecha (los dos fósiles, el científico del ÁMBAR y
+// su compañero) queda detrás del tabique dorado que separa las dos salas, sin
+// comunicación con la entrada ni con su puerta de la calle.
 const OPEN_CELLS = {
-  PewterCity_Museum_1F: [[15, 4, 14, 4]]
+  PewterCity_Museum_1F: [[15, 4, "s:33"]]
 };
 
 async function buildInterior(pretName, type, outDir, interiorNames) {
@@ -604,6 +610,19 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     }
   }
 
+  // Vanos: se resuelven antes de la hoja para que el metatil elegido entre en
+  // ella como uno más (con sus paletas y su gid).
+  const openSpecs = (OPEN_CELLS[pretName] || []).map(([x, y, from]) => {
+    if (Array.isArray(from)) return { x, y, from };
+    const [kind, idTxt] = String(from).split(":");
+    const id = Number(idTxt);
+    const ts = kind === "p" ? pTs : sTs;
+    const key = kind + ":" + id;
+    if (id * 16 + 16 > ts.meta.length) warnings.push(`${pretName}: vano en ${x},${y} pide el metatil ${key}, que no existe`);
+    else if (!used.has(key)) used.set(key, { ts, id, key });
+    return { x, y, key };
+  });
+
   // Paletas que usan de verdad esos metatiles.
   const primaryTiles = pTs.tiles.w * pTs.tiles.h / 64;
   for (const { ts, id } of used.values()) {
@@ -644,8 +663,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
 
   const data = cells.map(c => gidOf.get(c.key));
   const solidGrid = cells.map(c => (c.solid ? "1" : "0"));
-  for (const [x, y, fromX, fromY] of OPEN_CELLS[pretName] || []) {
-    data[y * w + x] = data[fromY * w + fromX];
+  for (const { x, y, from, key } of openSpecs) {
+    data[y * w + x] = from ? data[from[1] * w + from[0]] : gidOf.get(key);
     solidGrid[y * w + x] = "0";
   }
   const solid = solidGrid.join("");
@@ -671,6 +690,20 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   }));
   // Frases y nombres reales del decomp para estos object_events.
   await attachTexts(pretName, objects);
+  // Caña del gurú de este mapa, si lo hay: el propio NPC la entrega y el juego
+  // lee su guion de aquí (`ask`, `give`, `received`, `explain`, `no`, `again`).
+  const rod = ROD_GIFTS[pretName];
+  if (rod) {
+    const guru = objects.find(o => o.script === rod.script);
+    if (guru) {
+      guru.gift = { item: rod.item, ...(await giftPages(pretName, rod.texts)) };
+      if (!guru.name) guru.name = rod.name;
+    }
+    else warnings.push(`${pretName}: no encuentro al gurú de la caña (${rod.script})`);
+  }
+  // MT del líder de gimnasio: lo que en Rojo Fuego se paga junto a la medalla.
+  const tm = GYM_TMS[pretName];
+  const tmGift = tm ? { item: tm.item, ...(await giftPages(pretName, { received: tm.received, explain: tm.explain })) } : null;
   // Bolas de objeto y fósiles del suelo de este mapa.
   const items = await groundItems(pretName, objects, mj.bg_events);
   // Carteles del mapa del repositorio (`bg_events` de tipo `sign`).
@@ -694,11 +727,79 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
         imagewidth: sheetW, imageheight: sheetH
       }],
       layers: [{ name: "Ground", data }],
-      solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry
+      solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry,
+      ...(tmGift ? { frTm: tmGift } : {})
     },
     w, h, door: { x: door.x, y: door.y }, warps, objects, items, signs,
     spin: { arrows, stops }
   };
+}
+
+// --------------------------- Regalos de guion ----------------------------
+// Objetos que no salen de un `msgbox` del propio object_event, sino de la rama
+// del guion (`giveitem_msg`, `msgreceiveditem`, `setflag`). Las tres cañas las
+// entregan los Gurús Pesca de Rojo Fuego en su casa; las MT, los ocho líderes
+// de gimnasio al dar la medalla. Cada regalo apunta a las etiquetas del
+// `text.inc` del mapa, que se traducen con `firered-npcs-es.js`.
+const ROD_GIFTS = {
+  VermilionCity_House1: {
+    script: "VermilionCity_House1_EventScript_FishingGuru",
+    item: "caña-vieja",
+    name: "Gurú Pesca",
+    texts: {
+      ask: "VermilionCity_House1_Text_ImFishingGuruDoYouLikeToFish",
+      give: "VermilionCity_House1_Text_TakeThisAndFish",
+      received: "VermilionCity_House1_Text_ReceivedOldRodFromFishingGuru",
+      explain: "VermilionCity_House1_Text_FishingIsAWayOfLife",
+      no: "VermilionCity_House1_Text_OhThatsSoDisappointing",
+      again: "VermilionCity_House1_Text_HowAreTheFishBiting"
+    }
+  },
+  FuchsiaCity_House2: {
+    script: "FuchsiaCity_House2_EventScript_FishingGurusBrother",
+    item: "caña-buena",
+    name: "Gurú Pesca",
+    texts: {
+      ask: "FuchsiaCity_House2_Text_DoYouLikeToFish",
+      give: "FuchsiaCity_House2_Text_LikeYourStyleTakeThis",
+      received: "FuchsiaCity_House2_Text_ReceivedGoodRod",
+      explain: "FuchsiaCity_House2_Text_GoodRodCanCatchBetterMons",
+      no: "FuchsiaCity_House2_Text_OhThatsDisappointing",
+      again: "FuchsiaCity_House2_Text_HowAreTheFishBiting"
+    }
+  },
+  Route12_FishingHouse: {
+    script: "Route12_FishingHouse_EventScript_FishingGuruBrother",
+    item: "supercaña",
+    name: "Gurú Pesca",
+    texts: {
+      ask: "Route12_FishingHouse_Text_DoYouLikeToFish",
+      give: "Route12_FishingHouse_Text_TakeThisAndFish",
+      received: "Route12_FishingHouse_Text_ReceivedSuperRod",
+      explain: "Route12_FishingHouse_Text_IfYouCatchBigMagikarpShowMe",
+      no: "Route12_FishingHouse_Text_OhThatsDisappointing",
+      again: "Route12_FishingHouse_Text_TryFishingBringMeMagikarp"
+    }
+  }
+};
+const GYM_TMS = {
+  PewterCity_Gym: { item: "mt39", received: "PewterCity_Gym_Text_ReceivedTM39FromBrock", explain: "PewterCity_Gym_Text_ExplainTM39" },
+  CeruleanCity_Gym: { item: "mt03", received: "CeruleanCity_Gym_Text_ReceivedTM03FromMisty", explain: "CeruleanCity_Gym_Text_ExplainTM03" },
+  VermilionCity_Gym: { item: "mt34", received: "VermilionCity_Gym_Text_ReceivedTM34FromLtSurge", explain: "VermilionCity_Gym_Text_ExplainTM34" },
+  CeladonCity_Gym: { item: "mt19", received: "CeladonCity_Gym_Text_ReceivedTM19FromErika", explain: "CeladonCity_Gym_Text_ExplainTM19" },
+  FuchsiaCity_Gym: { item: "mt06", received: "FuchsiaCity_Gym_Text_ReceivedTM06FromKoga", explain: "FuchsiaCity_Gym_Text_KogaExplainTM06" },
+  SaffronCity_Gym: { item: "mt04", received: "SaffronCity_Gym_Text_ReceivedTM04FromSabrina", explain: "SaffronCity_Gym_Text_ExplainTM04" },
+  CinnabarIsland_Gym: { item: "mt38", received: "CinnabarIsland_Gym_Text_ReceivedTM38FromBlaine", explain: "CinnabarIsland_Gym_Text_BlainePostBattle" },
+  ViridianCity_Gym: { item: "mt26", received: "ViridianCity_Gym_Text_ReceivedTM26FromGiovanni", explain: "ViridianCity_Gym_Text_ExplainTM26" }
+};
+
+// Páginas ya traducidas de las etiquetas de un regalo (`{ ask, give, … }`).
+async function giftPages(pretName, labels) {
+  const { texts } = await mapTexts(pretName);
+  const pages = label => enEspanol(frPages(texts.get(label)?.strings.join("") || ""));
+  const out = {};
+  for (const [k, label] of Object.entries(labels)) out[k] = pages(label);
+  return out;
 }
 
 // -------------------------- Objetos del suelo ---------------------------
@@ -753,12 +854,12 @@ const ITEM_KEY = {
   ITEM_TM46: null,
   ITEM_X_DEFEND: null,
   ITEM_REPEL: null,
-  // Tampoco hay Nugget (Pepita), PP Up, Elixir, las bolas que no están en el
-  // catálogo, los objetos equipados que faltan ni las llaves del repositorio
-  // (llave imán, llave de tarjeta, Silph Scope): esas bolas se quedan fuera.
-  ITEM_NUGGET: null,
-  ITEM_PP_UP: null,
-  ITEM_ELIXIR: null,
+  // Tampoco hay las bolas que no están en el catálogo, los objetos equipados
+  // que faltan ni las llaves del repositorio (llave imán, llave de tarjeta,
+  // Silph Scope): esas bolas se quedan fuera.
+  ITEM_NUGGET: "pepita",
+  ITEM_PP_UP: "mas-pp",
+  ITEM_ELIXIR: "elixir",
   ITEM_NEST_BALL: null,
   ITEM_NET_BALL: null,
   ITEM_CLEANSE_TAG: null,
@@ -1363,6 +1464,8 @@ function secondaryObjects(objects, main) {
       x: o.x, y: o.y, dir: o.dir,
       // Papel de guion de algunos personajes con menú propio (el Casino).
       ...(NPC_ROLE[o.script] ? { role: NPC_ROLE[o.script] } : {}),
+      // Gurús Pesca: su guion entrega una caña con las páginas del decomp.
+      ...(o.gift ? { role: "rod", gift: o.gift } : {}),
       // Solo si el decomp trae texto/nombre para este personaje.
       ...(o.name ? { name: o.name } : {}),
       ...(o.text ? { text: enEspanol(o.text) } : {}),
@@ -1397,17 +1500,17 @@ const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House
 // plantilla genérica: son cabañas sin interior en el repositorio o, como la
 // casa sin usar de la Ruta 6 (35,14), con un mapa que no trae ni una salida.
 const ROUTE_DOORS = {
-  // Casetas de la Ruta 2: la entrada sur del Bosque Verde y el edificio del este.
-  "route2:20,52": "Route2_ViridianForest_SouthEntrance",
-  "route2:33,47": "Route2_EastBuilding",
+  // Casetas de la Ruta 2, 6 y 8: se quedan con la plantilla genérica, como la
+  // casa sin usar de la Ruta 6. Cruzaarlas no lleva a ningún sitio con el mapa
+  // importado: la entrada sur del Bosque Verde da a `ViridianForest` (mapa que
+  // no está en el juego), el edificio del este de la Ruta 2 sale a otra casilla
+  // de la Ruta 2 que el mapa Tiled no tiene, y las casetas de la 6 y la 8 dan a
+  // Azafrán por una puerta que tampoco existe en su mapa. Enlazarlas solo
+  // devolvía al frente de la misma puerta por la que se entraba.
   // Centros Pokémon de las rutas 4 y 10 (con su enfermera, su planta alta y su
   // salida a la ruta).
   "route4:22,19": "Route4_PokemonCenter_1F",
   "route10:13,25": "Route10_PokemonCenter_1F",
-  // Caseta de la entrada norte del Paso Subterráneo (Ruta 6) y la del oeste
-  // (Ruta 8).
-  "route6:27,7": "Route6_NorthEntrance",
-  "route8:14,8": "Route8_WestEntrance",
   // Central Eléctrica: su portón da al mapa del repositorio (Zapdos y las
   // bolas de objeto de dentro).
   "route10:8,46": "PowerPlant"

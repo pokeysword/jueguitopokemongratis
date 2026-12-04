@@ -19,7 +19,12 @@ const ITEM_CONST = {
   revivir: "ITEM_REVIVE", "revivir-maximo": "ITEM_MAX_REVIVE",
   antidoto: "ITEM_ANTIDOTE", antiquemar: "ITEM_BURN_HEAL", antihielo: "ITEM_ICE_HEAL", despertar: "ITEM_AWAKENING",
   antiparalisis: "ITEM_PARALYZE_HEAL", "cura-total": "ITEM_FULL_HEAL", "restaurador-total": "ITEM_FULL_RESTORE",
-  eter: "ITEM_ETHER", "eter-maximo": "ITEM_MAX_ETHER", "elixir-maximo": "ITEM_MAX_ELIXIR", "cuerda-huida": "ITEM_ESCAPE_ROPE", "caramelo-raro": "ITEM_RARE_CANDY",
+  eter: "ITEM_ETHER", "eter-maximo": "ITEM_MAX_ETHER", elixir: "ITEM_ELIXIR", "elixir-maximo": "ITEM_MAX_ELIXIR",
+  "mas-pp": "ITEM_PP_UP", pepita: "ITEM_NUGGET", "cuerda-huida": "ITEM_ESCAPE_ROPE", "caramelo-raro": "ITEM_RARE_CANDY",
+  // Cañas de los Gurús Pesca y MT de los líderes de gimnasio.
+  "caña-vieja": "ITEM_OLD_ROD", "caña-buena": "ITEM_GOOD_ROD", "supercaña": "ITEM_SUPER_ROD",
+  mt39: "ITEM_TM39", mt03: "ITEM_TM03", mt34: "ITEM_TM34", mt19: "ITEM_TM19",
+  mt06: "ITEM_TM06", mt04: "ITEM_TM04", mt38: "ITEM_TM38", mt26: "ITEM_TM26",
   // Objetos de valor y fósiles de Monte Luna y Túnel Roca.
   perla: "ITEM_PEARL", "trocito-estrella": "ITEM_STAR_PIECE",
   "fosil-domo": "ITEM_DOME_FOSSIL", "fosil-helix": "ITEM_HELIX_FOSSIL",
@@ -127,8 +132,9 @@ if (!table) throw new Error("no se pudo leer item_icon_table.h");
 const icons = {};
 for (const m of table.matchAll(/\[(ITEM_[A-Z0-9_]+)\]\s*=\s*\{\s*(gItemIcon_[A-Za-z0-9_]+),\s*(gItemIconPalette_[A-Za-z0-9_]+)\s*\}/g)) {
   icons[m[1]] = {
-    icon: snake(m[2].replace(/^gItemIcon_/, "")),
-    pal: snake(m[3].replace(/^gItemIconPalette_/, ""))
+    // La MT comparte dibujo (`tm_hm.png`) y cambia la paleta según el tipo.
+    icon: snake(m[2].replace(/^gItemIcon_/, "")).replace(/^tmhm$/, "tm_hm"),
+    pal: snake(m[3].replace(/^gItemIconPalette_/, "")).replace(/tmhm$/, "tm_hm")
   };
 }
 

@@ -505,8 +505,10 @@ export class World {
     const npc = {
       id: "fr_" + key, name, dir: ex.dir || "down", palette,
       kind: isTrainer ? "trainer" : "npc",
-      // Guiones con menú propio (la mesa de fichas del Casino).
+      // Guiones con menú propio (la mesa de fichas del Casino) y regalos del
+      // decomp (las cañas de los Gurús Pesca).
       ...(ex.role ? { role: ex.role } : {}),
+      ...(ex.gift ? { gift: ex.gift } : {}),
       lines: ex.text?.length ? ex.text : (ex.post?.length ? ex.post : [line])
     };
     if (isTrainer) {

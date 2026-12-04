@@ -293,7 +293,9 @@ export class BattleUI {
         const ov = megaOverrideOf(p);
         const max = maxHpOf(p, ov);
         const pct = Math.max(0, Math.round(p.hp / max * 100));
-        const cant = (opts.allowFainted ? false : isFainted(p)) || p === battle.p;
+        // Al usar un objeto sí se puede apuntar al Pokémon que está luchando;
+        // solo al cambiar de Pokémon hay que elegir a otro.
+        const cant = (opts.allowFainted ? false : isFainted(p)) || (p === battle.p && !opts.allowActive);
         const row = h("button", "partyRow");
         row.disabled = cant && !opts.allowFainted;
         row.style.opacity = row.disabled ? ".45" : "1";
@@ -326,6 +328,6 @@ export class BattleUI {
   }
   choosePartyTarget(battle, item) {
     const revive = !!item.effect?.revive;
-    return this.openParty(battle, { title: `Usar ${item.name} en…`, allowFainted: revive }).then(i => i);
+    return this.openParty(battle, { title: `Usar ${item.name} en…`, allowFainted: revive, allowActive: true }).then(i => i);
   }
 }

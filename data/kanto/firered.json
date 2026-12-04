@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T11:25:54.967Z",
+ "generatedAt": "2026-12-04T11:55:12.744Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -73,11 +73,7 @@
   "viridian:25,18": "ViridianCity_House",
   "viridian:25,11": "Route12_FishingHouse",
   "viridian:36,10": "ViridianCity_Gym",
-  "route2:20,52": "Route2_ViridianForest_SouthEntrance",
-  "route2:33,47": "Route2_EastBuilding",
   "route4:22,19": "Route4_PokemonCenter_1F",
-  "route6:27,7": "Route6_NorthEntrance",
-  "route8:14,8": "Route8_WestEntrance",
   "route10:13,25": "Route10_PokemonCenter_1F",
   "route10:8,46": "PowerPlant"
  },
@@ -326,9 +322,42 @@
      "x": 4,
      "y": 4,
      "dir": "down",
+     "role": "rod",
+     "gift": {
+      "item": "supercaña",
+      "ask": [
+       "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
+       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+       "Dime, ¿a ti te gusta pescar?"
+      ],
+      "give": [
+       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
+       "¡Toma esto y a pescar, joven amigo!"
+      ],
+      "received": [
+       "{PLAYER} recibe la SUPERCAÑA\ndel hermano del GURÚ."
+      ],
+      "explain": [
+       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
+       "Del mar al río, sal a pescar\nal grande, amigo mío.",
+       "Ahora, tengo un favor que pedirte.",
+       "Si pescas un MAGIKARP grande\ncon esa CAÑA, quiero verlo.",
+       "Tanto como me gusta pescar, me\ngusta ver MAGIKARP gigantes."
+      ],
+      "no": [
+       "Oh…\nQué decepción…"
+      ],
+      "again": [
+       "¡Hola, {PLAYER}!\n¿Has estado pescando?",
+       "Prueba a pescar con la SUPERCAÑA\nen cualquier masa de agua.",
+       "Encontrarás Pokémon distintos\nen cada lugar.",
+       "Ah, y no olvides traerme\nMAGIKARP gigantes."
+      ]
+     },
+     "name": "Gurú Pesca",
      "text": [
       "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
-      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
       "Dime, ¿a ti te gusta pescar?"
      ]
     }
@@ -371,9 +400,37 @@
      "x": 4,
      "y": 5,
      "dir": "down",
+     "role": "rod",
+     "gift": {
+      "item": "caña-vieja",
+      "ask": [
+       "¡Soy el GURÚ DE LA PESCA!",
+       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+       "Dime, ¿a ti te gusta pescar?"
+      ],
+      "give": [
+       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
+       "¡Toma esto y a pescar, joven amigo!"
+      ],
+      "received": [
+       "{PLAYER} recibe la CAÑA VIEJA\ndel GURÚ DE LA PESCA."
+      ],
+      "explain": [
+       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
+       "Del mar al río, sal a pescar\nal grande, amigo mío."
+      ],
+      "no": [
+       "Oh…\nQué decepción…"
+      ],
+      "again": [
+       "¡Hola, {PLAYER}!",
+       "¿Cómo van las capturas?"
+      ]
+     },
+     "name": "Gurú Pesca",
      "text": [
       "¡Soy el GURÚ DE LA PESCA!",
-      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
       "Dime, ¿a ti te gusta pescar?"
      ]
     }
@@ -2083,9 +2140,38 @@
      "x": 6,
      "y": 5,
      "dir": "right",
+     "role": "rod",
+     "gift": {
+      "item": "caña-buena",
+      "ask": [
+       "Soy el hermano mayor del\nGURÚ DE LA PESCA.",
+       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+       "Dime, ¿a ti te gusta pescar?"
+      ],
+      "give": [
+       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
+       "¡Toma esto y a pescar, joven amigo!"
+      ],
+      "received": [
+       "{PLAYER} recibe la CAÑA BUENA\ndel hermano del GURÚ."
+      ],
+      "explain": [
+       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
+       "Con una CAÑA VIEJA solo\nse pescan MAGIKARP, ¿verdad?",
+       "Pero con una CAÑA BUENA\npescarás Pokémon mucho mejores."
+      ],
+      "no": [
+       "Oh…\nQué decepción…"
+      ],
+      "again": [
+       "¡Hola, {PLAYER}!",
+       "¿Cómo van las capturas?"
+      ]
+     },
+     "name": "Gurú Pesca",
      "text": [
       "Soy el hermano mayor del\nGURÚ DE LA PESCA.",
-      "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
+      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
       "Dime, ¿a ti te gusta pescar?"
      ]
     }
@@ -4676,127 +4762,6 @@
     }
    ]
   },
-  "Route2_ViridianForest_SouthEntrance": {
-   "entry": {
-    "x": 8,
-    "y": 9
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "route2",
-   "door": {
-    "x": 20,
-    "y": 52
-   },
-   "warps": [
-    {
-     "x": 6,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 7,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 8,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 7,
-     "y": 1,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_2",
-     "x": 10,
-     "y": 6,
-     "dir": "left",
-     "text": [
-      "Are you going to VIRIDIAN FOREST?\nIt's a natural maze in there.\nBe careful you don't get lost."
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_1",
-     "x": 4,
-     "y": 7,
-     "dir": null,
-     "text": [
-      "RATTATA may be small, but don't\nunderestimate its wicked bite.",
-      "Have you caught one already?"
-     ]
-    }
-   ]
-  },
-  "Route2_EastBuilding": {
-   "entry": {
-    "x": 8,
-    "y": 9
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "route2",
-   "door": {
-    "x": 33,
-    "y": 47
-   },
-   "warps": [
-    {
-     "x": 6,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 7,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 8,
-     "y": 10,
-     "to": "town"
-    },
-    {
-     "x": 7,
-     "y": 1,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "SCIENTIST",
-     "x": 4,
-     "y": 6,
-     "dir": null,
-     "text": [
-      "Hi! Remember me?\nI'm one of PROF. OAK's AIDES.",
-      "If your PokéDEX has complete data\non ten species, I'm supposed to\ngive you a reward.",
-      "PROF. OAK entrusted me with\nHM05 for you.",
-      "So, {PLAYER}, let me ask you.",
-      "Have you gathered data on at least\nten kinds of Pokémon?"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "ROCKER",
-     "x": 10,
-     "y": 3,
-     "dir": null,
-     "text": [
-      "Once a Pokémon learns FLASH, you\ncan get through ROCK TUNNEL."
-     ]
-    }
-   ]
-  },
   "Route4_PokemonCenter_1F": {
    "entry": {
     "x": 7,
@@ -4881,102 +4846,6 @@
      "text": [
       "Sometimes, you'll have too many\nPokémon with you to add any more.",
       "In that case, you should just\nstore some using any PC."
-     ]
-    }
-   ]
-  },
-  "Route6_NorthEntrance": {
-   "entry": {
-    "x": 4,
-    "y": 8
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "route6",
-   "door": {
-    "x": 27,
-    "y": 7
-   },
-   "warps": [
-    {
-     "x": 4,
-     "y": 1,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 1,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 9,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 9,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "POLICEMAN",
-     "x": 7,
-     "y": 5,
-     "dir": "left",
-     "text": [
-      "Hi, how's it going?"
-     ]
-    }
-   ]
-  },
-  "Route8_WestEntrance": {
-   "entry": {
-    "x": 11,
-    "y": 4
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "route8",
-   "door": {
-    "x": 14,
-    "y": 8
-   },
-   "warps": [
-    {
-     "x": 1,
-     "y": 4,
-     "to": "town"
-    },
-    {
-     "x": 1,
-     "y": 5,
-     "to": "town"
-    },
-    {
-     "x": 11,
-     "y": 5,
-     "to": "town"
-    },
-    {
-     "x": 11,
-     "y": 6,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "POLICEMAN",
-     "x": 6,
-     "y": 2,
-     "dir": "down",
-     "text": [
-      "Hi, how's it going?"
      ]
     }
    ]

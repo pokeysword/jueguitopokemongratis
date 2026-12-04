@@ -38,6 +38,25 @@ export function natureInfo(name) {
   return { name: n[0], plus: n[1], minus: n[2] };
 }
 
+// Más PP: cada uso sube un quinto (redondeado hacia abajo) los PP máximos del
+// movimiento, tres usos como mucho, y le devuelve los PP que gana.
+export const PP_UP_MAX = 3;
+export function maxPpWithUps(m) {
+  const base = m.ppBase || move(m.key)?.pp || m.maxPp;
+  return base + Math.floor(base * Math.min(PP_UP_MAX, m.ppUps || 0) / 5);
+}
+export function raiseMaxPp(m) {
+  if ((m.ppUps || 0) >= PP_UP_MAX) return false;
+  const before = m.maxPp;
+  // Los PP base se guardan en el primer uso: así el quinto siempre se calcula
+  // sobre los PP del movimiento y no sobre el máximo ya subido.
+  if (!m.ppBase) m.ppBase = move(m.key)?.pp || m.maxPp;
+  m.ppUps = (m.ppUps || 0) + 1;
+  m.maxPp = maxPpWithUps(m);
+  m.pp += m.maxPp - before;
+  return true;
+}
+
 export function statsFor(poke, override = null) {
   let sp;
   if (override?.stats) sp = { baseStats: override.stats };

@@ -210,6 +210,8 @@ async function interact() {
     // Mesas del Casino: la de cambio de fichas y el hombre que regala diez.
     if (npc.role === "coins") return coinsClerk(npc);
     if (npc.role === "coins10") return gamblerCoins(npc);
+    // Gurús Pesca: entregan su caña con el guion del decomp.
+    if (npc.role === "rod") return rodGift(npc);
     if (npc.kind === "nurse") return nurseMenu(npc);
     if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
     if (npc.kind === "leader") return gymMenu(npc);
@@ -677,7 +679,39 @@ async function gymMenu(npc) {
   Audio.sfx("badge");
   await UI.say([[gym.leader, gym.win]]);
   if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
+  // MT del líder: el `giveitem_msg` y el `msgbox` de después, con el texto del
+  // decomp (el juego todavía no tiene sistema de MT, así que se guarda).
+  const tm = game.world.map.tiled?.frTm;
+  if (tm) {
+    game.bag[tm.item] = (game.bag[tm.item] || 0) + 1;
+    await UI.say((tm.received || []).map(t => [null, frLine(t)]));
+    await UI.say((tm.explain || []).map(t => [null, frLine(t)]));
+    UI.toast(`Obtienes ${itemData(tm.item)?.name || tm.item}.`);
+  }
   UI.toast(`Nivel máximo: ${levelCapInfo(game.badges, !!game.flags.champion_win).cap}.`);
+  autoSave();
+}
+
+// Cañas de pescar: los tres Gurús Pesca de Rojo Fuego preguntan si te gusta
+// pescar y, si dices que sí, entregan su caña. Todo el texto (la pregunta, la
+// entrega, el aviso de lo recibido y la explicación, o la decepción si dices
+// que no) viene del `text.inc` de su mapa, traducido en `firered-npcs-es.js`.
+async function rodGift(npc) {
+  const g = npc.gift;
+  if (!g) return UI.say(npcPages(npc, npc.lines, "…"));
+  const flag = "caña_" + g.item;
+  const say = pages => UI.say((pages || []).map(t => [null, frLine(t)]));
+  if (game.flags[flag]) return say(g.again);
+  await say(g.ask);
+  const i = await UI.ask("¿Te gusta pescar?", [{ label: "Sí, me encanta" }, { label: "No mucho" }]);
+  if (i !== 0) return say(g.no);
+  await say(g.give);
+  game.bag[g.item] = (game.bag[g.item] || 0) + 1;
+  game.flags[flag] = true;
+  Audio.sfx("select");
+  await say(g.received);
+  await say(g.explain);
+  UI.toast(`Obtienes ${itemData(g.item)?.name || g.item}.`);
   autoSave();
 }
 
