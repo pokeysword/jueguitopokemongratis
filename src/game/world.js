@@ -527,18 +527,13 @@ export class World {
     for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) === r) cands.push([ex.x + dx, ex.y + dy]);
     }
-    // Si la sala ya no es recorrible sin NPC (el Museo exporta un ala cerrada
-    // por muros y sus dos puertas laterales quedan detrás), exigir el recorrido
-    // completo descartaba a todos sus personajes y la planta salía vacía: en ese
-    // caso vale la primera celda libre.
-    const yaRota = !this.pathsReachable(map);
     for (const [x, y] of cands) {
       if (!okCell(x, y)) continue;
       map.npcs.push({ ...npc, x, y });
       // Se queda en la primera celda desde la que el gimnasio sigue siendo
       // recorrible de principio a fin: el criterio de "paso estrecho" anterior
       // descartaba entrenadores del repo en los laberintos de Azulona y Fucsia.
-      if (yaRota || this.pathsReachable(map)) return;
+      if (this.pathsReachable(map)) return;
       map.npcs.pop();
     }
   }

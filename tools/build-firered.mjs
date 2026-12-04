@@ -553,6 +553,16 @@ async function isInteriorMap(name) {
 // Genera un interior a partir del nombre de mapa del repositorio.
 // `interiorNames` son los mapas del repositorio que también se convierten: un
 // warp hacia uno de ellos es una escalera o una puerta interior, no la calle.
+// Casillas que el mapa del repositorio exporta tapiadas y en el juego no lo
+// están. Cada entrada dice la casilla que se abre y de qué vecina se copia el
+// suelo, así que el hueco se dibuja como el piso de la sala de al lado. Hoy
+// solo el Museo de Plateado: su ala derecha (los dos fósiles, el científico del
+// ÁMBAR y su compañero) queda detrás del tabique dorado que separa las dos
+// salas, sin comunicación con la entrada ni con su puerta de la calle.
+const OPEN_CELLS = {
+  PewterCity_Museum_1F: [[15, 4, 14, 4]]
+};
+
 async function buildInterior(pretName, type, outDir, interiorNames) {
   const mj = await getJson(`data/maps/${pretName}/map.json`);
   const layout = (await layouts()).find(l => l.id === mj.layout);
@@ -633,7 +643,12 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   writeFileSync(join(outDir, file), encodePng(sheetW, sheetH, sheet));
 
   const data = cells.map(c => gidOf.get(c.key));
-  const solid = cells.map(c => (c.solid ? "1" : "0")).join("");
+  const solidGrid = cells.map(c => (c.solid ? "1" : "0"));
+  for (const [x, y, fromX, fromY] of OPEN_CELLS[pretName] || []) {
+    data[y * w + x] = data[fromY * w + fromX];
+    solidGrid[y * w + x] = "0";
+  }
+  const solid = solidGrid.join("");
 
   // Warps del mapa del repo, cada uno con su destino. La puerta a la calle es
   // el warp que no lleva a otro interior; la entrada se coloca delante de ella
