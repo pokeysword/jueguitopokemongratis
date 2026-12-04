@@ -1496,17 +1496,20 @@ const HOUSES = {
 const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House1", "CeladonCity_House1", "Route16_House"];
 // Puertas de las casas, casetas y centros de las rutas: el mapa Tiled no dice
 // qué edificio hay detrás de cada fachada, así que se declara aquí la del
-// repositorio que le toca. Las que faltan en esta tabla se abren con la
-// plantilla genérica: son cabañas sin interior en el repositorio o, como la
-// casa sin usar de la Ruta 6 (35,14), con un mapa que no trae ni una salida.
+// repositorio que le toca. Las que no están se abren con la plantilla genérica.
+//
+// Las cuatro casetas de paso quedan fuera a propósito: son túneles con una
+// puerta en cada lado, y el lado de enfrente no lleva a nada de este juego. La
+// entrada sur del Bosque Verde de la Ruta 2 (20,52) sale a `ViridianForest`,
+// que no está importado; el edificio del este (33,47) sale a su otra puerta,
+// más al norte de la Ruta 2, que el mapa Tiled no tiene; y `Route6_NorthEntrance`
+// (27,7) y `Route8_WestEntrance` (14,8) salen a puertas de Azafrán que su mapa
+// no dibuja, porque esas dos casetas solo están pintadas desde el lado de la
+// ruta. Enlazadas, todas esas salidas caían en el respaldo `to: "town"` y
+// devolvían al frente de la misma puerta por la que se entraba, así que cruzar
+// no servía de nada. Con la plantilla genérica cada una tiene una sola salida a
+// la ruta y funciona, como la casa sin usar de la Ruta 6 en (35,14).
 const ROUTE_DOORS = {
-  // Casetas de la Ruta 2, 6 y 8: se quedan con la plantilla genérica, como la
-  // casa sin usar de la Ruta 6. Cruzaarlas no lleva a ningún sitio con el mapa
-  // importado: la entrada sur del Bosque Verde da a `ViridianForest` (mapa que
-  // no está en el juego), el edificio del este de la Ruta 2 sale a otra casilla
-  // de la Ruta 2 que el mapa Tiled no tiene, y las casetas de la 6 y la 8 dan a
-  // Azafrán por una puerta que tampoco existe en su mapa. Enlazarlas solo
-  // devolvía al frente de la misma puerta por la que se entraba.
   // Centros Pokémon de las rutas 4 y 10 (con su enfermera, su planta alta y su
   // salida a la ruta).
   "route4:22,19": "Route4_PokemonCenter_1F",
