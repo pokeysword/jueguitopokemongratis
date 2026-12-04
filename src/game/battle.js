@@ -273,15 +273,21 @@ export class Battle {
       poke.hp = Math.max(1, Math.floor(this.maxHp(poke) * e.revive));
       used = true;
       this.ui.toast(`${nameOf(poke)} ha revivido.`);
-    } else if (e.heal) {
+    } else if (e.heal || e.cure) {
+      // Curación y estado se aplican juntos: el Restaurador Total lleva las dos
+      // cosas y antes solo gastaba la parte de PS. La Cura Total, en cambio,
+      // solo cuenta como usada si había un estado que quitar: con los PS bajos
+      // pero sin estado se gastaba sin curar nada.
       if (isFainted(poke)) return false;
-      const before = poke.hp;
-      poke.hp = Math.min(this.maxHp(poke), poke.hp + e.heal);
-      used = poke.hp > before;
-    } else if (e.cure) {
-      if (e.cure === "all") { used = !!poke.status || poke.hp < this.maxHp(poke); poke.status = null; poke.statusTurns = 0; }
-      else { used = poke.status === e.cure; if (used) { poke.status = null; poke.statusTurns = 0; } }
-      if (e.heal === 9999) poke.hp = this.maxHp(poke);
+      if (e.heal) {
+        const before = poke.hp;
+        poke.hp = Math.min(this.maxHp(poke), poke.hp + e.heal);
+        used = poke.hp > before;
+      }
+      if (e.cure) {
+        const quita = e.cure === "all" ? !!poke.status : poke.status === e.cure;
+        if (quita) { poke.status = null; poke.statusTurns = 0; used = true; }
+      }
     } else if (e.ppAll) {
       // Elixir y Elixir Máximo: PP para todos los movimientos de golpe.
       for (const m of poke.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; }

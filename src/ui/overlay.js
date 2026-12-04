@@ -433,15 +433,31 @@ class UIEngine {
         const e = it.effect || {};
         // Éter y Más PP van a un movimiento concreto: se elige cuál antes de
         // gastar el objeto. Elixir y Elixir Máximo dan PP a todos de golpe.
-        if (e.pp || e.ppUp) { this.menuItemMove(game, it, p, onDone); return; }
-        let used = false;
-        if (e.revive) { if (isFainted(p)) { p.hp = Math.max(1, Math.floor(max * e.revive)); used = true; } }
-        else if (e.heal) { if (!isFainted(p) && p.hp < max) { p.hp = Math.min(max, p.hp + e.heal); used = true; } }
-        if (e.cure) {
-          if (e.cure === "all") { p.status = null; used = true; }
-          else if (p.status === e.cure) { p.status = null; used = true; }
+        if (e.pp || e.ppUp) {
+          // El selector de movimiento sustituye a la lista del Equipo, no se
+          // abre encima: si se apilaba, al gastar el objeto el Equipo se
+          // quedaba abierto y, sin unidades en la mochila, dejaba gastarlo
+          // otra vez (la cuenta acababa en NaN y los PP se rellenaban gratis).
+          this.closeMenu();
+          this.menuItemMove(game, it, p, onDone);
+          return;
         }
-        if (e.ppAll) { for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; } }
+        // Igual que en el combate: la Cura Total no cuenta como usada si no
+        // había estado que quitar (antes se gastaba sin curar nada) y solo el
+        // Revivir puede apuntar a un Pokémon debilitado; a un debilitado no se
+        // le curan el estado ni le rellenan los PP.
+        let used = false;
+        const fainted = isFainted(p);
+        if (e.revive) {
+          if (fainted) { p.hp = Math.max(1, Math.floor(max * e.revive)); used = true; }
+        } else if (!fainted) {
+          if (e.heal && p.hp < max) { p.hp = Math.min(max, p.hp + e.heal); used = true; }
+          if (e.cure) {
+            const quita = e.cure === "all" ? !!p.status : p.status === e.cure;
+            if (quita) { p.status = null; p.statusTurns = 0; used = true; }
+          }
+          if (e.ppAll) for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; }
+        }
         if (!used) { this.toast("No tendría efecto ahora mismo."); return; }
         game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
         Audio.sfx("heal");
@@ -467,6 +483,7 @@ class UIEngine {
       b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP${ups ? ` · ${ups} Más PP` : ""}</small></span>`;
       b.addEventListener("click", () => {
         if (!ok) return;
+        if (!((game.bag[it.key] || 0) > 0)) { this.toast("No te queda de ese objeto."); this.closeMenu(); onDone?.(); return; }
         if (e.ppUp) raiseMaxPp(m);
         else m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp);
         game.bag[it.key]--; if (game.bag[it.key] <= 0) delete game.bag[it.key];

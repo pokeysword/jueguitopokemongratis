@@ -620,6 +620,25 @@ const NPCS_RAW = {
   "TM26 contains EARTHQUAKE.": "La MT26 contiene TERREMOTO.",
   "It is a powerful attack that causes\na massive tremor.": "Es un ataque potente que provoca\nun temblor enorme.",
   "I made it when I ran the GYM here,\nfar too long ago…": "La creé cuando dirigía este\nGIMNASIO, hace ya demasiado…",
+  // ------------- Tienda de bicis de Celeste y Centros Pokémon de ruta -------------
+  "Hi!\nWelcome to our BIKE SHOP.": "¡Hola!\nBienvenido a nuestra TIENDA\nDE BICIS.",
+  "Have we got just the BIKE for\nyou!": "¡Tenemos la BICI que\nnecesitas!",
+  "The types of Pokémon match up\ndifferently with each other.": "Los tipos de Pokémon se llevan\nde forma distinta entre sí.",
+  "Every type is stronger than some\ntypes and weaker than others.": "Cada tipo es más fuerte que unos\ny más débil que otros.",
+  "Oh… {PLAYER}!\nI've been looking for you!": "¡Ah…, {PLAYER}!\n¡Te estaba buscando!",
+  "It's me, one of the ever-present\nAIDES to PROF. OAK.": "Soy yo, uno de los ayudantes\nhabituales del PROF. OAK.",
+  "If your PokéDEX has complete data\non twenty species, I'm supposed to\ngive you a reward from PROF. OAK.": "Si tu PokéDEX tiene los datos\nde veinte especies, debo darte\nun premio del PROF. OAK.",
+  "He entrusted me with this\nEVERSTONE.": "Me confió esta\nPIEDRA ETERNA.",
+  "So, {PLAYER}, let me ask you.": "Así que, {PLAYER}, te pregunto.",
+  "Have you gathered data on at least\ntwenty kinds of Pokémon?": "¿Ya tienes datos de al menos\nveinte clases de Pokémon?",
+  "I heard that ghosts haunt\nLAVENDER TOWN.": "He oído que los fantasmas\nsalen en PUEBLO LAVANDA.",
+  "A NUGGET is totally useless.\nSo I sold it for ¥5000.": "La PEPITA no sirve para nada.\nAsí que la vendí por 5000 ¥.",
+  "Okay, set six Poké BALLS in my\nbelt…": "Bien, seis POKÉ BALL en el\ncinturón…",
+  "Yeah, that'll do it. At most, you\ncan have six Pokémon with you.": "Sí, así está bien. Como mucho\npuedes llevar seis Pokémon.",
+  "Sometimes, you'll have too many\nPokémon with you to add any more.": "A veces llevarás tantos Pokémon\nque no podrás añadir más.",
+  "In that case, you should just\nstore some using any PC.": "En ese caso, guárdalos desde\ncualquier PC.",
+  "TEAM ROCKET attacks CERULEAN\ncitizens…": "El TEAM ROCKET ataca a los\nciudadanos de CELESTE…",
+  "Not a day goes by without TEAM\nROCKET being in the news.": "No pasa un día sin que el TEAM\nROCKET salga en las noticias.",
 };
 
 // Al copiar los textos se cuelan guiones blandos (U+00AD): se quitan para que

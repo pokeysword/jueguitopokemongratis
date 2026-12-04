@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T11:55:12.744Z",
+ "generatedAt": "2026-12-04T13:02:36.093Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
@@ -1366,8 +1366,8 @@
      "y": 3,
      "dir": "left",
      "text": [
-      "Hi!\nWelcome to our BIKE SHOP.",
-      "Have we got just the BIKE for\nyou!"
+      "¡Hola!\nBienvenido a nuestra TIENDA\nDE BICIS.",
+      "¡Tenemos la BICI que\nnecesitas!"
      ]
     },
     {
@@ -4822,8 +4822,8 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "TEAM ROCKET attacks CERULEAN\ncitizens…",
-      "Not a day goes by without TEAM\nROCKET being in the news."
+      "El TEAM ROCKET ataca a los\nciudadanos de CELESTE…",
+      "No pasa un día sin que el TEAM\nROCKET salga en las noticias."
      ]
     },
     {
@@ -4833,8 +4833,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "Okay, set six Poké BALLS in my\nbelt…",
-      "Yeah, that'll do it. At most, you\ncan have six Pokémon with you."
+      "Bien, seis POKÉ BALL en el\ncinturón…",
+      "Sí, así está bien. Como mucho\npuedes llevar seis Pokémon."
      ]
     },
     {
@@ -4844,8 +4844,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "Sometimes, you'll have too many\nPokémon with you to add any more.",
-      "In that case, you should just\nstore some using any PC."
+      "A veces llevarás tantos Pokémon\nque no podrás añadir más.",
+      "En ese caso, guárdalos desde\ncualquier PC."
      ]
     }
    ]
@@ -4899,8 +4899,8 @@
      "y": 4,
      "dir": null,
      "text": [
-      "The types of Pokémon match up\ndifferently with each other.",
-      "Every type is stronger than some\ntypes and weaker than others."
+      "Los tipos de Pokémon se llevan\nde forma distinta entre sí.",
+      "Cada tipo es más fuerte que unos\ny más débil que otros."
      ]
     },
     {
@@ -4910,7 +4910,7 @@
      "y": 3,
      "dir": null,
      "text": [
-      "A NUGGET is totally useless.\nSo I sold it for ¥5000."
+      "La PEPITA no sirve para nada.\nAsí que la vendí por 5000 ¥."
      ]
     },
     {
@@ -4920,7 +4920,7 @@
      "y": 6,
      "dir": "left",
      "text": [
-      "I heard that ghosts haunt\nLAVENDER TOWN."
+      "He oído que los fantasmas\nsalen en PUEBLO LAVANDA."
      ]
     },
     {
@@ -4930,12 +4930,12 @@
      "y": 5,
      "dir": "down",
      "text": [
-      "Oh… {PLAYER}!\nI've been looking for you!",
-      "It's me, one of the ever-present\nAIDES to PROF. OAK.",
-      "If your PokéDEX has complete data\non twenty species, I'm supposed to\ngive you a reward from PROF. OAK.",
-      "He entrusted me with this\nEVERSTONE.",
-      "So, {PLAYER}, let me ask you.",
-      "Have you gathered data on at least\ntwenty kinds of Pokémon?"
+      "¡Ah…, {PLAYER}!\n¡Te estaba buscando!",
+      "Soy yo, uno de los ayudantes\nhabituales del PROF. OAK.",
+      "Si tu PokéDEX tiene los datos\nde veinte especies, debo darte\nun premio del PROF. OAK.",
+      "Me confió esta\nPIEDRA ETERNA.",
+      "Así que, {PLAYER}, te pregunto.",
+      "¿Ya tienes datos de al menos\nveinte clases de Pokémon?"
      ]
     }
    ]

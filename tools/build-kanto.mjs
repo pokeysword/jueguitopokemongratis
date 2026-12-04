@@ -147,7 +147,12 @@ const DOOR_EXCLUDE = {
   // 9,46 y 11,45 son cristaleras de la Central Eléctrica (Ruta 10), no puertas:
   // el detector no ve el portón dibujado y marcaba las ventanas del lateral. La
   // entrada buena se declara abajo, en `EXTRA_DOORS`.
-  route10: new Set(["9,46", "11,45"])
+  route10: new Set(["9,46", "11,45"]),
+  // La caseta de la Ruta 6 (27,7) es el paso a Azafrán en Rojo Fuego, pero el
+  // Azafrán convertido no tiene esa entrada, así que su puerta solo abría la
+  // plantilla de casa. Se descarta: queda sólida (el portón pintado se lee
+  // cerrado) y el cruce es solo el del borde del mapa.
+  route6: new Set(["27,7"])
 };
 
 // Puertas que el detector por fachada no ve: la tienda de bicis de Ciudad
