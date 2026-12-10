@@ -26,7 +26,7 @@
           <button id="btnNew" class="bigBtn">Nueva partida</button>
           <button id="btnContinue" class="bigBtn ghost" disabled>Continuar</button>
         </div>
-        <div class="titleFoot">Flechas/WASD · Enter o C = A · X o Esc = B · Z = menú<br>Fan game sin ánimo de lucro · sprites: pokemondb.net</div>
+        <div class="titleFoot">Flechas/WASD · Enter o C = A · Esc = B · X = menú · Z = correr<br>Fan game sin ánimo de lucro · sprites: pokemondb.net</div>
       </div>
     </div>
 
@@ -55,13 +55,14 @@
         <button data-key="ArrowRight" class="right">▶</button>
       </div>
       <div class="abtns">
-        <button data-key="KeyX" class="b">B</button>
+        <button data-key="Escape" class="b">B</button>
+        <button data-key="KeyZ" title="Correr">Z</button>
         <button data-key="KeyC" class="a">A</button>
-        <button data-key="KeyZ" class="m">Z</button>
+        <button data-key="KeyX" class="m" title="Menú">☰</button>
       </div>
     </div>
   </div>
-  <p id="outsideHint">Enter/C = A · X/Esc = B · Z = menú · Guarda en el menú</p>
+  <p id="outsideHint">Enter/C = A · Esc = B · X = menú · Z o Shift = correr · Guarda en el menú</p>
 </div>
 <script type="module" src="src/main.js"></script>
 </body>

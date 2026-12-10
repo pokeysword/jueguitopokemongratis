@@ -3,8 +3,11 @@ const KEYMAP = {
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
   KeyC: "a", Enter: "a", NumpadEnter: "a",
-  KeyX: "b", Escape: "b", Backspace: "b",
-  KeyZ: "menu", ShiftLeft: "shift", ShiftRight: "shift"
+  // X abre el menú (como antes), Esc y Retroceso son B (volver) y Z corre lo
+  // mismo que Shift.
+  KeyX: "menu",
+  Escape: "b", Backspace: "b",
+  KeyZ: "shift", ShiftLeft: "shift", ShiftRight: "shift"
 };
 
 class InputManager {

@@ -80,6 +80,7 @@ async function init() {
   wireInput();
   preloadKanto();
   preloadCharacters();
+  getImage(BALL_ICON);   // el indicador de equipo ya tiene su sprite al empezar
   const save = localStorage.getItem(SAVE_KEY);
   if (save) document.getElementById("btnContinue").disabled = false;
   requestAnimationFrame(loop);
@@ -119,7 +120,13 @@ function wireInput() {
       interact();
     }
     if (k === "menu") {
-      if (UI.busy && UI.currentModal?.type === "menu") { UI.closeMenu(); return; }
+      // El mismo X que abre el menú llega aquí en el acto: se cierra solo si ha
+      // pasado un momento desde que se abrió (ver `openedAt` en overlay.js).
+      const modal = UI.currentModal;
+      if (UI.busy && modal?.type === "menu") {
+        if (performance.now() - (modal.openedAt || 0) > 350) UI.closeMenu();
+        return;
+      }
       if (game.mode === "world" && !UI.busy && !game.scriptRunning) openMainMenu();
     }
   });
@@ -336,7 +343,7 @@ function openMainMenu() {
   });
   item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
   item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
-  UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Shift para correr · C para elegir · X para cerrar" });
+  UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Z o Shift para correr · C para elegir · X para cerrar el menú" });
 }
 
 function handleBagItem(key) {
@@ -1401,7 +1408,71 @@ function drawBattle() {
 
   drawHpBox(b, "f");
   drawHpBox(b, "p");
+  drawTeamPips(b);
   drawBattleText(b);
+}
+
+// Icono del indicador de equipo: el mismo sprite de Poké Ball del inventario
+// (`assets/items/pokeball.png`, 24x24). Se dibuja a su tamaño natural, sin
+// escalar, para que los píxeles salgan exactos.
+const BALL_ICON = "assets/items/pokeball.png";
+const BALL_R = 12;          // medio lado del sprite (24 px)
+const BALL_GAP = 26;        // casilla de cada bola en la fila
+
+// Una Poké Ball del indicador. La debilitada va en gris y apagada, como si ya
+// se hubiera gastado. Si el PNG todavía no ha cargado se dibuja un círculo del
+// color del bando para que la fila nunca quede vacía.
+function drawBallIcon(cx, cy, r, { faint = false, color = "#e2694f" } = {}) {
+  const rec = getImage(BALL_ICON);
+  ctx.save();
+  if (faint) { ctx.globalAlpha = 0.32; ctx.filter = "grayscale(1)"; }
+  if (rec.ok) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(rec.img, Math.round(cx - r), Math.round(cy - r), r * 2, r * 2);
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Bolas del equipo: cuántos Pokémon le quedan al rival y cuántos te quedan a ti.
+// Solo en combates contra entrenadores (en uno salvaje el rival siempre es uno).
+// Una Poké Ball por Pokémon; la gastada queda gris y la que está en el campo
+// lleva un aro amarillo. Al lado va el número que queda.
+function drawTeamPips(b) {
+  if (!b?.trainer) return;
+  const fila = (team, actual, x, y, color) => {
+    const total = Math.min(6, team.length);
+    const vivos = team.filter(p => !isFainted(p)).length;
+    ctx.save();
+    ctx.font = "bold 10px ui-monospace, monospace";
+    for (let i = 0; i < total; i++) {
+      drawBallIcon(x + i * BALL_GAP, y, BALL_R, { faint: isFainted(team[i]), color });
+    }
+    // El aro de la que está en el campo va por dentro del borde de la bola, para
+    // que no se salga de la fila: la de arriba tiene la caja de PS justo encima
+    // y la de abajo, la caja de diálogo justo debajo.
+    if (actual >= 0 && actual < total) {
+      ctx.beginPath(); ctx.arc(x + actual * BALL_GAP, y, BALL_R - 2, 0, 7);
+      ctx.strokeStyle = "#f7e58a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    // El número va sobre una placa oscura: encima de la hierba clara, el texto
+    // suelto no se leía.
+    const etiqueta = `${vivos}/${total}`;
+    const tx = x + (total - 1) * BALL_GAP + 28;
+    const ancho = ctx.measureText(etiqueta).width;
+    ctx.fillStyle = "rgba(8,18,13,.82)";
+    ctx.beginPath(); ctx.roundRect(tx - 5, y - 8, ancho + 10, 16, 4); ctx.fill();
+    ctx.fillStyle = "#e8f4ec";
+    ctx.fillText(etiqueta, tx, y + 4);
+    ctx.restore();
+  };
+  fila(b.foeTeam, b.foeIndex, 22, 84, "#e2694f");
+  fila(b.playerTeam, b.playerIndex, 286, 212, "#4fbf7a");
 }
 
 // Línea de apoyo del rival: la fila del lienzo en la que acaban sus pies. Va

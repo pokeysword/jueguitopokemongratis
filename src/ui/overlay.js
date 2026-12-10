@@ -96,7 +96,9 @@ class UIEngine {
       return;
     }
     if (modal.type === "menu") {
-      if (k === "Escape" || k === "KeyX" || k === "Backspace") { e.stopPropagation(); this.closeMenu(); return; }
+      if ((k === "Escape" || k === "KeyX" || k === "Backspace") && performance.now() - (modal.openedAt || 0) > 350) {
+        e.stopPropagation(); this.closeMenu(); return;
+      }
       if (["Enter", "NumpadEnter", "KeyC"].includes(k)) {
         const el = document.activeElement;
         if (el && modal.el.contains(el) && el.tagName === "BUTTON" && !el.disabled) { e.stopPropagation(); el.click(); }
@@ -228,7 +230,10 @@ class UIEngine {
     if (footer) { const f = h("div", "menuHead"); f.style.borderTop = "1px solid var(--line)"; f.style.borderBottom = "0"; f.innerHTML = footer; menu.append(f); }
     wrap.append(menu);
     this.root.append(wrap);
-    const modal = { type: "menu", el: wrap, cleanup: () => wrap.remove(), onClose };
+    // Marca de apertura: con X se abre el menú, y el mismo X llega a este
+    // manejador en el acto y lo cerraría sin que se llegue a ver. Solo se
+    // cierra si la tecla llega un poco después de abrirlo.
+    const modal = { type: "menu", el: wrap, cleanup: () => wrap.remove(), onClose, openedAt: performance.now() };
     this.stack.push(modal);
     close.addEventListener("click", () => this.closeMenu());
     wrap.addEventListener("pointerdown", e => { if (e.target === wrap) this.closeMenu(); });
