@@ -6,6 +6,10 @@ tools/.firered/maps.txt
 tools/.firered/00.pal
 tools/.firered/tiles.png
 
+# Copias de seguridad y apuntes de pruebas propios (no se versionan)
+src/game/world-*.mjs
+tools/scratch-*.mjs
+
 # Artefactos locales
 .serve.log
 *.log
