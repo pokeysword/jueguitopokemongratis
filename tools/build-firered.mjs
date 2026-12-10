@@ -845,22 +845,33 @@ const ITEM_KEY = {
   ITEM_LUM_BERRY: "baya-lum",
   ITEM_FULL_RESTORE: "restaurador-total",
   ITEM_MAX_ELIXIR: "elixir-maximo",
-  // Las tres MT que están tiradas por el suelo del mapa: Ruta 25 (MT43), Ruta
-  // 24 (MT45) y Ruta 12 (MT48).
+  // Las MT tiradas por el suelo del mapa: Ruta 25 (MT43), Ruta 24 (MT45) y
+  // Ruta 12 (MT48), más las de Monte Luna (09 y 46), la Ruta 4 (05), el
+  // Escondite Rocket (12, 21 y 49), Silf. S.A. (01, 08 y 41) y la Ruta 9 (40).
+  // El juego no las enseña: entran como objetos de la mochila.
+  ITEM_TM01: "mt01",
+  ITEM_TM05: "mt05",
+  ITEM_TM08: "mt08",
+  ITEM_TM09: "mt09",
+  ITEM_TM12: "mt12",
+  ITEM_TM21: "mt21",
+  ITEM_TM40: "mt40",
+  ITEM_TM41: "mt41",
   ITEM_TM43: "mt43",
   ITEM_TM45: "mt45",
+  ITEM_TM46: "mt46",
   ITEM_TM48: "mt48",
-  // El juego no tiene sistema de MT, ni objetos X, ni repelente, ni las bayas
-  // que faltan en `data/items.json`: esas bolas se quedan sin cargar porque el
-  // objeto no se podría usar.
-  ITEM_TM05: null,
-  ITEM_TM09: null,
-  ITEM_TM40: null,
-  ITEM_TM46: null,
+  ITEM_TM49: "mt49",
+  // Restos de la Ruta 12 y la Piedra Trueno de la Central Eléctrica.
+  ITEM_LEFTOVERS: "restos",
+  ITEM_THUNDER_STONE: "piedra-trueno",
+  // Bayas de la Ruta 23.
+  ITEM_ASPEAR_BERRY: "baya-aspear",
+  ITEM_LEPPA_BERRY: "baya-leppa",
+  // El juego no tiene objetos X ni repelente: esas bolas se quedan sin cargar
+  // porque el objeto no se podría usar.
   ITEM_X_DEFEND: null,
   ITEM_REPEL: null,
-  ITEM_ASPEAR_BERRY: null,
-  ITEM_LEPPA_BERRY: null,
   // Tampoco hay las bolas que no están en el catálogo, los objetos equipados
   // que faltan ni las llaves del repositorio (llave imán, llave de tarjeta,
   // Silph Scope): esas bolas se quedan fuera.
@@ -878,13 +889,7 @@ const ITEM_KEY = {
   ITEM_CARD_KEY: null,
   ITEM_X_ACCURACY: null,
   ITEM_X_SPEED: null,
-  ITEM_X_SPECIAL: null,
-  ITEM_TM01: null,
-  ITEM_TM08: null,
-  ITEM_TM12: null,
-  ITEM_TM21: null,
-  ITEM_TM41: null,
-  ITEM_TM49: null
+  ITEM_X_SPECIAL: null
 };
 // Etiqueta de script -> constante de objeto del decomp.
 async function scriptItems(rel) {
