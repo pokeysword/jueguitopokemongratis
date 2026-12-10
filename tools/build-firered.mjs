@@ -845,14 +845,17 @@ const ITEM_KEY = {
   ITEM_LUM_BERRY: "baya-lum",
   ITEM_FULL_RESTORE: "restaurador-total",
   ITEM_MAX_ELIXIR: "elixir-maximo",
+  // Las tres MT que están tiradas por el suelo del mapa: Ruta 25 (MT43), Ruta
+  // 24 (MT45) y Ruta 12 (MT48).
+  ITEM_TM43: "mt43",
+  ITEM_TM45: "mt45",
+  ITEM_TM48: "mt48",
   // El juego no tiene sistema de MT, ni objetos X, ni repelente, ni las bayas
   // que faltan en `data/items.json`: esas bolas se quedan sin cargar porque el
   // objeto no se podría usar.
   ITEM_TM05: null,
   ITEM_TM09: null,
   ITEM_TM40: null,
-  ITEM_TM43: null,
-  ITEM_TM45: null,
   ITEM_TM46: null,
   ITEM_X_DEFEND: null,
   ITEM_REPEL: null,
@@ -1447,7 +1450,6 @@ export async function generateRoutes(outDir) {
     // Objetos del suelo y entrenadores, en su casilla del decomp: el mapa es el
     // propio layout, así que no hay que proyectar coordenadas como en las rutas
     // Tiled. La bola bloquea el paso hasta recogerse, de ahí `placeItems`.
-    entry.frItems = placeItems(entry, rec.items || [], []);
     entry.frNpcs = await routeTrainers(r.pret, rec.objects || []);
     // Y las personas que no combaten: solo hablan y dan pistas.
     entry.frPeople = peopleOf(rec.objects || []);
@@ -1460,19 +1462,35 @@ export async function generateRoutes(outDir) {
     // La ruta no tiene warps propios: se entra y se sale por los enlaces de
     // `kanto-links.js`. La casilla de entrada es la primera pisable del borde
     // norte, por si un warp de la ruta la necesita.
+    const walkable = (x, y) => entry.solid[y * entry.w + x] === "0";
     const edge = (y, nx) => {
       for (let d = 0; d < entry.w; d++) {
         for (const x of [nx - d, nx + d]) {
           if (x < 0 || x >= entry.w) continue;
-          if (entry.solid[y * entry.w + x] === "0") return { x, y };
+          if (walkable(x, y)) return { x, y };
         }
       }
-      return { x: nx, y };
+      return null;
     };
-    entry.entry = edge(1, Math.floor(entry.w / 2));
+    entry.entry = edge(1, Math.floor(entry.w / 2)) || emptyEntry(entry);
+    // Las bolas se colocan después de fijar la entrada: `placeItems` mide si la
+    // bola corta el camino desde ella, y sin entrada buena descartaba todas (a
+    // la Ruta 25 le pasaba: su entrada por defecto caía en un árbol).
+    entry.frItems = placeItems(entry, rec.items || [], []);
     entries.push(entry);
   }
   return { entries };
+}
+
+// Entrada de una ruta cuando el borde norte está cerrado: la primera casilla
+// pisable del mapa (la Ruta 25 tiene árboles en toda la fila 1).
+function emptyEntry(entry) {
+  for (let y = 1; y < entry.h - 1; y++) {
+    for (let x = 1; x < entry.w - 1; x++) {
+      if (entry.solid[y * entry.w + x] === "0") return { x, y };
+    }
+  }
+  return { x: Math.floor(entry.w / 2), y: Math.floor(entry.h / 2) };
 }
 
 // Personaje principal del edificio en el decomp: a quién representa el NPC

@@ -351,6 +351,10 @@ const itemDefs = [
   ["mt04", "MT04", "key", 0, { tm: "calm-mind" }, "Máquina Técnica: Paz Mental."],
   ["mt38", "MT38", "key", 0, { tm: "fire-blast" }, "Máquina Técnica: Llamarada."],
   ["mt26", "MT26", "key", 0, { tm: "earthquake" }, "Máquina Técnica: Terremoto."],
+  // MT que están tiradas por el suelo (Ruta 12, Ruta 24 y Ruta 25).
+  ["mt43", "MT43", "key", 0, { tm: "secret-power" }, "Máquina Técnica: Daño Secreto."],
+  ["mt45", "MT45", "key", 0, { tm: "attract" }, "Máquina Técnica: Atracción."],
+  ["mt48", "MT48", "key", 0, { tm: "skill-swap" }, "Máquina Técnica: Intercambio."],
   ["cuerda-huida", "Cuerda Huida", "key", 550, { escape: true }, "Escapa al instante de una cueva o guarida."],
   ["caramelo-raro", "Caramelo Raro", "key", 4800, { levelUp: 1 }, "Sube un nivel a un Pokémon."],
   // Caramelo Raro infinito del profesor: categoría propia (`candy`) para que la

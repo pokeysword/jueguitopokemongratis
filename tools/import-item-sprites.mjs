@@ -27,6 +27,8 @@ const ITEM_CONST = {
   "caña-vieja": "ITEM_OLD_ROD", "caña-buena": "ITEM_GOOD_ROD", "supercaña": "ITEM_SUPER_ROD",
   mt39: "ITEM_TM39", mt03: "ITEM_TM03", mt34: "ITEM_TM34", mt19: "ITEM_TM19",
   mt06: "ITEM_TM06", mt04: "ITEM_TM04", mt38: "ITEM_TM38", mt26: "ITEM_TM26",
+  // MT del suelo: Ruta 12 (MT48), Ruta 24 (MT45) y Ruta 25 (MT43).
+  mt43: "ITEM_TM43", mt45: "ITEM_TM45", mt48: "ITEM_TM48",
   // Objetos de valor y fósiles de Monte Luna y Túnel Roca.
   perla: "ITEM_PEARL", "trocito-estrella": "ITEM_STAR_PIECE",
   "fosil-domo": "ITEM_DOME_FOSSIL", "fosil-helix": "ITEM_HELIX_FOSSIL",

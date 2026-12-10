@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-10T11:12:18.705Z",
+  "importedAt": "2026-12-10T12:38:56.350Z",
   "tileSize": 32,
   "mapCount": 154,
   "objectLayers": 0
@@ -216110,6 +216110,13 @@
    ],
    "doors": [],
    "frItems": [
+    {
+     "x": 18,
+     "y": 8,
+     "item": "ITEM_TM48",
+     "key": "mt48",
+     "sprite": "bola-suelo"
+    },
     {
      "x": 9,
      "y": 23,
@@ -452400,6 +452407,9 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
+   "frNpcs": [],
+   "frPeople": [],
+   "triggers": [],
    "frItems": [
     {
      "x": 17,
@@ -452409,10 +452419,7 @@
      "hidden": true,
      "sprite": "bola-suelo"
     }
-   ],
-   "frNpcs": [],
-   "frPeople": [],
-   "triggers": []
+   ]
   },
   {
    "id": "route21s",
@@ -453656,10 +453663,10 @@
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [],
    "frNpcs": [],
    "frPeople": [],
-   "triggers": []
+   "triggers": [],
+   "frItems": []
   },
   {
    "id": "route24",
@@ -454657,13 +454664,12 @@
    "doors": [],
    "exits": [],
    "entry": {
-    "x": 12,
-    "y": 1
+    "x": 4,
+    "y": 3
    },
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [],
    "frNpcs": [
     {
      "kind": "trainer",
@@ -454849,6 +454855,15 @@
      "x": 11,
      "y": 15,
      "script": "pepita_puente"
+    }
+   ],
+   "frItems": [
+    {
+     "x": 11,
+     "y": 4,
+     "item": "ITEM_TM45",
+     "key": "mt45",
+     "sprite": "bola-suelo"
     }
    ]
   },
@@ -456333,13 +456348,12 @@
     }
    ],
    "entry": {
-    "x": 36,
-    "y": 1
+    "x": 12,
+    "y": 2
    },
    "frType": null,
    "frTown": null,
    "frDoor": null,
-   "frItems": [],
    "frNpcs": [
     {
      "kind": "trainer",
@@ -456606,7 +456620,40 @@
      ]
     }
    ],
-   "triggers": []
+   "triggers": [],
+   "frItems": [
+    {
+     "x": 26,
+     "y": 2,
+     "item": "ITEM_TM43",
+     "key": "mt43",
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 14,
+     "y": 2,
+     "item": "ITEM_ELIXIR",
+     "key": "elixir",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 58,
+     "y": 6,
+     "item": "ITEM_ETHER",
+     "key": "eter",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    },
+    {
+     "x": 33,
+     "y": 8,
+     "item": "ITEM_ORAN_BERRY",
+     "key": "baya-oran",
+     "hidden": true,
+     "sprite": "bola-suelo"
+    }
+   ]
   }
  ]
 }
