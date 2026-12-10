@@ -948,6 +948,17 @@ export class Battle {
           poke.status = null; poke.statusTurns = 0; poke.heldItem = null;
           await this.msg(`${nameOf(poke)} come su Baya Lum y se cura.`);
         }
+        if (held === "aspear" && poke.status === "frz") {
+          poke.status = null; poke.statusTurns = 0; poke.heldItem = null;
+          await this.msg(`${nameOf(poke)} come su Baya Frambu y deja de estar congelado.`);
+        }
+        // La Baya Zidra devuelve 10 PP al primer movimiento que se queda a cero.
+        if (held === "leppa" && poke.moves?.some(m => m.pp <= 0)) {
+          const mov = poke.moves.find(m => m.pp <= 0);
+          mov.pp = Math.min(mov.maxPp, mov.pp + 10);
+          poke.heldItem = null;
+          await this.msg(`${nameOf(poke)} come su Baya Zidra y recupera PP.`);
+        }
       }
       if (this.hasAbility(poke, "aura-esmeralda") && poke.hp < this.maxHp(poke)) {
         const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
