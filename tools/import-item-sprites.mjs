@@ -29,6 +29,11 @@ const ITEM_CONST = {
   mt06: "ITEM_TM06", mt04: "ITEM_TM04", mt38: "ITEM_TM38", mt26: "ITEM_TM26",
   // MT del suelo: Ruta 12 (MT48), Ruta 24 (MT45) y Ruta 25 (MT43).
   mt43: "ITEM_TM43", mt45: "ITEM_TM45", mt48: "ITEM_TM48",
+  // MT del suelo de Monte Luna, la Ruta 4, el Escondite Rocket, Silf. S.A. y la
+  // Ruta 9.
+  mt01: "ITEM_TM01", mt05: "ITEM_TM05", mt08: "ITEM_TM08", mt09: "ITEM_TM09",
+  mt12: "ITEM_TM12", mt21: "ITEM_TM21", mt40: "ITEM_TM40", mt41: "ITEM_TM41",
+  mt46: "ITEM_TM46", mt49: "ITEM_TM49",
   // Objetos de valor y fósiles de Monte Luna y Túnel Roca.
   perla: "ITEM_PEARL", "trocito-estrella": "ITEM_STAR_PIECE",
   "fosil-domo": "ITEM_DOME_FOSSIL", "fosil-helix": "ITEM_HELIX_FOSSIL",
@@ -41,6 +46,7 @@ const ITEM_CONST = {
   // caja de MT como aparato de la Pokédex.
   gema: "ITEM_RUBY", pokedex: "ITEM_TM_CASE",
   restos: "ITEM_LEFTOVERS", "baya-sitrus": "ITEM_SITRUS_BERRY", "baya-oran": "ITEM_ORAN_BERRY", "baya-lum": "ITEM_LUM_BERRY",
+  "baya-aspear": "ITEM_ASPEAR_BERRY", "baya-leppa": "ITEM_LEPPA_BERRY",
   carbon: "ITEM_CHARCOAL", "agua-mistica": "ITEM_MYSTIC_WATER", "semilla-milagro": "ITEM_MIRACLE_SEED", iman: "ITEM_MAGNET",
   "cuchara-torcida": "ITEM_TWISTED_SPOON", "gafas-de-sol": "ITEM_BLACK_GLASSES", "pico-afilado": "ITEM_SHARP_BEAK",
   "punta-veneno": "ITEM_POISON_BARB", "arena-fina": "ITEM_SOFT_SAND", "piedra-dura": "ITEM_HARD_STONE",
