@@ -511,9 +511,12 @@ export class World {
   // cuentan como conexión.
   reachableCells(map) {
     const W = map.w, H = map.h;
-    // Una casilla es de paso si su tipo está en `WALKABLE`: en los mapas del
-    // repo el suelo es 0, pero en los Tiled también cuenta la arena y el camino.
-    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !isWalkableTile(map.tiles[y][x]);
+    // En los mapas Tiled una casilla es de paso si su tipo está en `WALKABLE`
+    // (suelo, arena, camino, hierba); en los del repo el suelo es 0 y todo lo
+    // demás es muro, así que se quedan con la prueba de siempre.
+    const tiled = Array.isArray(map.tiled?.layers) && map.tiled.layers.length > 0;
+    const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H ||
+      (tiled ? !isWalkableTile(map.tiles[y][x]) : map.tiles[y][x] !== 0);
     const taken = (x, y) => map.npcs.some(n => n.x === x && n.y === y && n.kind !== "sign");
     const entry = map.tiled?.entry || { x: Math.floor(W / 2), y: H - 2 };
     let start = null;
