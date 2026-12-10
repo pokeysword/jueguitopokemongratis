@@ -345,7 +345,7 @@ function handleBagItem(key) {
   if (it.category === "ball") return UI.toast("Las Poké Balls solo se usan en combate.");
   if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
   if (it.category === "stone") return useStone(key);
-  if (it.category === "candy") return useInfiniteCandy();
+  if (it.category === "candy" || it.effect?.levelUp) return useCandy(key);
   if (it.category === "held" || it.category === "mega") return equipItem(key);
   UI.toast(it.desc || it.name);
 }
@@ -378,25 +378,31 @@ async function useStone(key) {
   await UI.say([[null, `¡${species(before).name} evoluciona en ${species(ev.to).name}!`]]);
 }
 
-// Caramelo Raro infinito que da el profesor: elige Pokémon, pregunta cuántos
-// niveles y se los da de golpe. Nunca se gasta (no se toca la mochila) y nunca
-// pasa del tope de la partida, aunque se pidan más niveles de los que caben.
-async function useInfiniteCandy() {
-  const idx = await UI.partyScreen(game, { title: "¿A quién le das el Caramelo Raro ∞?", onSelect: true });
+// Caramelos Raros: suben niveles y nunca pasan del tope de la partida. El del
+// profesor es infinito y deja elegir cuántos niveles; los que se encuentran por
+// el mundo suben uno y se gastan como cualquier objeto.
+async function useCandy(key) {
+  const it = itemData(key);
+  const infinito = !!it.effect?.infinite;
+  const idx = await UI.partyScreen(game, { title: `¿A quién le das ${it.name}?`, onSelect: true });
   if (idx == null) return;
   const p = game.party[idx];
   const cap = levelCapInfo(game.badges, !!game.flags.champion_win).cap;
   if (p.level >= cap) return UI.toast(`${nameOf(p)} ya está en el nivel máximo de la partida (Nv. ${cap}).`);
   if (isFainted(p)) return UI.toast(`${nameOf(p)} está debilitado: cúralo antes de darle niveles.`);
-  const pick = await UI.ask(`¿Cuántos niveles sube ${nameOf(p)}?`, [
-    { label: "1 nivel", sub: `Nv. ${p.level + 1}` },
-    { label: "5 niveles", sub: `Nv. ${Math.min(p.level + 5, cap)}` },
-    { label: "10 niveles", sub: `Nv. ${Math.min(p.level + 10, cap)}` },
-    { label: "20 niveles", sub: `Nv. ${Math.min(p.level + 20, cap)}` },
-    { label: "Hasta el tope", sub: `Nv. ${cap}, el máximo de la partida` }
-  ]);
-  if (pick < 0) return;
-  const pedidos = [1, 5, 10, 20, cap - p.level][pick];
+  // Solo el infinito pregunta cuántos niveles: un caramelo normal sube uno.
+  let pedidos = 1;
+  if (infinito) {
+    const pick = await UI.ask(`¿Cuántos niveles sube ${nameOf(p)}?`, [
+      { label: "1 nivel", sub: `Nv. ${p.level + 1}` },
+      { label: "5 niveles", sub: `Nv. ${Math.min(p.level + 5, cap)}` },
+      { label: "10 niveles", sub: `Nv. ${Math.min(p.level + 10, cap)}` },
+      { label: "20 niveles", sub: `Nv. ${Math.min(p.level + 20, cap)}` },
+      { label: "Hasta el tope", sub: `Nv. ${cap}, el máximo de la partida` }
+    ]);
+    if (pick < 0) return;
+    pedidos = [1, 5, 10, 20, cap - p.level][pick];
+  }
   const target = Math.min(p.level + pedidos, cap);
   const events = gainExp(p, Math.max(0, expForLevel(species(p.species).growth, target) - p.exp), cap);
   const subidas = events.filter(e => e.t === "levelup").length;
@@ -409,9 +415,13 @@ async function useInfiniteCandy() {
   }
   // Si pediste más niveles de los que quedaban, se avisa dónde se ha parado.
   if (subidas && subidas < pedidos) notas.push(`${nameOf(p)} se queda en el nivel máximo de la partida (Nv. ${cap}).`);
-  if (subidas) Audio.sfx("levelup");
+  if (subidas) {
+    Audio.sfx("levelup");
+    // El caramelo normal se gasta al usarlo; el del profesor, no.
+    if (!infinito) { game.bag[key] = (game.bag[key] || 1) - 1; if (game.bag[key] <= 0) delete game.bag[key]; }
+  }
   if (notas.length) await UI.say(notas.map(t => [null, t]));
-  UI.toast("El Caramelo Raro ∞ no se gasta.");
+  UI.toast(infinito ? "El Caramelo Raro ∞ no se gasta." : `Has usado ${it.name}.`);
   if (subidas) await checkEvolutions();
   game.cooldown = performance.now() + 150;
 }
@@ -480,6 +490,15 @@ function migrateSave(d) {
   // v4: el blanqueo vuelve a casa mientras no se haya pisado ningún Centro. Una
   // partida vieja ya jugaba con el retorno al Centro, así que se queda así.
   if (v < 4) d.flags = { ...(d.flags || {}), center_visited: true };
+  // El Caramelo Raro ∞ se entrega en el prólogo, así que una partida guardada
+  // de antes se quedó sin él. Se le añade al cargar si falta y la partida ya
+  // tiene equipo, sin mirar banderas: así lo reciben también las partidas viejas
+  // que no guardaron `intro_done`. Como no se gasta nunca, repetir la
+  // comprobación en cada carga no hace daño.
+  if (d.party?.length && !d.bag?.["caramelo-infinito"]) {
+    d.bag = { ...(d.bag || {}), "caramelo-infinito": 1 };
+    d.candyAdded = true;
+  }
   d.v = SAVE_VERSION;
   return d;
 }
@@ -524,6 +543,7 @@ function loadGame() {
     const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
     enterMap(mapId, "south", { x: d.x, y: d.y });
     UI.toast("Partida cargada.");
+    if (d.candyAdded) UI.toast("El profesor te deja un Caramelo Raro ∞: está en la Mochila.", 4000);
   } catch (e) { UI.toast("La partida está dañada."); }
 }
 
