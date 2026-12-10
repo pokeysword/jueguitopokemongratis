@@ -1,7 +1,8 @@
 // Punto de entrada: bucle, escenas, guion, combates y guardado.
-import { loadData, D, species, item as itemData, megaForm, spritePath } from "./data/index.js";
+import { loadData, D, species, item as itemData, move as moveData, megaForm, spritePath } from "./data/index.js";
 import { Input } from "./core/input.js";
 import { Audio } from "./core/audio.js";
+import { FX } from "./core/screen-fx.js";
 import { UI } from "./ui/overlay.js";
 import { BattleUI } from "./ui/battle-ui.js";
 import { iconTag, paintIcons } from "./ui/item-icon.js";
@@ -9,10 +10,10 @@ import { World, drawTrainer, drawSilvano } from "./game/world.js";
 import { Battle } from "./game/battle.js";
 import { battleBg, terrainFor } from "./game/battle-bg.js";
 import {
-  createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp,
+  createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp, expForLevel,
   evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, typesOf
 } from "./game/pokemon.js";
-import { MAPS, MAP_BY_ID, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
+import { MAPS, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
 import { monImgTag, preloadSprites } from "./core/images.js";
 import { preloadKanto, KANTO_BY_ID } from "./game/kanto.js";
 import { preloadCharacters } from "./game/characters.js";
@@ -20,6 +21,9 @@ import { DOOR_TYPES } from "./game/kanto-links.js";
 import { levelCapInfo } from "./game/levelcap.js";
 
 const SAVE_KEY = "senda_esmeralda_save_v1";
+// Casa del jugador en Pueblo Paleta: adonde se vuelve al perder antes de pisar
+// ningún Centro Pokémon.
+const HOME_MAP = "int:pallet:casa:12:7";
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
@@ -131,8 +135,9 @@ function newGame() {
   game.mode = "world";
   game.world = new World();
   game.world.flagsRef = game.flags;
+  game.world.getFlags = () => game.flags;
   // La aventura empieza en casa, con Mamá y el profesor esperando.
-  enterMap("int:pallet:casa:12:7", "south");
+  enterMap(HOME_MAP, "south");
   Audio.startMusic("town");
   setTimeout(() => runScript("intro").catch(err => console.error("intro", err)), 350);
 }
@@ -161,11 +166,13 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   game.mode = "world";
   const music = map.music || (map.kind === "route" ? "route" : "town");
   Audio.startMusic(music);
-  if (map.id.startsWith("int:")) {
+  // Un Centro Pokémon es lo único que fija el punto al que se vuelve al perder:
+  // entrar en una casa de una ciudad con Centro no cuenta. Mientras no se haya
+  // pisado ninguno, el jugador vuelve a casa de su madre (`center_visited`).
+  if (map.id.includes(":centro:")) {
     const town = map.id.split(":")[1];
-    // Solo cuenta la ciudad que de verdad tiene Centro: entrar al laboratorio
-    // de Oak (Pallet) no puede dejar el blanqueo sin Centro adonde volver.
-    if (MAP_BY_ID[town]?.nurse && townHasCenter(town)) game.lastCenter = town;
+    game.flags.center_visited = true;
+    if (townHasCenter(town)) game.lastCenter = town;
   }
   // Salón de la Fama: al entrar se lee la placa con el equipo que ganó la Liga
   // (se guarda al vencer al Campeón, en `runLeague`).
@@ -338,6 +345,7 @@ function handleBagItem(key) {
   if (it.category === "ball") return UI.toast("Las Poké Balls solo se usan en combate.");
   if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
   if (it.category === "stone") return useStone(key);
+  if (it.category === "candy") return useInfiniteCandy();
   if (it.category === "held" || it.category === "mega") return equipItem(key);
   UI.toast(it.desc || it.name);
 }
@@ -368,6 +376,44 @@ async function useStone(key) {
   game.dexSeen.add(ev.to); game.dexCaught.add(ev.to);
   Audio.sfx("levelup");
   await UI.say([[null, `¡${species(before).name} evoluciona en ${species(ev.to).name}!`]]);
+}
+
+// Caramelo Raro infinito que da el profesor: elige Pokémon, pregunta cuántos
+// niveles y se los da de golpe. Nunca se gasta (no se toca la mochila) y nunca
+// pasa del tope de la partida, aunque se pidan más niveles de los que caben.
+async function useInfiniteCandy() {
+  const idx = await UI.partyScreen(game, { title: "¿A quién le das el Caramelo Raro ∞?", onSelect: true });
+  if (idx == null) return;
+  const p = game.party[idx];
+  const cap = levelCapInfo(game.badges, !!game.flags.champion_win).cap;
+  if (p.level >= cap) return UI.toast(`${nameOf(p)} ya está en el nivel máximo de la partida (Nv. ${cap}).`);
+  if (isFainted(p)) return UI.toast(`${nameOf(p)} está debilitado: cúralo antes de darle niveles.`);
+  const pick = await UI.ask(`¿Cuántos niveles sube ${nameOf(p)}?`, [
+    { label: "1 nivel", sub: `Nv. ${p.level + 1}` },
+    { label: "5 niveles", sub: `Nv. ${Math.min(p.level + 5, cap)}` },
+    { label: "10 niveles", sub: `Nv. ${Math.min(p.level + 10, cap)}` },
+    { label: "20 niveles", sub: `Nv. ${Math.min(p.level + 20, cap)}` },
+    { label: "Hasta el tope", sub: `Nv. ${cap}, el máximo de la partida` }
+  ]);
+  if (pick < 0) return;
+  const pedidos = [1, 5, 10, 20, cap - p.level][pick];
+  const target = Math.min(p.level + pedidos, cap);
+  const events = gainExp(p, Math.max(0, expForLevel(species(p.species).growth, target) - p.exp), cap);
+  const subidas = events.filter(e => e.t === "levelup").length;
+  const notas = [];
+  if (subidas === 1) notas.push(`¡${nameOf(p)} sube al nivel ${p.level}!`);
+  else if (subidas > 1) notas.push(`¡${nameOf(p)} sube ${subidas} niveles y llega al nivel ${p.level}!`);
+  for (const e of events) {
+    if (e.t === "learn") notas.push(`¡${nameOf(p)} aprende ${moveData(e.moveKey).name}!`);
+    if (e.t === "forget") notas.push(`¡${nameOf(p)} olvida ${moveData(e.oldKey).name} y aprende ${moveData(e.moveKey).name}!`);
+  }
+  // Si pediste más niveles de los que quedaban, se avisa dónde se ha parado.
+  if (subidas && subidas < pedidos) notas.push(`${nameOf(p)} se queda en el nivel máximo de la partida (Nv. ${cap}).`);
+  if (subidas) Audio.sfx("levelup");
+  if (notas.length) await UI.say(notas.map(t => [null, t]));
+  UI.toast("El Caramelo Raro ∞ no se gasta.");
+  if (subidas) await checkEvolutions();
+  game.cooldown = performance.now() + 150;
 }
 
 async function equipItem(key) {
@@ -423,7 +469,7 @@ function pcScreen() {
 // ---------------- Guardado ----------------
 // Versión del formato del guardado: al subirla hay que añadir su paso en
 // `migrateSave` para que las partidas viejas se adapten sin perderse.
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 function migrateSave(d) {
   const v = d.v || 1;
   // v2: velocidad del texto (Pausa → Texto). Las partidas viejas iban a normal.
@@ -431,6 +477,9 @@ function migrateSave(d) {
   // v3: fichas del Casino y blanqueo en una ciudad con Centro.
   if (d.coins == null) d.coins = 0;
   if (!townHasCenter(d.lastCenter)) d.lastCenter = "viridian";
+  // v4: el blanqueo vuelve a casa mientras no se haya pisado ningún Centro. Una
+  // partida vieja ya jugaba con el retorno al Centro, así que se queda así.
+  if (v < 4) d.flags = { ...(d.flags || {}), center_visited: true };
   d.v = SAVE_VERSION;
   return d;
 }
@@ -467,6 +516,10 @@ function loadGame() {
     UI.setTextSpeed(d.textSpeed || "normal");
     game.mode = "world";
     game.world = new World();
+    // Sin esto, tras cargar una partida el mundo no veía las banderas: los
+    // entrenadores vencidos volvían a avistar y los objetos recogidos volvían.
+    game.world.flagsRef = game.flags;
+    game.world.getFlags = () => game.flags;
     document.getElementById("titleScreen").classList.add("hidden");
     const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
     enterMap(mapId, "south", { x: d.x, y: d.y });
@@ -655,6 +708,47 @@ function npcPages(npc, pages, fallback) {
   return list.map(t => [npc.name, frLine(t)]);
 }
 
+// Entrenador que te ve al pasar por delante: se gira, suelta el «!» sobre su
+// cabeza y se acerca a la casilla de al lado para desafiarte. Mientras camina
+// el jugador no se mueve (`scriptRunning`) y después entra el combate de
+// siempre, con su presentación y sus frases.
+async function spottedBy(npc) {
+  if (!npc || game.scriptRunning || UI.busy) return;
+  game.scriptRunning = true;
+  const w = game.world, p = w.player;
+  // Casilla de origen: al acabar el combate vuelve a ella, para no quedarse
+  // parado en mitad del camino (o tapando una puerta si el avistamiento lo
+  // llevó hasta ella) y para que al volver al mapa no cambie de sitio.
+  npc.homeX ??= npc.x;
+  npc.homeY ??= npc.y;
+  try {
+    npc.dir = dirTowards(npc.x, npc.y, p.x, p.y);
+    // El «!» se dibuja comparando contra `performance.now()` (el reloj que recibe
+    // `world.draw`), así que la marca va con el mismo reloj.
+    npc.alert = performance.now();
+    Audio.sfx("click");
+    await sleep(420);
+    npc.alert = 0;
+    // La casilla de al lado del jugador, por el lado del entrenador: la línea de
+    // visión es recta, así que ese es el único paso que le falta.
+    const tx = p.x + Math.sign(npc.x - p.x), ty = p.y + Math.sign(npc.y - p.y);
+    if ((tx !== npc.x || ty !== npc.y) && w.pathTo(npc.x, npc.y, tx, ty, npc)) await walkTo(npc, tx, ty);
+    npc.dir = dirTowards(npc.x, npc.y, p.x, p.y);
+    await sleep(150);
+    await trainerBattle(npc);
+  } finally {
+    // De vuelta a su casilla, igual que cuando se reconstruye el mapa. Ya no hay
+    // nadie mirando al jugador desde una casilla suelta.
+    if (npc.homeX != null && (npc.x !== npc.homeX || npc.y !== npc.homeY)) {
+      npc.x = npc.homeX; npc.y = npc.homeY;
+      npc.moving = false; npc.tx = npc.x; npc.ty = npc.y;
+    }
+    npc.alert = 0;
+    game.scriptRunning = false;
+    game.cooldown = performance.now() + 250;
+  }
+}
+
 async function trainerBattle(npc) {
   const say = (pages, fallback) => UI.say(npcPages(npc, pages, fallback));
   if (game.flags[npc.flag]) return say(npc.post, "¡Buen combate! Sigue entrenando.");
@@ -756,32 +850,45 @@ async function startBattle(cfg) {
     if (i > 0) { const [p] = game.party.splice(i, 1); game.party.unshift(p); }
   }
   await avisoTopeAntes(cfg);
-  game.mode = "battle";
-  // En la Liga, cada miembro del Alto Mando (y el Campeón) pelea con su paleta.
-  const leagueFoe = [CHAMPION, ...E4].find(e => e.name === cfg.trainer) || null;
-  game.battleTerrain = terrainFor(game.world.map, game.world.player.x, game.world.player.y, leagueFoe);
-  UI.busy = true;
-  document.getElementById("hud")?.classList.add("hidden");
-  for (const p of cfg.team || []) game.dexSeen.add(p.species);
-  Audio.startMusic(cfg.music || "battle");
-  Audio.sfx("encounter");
-  const bui = new BattleUI(game);
-  game.battleUI = bui;
-  const battle = new Battle({
-    playerTeam: game.party,
-    foeTeam: cfg.team,
-    trainer: cfg.trainer || null,
-    trainerClass: cfg.cls || "Entrenador",
-    bag: game.bag,
-    badgeCount: game.badges.length,
-    levelCap: levelCapInfo(game.badges, !!game.flags.champion_win).cap,
-    megaAllowed: game.megaAllowed,
-    money: game.money,
-    ui: bui
+  // Destellos y cortinillas: el combate se monta a mitad del fundido, así el
+  // campo ya está dibujado cuando la pantalla se abre.
+  let bui = null;
+  let battle = null;
+  await FX.play("battle", {
+    close: 420,
+    open: 280,
+    onMid: () => {
+      game.mode = "battle";
+      // En la Liga, cada miembro del Alto Mando (y el Campeón) pelea con su paleta.
+      const leagueFoe = [CHAMPION, ...E4].find(e => e.name === cfg.trainer) || null;
+      game.battleTerrain = terrainFor(game.world.map, game.world.player.x, game.world.player.y, leagueFoe);
+      UI.busy = true;
+      document.getElementById("hud")?.classList.add("hidden");
+      for (const p of cfg.team || []) game.dexSeen.add(p.species);
+      Audio.startMusic(cfg.music || "battle");
+      Audio.sfx("encounter");
+      bui = new BattleUI(game);
+      game.battleUI = bui;
+      battle = new Battle({
+        playerTeam: game.party,
+        foeTeam: cfg.team,
+        trainer: cfg.trainer || null,
+        trainerClass: cfg.cls || "Entrenador",
+        bag: game.bag,
+        badgeCount: game.badges.length,
+        levelCap: levelCapInfo(game.badges, !!game.flags.champion_win).cap,
+        megaAllowed: game.megaAllowed,
+        money: game.money,
+        ui: bui
+      });
+      game.battle = battle;
+      battle.notes = [];
+      game.battleText = "";
+    }
   });
-  game.battle = battle;
-  battle.notes = [];
-  game.battleText = "";
+  // Si una transición se pisó a otra y el combate no llegó a montarse, se sale
+  // sin tocar nada: la pantalla no debe quedarse bloqueada.
+  if (!battle) return false;
   let result = null;
   try {
     result = await battle.run();
@@ -790,15 +897,23 @@ async function startBattle(cfg) {
     result = { type: "error" };
     UI.toast("Error inesperado en el combate. Revisa la consola.");
   }
-  bui.clearMenus();
-  bui.waiting = null;
-  bui.destroy();
-  game.battleUI = null;
-  game.battle = null;
-  UI.busy = false;
-  game.mode = "world";
-  UI.root.innerHTML = "";
-  document.getElementById("hud")?.classList.remove("hidden");
+  // Vuelta al mapa con el mismo fundido de las puertas, más corto: el combate
+  // se desmonta a mitad y el mapa aparece ya con el equipo al día.
+  await FX.play("fade", {
+    close: 180,
+    open: 220,
+    onMid: () => {
+      bui.clearMenus();
+      bui.waiting = null;
+      bui.destroy();
+      game.battleUI = null;
+      game.battle = null;
+      UI.busy = false;
+      game.mode = "world";
+      UI.root.innerHTML = "";
+      document.getElementById("hud")?.classList.remove("hidden");
+    }
+  });
   const win = result && (result.type === "win" || result.type === "captured");
   // Notas de experiencia.
   if (battle.notes.length) {
@@ -824,12 +939,22 @@ async function startBattle(cfg) {
   if (result?.type === "lose") {
     const loss = Math.floor(game.money / 2);
     game.money -= loss;
-    await UI.say([[null, "Corres al Centro Pokémon más cercano…"]]);
     healParty();
-    game.lastCenter = centerTownOf(game.lastCenter);
-    enterMap(game.lastCenter, "south");
-    const cDoor = Object.entries(DOOR_TYPES[game.lastCenter] || {}).find(([, t]) => t === "centro");
-    if (cDoor) { const [cx, cy] = cDoor[0].split(","); enterMap(`int:${game.lastCenter}:centro:${cx}:${cy}`, "south"); }
+    if (game.flags.center_visited) {
+      await UI.say([[null, "Corres al Centro Pokémon más cercano…"]]);
+      game.lastCenter = centerTownOf(game.lastCenter);
+      enterMap(game.lastCenter, "south");
+      const cDoor = Object.entries(DOOR_TYPES[game.lastCenter] || {}).find(([, t]) => t === "centro");
+      if (cDoor) { const [cx, cy] = cDoor[0].split(","); enterMap(`int:${game.lastCenter}:centro:${cx}:${cy}`, "south"); }
+    } else {
+      // Todavía no has pisado ningún Centro: te recoge tu madre en casa. Es el
+      // retorno de los primeros combates (la Ruta 1), como en Rojo Fuego.
+      await UI.say([[null, "Vuelves a casa, al lado de tu madre…"]]);
+      enterMap("pallet", "south");
+      enterMap(HOME_MAP, "south");
+      await UI.say([["Mamá", "¡Qué cara traes! Deja, que te curo a tus Pokémon."],
+        ["Mamá", "Ya están como nuevos. ¡Descansa un poco antes de volver a salir!"]]);
+    }
     UI.toast(`Has perdido ${loss} ₽.`);
   }
   if (win && !result?.type?.includes("captured")) await checkEvolutions();
@@ -951,9 +1076,10 @@ async function altarEncounter() {
 const SIN_ENTRADA = { isDown: () => false };
 
 function update(dt) {
+  FX.update(dt);
   if (game.mode === "world") {
     game.playSeconds += dt / 1000;
-    const jugable = !UI.busy && !game.scriptRunning;
+    const jugable = !UI.busy && !game.scriptRunning && !FX.active();
     const res = game.world.update(dt, jugable ? Input : SIN_ENTRADA);
     if (jugable) {
       if (res?.warp) { doWarp(res.warp); }
@@ -969,10 +1095,17 @@ function update(dt) {
             game.flags[tr.flag] = true;
             runScript(tr.script).catch(err => console.error("script", tr.script, err));
           } else {
-            const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
-            if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
-              game.steps++;
-              if (Math.random() < 0.14) wildBattle(game.world.map);
+            // Un entrenador que te ve se acerca antes de que puedas dar otro
+            // paso, y antes de cualquier encuentro salvaje.
+            const seen = game.world.spotter();
+            if (seen) {
+              spottedBy(seen).catch(err => console.error("avistamiento", err));
+            } else {
+              const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
+              if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
+                game.steps++;
+                if (Math.random() < 0.14) wildBattle(game.world.map);
+              }
             }
           }
         }
@@ -983,6 +1116,7 @@ function update(dt) {
     updateBattleFx(dt);
     drawBattle();
   }
+  FX.draw(ctx, canvas.width, canvas.height);
   Input.endFrame();
 }
 
@@ -1035,12 +1169,18 @@ function doWarp(w) {
   // casilla "libre de warps" hasta ocho celdas más allá.
   const sameMap = w.to === game.world.map?.id;
   const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty, exact: sameMap } : null;
-  enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
-  // Las puertas cortan la marcha: el jugador aparece en la casilla de la
-  // fachada (o del felpudo) y no sigue andando por la dirección que llevaba
-  // pulsada. Los enlaces de ruta, cuevas y escaleras no se tocan: ahí el paso
-  // puede seguir al cruzar.
-  if (w.door) game.world.warpLock = true;
+  const go = () => {
+    enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
+    // Las puertas cortan la marcha: el jugador aparece en la casilla de la
+    // fachada (o del felpudo) y no sigue andando por la dirección que llevaba
+    // pulsada. Los enlaces de ruta no se tocan: ahí el paso puede seguir.
+    if (w.door) game.world.warpLock = true;
+  };
+  // Puertas, escaleras y placas funden a negro y vuelven con el mapa nuevo ya
+  // cargado; el cruce del borde de una ruta va sin fundido para que el paso
+  // siga siendo continuo.
+  if (w.door) FX.play("fade", { close: 130, open: 190, onMid: go });
+  else go();
 }
 
 // ---------------- Casino ----------------
@@ -1398,6 +1538,7 @@ window.__ui = UI;
 window.__debugWild = () => wildBattle(game.world.map);
 window.__warp = id => enterMap(id, "south");
 window.__battle = cfg => startBattle(cfg);
+window.__fx = FX;
 window.__team = buildTeam;
 window.__mon = createPokemon;
 init();

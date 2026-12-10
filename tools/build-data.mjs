@@ -353,6 +353,9 @@ const itemDefs = [
   ["mt26", "MT26", "key", 0, { tm: "earthquake" }, "Máquina Técnica: Terremoto."],
   ["cuerda-huida", "Cuerda Huida", "key", 550, { escape: true }, "Escapa al instante de una cueva o guarida."],
   ["caramelo-raro", "Caramelo Raro", "key", 4800, { levelUp: 1 }, "Sube un nivel a un Pokémon."],
+  // Caramelo Raro infinito del profesor: categoría propia (`candy`) para que la
+  // mochila lo agrupe aparte, y `infinite` para que nunca se gaste.
+  ["caramelo-infinito", "Caramelo Raro ∞", "candy", 0, { levelUp: 1, infinite: true }, "Sube a un Pokémon los niveles que le pidas. No se gasta nunca."],
   ["perla", "Perla", "key", 1400, {}, "Una perla pequeña que brilla con un tono plateado. Se puede vender por un buen precio."],
   ["pepita", "Pepita", "key", 10000, {}, "Una pepita de oro puro. Se puede vender muy cara."],
   ["trocito-estrella", "Trocito Estrella", "key", 9800, {}, "Un trozo de gema que brilla rojo. Se puede vender muy caro."],

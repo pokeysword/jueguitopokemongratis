@@ -174,6 +174,10 @@ export function expGain(enemySpeciesId, enemyLevel, isTrainer) {
 // cuando el tope suba.
 export function gainExp(poke, amount, cap = 100) {
   const events = [];
+  // Un Pokémon debilitado no gana experiencia por ninguna vía: ni al subir de
+  // nivel, ni de un reparto, ni de una llamada futura. (El combate ya solo da
+  // EXP al que está en el campo, ver `Battle.giveExp`.)
+  if (isFainted(poke)) return events;
   const sp = species(poke.species);
   const limit = Math.min(100, Math.max(1, cap));
   // En el tope no se gana experiencia, pero se avisa para que no parezca un

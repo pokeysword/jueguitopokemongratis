@@ -90,8 +90,11 @@ export const CHAMPION = {
 // Entrenadores repartidos por rutas y gimnasios.
 export const TRAINERS = {
   route1: [
-    { name: "Leo", cls: "Joven", team: [[16, 4], [19, 5]], reward: 120 },
-    { name: "Marta", cls: "Colegiala", team: [[10, 4], [13, 5]], reward: 130 }
+    // Leo va justo debajo del desnivel de la fila 20, mirando hacia abajo: en el
+    // centro de la ruta caía sobre el propio desnivel. Los dos van un par de
+    // niveles por debajo del inicial, que es el primer combate de la aventura.
+    { name: "Leo", cls: "Joven", x: 18, y: 21, team: [[16, 3], [19, 3]], reward: 120 },
+    { name: "Marta", cls: "Colegiala", team: [[10, 3], [13, 4]], reward: 130 }
   ],
   route2: [
     { name: "Iker", cls: "Bicho", team: [[11, 6], [14, 7]], reward: 190 },
@@ -231,6 +234,9 @@ export const SCRIPTS = {
       { label: "Squirtle", sub: "Agua", steps: [{ giveMon: [7, 5] }, { flag: "starter_squirtle" }] }
     ] } },
     { give: ["pokeball", 10] }, { give: ["pocion", 3] },
+    // Caramelo Raro infinito: el profesor lo entrega al empezar y no se gasta.
+    { give: ["caramelo-infinito", 1] },
+    { say: [["Prof. Tejo", "Y llévate esto: un Caramelo Raro que nunca se acaba.\nÚsalo desde la Mochila y dime cuántos niveles quieres subir; si te pasas, el Pokémon se queda en el tope de la partida."]] },
     { setItem: ["pokedex", 1] }, { setItem: ["mapa", 1] },
     { flag: "has_starter" }, { flag: "intro_done" },
     { say: [["Prof. Tejo", "Cuando salgas, la Ruta 1 sube al norte del pueblo. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }

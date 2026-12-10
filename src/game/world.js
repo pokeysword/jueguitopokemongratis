@@ -121,6 +121,10 @@ export class World {
     // (rutas largas), no solo sobre suelo liso.
     const freeCell = (x, y, skipReserved = true, walkable = false) => {
       const t = map.tiles[y]?.[x];
+      // Nunca sobre un desnivel: ahí el personaje tapaba el salto y parecía
+      // estar de pie en el borde. Se consulta la rejilla del mapa que se está
+      // poblando, no `ledgeAt`: aquí `this.map` todavía puede ser el anterior.
+      if (map.ledge?.[y * map.w + x] === "1") return false;
       return (walkable ? isWalkableTile(t) : t === T.FLOOR) && !occupied(x, y) && (!skipReserved || !reserved.has(key(x, y)));
     };
     const claim = (x, y, walkable = false) => {
@@ -865,6 +869,33 @@ export class World {
     return { x: p.x + d[0], y: p.y + d[1] };
   }
 
+  // Entrenador que ve al jugador: mira en su dirección hasta `range` casillas y
+  // se detiene en la primera pared, objeto o persona que haya en medio (nada de
+  // ver a través de los muros). Devuelve el entrenador o null.
+  spotter(range = 4) {
+    const map = this.map, p = this.player;
+    if (!map || p.moving) return null;
+    const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    for (const n of map.npcs) {
+      if (n.kind !== "trainer" || n.defeated || n.moving || !n.team?.length) continue;
+      // Ya vencido en esta partida: no vuelve a avistar aunque el mapa se
+      // reconstruya y el NPC pierda la marca `defeated`. Se consulta por función
+      // (`getFlags`) y no solo por `flagsRef`, porque cargar una partida cambia
+      // el objeto de banderas y una referencia guardada se quedaba vieja.
+      const flags = this.getFlags?.() || this.flagsRef || {};
+      if (n.flag && flags[n.flag]) continue;
+      const d = dirs[n.dir || "down"];
+      if (!d) continue;
+      for (let i = 1; i <= range; i++) {
+        const x = n.x + d[0] * i, y = n.y + d[1] * i;
+        if (x < 0 || y < 0 || x >= map.w || y >= map.h) break;
+        if (x === p.x && y === p.y) return n;
+        if (this.blocked(x, y)) break;
+      }
+    }
+    return null;
+  }
+
   // ---------------- Actualización ----------------
   update(dt, input) {
     const p = this.player;
@@ -1231,6 +1262,7 @@ export class World {
 
   drawNpc(ctx, n, time) {
     const bob = n.kind === "script" && (n.id.includes("silvano") || n.id === "altar") ? Math.sin(time / 400) * 2 : 0;
+    const alert = n.alert ? time - n.alert : -1;
     // Los NPC pueden llevar píxeles propios (px/py) mientras caminan en un
     // guion; si no, se dibujan en su casilla.
     const px = n.px ?? n.x * TILE, py = n.py ?? n.y * TILE;
@@ -1241,6 +1273,22 @@ export class World {
       const frame = moving ? (n.x + n.y) % 2 : 0;
       const drawn = key && drawCharacterSprite(ctx, key, px + 16, py + 32 + bob, n.dir || "down", moving, frame);
       if (!drawn) drawTrainer(ctx, px + 16, py + 26 + bob, n.dir || "down", n.palette || "villager", frame);
+    }
+    // Entrenador que acaba de verte: el «!» que sale sobre su cabeza.
+    if (alert >= 0 && alert < 700) {
+      const k = Math.min(1, alert / 120);
+      const bx = px + 16, by = py + 12 - 8 * k;
+      ctx.save();
+      ctx.fillStyle = "#08120dee";
+      ctx.strokeStyle = "#f7d060";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(bx - 7, by - 18, 14, 18, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f7d060";
+      ctx.font = "bold 13px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("!", bx, by - 4);
+      ctx.textAlign = "left";
+      ctx.restore();
     }
   }
 

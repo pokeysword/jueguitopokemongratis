@@ -398,7 +398,7 @@ class UIEngine {
       let settled = false;
       const finish = v => { if (settled) return; settled = true; resolve(v); };
       const body = h("div");
-      const cats = { ball: "Poké Balls", heal: "Curación", status: "Estados", pp: "PP", held: "Objetos equipados", key: "Objetos clave", mega: "Megapiedras", stat: "Vitaminas", stone: "Piedras evolutivas" };
+      const cats = { ball: "Poké Balls", heal: "Curación", status: "Estados", pp: "PP", candy: "Caramelos", held: "Objetos equipados", key: "Objetos clave", mega: "Megapiedras", stat: "Vitaminas", stone: "Piedras evolutivas" };
       const entries = Object.entries(game.bag).filter(([k, n]) => n > 0 && itemData(k));
       if (!entries.length) body.innerHTML = '<p class="emptyPad">La mochila está vacía.</p>';
       const ordered = entries.sort((a, b) => (cats[itemData(a[0]).category] || "Z").localeCompare(cats[itemData(b[0]).category] || "Z"));
@@ -407,7 +407,10 @@ class UIEngine {
         const it = itemData(key);
         if (it.category !== lastCat) { lastCat = it.category; body.append(h("div", "menuHead", cats[it.category] || "Objetos")); }
         const b = h("button", "menuItem");
-        b.innerHTML = `${iconTag(key, it.category)}<span style="flex:1">${it.name}<small>${it.desc || ""}</small></span><b>×${count}</b>`;
+        // Los objetos infinitos (el Caramelo Raro del profesor) no llevan
+        // cantidad: se usan todas las veces que quieras.
+        const cantidad = it.effect?.infinite ? "∞" : `×${count}`;
+        b.innerHTML = `${iconTag(key, it.category)}<span style="flex:1">${it.name}<small>${it.desc || ""}</small></span><b>${cantidad}</b>`;
         b.addEventListener("click", () => {
           if (opts.onUse) { Audio.sfx("select"); finish(key); this.closeMenu(); }
           else if (it.category === "heal" || it.category === "status" || it.category === "pp") { this.menuUseItem(game, key); }

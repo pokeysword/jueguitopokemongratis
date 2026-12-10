@@ -21,6 +21,8 @@ const ITEM_CONST = {
   antiparalisis: "ITEM_PARALYZE_HEAL", "cura-total": "ITEM_FULL_HEAL", "restaurador-total": "ITEM_FULL_RESTORE",
   eter: "ITEM_ETHER", "eter-maximo": "ITEM_MAX_ETHER", elixir: "ITEM_ELIXIR", "elixir-maximo": "ITEM_MAX_ELIXIR",
   "mas-pp": "ITEM_PP_UP", pepita: "ITEM_NUGGET", "cuerda-huida": "ITEM_ESCAPE_ROPE", "caramelo-raro": "ITEM_RARE_CANDY",
+  // El caramelo infinito del profesor usa el mismo sprite que el normal.
+  "caramelo-infinito": "ITEM_RARE_CANDY",
   // Cañas de los Gurús Pesca y MT de los líderes de gimnasio.
   "caña-vieja": "ITEM_OLD_ROD", "caña-buena": "ITEM_GOOD_ROD", "supercaña": "ITEM_SUPER_ROD",
   mt39: "ITEM_TM39", mt03: "ITEM_TM03", mt34: "ITEM_TM34", mt19: "ITEM_TM19",
