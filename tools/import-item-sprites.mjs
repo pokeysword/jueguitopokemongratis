@@ -25,6 +25,8 @@ const ITEM_CONST = {
   "caramelo-infinito": "ITEM_RARE_CANDY",
   // Cañas de los Gurús Pesca y MT de los líderes de gimnasio.
   "caña-vieja": "ITEM_OLD_ROD", "caña-buena": "ITEM_GOOD_ROD", "supercaña": "ITEM_SUPER_ROD",
+  // Movimientos ocultos: corte, vuelo, surf y buceo.
+  "mo-corte": "ITEM_HM01", "mo-vuelo": "ITEM_HM02", "mo-surf": "ITEM_HM03", "mo-buceo": "ITEM_HM08",
   mt39: "ITEM_TM39", mt03: "ITEM_TM03", mt34: "ITEM_TM34", mt19: "ITEM_TM19",
   mt06: "ITEM_TM06", mt04: "ITEM_TM04", mt38: "ITEM_TM38", mt26: "ITEM_TM26",
   // MT del suelo: Ruta 12 (MT48), Ruta 24 (MT45) y Ruta 25 (MT43).

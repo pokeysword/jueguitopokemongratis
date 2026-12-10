@@ -238,6 +238,9 @@ export const SCRIPTS = {
     { give: ["caramelo-infinito", 1] },
     { say: [["Prof. Tejo", "Y llévate esto: un Caramelo Raro que nunca se acaba.\nÚsalo desde la Mochila y dime cuántos niveles quieres subir; si te pasas, el Pokémon se queda en el tope de la partida."]] },
     { setItem: ["pokedex", 1] }, { setItem: ["mapa", 1] },
+    // Movimientos ocultos: el profesor los deja en la mochila al empezar.
+    { setItem: ["mo-corte", 1] }, { setItem: ["mo-vuelo", 1] },
+    { setItem: ["mo-surf", 1] }, { setItem: ["mo-buceo", 1] },
     { flag: "has_starter" }, { flag: "intro_done" },
     { say: [["Prof. Tejo", "Cuando salgas, la Ruta 1 sube al norte del pueblo. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
   ],

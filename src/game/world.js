@@ -918,6 +918,13 @@ export class World {
     const it = this.map?.items?.find(i => i.x === x && i.y === y);
     return it && !this.flagsRef?.[it.flag] ? it : null;
   }
+  // Árbol cortable que sigue en pie en esa casilla: bloquea como un árbol.
+  treeAt(x, y) {
+    const t = this.map?.trees?.find(t => t.x === x && t.y === y);
+    if (!t) return null;
+    const flags = this.getFlags?.() || this.flagsRef || {};
+    return flags[t.flag] ? null : t;
+  }
   // Casilla de guion pendiente (los `coord_events` del decomp): al terminar el
   // paso sobre ella se lanza su escena, una sola vez por partida.
   triggerAt(x, y) {
@@ -933,8 +940,13 @@ export class World {
     return this.map?.warps.find(w => w.edge && w.x === x && w.y === y && w.dir === dir) || null;
   }
   blocked(x, y) {
-    if (!isWalkableTile(this.tileAt(x, y))) return true;
+    const t = this.tileAt(x, y);
+    // El agua solo se cruza con Surf: `canSurf` lo decide la partida (MO Surf en
+    // la mochila y un Pokémon del equipo que sepa el movimiento).
+    if (t === T.WATER) return !this.canSurf?.();
+    if (!isWalkableTile(t)) return true;
     if (this.itemAt(x, y)) return true;
+    if (this.treeAt(x, y)) return true;
     const n = this.npcAt(x, y);
     return !!n && n.kind !== "sign";
   }
@@ -1206,6 +1218,10 @@ export class World {
         const bob = Math.sin(time / 380 + it.x) * 2;
         drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
       }
+      for (const tr of map.trees || []) {
+        if (this.flagsRef?.[tr.flag]) continue;
+        drawCutTree(ctx, tr.x * TILE + 16, tr.y * TILE + 30);
+      }
       for (const a of actors) { if (a.isNpc) this.drawNpc(ctx, a, time); else this.drawPlayer(ctx, time); }
       ctx.restore();
       // Tejados por encima de los personajes para dar profundidad.
@@ -1221,6 +1237,10 @@ export class World {
     for (const it of map.items || []) {
       const bob = Math.sin(time / 380 + it.x) * 2;
       drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
+    }
+    for (const tr of map.trees || []) {
+      if (this.flagsRef?.[tr.flag]) continue;
+      drawCutTree(ctx, tr.x * TILE + 16, tr.y * TILE + 30);
     }
     const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
     actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
@@ -1511,6 +1531,19 @@ function itemImage(key) {
 }
 
 // Dibuja el objeto del suelo con el pie en (cx, bottomY).
+// Árbol cortable: el mismo dibujo que los árboles del mapa, algo más pequeño.
+function drawCutTree(ctx, cx, bottomY) {
+  const sx = cx - 16, sy = bottomY - 32;
+  ctx.fillStyle = "#4a2f1c";
+  ctx.fillRect(sx + 13, sy + 20, 6, 12);
+  ctx.fillStyle = "#1f4d32";
+  ctx.beginPath(); ctx.arc(sx + 16, sy + 14, 13, 0, 7); ctx.fill();
+  ctx.fillStyle = "#2e7d4f";
+  ctx.beginPath(); ctx.arc(sx + 13, sy + 10, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3f9c62";
+  ctx.beginPath(); ctx.arc(sx + 20, sy + 12, 6, 0, 7); ctx.fill();
+}
+
 export function drawItemSprite(ctx, key, cx, bottomY) {
   const img = key ? itemImage(key) : null;
   if (img && img.complete && img.naturalWidth) {

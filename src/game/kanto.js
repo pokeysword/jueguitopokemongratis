@@ -4,7 +4,7 @@ import { image } from "../core/images.js";
 import { LINKS, DOOR_TYPES, SPECIAL_WARPS } from "./kanto-links.js";
 
 export const TILE = 32;
-const FLOOR = 0, TALL = 1, TREE = 2;
+const FLOOR = 0, TALL = 1, TREE = 2, WATER = 3;
 
 export const KANTO_BY_ID = Object.fromEntries(KANTO_MAPS.map(m => [m.id, m]));
 export const KANTO_TOWNS = KANTO_MAPS.filter(m => m.kind === "town").map(m => m.id);
@@ -15,11 +15,17 @@ export function preloadKanto() {
 
 function tilesOf(def) {
   const tiles = [];
+  // Casillas del agua: se cruzan solo surfeando (ver `World.surfing`).
+  const water = def.layers?.find(l => l.name === "Water")?.data || null;
   for (let y = 0; y < def.h; y++) {
     const row = [];
     for (let x = 0; x < def.w; x++) {
       const i = y * def.w + x;
-      row.push(def.solid[i] === "1" ? TREE : def.grass[i] === "1" ? TALL : FLOOR);
+      // El agua se marca antes que la colisión: en el decomp ya es sólida,
+      // pero con Surf se puede cruzar (`blocked` en world.js).
+      if (water && water[i] > 0) row.push(WATER);
+      else if (def.solid[i] === "1") row.push(TREE);
+      else row.push(def.grass[i] === "1" ? TALL : FLOOR);
     }
     tiles.push(row);
   }
@@ -98,6 +104,9 @@ function baseMap(def, id) {
       // Sprite de campo del repositorio (bola o fósil).
       sprite: it.sprite || "bola-suelo"
     })),
+    // Árboles cortables (los `CUT_TREE` del decomp): bloquean su casilla hasta
+    // que se cortan con la MO Corte; la bandera viaja en la partida.
+    trees: (def.frTrees || []).map((t, i) => ({ x: t.x, y: t.y, flag: `tree_${id}_${i}` })),
     // Desniveles del mapa: casillas de borde de ladrillo que se saltan hacia
     // abajo y no se suben (`ledgeAt` en world.js).
     ledge: def.ledge || null,

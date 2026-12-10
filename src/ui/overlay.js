@@ -1,7 +1,7 @@
 // Interfaz DOM: diálogos, menús, equipo, mochila, Pokédex y avisos.
 import { species, move as moveData, item as itemData, megaForm, typeName, spritePath } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf, expForLevel, raiseMaxPp, PP_UP_MAX } from "../game/pokemon.js";
+import { statsFor, maxHpOf, nameOf, natureInfo, abilityOf, isFainted, typesOf, megaOverrideOf, expForLevel, raiseMaxPp, PP_UP_MAX, canLearnMachine, teachMove } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -504,6 +504,115 @@ class UIEngine {
     });
     if (!p.moves.length) body.append(h("p", "emptyPad", "No tiene movimientos."));
     this.openMenu({ title: `${it.name} · ${nameOf(p)}`, body, onClose: () => onDone?.() });
+  }
+
+  // ---------------- Vuelo ----------------
+  // Lista de ciudades ya visitadas para la MO Vuelo. Resuelve con el id de la
+  // ciudad elegida o null si se cierra.
+  townMap(game, towns) {
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = v => { if (settled) return; settled = true; resolve(v); };
+      const body = h("div");
+      for (const t of towns) {
+        const b = h("button", "menuItem");
+        b.type = "button";
+        b.innerHTML = `<span class="ico">✦</span><span style="flex:1">${t.name}</span>`;
+        b.addEventListener("click", () => {
+          Audio.sfx("select");
+          this.closeMenu();
+          finish(t.id);
+        });
+        body.append(b);
+      }
+      if (!towns.length) body.append(h("p", "emptyPad", "Todavía no conoces ninguna ciudad."));
+      this.openMenu({ title: "Volar", body, footer: "Solo a ciudades que ya hayas visitado.", onClose: () => finish(null) });
+    });
+  }
+
+  // ---------------- MT ----------------
+  // Una MT se usa desde la mochila: se elige a quién enseñarla entre los
+  // Pokémon compatibles y, si ya lleva cuatro movimientos, cuál olvida. La MT
+  // no se gasta, como en Rojo Fuego. Resuelve cuando se cierra.
+  tmScreen(game, key) {
+    return new Promise(resolve => {
+      const it = itemData(key);
+      const moveKey = it?.effect?.tm;
+      const mov = moveKey ? moveData(moveKey) : null;
+      let settled = false;
+      const finish = v => { if (settled) return; settled = true; resolve(v); };
+      if (!mov) { this.toast("Esa MT no tiene movimiento."); finish(false); return; }
+      const lista = game.party
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => canLearnMachine(p, moveKey));
+      const body = h("div");
+      const abre = () => {
+        body.innerHTML = "";
+        // Sin ningún compatible, se avisa en vez de dejar la lista vacía.
+        if (!lista.length) {
+          body.append(h("p", "emptyPad", `Ninguno de tu equipo puede aprender ${mov.name}.`));
+          return;
+        }
+        lista.forEach(({ p, i }) => {
+          const sabe = p.moves.some(m => m.key === moveKey);
+          const row = h("button", "partyRow");
+          row.type = "button";
+          row.innerHTML = `${monImgTag(p)}<div style="flex:1">
+            <div class="pname">${nameOf(p)} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
+            <div class="meta"><span>Nv. ${p.level}</span><span>${p.moves.length}/4 movimientos</span></div></div>`;
+          row.addEventListener("click", () => {
+            Audio.sfx("select");
+            if (sabe) { this.toast(`${nameOf(p)} ya sabe ${mov.name}.`); return; }
+            if (p.moves.length < 4) {
+              const r = teachMove(p, moveKey);
+              if (r === "learned") {
+                Audio.sfx("heal");
+                this.toast(`${nameOf(p)} ha aprendido ${mov.name}.`);
+                this.closeMenu(); finish(true);
+              } else this.toast("No se pudo enseñar el movimiento.");
+              return;
+            }
+            this.olvidar(game, p, moveKey, () => abre());
+          });
+          body.append(row);
+        });
+        paintIcons(body);
+      };
+      abre();
+      this.openMenu({
+        title: `${it.name} · ${mov.name}`,
+        body,
+        footer: lista.length ? "Elige a quién se la enseñas. La MT no se gasta." : "",
+        onClose: () => finish(false)
+      });
+    });
+  }
+
+  // Con cuatro movimientos, la MT pide cuál se olvida. Cancelar vuelve a la
+  // lista de Pokémon sin tocar nada.
+  olvidar(game, poke, moveKey, volver) {
+    const mov = moveData(moveKey);
+    const body = h("div");
+    poke.moves.forEach(m => {
+      const name = moveData(m.key)?.name || m.key;
+      const b = h("button", "menuItem");
+      b.type = "button";
+      b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP</small></span>`;
+      b.addEventListener("click", () => {
+        const r = teachMove(poke, moveKey, m.key);
+        if (r !== "forgot") { this.toast("No se pudo enseñar el movimiento."); return; }
+        Audio.sfx("heal");
+        this.toast(`${nameOf(poke)} ha olvidado ${name} y ha aprendido ${mov.name}.`);
+        this.closeMenu();
+      });
+      body.append(b);
+    });
+    this.openMenu({
+      title: `¿Qué olvida ${nameOf(poke)}?`,
+      body,
+      footer: `Va a aprender ${mov.name}.`,
+      onClose: () => volver()
+    });
   }
 
   // ---------------- Pokédex ----------------

@@ -143,6 +143,7 @@ function newGame() {
   game.world = new World();
   game.world.flagsRef = game.flags;
   game.world.getFlags = () => game.flags;
+  game.world.canSurf = canSurf;
   // La aventura empieza en casa, con Mamá y el profesor esperando.
   enterMap(HOME_MAP, "south");
   Audio.startMusic("town");
@@ -188,6 +189,8 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
       if (game.mode === "world" && !UI.busy && !game.scriptRunning) runScript("hall_fama").catch(() => {});
     }, 420);
   }
+  // Ciudad visitada: la MO Vuelo solo deja ir a sitios donde ya has estado.
+  if (map.kind === "town") game.flags["town_" + map.id] = true;
   const auto = AUTO_SCRIPTS[map.id];
   if (auto && !game.flags["auto_" + auto.script] && game.badges.length >= auto.minBadges) {
     game.flags["auto_" + auto.script] = true;
@@ -204,6 +207,16 @@ async function interact() {
   const f = w.facingTile();
   // Objetos en el suelo: se cogen de frente (la casilla bloquea hasta que se
   // recogen) o, en partidas antiguas, bajo los propios pies.
+  // Árbol cortable de frente: se corta con la MO Corte y un Pokémon que sepa el
+  // movimiento. El árbol desaparece y su bandera evita que vuelva.
+  const arbol = w.treeAt(f.x, f.y);
+  if (arbol) {
+    if (!(game.bag["mo-corte"] > 0)) return UI.say([[null, "Un árbol corta el paso.\nNecesitas la MO Corte."]]);
+    if (!knowsMove("cut")) return UI.say([[null, "Ningún Pokémon de tu equipo sabe Corte."]]);
+    game.flags[arbol.flag] = true;
+    Audio.sfx("select");
+    return UI.say([[null, "¡Has cortado el árbol! El paso queda libre."]]);
+  }
   const here = w.itemAt(f.x, f.y) || w.itemAt(p.x, p.y);
   if (here) {
     game.flags[here.flag] = true;
@@ -333,6 +346,7 @@ function openMainMenu() {
   });
   item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
   item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
+  if (canFly()) item("🕊️", "Volar", "Ir a una ciudad ya visitada", flyMenu);
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
   item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
@@ -346,9 +360,35 @@ function openMainMenu() {
   UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Z o Shift para correr · C para elegir · X para cerrar el menú" });
 }
 
+// ---------------- Vuelo (MO) ----------------
+// Hace falta la MO en la mochila y un Pokémon del equipo que sepa Vuelo.
+const knowsMove = key => game.party.some(p => p.moves?.some(m => m.key === key));
+function canFly() { return (game.bag["mo-vuelo"] || 0) > 0 && knowsMove("fly"); }
+// Surf y Buceo: hace falta la MO en la mochila y un Pokémon que sepa el movimiento.
+const canSurf = () => (game.bag["mo-surf"] || 0) > 0 && knowsMove("surf");
+const canDive = () => (game.bag["mo-buceo"] || 0) > 0 && knowsMove("dive");
+async function flyMenu() {
+  const towns = Object.values(KANTO_BY_ID)
+    .filter(m => m.kind === "town" && game.flags["town_" + m.id])
+    .map(m => ({ id: m.id, name: m.name }));
+  if (towns.length < 2) return UI.toast("Todavía no conoces otra ciudad.");
+  const id = await UI.townMap(game, towns);
+  if (!id) return;
+  enterMap(id, "south");
+  const map = game.world.map;
+  const e = map.entry || { x: Math.floor(map.w / 2), y: map.h - 3 };
+  game.world.player.x = e.x;
+  game.world.player.y = e.y;
+  game.world.player.dir = "down";
+  Audio.sfx("select");
+  UI.toast(`Vuelo a ${map.name}.`);
+}
+
 function handleBagItem(key) {
   const it = itemData(key);
   if (!it) return;
+  // Las MT se usan desde aquí: se elige a quién se le enseña (ver `tmScreen`).
+  if (it.effect?.tm) return UI.tmScreen(game, key);
   if (it.category === "ball") return UI.toast("Las Poké Balls solo se usan en combate.");
   if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
   if (it.category === "stone") return useStone(key);
@@ -546,6 +586,7 @@ function loadGame() {
     // entrenadores vencidos volvían a avistar y los objetos recogidos volvían.
     game.world.flagsRef = game.flags;
     game.world.getFlags = () => game.flags;
+    game.world.canSurf = canSurf;
     document.getElementById("titleScreen").classList.add("hidden");
     const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
     enterMap(mapId, "south", { x: d.x, y: d.y });

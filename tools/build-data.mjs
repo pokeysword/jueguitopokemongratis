@@ -146,6 +146,26 @@ for (const r of pmoves) {
   lvlMovesByPokemon.get(k).push([lv, mid]);
 }
 const VG_ORDER = [16, 15, 12, 11, 14, 13, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+// Movimientos de máquina (método 4 de PokeAPI): las MT que acepta cada especie.
+const machineByPokemon = new Map();
+for (const r of pmoves) {
+  if (r.pokemon_move_method_id !== "4") continue;
+  const pid = +r.pokemon_id, vg = +r.version_group_id, mid = +r.move_id;
+  if (!moveById.has(mid)) continue;
+  const k = `${pid}|${vg}`;
+  if (!machineByPokemon.has(k)) machineByPokemon.set(k, new Set());
+  machineByPokemon.get(k).add(mid);
+}
+// Las MT del juego son las de Rojo Fuego, así que se miran antes esos grupos
+// (7 = firered-leafgreen, 6 = emerald); si no hay datos, el resto por orden.
+function machinesOf(pid) {
+  for (const vg of [7, 6, ...VG_ORDER]) {
+    const cand = machineByPokemon.get(`${pid}|${vg}`);
+    if (cand && cand.size) return [...cand];
+  }
+  return [];
+}
+
 function learnset(pid) {
   let rows = [];
   for (const vg of VG_ORDER) { const cand = lvlMovesByPokemon.get(`${pid}|${vg}`); if (cand && cand.length >= 3) { rows = cand; break; } }
@@ -283,6 +303,8 @@ for (let sid = 1; sid <= 721; sid++) {
     genderRate: +s.gender_rate, isLegendary: s.is_legendary === "1", isMythical: s.is_mythical === "1",
     habitat: HABITATS[+s.habitat_id] || "grassland",
     learnset: learn, evolution: evolutionsFor(sid)[0] || null, evolutions: evolutionsFor(sid),
+    // MT que puede aprender, para usarlas desde la mochila.
+    machines: machinesOf(pid).map(mid => moveById.get(mid).key).filter(k => moveKeySet.has(k)).sort(),
     sprite: String(sid).padStart(3, "0") + ".png",
     mega: megaByBase.get(sid) || []
   });
@@ -291,9 +313,16 @@ for (let sid = 1; sid <= 721; sid++) {
 // ---------- Movimientos usados ----------
 const usedMoves = new Map();
 const moveByKey = new Map([...moveById.values()].map(m => [m.key, m]));
-for (const p of dex) for (const [, key] of p.learnset) {
-  const m = moveByKey.get(key);
-  if (m) usedMoves.set(key, m);
+for (const p of dex) {
+  for (const [, key] of p.learnset) {
+    const m = moveByKey.get(key);
+    if (m) usedMoves.set(key, m);
+  }
+  // Las MT también necesitan la ficha del movimiento en data/moves.json.
+  for (const key of p.machines || []) {
+    const m = moveByKey.get(key);
+    if (m) usedMoves.set(key, m);
+  }
 }
 const moveOut = {};
 for (const [key, m] of usedMoves) {
@@ -357,6 +386,11 @@ const itemDefs = [
   ["mt48", "MT48", "key", 0, { tm: "skill-swap" }, "Máquina Técnica: Intercambio."],
   // Otras MT que están tiradas por el suelo: Monte Luna (09 y 46), Ruta 4 (05),
   // Escondite Rocket (12, 21 y 49), Silf. S.A. (01, 08 y 41) y Ruta 9 (40).
+  // Movimientos ocultos. Se usan desde la mochila y no se gastan.
+  ["mo-corte", "MO Corte", "key", 0, { hm: "cut" }, "Corta árboles pequeños que cortan el paso."],
+  ["mo-vuelo", "MO Vuelo", "key", 0, { hm: "fly" }, "Vuela a cualquier ciudad que ya hayas visitado."],
+  ["mo-surf", "MO Surf", "key", 0, { hm: "surf" }, "Cruza el agua montado en un Pokémon que sepa Surf."],
+  ["mo-buceo", "MO Buceo", "key", 0, { hm: "dive" }, "Baja al fondo del mar en las zonas de buceo."],
   ["mt01", "MT01", "key", 0, { tm: "focus-punch" }, "Máquina Técnica: Puño Certero."],
   ["mt05", "MT05", "key", 0, { tm: "roar" }, "Máquina Técnica: Rugido."],
   ["mt08", "MT08", "key", 0, { tm: "bulk-up" }, "Máquina Técnica: Corpulencia."],

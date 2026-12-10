@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered, generateCaves, generateRoutes, repoRouteGroundItems, repoRouteNpcs } from "./build-firered.mjs";
+import { generateFirered, generateCaves, generateRoutes, repoRouteGroundItems, repoRouteNpcs, repoRouteTrees } from "./build-firered.mjs";
 import { decodePng } from "./png-decode.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -686,6 +686,15 @@ for (const r of routeGround) {
   if (placed.length !== r.items.length) routeItemsLeft.push(`${r.pret}: ${r.items.length - placed.length} sin hueco`);
 }
 if (routeItemsLeft.length) console.log("Rutas sin todos sus objetos:", routeItemsLeft.join(" · "));
+// Árboles cortables de las rutas Tiled: misma colocación que las bolas, y sin
+// pisar los objetos ni las personas que ya están puestas.
+for (const r of await repoRouteTrees()) {
+  const def = maps.find(m => m.id === r.id);
+  if (!def) continue;
+  const avoid = new Set([...(def.frItems || []), ...(def.frPeople || [])].map(it => it.y * def.w + it.x));
+  const placed = placeRouteSpots(def, r.trees, r.decW, r.decH, avoid);
+  if (placed.length) def.frTrees = placed;
+}
 // Personas de las rutas que no combaten (dependientes, excursionistas, vecinos):
 // su celda y su frase vienen del decomp. El juego las coloca al cargar el mapa.
 for (const r of await repoRouteNpcs()) {

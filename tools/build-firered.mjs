@@ -1036,6 +1036,23 @@ const REPO_ROUTES = [
   ["Route12", "route12"], ["Route23", "route23"]
 ];
 
+// Árboles cortables (`OBJ_EVENT_GFX_CUT_TREE`) de las rutas Tiled: se colocan
+// como las bolas y bloquean su casilla hasta que se cortan con la MO Corte.
+export async function repoRouteTrees() {
+  const out = [];
+  for (const [pret, id] of REPO_ROUTES) {
+    let mj;
+    try { mj = await getJson(`data/maps/${pret}/map.json`); } catch { continue; }
+    const trees = (mj.object_events || [])
+      .filter(e => /CUT_TREE/.test(String(e.graphics_id || "")))
+      .map(e => ({ x: e.x, y: e.y }));
+    if (!trees.length) continue;
+    const layout = (await layouts()).find(l => l.id === mj.layout);
+    out.push({ id, pret, decW: layout?.width || 0, decH: layout?.height || 0, trees });
+  }
+  return out;
+}
+
 export async function repoRouteGroundItems() {
   const out = [];
   for (const [pret, id] of REPO_ROUTES) {
@@ -1458,6 +1475,10 @@ export async function generateRoutes(outDir) {
     entry.frNpcs = await routeTrainers(r.pret, rec.objects || []);
     // Y las personas que no combaten: solo hablan y dan pistas.
     entry.frPeople = peopleOf(rec.objects || []);
+    // Árboles cortables del mapa, con su casilla del decomp.
+    entry.frTrees = (rec.objects || [])
+      .filter(o => /CUT_TREE/.test(o.gfx || ""))
+      .map(o => ({ x: o.x, y: o.y }));
     // Botones de guion de la ruta (coordenada del `coord_event` del decomp).
     const triggerNames = ROUTE_TRIGGERS[r.pret] || {};
     const mj = await getJson(`data/maps/${r.pret}/map.json`);

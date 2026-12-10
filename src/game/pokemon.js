@@ -207,6 +207,31 @@ export function gainExp(poke, amount, cap = 100) {
   return events;
 }
 
+// ¿Puede este Pokémon aprender ese movimiento con una MT? La lista de máquinas
+// viene de PokeAPI (pokemon_moves, método 4) y vive en `data/pokedex.json`.
+export function canLearnMachine(poke, moveKey) {
+  const sp = species(poke.species);
+  return !!sp?.machines?.includes(moveKey);
+}
+
+// Enseña un movimiento de MT. Sin `forgetKey` solo entra si hay hueco; con él
+// cambia ese movimiento por el nuevo. Devuelve qué pasó para que la interfaz
+// elija el mensaje: `learned`, `forgot`, `already`, `full` o `nopp`.
+export function teachMove(poke, moveKey, forgetKey = null) {
+  if (!move(moveKey)) return "nopp";
+  if (poke.moves.some(m => m.key === moveKey)) return "already";
+  const nuevo = () => ({ key: moveKey, pp: move(moveKey).pp || 10, maxPp: move(moveKey).pp || 10 });
+  if (forgetKey) {
+    const i = poke.moves.findIndex(m => m.key === forgetKey);
+    if (i < 0) return "full";
+    poke.moves[i] = nuevo();
+    return "forgot";
+  }
+  if (poke.moves.length >= 4) return "full";
+  poke.moves.push(nuevo());
+  return "learned";
+}
+
 export function evolutionTarget(poke) {
   const sp = species(poke.species);
   if (!sp || poke.isSilvano) return null;
