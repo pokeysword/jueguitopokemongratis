@@ -15,6 +15,19 @@ export const T = {
 const WALKABLE = new Set([T.FLOOR, T.TALL, T.ROAD, T.DOOR, T.SAND, T.CARPET]);
 const SOLID = new Set([T.TREE, T.WATER, T.BUILD, T.ROCK, T.WALL, T.COUNTER, T.STATUE, T.ALTAR, T.SIGN]);
 
+// Dirección en la que hay una casilla pisable delante, para que un entrenador
+// pueda avistar a alguien. Prefiere abajo (como estaban antes), luego los lados
+// y arriba; si no hay ninguna libre, se queda mirando abajo.
+const OPEN_DIRS = [["down", 0, 1], ["left", -1, 0], ["right", 1, 0], ["up", 0, -1]];
+function faceOpenTile(x, y, w, h, isFree) {
+  for (const [dir, dx, dy] of OPEN_DIRS) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+    if (isFree(nx, ny)) return dir;
+  }
+  return "down";
+}
+
 // Aspecto y frase de los NPC secundarios que vienen del repo (por su gráfico
 // del decomp): nombre, paleta y una línea genérica.
 // Gráficos de los miembros del Alto Mando en los object_events del repo.
@@ -77,6 +90,57 @@ export class World {
     this.flowers = [];
   }
 
+  // Un entrenador encerrado entre árboles o en un rincón suelto no puede avistar
+  // a nadie y el jugador no llega a hablarle. Se mueve al hueco abierto más
+  // cercano de la zona grande del mapa (por donde se anda de verdad). Solo toca
+  // entrenadores: los personajes con guion y los del repo van donde diga el mapa.
+  fixTrainerSpots(map) {
+    const dentro = (x, y) => x >= 0 && y >= 0 && x < map.w && y < map.h;
+    const pisable = (x, y) => dentro(x, y) && WALKABLE.has(map.tiles[y]?.[x]);
+    const vecinos = [[0, 1], [-1, 0], [1, 0], [0, -1]];
+    const abierta = (x, y) => pisable(x, y) && vecinos.some(([dx, dy]) => pisable(x + dx, y + dy));
+    // Zona grande: la componente conexa con más casillas pisables del mapa.
+    const zona = new Map();
+    let mejor = 0, mejorTam = 0, marca = 0;
+    for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
+      if (!pisable(x, y) || zona.has(x + "," + y)) continue;
+      const id = ++marca, cola = [[x, y]];
+      zona.set(x + "," + y, id);
+      let tam = 0;
+      while (cola.length) {
+        const [cx, cy] = cola.pop();
+        tam++;
+        for (const [dx, dy] of vecinos) {
+          const nx = cx + dx, ny = cy + dy, k = nx + "," + ny;
+          if (!pisable(nx, ny) || zona.has(k)) continue;
+          zona.set(k, id);
+          cola.push([nx, ny]);
+        }
+      }
+      if (tam > mejorTam) { mejorTam = tam; mejor = id; }
+    }
+    if (!mejor) return map;
+    const enZona = (x, y) => zona.get(x + "," + y) === mejor;
+    for (const n of map.npcs || []) {
+      if (n.kind !== "trainer" || (enZona(n.x, n.y) && abierta(n.x, n.y))) continue;
+      let movido = false;
+      for (let r = 1; r <= 8 && !movido; r++) {
+        for (let dy = -r; dy <= r && !movido; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const nx = n.x + dx, ny = n.y + dy;
+          if (!abierta(nx, ny) || !enZona(nx, ny)) continue;
+          if (map.npcs.some(o => o !== n && o.x === nx && o.y === ny)) continue;
+          if ((map.warps || []).some(w => w.x === nx && w.y === ny)) continue;
+          n.x = nx; n.y = ny;
+          n.dir = faceOpenTile(nx, ny, map.w, map.h, pisable);
+          movido = true;
+          break;
+        }
+      }
+    }
+    return map;
+  }
+
   get(id) {
     if (this.cache.has(id)) return this.cache.get(id);
     if (KANTO_BY_ID[id] && !id.startsWith("int:")) {
@@ -91,12 +155,14 @@ export class World {
       // Carteles del repo también en las plantas que no pasan por
       // `fillKantoInterior` por no tener puerta a la calle (las de Silph S.A.).
       if (map.kind === "interior") this.addFrSigns(map);
+      this.fixTrainerSpots(map);
       this.cache.set(id, map);
       return map;
     }
     const def = MAP_BY_ID[id];
     if (!def) throw new Error("Mapa desconocido: " + id);
     const map = def.kind === "town" ? this.buildTown(def) : def.kind === "route" || def.kind === "cave" ? this.buildRoute(def) : this.buildSanctuary(def);
+    this.fixTrainerSpots(map);
     this.cache.set(id, map);
     return map;
   }
@@ -169,10 +235,29 @@ export class World {
     (TRAINERS[map.id] || []).forEach((tr, i) => {
       // Coordenadas propias cuando la ruta es larga (para repartirlos por el
       // camino); si no, junto al centro del mapa.
-      const p = tr.x != null && tr.y != null
+      let p = tr.x != null && tr.y != null
         ? claim(tr.x, tr.y, true)
         : claim(Math.floor(map.w / 2) + (i % 2 ? 4 : -4), Math.floor(map.h / 2) + i * 2);
-      map.npcs.push({ id: "tr" + i, x: p.x, y: p.y, dir: "down", kind: "trainer", name: tr.name,
+      // Una casilla con salida: si el hueco elegido está rodeado de árboles o
+      // muros, el entrenador no podría avistar a nadie ni se llegaría a él.
+      const abierta = (x, y) => WALKABLE.has(map.tiles[y]?.[x]) &&
+        [[0, 1], [-1, 0], [1, 0], [0, -1]].some(([dx, dy]) => WALKABLE.has(map.tiles[y + dy]?.[x + dx]));
+      if (!abierta(p.x, p.y)) {
+        buscar: for (let r = 1; r <= 4; r++) {
+          for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+            const nx = p.x + dx, ny = p.y + dy;
+            if (nx < 1 || ny < 1 || nx >= map.w - 1 || ny >= map.h - 1) continue;
+            if (!abierta(nx, ny)) continue;
+            if (map.npcs.some(n => n.x === nx && n.y === ny)) continue;
+            if (map.warps.some(w => w.x === nx && w.y === ny)) continue;
+            p = { x: nx, y: ny };
+            break buscar;
+          }
+        }
+      }
+      const dir = faceOpenTile(p.x, p.y, map.w, map.h, (x, y) => WALKABLE.has(map.tiles[y]?.[x]));
+      map.npcs.push({ id: "tr" + i, x: p.x, y: p.y, dir, kind: "trainer", name: tr.name,
         cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer",
         flag: "trainer_" + map.id + "_" + i });
     });
@@ -312,14 +397,42 @@ export class World {
       const idx = Math.floor(path.length * (0.25 + i * 0.3));
       const [cx, cy] = path[Math.min(path.length - 1, idx)] || [10, 6];
       const spots = [[cx + 2, cy], [cx - 2, cy], [cx + 2, cy + 1], [cx - 2, cy - 1], [cx + 3, cy + 1], [cx - 3, cy - 1]];
+      // La casilla tiene que tener una vecina pisable: si no, el entrenador queda
+      // encerrado entre árboles, no puede avistar a nadie y no se llega a él.
+      const abierta = (x, y) => WALKABLE.has(tiles[y]?.[x]) &&
+        [[0, 1], [-1, 0], [1, 0], [0, -1]].some(([dx, dy]) => WALKABLE.has(tiles[y + dy]?.[x + dx]));
       let placed = null;
       for (const [sx, sy] of spots) {
         if (sx === 9 || sx === 10) continue;
-        if (sy > 1 && sy < h - 2 && sx > 1 && sx < w - 2 && tiles[sy]?.[sx] !== T.WATER && tiles[sy]?.[sx] !== T.TREE && !npcs.some(n => n.x === sx && n.y === sy)) { placed = [sx, sy]; break; }
+        if (sy > 1 && sy < h - 2 && sx > 1 && sx < w - 2 && abierta(sx, sy) && !npcs.some(n => n.x === sx && n.y === sy)) { placed = [sx, sy]; break; }
+      }
+      if (!placed) {
+        // Sin hueco junto al camino: se busca una casilla con salida cerca.
+        for (let r = 1; r <= 3 && !placed; r++) {
+          for (let dy = -r; dy <= r && !placed; dy++) for (let dx = -r; dx <= r; dx++) {
+            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+            const sx = cx + dx, sy = cy + dy;
+            if (sy <= 1 || sy >= h - 2 || sx <= 1 || sx >= w - 2) continue;
+            if (!abierta(sx, sy) || npcs.some(n => n.x === sx && n.y === sy)) continue;
+            placed = [sx, sy];
+          }
+        }
+      }
+      if (!placed) {
+        // Último recurso: una casilla del propio camino, que siempre tiene salida.
+        for (const [px, py] of path) {
+          if (px <= 1 || py <= 1 || px >= w - 2 || py >= h - 2) continue;
+          if (!abierta(px, py) || npcs.some(n => n.x === px && n.y === py)) continue;
+          placed = [px, py];
+          break;
+        }
       }
       if (!placed) placed = [cx + 1, cy];
       tiles[placed[1]][placed[0]] = T.ROAD;
-      npcs.push({ id: "tr" + i, x: placed[0], y: placed[1], dir: "down", kind: "trainer", name: tr.name, cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer", flag: "trainer_" + def.id + "_" + i });
+      // Mira hacia una casilla pisable: si no, no podría avistar a nadie.
+      const dir = faceOpenTile(placed[0], placed[1], w, h, (x, y) =>
+        WALKABLE.has(tiles[y]?.[x]) && !npcs.some(n => n.x === x && n.y === y));
+      npcs.push({ id: "tr" + i, x: placed[0], y: placed[1], dir, kind: "trainer", name: tr.name, cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer", flag: "trainer_" + def.id + "_" + i });
     });
     for (const s of SCRIPTED_NPCS[def.id] || []) {
       if (tiles[s.y]?.[s.x] === T.WATER || tiles[s.y]?.[s.x] === T.TREE) tiles[s.y][s.x] = T.ROAD;
@@ -398,8 +511,10 @@ export class World {
       const gym = GYMS[b.gym];
       name = "Gimnasio Pokémon";
       npcs.push({ id: "leader", x: 6, y: 4, dir: "down", kind: "leader", name: gym.leader, gym: b.gym, palette: "leader" });
-      npcs.push({ id: "gt1", x: 3, y: 6, dir: "right", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(0, 1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_1" });
-      npcs.push({ id: "gt2", x: 9, y: 6, dir: "left", kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(-1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_2" });
+      const dirGt1 = faceOpenTile(3, 6, w, h, (x, y) => WALKABLE.has(tiles[y]?.[x]));
+      const dirGt2 = faceOpenTile(9, 6, w, h, (x, y) => WALKABLE.has(tiles[y]?.[x]));
+      npcs.push({ id: "gt1", x: 3, y: 6, dir: dirGt1, kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(0, 1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_1" });
+      npcs.push({ id: "gt2", x: 9, y: 6, dir: dirGt2, kind: "trainer", name: "Ayudante", cls: "Entrenador del gimnasio", team: gym.team.slice(-1), reward: 300, palette: "trainer", flag: "gymtr_" + b.gym + "_2" });
     } else {
       npcs.push({ id: "house_npc", x: 6, y: 4, dir: "down", kind: "npc", name: "Vecino", lines: ["El Team Umbral compra tierras a precio de saldo.\nNadie sabe para qué necesita tanto subsuelo."], palette: "villager" });
     }
