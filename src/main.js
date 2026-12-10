@@ -1472,10 +1472,9 @@ function drawTeamPips(b) {
     ctx.restore();
   };
   fila(b.foeTeam, b.foeIndex, 22, 84, "#e2694f");
-  // La fila del jugador va tres píxeles más arriba que antes: la placa del
-  // número acaba en y=217 y la caja de diálogo empieza en y=224, así que queda
-  // aire entre las dos y no se tocan.
-  fila(b.playerTeam, b.playerIndex, 286, 209, "#4fbf7a");
+  // La fila del jugador deja 3 píxeles de aire con la caja de diálogo: el borde
+  // de abajo de la placa del número queda en y=219 y la caja empieza en y=223.
+  fila(b.playerTeam, b.playerIndex, 286, 212, "#4fbf7a");
 }
 
 // Línea de apoyo del rival: la fila del lienzo en la que acaban sus pies. Va
