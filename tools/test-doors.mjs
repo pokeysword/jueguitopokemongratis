@@ -185,7 +185,10 @@ for (const m of [...towns, ...routes]) {
       } else if (tipo === "casa") {
         if (abre) {
           if ([...ESPECIALES].some(t => FAMILIA[t].test(abre))) fail(`${sitio}: es una puerta de casa pero abre «${abre}»`);
-          else if (!abre.startsWith(prefijo + "_")) fail(`${sitio}: abre «${abre}», que no es un edificio de ${prefijo}`);
+          // Una casa de ruta sí puede abrir el edificio de otra ruta: el mapa
+          // de ruta solo dibuja la fachada y no dice su nombre (la casa suelta
+          // de la Ruta 6 es la del gurú de pesca, `Route12_FishingHouse`).
+          else if (!abre.startsWith(prefijo + "_") && !/^Route\d/.test(abre)) fail(`${sitio}: abre «${abre}», que no es un edificio de ${prefijo}`);
         }
       } else {
         fail(`${sitio}: tipo de puerta desconocido`);

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered, generateCaves, generateRoutes, repoRouteGroundItems } from "./build-firered.mjs";
+import { generateFirered, generateCaves, generateRoutes, repoRouteGroundItems, repoRouteNpcs } from "./build-firered.mjs";
 import { decodePng } from "./png-decode.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -617,7 +617,7 @@ for (const entry of routes.entries) {
 // objeto, y aquí se lleva a la casilla pisable más cercana del mapa Tiled sin
 // cortar el camino entre sus enlaces, la misma protección que `placeItems` usa
 // en las cuevas (la bola bloquea el paso hasta que se recoge).
-function placeRouteItems(def, items, decW, decH) {
+function placeRouteSpots(def, list, decW, decH, avoid = new Set()) {
   const { w, h } = def;
   const walk = i => def.solid[i] === "0";
   const at = (x, y) => y * w + x;
@@ -645,10 +645,14 @@ function placeRouteItems(def, items, decW, decH) {
     }
     return seen;
   };
-  const base = bfs(new Set());
-  const taken = new Set(nodes);
+  // `blocked` son las casillas ya cerradas (bolas y vecinos puestos antes) y
+  // `taken` las que no se pueden elegir; las bocas solo están en la segunda,
+  // porque hay que seguir llegando a ellas.
+  const blocked = new Set(avoid);
+  const taken = new Set([...nodes, ...avoid]);
   const out = [];
-  for (const it of items) {
+  for (const it of list) {
+    const base = bfs(blocked);
     const tx = Math.round((it.x / Math.max(1, decW - 1)) * (w - 1));
     const ty = Math.round((it.y / Math.max(1, decH - 1)) * (h - 1));
     // Igual que en las cuevas, la bola no se pone en el borde del mapa.
@@ -658,14 +662,14 @@ function placeRouteItems(def, items, decW, decH) {
     cands.sort((a, b) => dist(a) - dist(b) || a - b);
     let spot = null;
     for (const i of cands) {
-      // La bola cierra su casilla: solo vale si el resto del mapa sigue
-      // conectado y todas las bocas siguen siendo alcanzables.
-      const after = bfs(new Set([i]));
-      if (after.size !== base.size - 1) continue;
+      // La bola, y el vecino que solo habla, cierran su casilla: solo vale si
+      // todas las bocas del mapa siguen siendo alcanzables.
+      const after = bfs(new Set([...blocked, i]));
       if (!nodes.every(n => after.has(n))) continue;
       spot = i; break;
     }
     if (spot == null) continue;
+    blocked.add(spot);
     taken.add(spot);
     out.push({ ...it, x: spot % w, y: (spot - (spot % w)) / w });
   }
@@ -677,11 +681,23 @@ const routeItemsLeft = [];
 for (const r of routeGround) {
   const def = maps.find(m => m.id === r.id);
   if (!def) { routeItemsLeft.push(`${r.pret} (sin mapa en el juego)`); continue; }
-  const placed = placeRouteItems(def, r.items, r.decW, r.decH);
+  const placed = placeRouteSpots(def, r.items, r.decW, r.decH);
   if (placed.length) def.frItems = placed;
   if (placed.length !== r.items.length) routeItemsLeft.push(`${r.pret}: ${r.items.length - placed.length} sin hueco`);
 }
 if (routeItemsLeft.length) console.log("Rutas sin todos sus objetos:", routeItemsLeft.join(" · "));
+// Personas de las rutas que no combaten (dependientes, excursionistas, vecinos):
+// su celda y su frase vienen del decomp. El juego las coloca al cargar el mapa.
+for (const r of await repoRouteNpcs()) {
+  const def = maps.find(m => m.id === r.id);
+  if (!def) continue;
+  // Las bolas ya ocupan su casilla: nadie se pone encima. La celda del decomp se
+  // lleva a la escala del mapa Tiled y, si cae en un árbol o en el agua, se
+  // busca la pisable más cercana sin cortar las bocas del mapa.
+  const avoid = new Set((def.frItems || []).map(it => it.y * def.w + it.x));
+  const placed = placeRouteSpots(def, r.people, r.decW, r.decH, avoid);
+  if (placed.length) def.frPeople = placed;
+}
 const fireredDoors = {};
 for (const [key, name] of Object.entries(firered.doors)) {
   const m = firered.meta[name];

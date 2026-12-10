@@ -87,7 +87,9 @@ let total = 0, mapsWithNpcs = 0;
 const rows = [];
 
 for (const m of maps) {
-  const list = m.frNpcs || [];
+  // Los entrenadores del repo (`frNpcs`) y la gente de las rutas que solo habla
+  // (`frPeople`): todos ocupan casilla y todos se auditan igual.
+  const list = [...(m.frNpcs || []), ...(m.frPeople || [])];
   if (!list.length || !m.solid) continue;
   mapsWithNpcs++;
   total += list.length;

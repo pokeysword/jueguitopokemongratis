@@ -843,6 +843,8 @@ const ITEM_KEY = {
   ITEM_ORAN_BERRY: "baya-oran",
   ITEM_SITRUS_BERRY: "baya-sitrus",
   ITEM_LUM_BERRY: "baya-lum",
+  ITEM_FULL_RESTORE: "restaurador-total",
+  ITEM_MAX_ELIXIR: "elixir-maximo",
   // El juego no tiene sistema de MT, ni objetos X, ni repelente, ni las bayas
   // que faltan en `data/items.json`: esas bolas se quedan sin cargar porque el
   // objeto no se podría usar.
@@ -854,6 +856,8 @@ const ITEM_KEY = {
   ITEM_TM46: null,
   ITEM_X_DEFEND: null,
   ITEM_REPEL: null,
+  ITEM_ASPEAR_BERRY: null,
+  ITEM_LEPPA_BERRY: null,
   // Tampoco hay las bolas que no están en el catálogo, los objetos equipados
   // que faltan ni las llaves del repositorio (llave imán, llave de tarjeta,
   // Silph Scope): esas bolas se quedan fuera.
@@ -1016,7 +1020,12 @@ const REPO_ROUTES = [
   ["Route1", "route1"], ["Route2", "route2"], ["Route3", "route3"],
   ["Route4", "route4"], ["Route5", "route5"], ["Route6", "route6"],
   ["Route7", "route7"], ["Route8", "route8"], ["Route9", "route9"],
-  ["Route10", "route10"], ["Route11", "route11"]
+  ["Route10", "route10"], ["Route11", "route11"],
+  // Las rutas 12 y 23 son mapas Tiled como las anteriores: las bolas del decomp
+  // se reparten igual. La Ruta 12 trae un Hierro y una MT (la MT se queda fuera,
+  // como las demás que el juego no puede usar; ver `ITEM_KEY`); la Ruta 23 solo
+  // trae objetos ocultos, que aquí se ven como bolas porque no hay Buscaobjetos.
+  ["Route12", "route12"], ["Route23", "route23"]
 ];
 
 export async function repoRouteGroundItems() {
@@ -1033,6 +1042,53 @@ export async function repoRouteGroundItems() {
     const items = await groundItems(pret, objects, mj.bg_events);
     if (!items.length) continue;
     out.push({ id, pret, decW: layout?.width || 0, decH: layout?.height || 0, items });
+  }
+  return out;
+}
+
+// ----------------------- Personas de las rutas --------------------------
+// No todo el que está en una ruta es un combate. El repositorio tiene
+// dependientes, excursionistas y vecinos que solo hablan (las pistas de los
+// desniveles, el túnel de Celeste, el Geodude de la Ruta 4...). Se importan con
+// su celda y su frase: así hay conversación entre los entrenadores y alguna
+// pista que ayude a seguir la historia.
+const NPC_SKIP = /(CutTree|BreakableRock|Strength|BerryTree|Item[A-Z]|Fossil|Snorlax|Rocket\d*$|EventScript_Sign)/;
+
+function peopleOf(objects) {
+  return (objects || [])
+    .filter(o => !/TRAINER_TYPE_(?!NONE)/.test(o.trainer || "") &&
+      !NPC_SKIP.test(o.script || "") && o.text?.length)
+    .map(o => ({
+      kind: "npc", gfx: String(o.gfx || "").replace(/^OBJ_EVENT_GFX_/, ""),
+      x: o.x, y: o.y, dir: o.dir || "down", name: o.name || null,
+      text: enEspanol(o.text)
+    }));
+}
+
+// Las personas de las rutas Tiled (de la Ruta 1 a la 23), con su celda del
+// decomp. `build-kanto` las guarda en `frPeople` y el juego las coloca al
+// cargar el mapa, como los carteles.
+export async function repoRouteNpcs() {
+  const out = [];
+  for (const [pret, id] of REPO_ROUTES) {
+    let mj;
+    try { mj = await getJson(`data/maps/${pret}/map.json`); } catch { continue; }
+    const objects = (mj.object_events || []).map(e => ({
+      gfx: String(e.graphics_id || ""),
+      script: String(e.script || ""),
+      trainer: String(e.trainer_type || ""),
+      x: e.x, y: e.y,
+      dir: /FACE_(UP|DOWN|LEFT|RIGHT)/.exec(e.movement_type || "")?.[1].toLowerCase() || null
+    }));
+    await attachTexts(pret, objects);
+    // El dependiente de la Ruta 1 reparte una muestra (una Poción) en su última
+    // página; aquí solo habla, así que se queda sin esa frase para no prometer
+    // un objeto que no da.
+    for (const o of objects) if (o.script === "Route1_EventScript_MartClerk") o.text = o.text.slice(0, -1);
+    const people = peopleOf(objects);
+    if (!people.length) continue;
+    const layout = (await layouts()).find(l => l.id === mj.layout);
+    out.push({ id, pret, decW: layout?.width || 0, decH: layout?.height || 0, people });
   }
   return out;
 }
@@ -1393,6 +1449,8 @@ export async function generateRoutes(outDir) {
     // Tiled. La bola bloquea el paso hasta recogerse, de ahí `placeItems`.
     entry.frItems = placeItems(entry, rec.items || [], []);
     entry.frNpcs = await routeTrainers(r.pret, rec.objects || []);
+    // Y las personas que no combaten: solo hablan y dan pistas.
+    entry.frPeople = peopleOf(rec.objects || []);
     // Botones de guion de la ruta (coordenada del `coord_event` del decomp).
     const triggerNames = ROUTE_TRIGGERS[r.pret] || {};
     const mj = await getJson(`data/maps/${r.pret}/map.json`);
@@ -1492,8 +1550,6 @@ const HOUSES = {
   saffron: ["SaffronCity_House", "SaffronCity_MrPsychicsHouse", "SaffronCity_CopycatsHouse_1F"],
   cinnabar: []
 };
-// Casas de reserva para las fachadas que no tienen edificio propio en el repo.
-const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House1", "CeladonCity_House1", "Route16_House"];
 // Puertas de las casas, casetas y centros de las rutas: el mapa Tiled no dice
 // qué edificio hay detrás de cada fachada, así que se declara aquí la del
 // repositorio que le toca. Las que no están se abren con la plantilla genérica.
@@ -1508,15 +1564,27 @@ const SPARE = ["SaffronCity_House", "Route12_FishingHouse", "VermilionCity_House
 // ruta. Enlazadas, todas esas salidas caían en el respaldo `to: "town"` y
 // devolvían al frente de la misma puerta por la que se entraba, así que cruzar
 // no servía de nada. Con la plantilla genérica cada una tiene una sola salida a
-// la ruta y funciona, como la casa sin usar de la Ruta 6 en (35,14).
+// la ruta y funciona.
 const ROUTE_DOORS = {
   // Centros Pokémon de las rutas 4 y 10 (con su enfermera, su planta alta y su
   // salida a la ruta).
   "route4:22,19": "Route4_PokemonCenter_1F",
   "route10:13,25": "Route10_PokemonCenter_1F",
+  // La casa de pesca del repo (`Route12_FishingHouse`, la del hermano del gurú
+  // con la SUPERCAÑA) se abre desde una puerta de pueblo, no de ruta: la Ruta 12
+  // no dibuja ningún edificio y la casa suelta de la Ruta 6 está a dieciséis
+  // casillas del agua, así que allí no había dónde pescar. Va a la casa de la
+  // orilla de Ciudad Carmín (`TOWN_DOORS`), con el mar a una casilla.
   // Central Eléctrica: su portón da al mapa del repositorio (Zapdos y las
   // bolas de objeto de dentro).
   "route10:8,46": "PowerPlant"
+};
+// Puertas de pueblo que no abren su casa de plantilla, sino un interior del
+// repositorio. La casa del gurú de pesca va a la orilla de Isla Canela: su
+// puerta mira al mar y desde ahí se puede pescar. Es una casa de plantilla (la
+// isla no tiene casas del repo), así que no se quita ninguna.
+const TOWN_DOORS = {
+  "cinnabar:11,9": "Route12_FishingHouse"
 };
 // Raíces de interior que no salen de ninguna puerta de pueblo.
 const EXTRA_ROOTS = ["PokemonLeague_LoreleisRoom"];
@@ -1540,8 +1608,10 @@ function pickFor(town, type, index) {
   // La Liga entra por la sala de Nívea: el resto del Alto Mando y la sala del
   // Campeón se encadenan desde sus warps, como en el juego original.
   if (type === "liga") return "PokemonLeague_LoreleisRoom";
-  const pool = HOUSES[town] || [];
-  return pool[index] ?? SPARE[index % SPARE.length];
+  // Solo las casas de la propia ciudad. A las fachadas con casa de más les
+  // toca la plantilla vacía; antes se rellenaban con casas de otras ciudades y
+  // rutas, y en Azulona aparecía el gurú de pesca de la Ruta 12.
+  return (HOUSES[town] || [])[index] ?? null;
 }
 
 export async function generateFirered(outDir, dataDir, towns, routes = []) {
@@ -1556,7 +1626,7 @@ export async function generateFirered(outDir, dataDir, towns, routes = []) {
     let houseIndex = 0;
     for (const d of town.doors || []) {
       const type = d.type || "casa";
-      const name = pickFor(town.id, type, houseIndex);
+      const name = TOWN_DOORS[`${town.id}:${d.x},${d.y}`] || pickFor(town.id, type, houseIndex);
       if (!name) continue;
       if (type === "casa") houseIndex++;
       doors[`${town.id}:${d.x},${d.y}`] = name;

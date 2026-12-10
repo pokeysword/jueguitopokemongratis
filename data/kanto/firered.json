@@ -1,16 +1,9 @@
 {
- "generatedAt": "2026-12-04T13:02:36.093Z",
+ "generatedAt": "2026-12-10T11:12:18.376Z",
  "doors": {
   "celadon:11,36": "CeladonCity_Gym",
   "celadon:37,35": "CeladonCity_House1",
-  "celadon:41,35": "Route12_FishingHouse",
-  "celadon:49,35": "VermilionCity_House1",
   "celadon:34,27": "CeladonCity_GameCorner",
-  "celadon:27,24": "CeladonCity_House1",
-  "celadon:11,21": "Route16_House",
-  "celadon:15,21": "SaffronCity_House",
-  "celadon:20,17": "Route12_FishingHouse",
-  "celadon:22,17": "VermilionCity_House1",
   "celadon:48,17": "CeladonCity_PokemonCenter_1F",
   "celadon:48,27": "CeladonCity_DepartmentStore_1F",
   "cerulean:23,28": "CeruleanCity_House1",
@@ -24,9 +17,8 @@
   "cerulean:13,28": "CeruleanCity_BikeShop",
   "cinnabar:20,11": "CinnabarIsland_PokemonCenter_1F",
   "cinnabar:25,11": "CinnabarIsland_Mart",
-  "cinnabar:11,9": "SaffronCity_House",
+  "cinnabar:11,9": "Route12_FishingHouse",
   "cinnabar:26,4": "CinnabarIsland_Gym",
-  "cinnabar:12,3": "Route12_FishingHouse",
   "cinnabar:14,4": "CinnabarIsland_PokemonLab_Entrance",
   "fuchsia:9,33": "FuchsiaCity_Gym",
   "fuchsia:25,32": "FuchsiaCity_PokemonCenter_1F",
@@ -53,25 +45,18 @@
   "saffron:27,22": "SaffronCity_MrPsychicsHouse",
   "saffron:40,22": "SaffronCity_Mart",
   "saffron:47,22": "SaffronCity_CopycatsHouse_1F",
-  "saffron:22,15": "CeladonCity_House1",
   "saffron:46,13": "SaffronCity_Gym",
-  "saffron:50,12": "Route16_House",
-  "saffron:35,8": "SaffronCity_House",
   "saffron:40,13": "SaffronCity_Dojo",
   "saffron:33,31": "SilphCo_1F",
-  "saffron:62,29": "Route12_FishingHouse",
   "vermilion:19,25": "VermilionCity_Gym",
   "vermilion:33,24": "VermilionCity_House1",
   "vermilion:17,17": "VermilionCity_House2",
   "vermilion:24,17": "VermilionCity_House3",
   "vermilion:34,17": "VermilionCity_Mart",
-  "vermilion:14,6": "CeladonCity_House1",
   "vermilion:20,6": "VermilionCity_PokemonCenter_1F",
-  "vermilion:32,6": "Route16_House",
   "viridian:26,26": "ViridianCity_PokemonCenter_1F",
   "viridian:36,19": "ViridianCity_Mart",
   "viridian:25,18": "ViridianCity_House",
-  "viridian:25,11": "Route12_FishingHouse",
   "viridian:36,10": "ViridianCity_Gym",
   "route4:22,19": "Route4_PokemonCenter_1F",
   "route10:13,25": "Route10_PokemonCenter_1F",
@@ -285,157 +270,6 @@
     }
    ]
   },
-  "Route12_FishingHouse": {
-   "entry": {
-    "x": 3,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 41,
-    "y": 35
-   },
-   "warps": [
-    {
-     "x": 2,
-     "y": 8,
-     "to": "town"
-    },
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 8,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "FISHER",
-     "x": 4,
-     "y": 4,
-     "dir": "down",
-     "role": "rod",
-     "gift": {
-      "item": "supercaña",
-      "ask": [
-       "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
-       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
-       "Dime, ¿a ti te gusta pescar?"
-      ],
-      "give": [
-       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
-       "¡Toma esto y a pescar, joven amigo!"
-      ],
-      "received": [
-       "{PLAYER} recibe la SUPERCAÑA\ndel hermano del GURÚ."
-      ],
-      "explain": [
-       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
-       "Del mar al río, sal a pescar\nal grande, amigo mío.",
-       "Ahora, tengo un favor que pedirte.",
-       "Si pescas un MAGIKARP grande\ncon esa CAÑA, quiero verlo.",
-       "Tanto como me gusta pescar, me\ngusta ver MAGIKARP gigantes."
-      ],
-      "no": [
-       "Oh…\nQué decepción…"
-      ],
-      "again": [
-       "¡Hola, {PLAYER}!\n¿Has estado pescando?",
-       "Prueba a pescar con la SUPERCAÑA\nen cualquier masa de agua.",
-       "Encontrarás Pokémon distintos\nen cada lugar.",
-       "Ah, y no olvides traerme\nMAGIKARP gigantes."
-      ]
-     },
-     "name": "Gurú Pesca",
-     "text": [
-      "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
-      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
-      "Dime, ¿a ti te gusta pescar?"
-     ]
-    }
-   ]
-  },
-  "VermilionCity_House1": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 49,
-    "y": 35
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "FISHER",
-     "x": 4,
-     "y": 5,
-     "dir": "down",
-     "role": "rod",
-     "gift": {
-      "item": "caña-vieja",
-      "ask": [
-       "¡Soy el GURÚ DE LA PESCA!",
-       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
-       "Dime, ¿a ti te gusta pescar?"
-      ],
-      "give": [
-       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
-       "¡Toma esto y a pescar, joven amigo!"
-      ],
-      "received": [
-       "{PLAYER} recibe la CAÑA VIEJA\ndel GURÚ DE LA PESCA."
-      ],
-      "explain": [
-       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
-       "Del mar al río, sal a pescar\nal grande, amigo mío."
-      ],
-      "no": [
-       "Oh…\nQué decepción…"
-      ],
-      "again": [
-       "¡Hola, {PLAYER}!",
-       "¿Cómo van las capturas?"
-      ]
-     },
-     "name": "Gurú Pesca",
-     "text": [
-      "¡Soy el GURÚ DE LA PESCA!",
-      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
-      "Dime, ¿a ti te gusta pescar?"
-     ]
-    }
-   ]
-  },
   "CeladonCity_GameCorner": {
    "entry": {
     "x": 10,
@@ -597,126 +431,6 @@
      "post": [
       "¡Podrían descubrir el ESCONDITE\ndel TEAM ROCKET!",
       "¡Será mejor que avise al JEFE!"
-     ]
-    }
-   ]
-  },
-  "Route16_House": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 11,
-    "y": 21
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "WOMAN_1",
-     "x": 4,
-     "y": 2,
-     "dir": null,
-     "text": [
-      "Vaya, vaya.\nHas encontrado mi refugio secreto.",
-      "No le digas a nadie que estoy aquí.\n¡Te lo compensaré con esto!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "FEAROW",
-     "x": 9,
-     "y": 3,
-     "dir": null,
-     "name": "Fearow",
-     "text": [
-      "¡Kiiien!"
-     ]
-    }
-   ]
-  },
-  "SaffronCity_House": {
-   "entry": {
-    "x": 4,
-    "y": 6
-   },
-   "label": "Casa",
-   "type": "casa",
-   "town": "celadon",
-   "door": {
-    "x": 15,
-    "y": 21
-   },
-   "warps": [
-    {
-     "x": 3,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 4,
-     "y": 7,
-     "to": "town"
-    },
-    {
-     "x": 5,
-     "y": 7,
-     "to": "town"
-    }
-   ],
-   "npc": null,
-   "npcs": [
-    {
-     "kind": "npc",
-     "gfx": "PIDGEY",
-     "x": 0,
-     "y": 5,
-     "dir": null,
-     "name": "Pidgey",
-     "text": [
-      "¡Kurukukú!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "LASS",
-     "x": 4,
-     "y": 4,
-     "dir": "right",
-     "text": [
-      "…Gracias por escribir.\n¡Espero verte pronto!",
-      "…¡Oye!\n¡No mires mi carta!"
-     ]
-    },
-    {
-     "kind": "npc",
-     "gfx": "YOUNGSTER",
-     "x": 6,
-     "y": 2,
-     "dir": "down",
-     "text": [
-      "¡Copiona es monísima!\nLe voy a regalar un POKÉ MUÑECO."
      ]
     }
    ]
@@ -1540,6 +1254,84 @@
      "dir": "up",
      "text": [
       "Nunca sobran objetos.\nNunca sabes lo que puede pasar."
+     ]
+    }
+   ]
+  },
+  "Route12_FishingHouse": {
+   "entry": {
+    "x": 3,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "cinnabar",
+   "door": {
+    "x": 11,
+    "y": 9
+   },
+   "warps": [
+    {
+     "x": 2,
+     "y": 8,
+     "to": "town"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 8,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 4,
+     "y": 4,
+     "dir": "down",
+     "role": "rod",
+     "gift": {
+      "item": "supercaña",
+      "ask": [
+       "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
+       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+       "Dime, ¿a ti te gusta pescar?"
+      ],
+      "give": [
+       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
+       "¡Toma esto y a pescar, joven amigo!"
+      ],
+      "received": [
+       "{PLAYER} recibe la SUPERCAÑA\ndel hermano del GURÚ."
+      ],
+      "explain": [
+       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
+       "Del mar al río, sal a pescar\nal grande, amigo mío.",
+       "Ahora, tengo un favor que pedirte.",
+       "Si pescas un MAGIKARP grande\ncon esa CAÑA, quiero verlo.",
+       "Tanto como me gusta pescar, me\ngusta ver MAGIKARP gigantes."
+      ],
+      "no": [
+       "Oh…\nQué decepción…"
+      ],
+      "again": [
+       "¡Hola, {PLAYER}!\n¿Has estado pescando?",
+       "Prueba a pescar con la SUPERCAÑA\nen cualquier masa de agua.",
+       "Encontrarás Pokémon distintos\nen cada lugar.",
+       "Ah, y no olvides traerme\nMAGIKARP gigantes."
+      ]
+     },
+     "name": "Gurú Pesca",
+     "text": [
+      "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
+      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+      "Dime, ¿a ti te gusta pescar?"
      ]
     }
    ]
@@ -3335,6 +3127,71 @@
     }
    ]
   },
+  "SaffronCity_House": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "saffron",
+   "door": {
+    "x": 43,
+    "y": 39
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "PIDGEY",
+     "x": 0,
+     "y": 5,
+     "dir": null,
+     "name": "Pidgey",
+     "text": [
+      "¡Kurukukú!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "LASS",
+     "x": 4,
+     "y": 4,
+     "dir": "right",
+     "text": [
+      "…Gracias por escribir.\n¡Espero verte pronto!",
+      "…¡Oye!\n¡No mires mi carta!"
+     ]
+    },
+    {
+     "kind": "npc",
+     "gfx": "YOUNGSTER",
+     "x": 6,
+     "y": 2,
+     "dir": "down",
+     "text": [
+      "¡Copiona es monísima!\nLe voy a regalar un POKÉ MUÑECO."
+     ]
+    }
+   ]
+  },
   "SaffronCity_MrPsychicsHouse": {
    "entry": {
     "x": 4,
@@ -4142,6 +3999,79 @@
      "post": [
       "No es fácil abrir esa puerta.",
       "En el Ejército, el TTE. SURGE ya\nera famoso por su precaución."
+     ]
+    }
+   ]
+  },
+  "VermilionCity_House1": {
+   "entry": {
+    "x": 4,
+    "y": 6
+   },
+   "label": "Casa",
+   "type": "casa",
+   "town": "vermilion",
+   "door": {
+    "x": 33,
+    "y": 24
+   },
+   "warps": [
+    {
+     "x": 3,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "to": "town"
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "to": "town"
+    }
+   ],
+   "npc": null,
+   "npcs": [
+    {
+     "kind": "npc",
+     "gfx": "FISHER",
+     "x": 4,
+     "y": 5,
+     "dir": "down",
+     "role": "rod",
+     "gift": {
+      "item": "caña-vieja",
+      "ask": [
+       "¡Soy el GURÚ DE LA PESCA!",
+       "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+       "Dime, ¿a ti te gusta pescar?"
+      ],
+      "give": [
+       "¡Estupendo! Me gusta tu estilo.\nCreo que podemos ser amigos.",
+       "¡Toma esto y a pescar, joven amigo!"
+      ],
+      "received": [
+       "{PLAYER} recibe la CAÑA VIEJA\ndel GURÚ DE LA PESCA."
+      ],
+      "explain": [
+       "¡Pescar es una forma de vida!\nEs como la mejor poesía.",
+       "Del mar al río, sal a pescar\nal grande, amigo mío."
+      ],
+      "no": [
+       "Oh…\nQué decepción…"
+      ],
+      "again": [
+       "¡Hola, {PLAYER}!",
+       "¿Cómo van las capturas?"
+      ]
+     },
+     "name": "Gurú Pesca",
+     "text": [
+      "¡Soy el GURÚ DE LA PESCA!",
+      "¡Me encaaanta pescar!\nNo puedo estar sin hacerlo.",
+      "Dime, ¿a ti te gusta pescar?"
      ]
     }
    ]

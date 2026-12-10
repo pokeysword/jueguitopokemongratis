@@ -13,6 +13,19 @@ const NPCS_RAW = {
   "We just shipped two thousand\nmore Pokémon as slot prizes\nagain today!": "Hoy hemos enviado otros dos mil\nPokémon como premios de las\ntragaperras. ¡Otra vez!",
   "Don't touch the poster at the GAME\nCORNER!": "¡No toques el póster del\nSALÓN RECREATIVO!",
   "There's no secret switch behind it!": "¡Que no hay ningún interruptor\nsecreto detrás!",
+  // ------------------------ Personas de las rutas ------------------------
+  // Dependientes, excursionistas y vecinos que solo hablan (no combaten).
+  "Hi!\nI work at a Pokémon MART.": "¡Hola!\nTrabajo en una TIENDA POKéMON.",
+  "It's part of a convenient chain\nselling all sorts of items.": "Es una cadena muy práctica\nque vende todo tipo de objetos.",
+  "Please, visit us in VIRIDIAN CITY.": "Pásate por nuestra tienda\nde CIUDAD VERDE.",
+  "See those ledges along the road?": "¿Ves esos desniveles del camino?",
+  "It's a bit scary, but you can jump\nfrom them.": "Dan un poco de miedo, pero\npuedes saltar desde ellos.",
+  "You can get back to PALLET TOWN\nquicker that way.": "Así vuelves a PUEBLO PALETA\nmucho más rápido.",
+  "Whew… I better take a rest…\nGroan…": "Uf… mejor me siento un poco…\nAy…",
+  "That tunnel from CERULEAN takes a\nlot out of you!": "¡El túnel de CIUDAD CELESTE\nte deja seco!",
+  "Ouch! I tripped over a rocky\nPokémon, GEODUDE!": "¡Ay! ¡He tropezado con un\nPokémon de piedra, GEODUDE!",
+  "Hello, are you here alone?": "Hola, ¿has venido solo?",
+  "If you're out at CERULEAN's cape…\nWell, it should be as a couple.": "Si vienes al cabo de CELESTE…\nlo suyo es venir en pareja.",
   // ------------------------ Casas de la Ruta 12 y 16 ------------------------
   "I'm the FISHING GURU's younger\nbrother.": "Soy el hermano pequeño del\nGURÚ DE LA PESCA.",
   "I simply looove fishing!\nI can't bear to go without.": "¡Me encaaanta pescar!\nNo puedo pasar sin hacerlo.",
