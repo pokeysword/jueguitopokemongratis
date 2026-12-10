@@ -1416,8 +1416,8 @@ function drawBattle() {
 // (`assets/items/pokeball.png`, 24x24). Se dibuja a su tamaño natural, sin
 // escalar, para que los píxeles salgan exactos.
 const BALL_ICON = "assets/items/pokeball.png";
-const BALL_R = 12;          // medio lado del sprite (24 px)
-const BALL_GAP = 26;        // casilla de cada bola en la fila
+const BALL_R = 6;           // medio lado del sprite: la bola ocupa 12 px
+const BALL_GAP = 15;        // casilla de cada bola en la fila, pegadas
 
 // Una Poké Ball del indicador. La debilitada va en gris y apagada, como si ya
 // se hubiera gastado. Si el PNG todavía no ha cargado se dibuja un círculo del
@@ -1455,15 +1455,15 @@ function drawTeamPips(b) {
     // que no se salga de la fila: la de arriba tiene la caja de PS justo encima
     // y la de abajo, la caja de diálogo justo debajo.
     if (actual >= 0 && actual < total) {
-      ctx.beginPath(); ctx.arc(x + actual * BALL_GAP, y, BALL_R - 2, 0, 7);
+      ctx.beginPath(); ctx.arc(x + actual * BALL_GAP, y, BALL_R - 1.5, 0, 7);
       ctx.strokeStyle = "#f7e58a";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
     // El número va sobre una placa oscura: encima de la hierba clara, el texto
     // suelto no se leía.
     const etiqueta = `${vivos}/${total}`;
-    const tx = x + (total - 1) * BALL_GAP + 28;
+    const tx = x + (total - 1) * BALL_GAP + 16;
     const ancho = ctx.measureText(etiqueta).width;
     ctx.fillStyle = "rgba(8,18,13,.82)";
     ctx.beginPath(); ctx.roundRect(tx - 5, y - 8, ancho + 10, 16, 4); ctx.fill();
@@ -1472,7 +1472,10 @@ function drawTeamPips(b) {
     ctx.restore();
   };
   fila(b.foeTeam, b.foeIndex, 22, 84, "#e2694f");
-  fila(b.playerTeam, b.playerIndex, 286, 212, "#4fbf7a");
+  // La fila del jugador va tres píxeles más arriba que antes: la placa del
+  // número acaba en y=217 y la caja de diálogo empieza en y=224, así que queda
+  // aire entre las dos y no se tocan.
+  fila(b.playerTeam, b.playerIndex, 286, 209, "#4fbf7a");
 }
 
 // Línea de apoyo del rival: la fila del lienzo en la que acaban sus pies. Va
