@@ -520,8 +520,11 @@ class UIEngine {
         b.innerHTML = `<span class="ico">✦</span><span style="flex:1">${t.name}</span>`;
         b.addEventListener("click", () => {
           Audio.sfx("select");
-          this.closeMenu();
+          // Primero se devuelve la ciudad elegida y luego se cierra: al cerrar
+          // se resuelve `onClose` con null y la elección se perdía, así que
+          // Vuelo cerraba el mapa de ciudades sin viajar.
           finish(t.id);
+          this.closeMenu();
         });
         body.append(b);
       }
