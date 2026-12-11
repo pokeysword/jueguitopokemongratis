@@ -1439,7 +1439,9 @@ async function elevatorMenu(w) {
 function updateBattleFx(dt) {
   const b = game.battle;
   if (!b) return;
-  if (b.fx) { b.fx.t += dt; if (b.fx.t > 900) b.fx = null; }
+  // La captura dura más que un golpe: su efecto se queda hasta que el combate
+  // lo quita (bola cerrada o abierta). El resto se borra a los 900 ms.
+  if (b.fx) { b.fx.t += dt; if (b.fx.kind !== "ball" && b.fx.t > 900) b.fx = null; }
   if (!b._hpShown) b._hpShown = { p: b.p.hp, f: b.f.hp };
   for (const side of ["p", "f"]) {
     const poke = side === "p" ? b.p : b.f;
@@ -1533,7 +1535,9 @@ function drawBattle() {
   // altura sobre la plataforma (Pidgeot, Rattata o Gyarados). La losa del
   // fondo no se mueve (FOE_PLATFORM en battle-bg.js), así que el charco y la
   // sombra de vuelo siguen donde estaban.
-  drawMonSprite(b, "f", 352, 124, 112, false, FOE_FEET_Y);
+  // Con la bola cerrándose, el rival ya no está en la arena.
+  const absorbed = b.fx?.kind === "ball" && b.fx.t >= 600;
+  if (!absorbed) drawMonSprite(b, "f", 352, 124, 112, false, FOE_FEET_Y);
   drawMonSprite(b, "p", 154, 214, 128, true);
   ctx.restore();
 
@@ -1549,6 +1553,7 @@ function drawBattle() {
 
   drawHpBox(b, "f");
   drawHpBox(b, "p");
+  if (b.fx?.kind === "ball") drawCaptureBall(b);
   drawTeamPips(b);
   drawBattleText(b);
 }
@@ -1659,7 +1664,11 @@ function drawMonSprite(b, side, cx, cy, size, flip = false, feetY = null) {
   const poke = side === "p" ? b.p : b.f;
   const path = poke.battleMega ? "assets/sprites/" + (megaForm(poke.battleMega)?.spriteFile || species(poke.species).sprite) : spritePath(poke.species);
   const cached = getImage(path);
-  const fade = b.fx?.kind === "hit" && b.fx.target === side && b.fx.t < 200 ? 0.5 : 1;
+  // Durante la captura el rival se desvanece dentro de la bola.
+  const absorb = b.fx?.kind === "ball" && b.fx.target === side && b.fx.t > 380
+    ? Math.max(0, Math.min(1, (b.fx.t - 380) / 200)) : 0;
+  const fade = (b.fx?.kind === "hit" && b.fx.target === side && b.fx.t < 200 ? 0.5 : 1) * (1 - absorb);
+  if (fade <= 0.01) return;
   const top = feetY == null ? cy - size / 2 : feetY - size * spriteFeet(path);
   ctx.save();
   ctx.globalAlpha = fade;
@@ -1689,6 +1698,85 @@ function getImage(path) {
 
 function hpColor(pct) { return pct > 50 ? "#3fbf72" : pct > 22 ? "#f7d060" : "#e04b4b"; }
 
+// Captura: la Poké Ball sale del lado del jugador, vuela en arco hasta el
+// rival, se lo traga, cae al suelo y tiembla una vez por intento. Si sale bien
+// se queda cerrada con destellos; si falla, se abre y el rival vuelve.
+const CAP_FLY = 420, CAP_ABSORB = 200, CAP_FALL = 180;
+function drawCaptureBall(b) {
+  const fx = b.fx, t = fx.t;
+  const x0 = 154, y0 = 214, x1 = 352, y1 = 96, ySuelo = 140;
+  let x = x1, y = ySuelo;
+  if (t < CAP_FLY) {
+    const k = t / CAP_FLY;
+    x = x0 + (x1 - x0) * k;
+    y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 90;
+  } else if (t < CAP_FLY + CAP_ABSORB) {
+    y = y1;
+  } else {
+    const k = Math.min(1, (t - CAP_FLY - CAP_ABSORB) / CAP_FALL);
+    y = y1 + (ySuelo - y1) * k;
+  }
+  // Temblor: cada intento es un vaivén que se apaga solo.
+  let ang = 0;
+  for (const s of fx.shakes || []) {
+    const d = t - s;
+    if (d < 0 || d > 900) continue;
+    ang += Math.sin(d / 900 * Math.PI * 4) * 0.45 * (1 - d / 900);
+  }
+  const R = 13;
+  // Sombra en el suelo cuando ya está abajo.
+  if (t > CAP_FLY + CAP_ABSORB) {
+    ctx.save();
+    ctx.fillStyle = "rgba(8,18,13,.35)";
+    ctx.beginPath(); ctx.ellipse(x1, ySuelo + 10, 13, 4, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  if (ang) ctx.rotate(ang);
+  const rec = getImage("assets/items/pokeball.png");
+  if (rec.ok) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(rec.img, -R, -R, R * 2, R * 2);
+  } else {
+    ctx.beginPath(); ctx.arc(0, 0, R, Math.PI, 0); ctx.fillStyle = "#e2694f"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI); ctx.fillStyle = "#f4f6f2"; ctx.fill();
+    ctx.fillStyle = "#1a1f1c"; ctx.fillRect(-R, -2, R * 2, 4);
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fillStyle = "#f4f6f2"; ctx.fill();
+  }
+  if (fx.open) {
+    // Abierta: una raja clara en mitad y el destello de la salida.
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillRect(-R, -1, R * 2, 2);
+  }
+  ctx.restore();
+  // Destello al tragarse al rival.
+  const mid = CAP_FLY + 60;
+  if (t > CAP_FLY - 40 && t < CAP_FLY + CAP_ABSORB + 40) {
+    const k = Math.max(0, 1 - Math.abs(t - mid) / 180);
+    ctx.save();
+    ctx.fillStyle = `rgba(255,255,255,${0.75 * k})`;
+    ctx.beginPath(); ctx.arc(x1, y1, 12 + 26 * (1 - k), 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // Destellos de captura: tres chispas que suben y se apagan.
+  if (fx.caught) {
+    const d = Math.max(0, t - (CAP_FLY + CAP_ABSORB + CAP_FALL));
+    const k = Math.max(0, 1 - d / 900);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,246,200,${k})`;
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + (i - 1) * 0.7;
+      const r = 16 + 14 * (d / 900);
+      const sx = x1 + Math.cos(a) * r, sy = ySuelo - 4 + Math.sin(a) * r;
+      ctx.beginPath(); ctx.moveTo(sx - 3, sy); ctx.lineTo(sx + 3, sy);
+      ctx.moveTo(sx, sy - 3); ctx.lineTo(sx, sy + 3); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 function drawHpBox(b, side) {
   const poke = side === "p" ? b.p : b.f;
   const max = maxHpOf(poke, poke.battleMega ? megaForm(poke.battleMega) : null);
@@ -1710,18 +1798,31 @@ function drawHpBox(b, side) {
   ctx.font = "bold 10px ui-monospace, monospace";
   ctx.fillStyle = "#9ab3a4";
   ctx.fillText("Nv." + poke.level, x + w - 42, y + 18);
-  if (poke.status) {
-    const names = { par: "PAR", slp: "DOR", frz: "CON", brn: "QUE", psn: "ENV", tox: "TOX" };
-    ctx.fillStyle = "#f7d060"; ctx.font = "bold 9px ui-monospace"; ctx.fillText(names[poke.status] || poke.status.toUpperCase(), x + 10, y + 44);
-  }
-  if (poke.battleMega) { ctx.fillStyle = "#bc8cff"; ctx.font = "bold 9px ui-monospace"; ctx.fillText("MEGA", x + w - 84, y + 44); }
   ctx.fillStyle = "#0b1712";
   ctx.fillRect(x + 10, y + 26, w - 20, 10);
   ctx.fillStyle = hpColor(pct);
   ctx.fillRect(x + 11, y + 27, (w - 22) * pct / 100, 8);
+  // El estado y el MEGA van en etiquetas propias a la izquierda y los PS a la
+  // derecha: antes el estado y los números compartían la línea de abajo y se
+  // pisaban.
+  const names = { par: "PAR", slp: "DOR", frz: "CON", brn: "QUE", psn: "ENV", tox: "TOX" };
+  let tagX = x + 10;
+  const tag = (texto, color) => {
+    ctx.font = "bold 9px ui-monospace, monospace";
+    const ancho = ctx.measureText(texto).width + 8;
+    ctx.fillStyle = "rgba(10,22,16,.92)";
+    ctx.beginPath(); ctx.roundRect(tagX, y + 38, ancho, 12, 3); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillText(texto, tagX + 4, y + 47);
+    tagX += ancho + 4;
+  };
+  if (poke.status) tag(names[poke.status] || poke.status.toUpperCase(), "#f7d060");
+  if (poke.battleMega) tag("MEGA", "#bc8cff");
   ctx.fillStyle = "#dff2e6";
-  ctx.font = "bold 9px ui-monospace";
-  ctx.fillText(`${Math.round(shown)}/${max}`, x + 10, y + 46);
+  ctx.font = "bold 9px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText(`${Math.round(shown)}/${max}`, x + w - 10, y + 47);
+  ctx.textAlign = "left";
   ctx.restore();
 }
 

@@ -143,6 +143,7 @@ export class BattleUI {
     battle.fx = { kind, target: poke === battle.f ? "f" : "p", t: 0 };
     if (kind === "mega") Audio.sfx("mega");
     if (kind === "hit") Audio.sfx("hit");
+    if (kind === "ball") Audio.sfx("ball");
     return Promise.resolve();
   }
   toast(text) { UI.toast(text); }

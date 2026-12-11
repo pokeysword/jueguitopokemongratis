@@ -328,27 +328,52 @@ export class Battle {
     let a = ((3 * maxHp - 2 * f.hp) * sp.captureRate * ballMul) / (3 * maxHp) * statusBonus;
     if (ballMul >= 255) a = 255;
     await this.throwBallAnim(ball);
+    await this.msg(`Has lanzado una ${ball.name}.`);
     if (a >= 255) return this.finishCapture(ball);
     const b = 65536 / Math.pow(255 / Math.max(1, a), 0.25);
     let shakes = 0;
     for (let i = 0; i < 4; i++) {
+      this.ballShake();
       await this.msg(i === 0 ? `${ball.name} absorbe al Pokémon…` : `La ${ball.name} se mueve…`);
       if (rand(0, 65536) < b) shakes++; else break;
     }
     if (shakes >= 4) return this.finishCapture(ball);
     await this.msg(shakes === 3 ? "¡Casi lo atrapa!" : "¡El Pokémon se liberó!");
+    // La bola se abre y el rival vuelve a la arena.
+    this.ballBreak();
+    await this.wait(320);
     await this.foeAct();
     if (!this.over) await this.endTurn();
   }
 
+  // Animación de captura: la bola vuela, se lleva al rival y tiembla una vez
+  // por intento. El dibujo y los tiempos de cada paso están en `drawCaptureBall`
+  // (main.js); aquí solo se marcan los cambios.
+  wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
   async throwBallAnim(ball) {
     await this.effect("ball", this.f);
-    await this.msg(`Has lanzado una ${ball.name}.`);
+    if (this.fx) { this.fx.ball = ball.key; this.fx.shakes = []; this.fx.caught = false; this.fx.open = false; }
+    await this.wait(700);   // vuelo, absorción y caída de la bola
+  }
+
+  // Un temblor más de la bola, en el momento en que se pide.
+  ballShake() {
+    if (this.fx?.kind === "ball") this.fx.shakes.push(this.fx.t);
+  }
+
+  // La bola se abre: el dibujo la pinta abierta y, al rato, desaparece.
+  ballBreak() {
+    const fx = this.fx;
+    if (fx?.kind !== "ball") return;
+    fx.open = true;
+    setTimeout(() => { if (this.fx === fx) this.fx = null; }, 420);
   }
 
   async finishCapture(ball) {
     this.over = true;
     this.caught = this.f;
+    if (this.fx?.kind === "ball") this.fx.caught = true;
     this.result = { type: "captured", caught: this.f, ball: ball.key };
     await this.msg(`¡Has capturado a ${nameOf(this.f)}!`);
   }
