@@ -274,6 +274,14 @@ for (const m of megaForms) {
   megaByBase.get(m.baseId).push(m.key);
 }
 
+// Movimientos de MO que no están en la lista de nivel: cada especie los aprende
+// a estos niveles. Surf y Buceo van en Tentacool y Tentacruel para que sus MO
+// sirvan en el juego, igual que en Rojo Fuego.
+const HM_LEVELS = {
+  72: [[20, "surf"], [28, "dive"]],
+  73: [[20, "surf"], [28, "dive"]]
+};
+
 // ---------- Pokédex ----------
 const dex = [];
 for (let sid = 1; sid <= 721; sid++) {
@@ -286,6 +294,11 @@ for (let sid = 1; sid <= 721; sid++) {
     key: abilityIdent.get(a.id) || String(a.id), name: abilityEs.get(a.id) || abilityIdent.get(a.id) || String(a.id), hidden: a.hidden
   }));
   const learn = learnset(pid).filter(([, k]) => moveKeySet.has(k));
+  // Surf y Buceo a su nivel en las especies de `HM_LEVELS`.
+  for (const [lv, key] of HM_LEVELS[sid] || []) {
+    if (!learn.some(([, k]) => k === key)) learn.push([lv, key]);
+  }
+  learn.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
   // Rayquaza necesita Ascenso Draco para poder megaevolucionar (ORAS).
   if (sid === 384 && !learn.some(([, k]) => k === "dragon-ascent")) learn.push([65, "dragon-ascent"]);
   for (const f of [[1, "tackle"], [1, "growl"], [5, "quick-attack"], [9, "harden"]]) {

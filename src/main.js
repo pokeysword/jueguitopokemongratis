@@ -1254,6 +1254,11 @@ function update(dt) {
         const w = game.world.finishStep();
         if (w?.warp) { doWarp(w.warp); }
         else {
+          // Primera vez en una zona de buceo: se avisa de que se puede bajar.
+          if (canDive() && game.world.diveSpotAt(game.world.player.x, game.world.player.y)) {
+            const hint = "divehint_" + game.mapId;
+            if (!game.flags[hint]) { game.flags[hint] = true; UI.toast("Agua profunda: pulsa C para bucear."); }
+          }
           // Casilla de guion (`coord_events` del decomp): la escena se lanza al
           // terminar el paso y solo una vez. En la Ruta 24 así se dispara el
           // bloqueo del Puente Pepita.
@@ -1278,11 +1283,6 @@ function update(dt) {
         }
       }
     }
-          // Primera vez en una zona de buceo: se avisa de que se puede bajar.
-          if (canDive() && game.world.diveSpotAt(game.world.player.x, game.world.player.y)) {
-            const hint = "divehint_" + game.mapId;
-            if (!game.flags[hint]) { game.flags[hint] = true; UI.toast("Agua profunda: pulsa C para bucear."); }
-          }
     if (!UI.busy && !game.scriptRunning) resolvePendingMoves();
     drawWorld();
   } else if (game.mode === "battle") {
