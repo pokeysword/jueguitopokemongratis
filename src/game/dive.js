@@ -12,10 +12,15 @@ export const isDiveId = id => String(id).startsWith(DIVE_PREFIX);
 // Un fondo marino por zona de buceo: `dive:<mapa>:<x>,<y>`.
 export const diveIdFor = (mapId, x, y) => `${DIVE_PREFIX}${mapId}:${x},${y}`;
 
-// Tamaño mínimo de la masa de agua para que cuente como mar abierto. Las
-// charcas de los pueblos (el estanque de Paleta, el de Azulona, el lago de la
-// Ruta 12...) no llegan y no se marcan con el aro de Buceo.
-export const MIN_OPEN_WATER = 40;
+// Tamaño mínimo de la masa de agua para que cuente como mar abierto. Una masa
+// grande vale siempre (el mar de Carmín o de Canela, el agua de la Ruta 10);
+// una más pequeña vale si es honda, con un bloque de `DEEP_WATER` x `DEEP_WATER`
+// casillas de agua (el lago de Verde o el de la Ruta 12). Las charcas de dos a
+// cuatro casillas de fondo (Paleta, Azulona, Fucsia) y el estanque y el arroyo
+// de la Ruta 6 no llegan a ninguna de las dos y no se marcan con el aro de
+// Buceo.
+export const MIN_OPEN_WATER = 100;
+export const DEEP_WATER = 5;
 
 // Zonas de buceo de un mapa: casillas de mar abierto (la casilla y sus ocho
 // vecinas son agua), separadas entre sí para que no se solapen. Se calculan una
@@ -58,7 +63,18 @@ export function diveSpots(map) {
     for (const j of celdas) comp[j] = celdas.length;
     return celdas.length;
   };
-  const abiertas = cands.filter(c => size(c.x, c.y) >= MIN_OPEN_WATER);
+  // ¿Hay un bloque de agua de `DEEP_WATER` casillas que incluya esta casilla?
+  const honda = (sx, sy) => {
+    for (let oy = 1 - DEEP_WATER; oy <= 0; oy++) for (let ox = 1 - DEEP_WATER; ox <= 0; ox++) {
+      let llena = true;
+      for (let dy = 0; dy < DEEP_WATER && llena; dy++) for (let dx = 0; dx < DEEP_WATER; dx++) {
+        if (!water(sx + ox + dx, sy + oy + dy)) { llena = false; break; }
+      }
+      if (llena) return true;
+    }
+    return false;
+  };
+  const abiertas = cands.filter(c => size(c.x, c.y) >= MIN_OPEN_WATER || honda(c.x, c.y));
   cands.length = 0;
   cands.push(...abiertas);
   // Primera zona: la más centrada del mar, para que no quede en una esquina
