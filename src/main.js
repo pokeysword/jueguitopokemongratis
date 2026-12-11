@@ -1192,6 +1192,11 @@ async function altarEncounter() {
 // `npcWalk`) pero el jugador no acepta teclas ni cruza puertas por su cuenta.
 const SIN_ENTRADA = { isDown: () => false };
 
+// Probabilidad de encuentro salvaje por paso en hierba alta. Antes era 0.14 y
+// salían demasiado a menudo; con 0.07 un combate llega cada catorce pasos de
+// media.
+const WILD_STEP_RATE = 0.07;
+
 // Movimientos que se aprenden al subir de nivel con cuatro movimientos ya
 // ocupados: `gainExp` los deja pendientes y aquí el jugador elige si cambia uno
 // o si no aprende nada. Se atiende en cuanto se puede volver a andar, así sirve
@@ -1266,7 +1271,7 @@ function update(dt) {
               const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
               if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
                 game.steps++;
-                if (Math.random() < 0.14) wildBattle(game.world.map);
+                if (Math.random() < WILD_STEP_RATE) wildBattle(game.world.map);
               }
             }
           }
