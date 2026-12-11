@@ -1227,7 +1227,10 @@ export class World {
       // fósil se quedaban clavados en la pantalla y parecían flotar sobre él.
       ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
       for (const s of diveSpots(map)) this.drawDiveMark(ctx, s.x, s.y, false, time);
+      const flags = this.getFlags?.() || this.flagsRef || {};
       for (const it of map.items || []) {
+        // Cogido: el objeto desaparece del mapa, no solo su colisión.
+        if (flags[it.flag]) continue;
         const bob = Math.sin(time / 380 + it.x) * 2;
         drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
       }
@@ -1248,7 +1251,9 @@ export class World {
     const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1), y1 = Math.min(map.h - 1, Math.ceil((cam.y + H) / TILE) + 1);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.drawTile(ctx, map, x, y, time);
     if (map.kind === "dive" && map.ascent) this.drawDiveMark(ctx, map.ascent.x, map.ascent.y, true, time);
+    const flags = this.getFlags?.() || this.flagsRef || {};
     for (const it of map.items || []) {
+      if (flags[it.flag]) continue;
       const bob = Math.sin(time / 380 + it.x) * 2;
       drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
     }
