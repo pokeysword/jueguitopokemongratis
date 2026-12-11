@@ -150,12 +150,22 @@ export class BattleUI {
   expEvents(events, poke) {
     if (!this.battle) return;
     this.battle.notes = this.battle.notes || [];
+    // `notePending` va en paralelo a `notes`: en la nota del movimiento que
+    // queda pendiente guarda de quién es, para preguntar justo al enseñarla (ver
+    // el final del combate en main.js).
+    this.battle.notePending = this.battle.notePending || [];
     for (const e of events) {
-      if (e.t === "exp") this.battle.notes.push(`${nameOf(poke)} gana ${e.amount} EXP.`);
-      else if (e.t === "levelup") { this.battle.notes.push(`¡${nameOf(poke)} sube al nivel ${e.level}!`); Audio.sfx("levelup"); }
-      else if (e.t === "learn") this.battle.notes.push(`${nameOf(poke)} aprende ${moveData(e.moveKey)?.name || e.moveKey}.`);
-      else if (e.t === "pending") this.battle.notes.push(`${nameOf(poke)} quiere aprender ${moveData(e.moveKey)?.name || e.moveKey}.`);
-      else if (e.t === "cap") this.battle.notes.push(`${nameOf(poke)} ya está en el nivel máximo (Nv. ${e.level}).`);
+      let nota = null, pend = null;
+      if (e.t === "exp") nota = `${nameOf(poke)} gana ${e.amount} EXP.`;
+      else if (e.t === "levelup") { nota = `¡${nameOf(poke)} sube al nivel ${e.level}!`; Audio.sfx("levelup"); }
+      else if (e.t === "learn") nota = `${nameOf(poke)} aprende ${moveData(e.moveKey)?.name || e.moveKey}.`;
+      else if (e.t === "pending") {
+        nota = `${nameOf(poke)} quiere aprender ${moveData(e.moveKey)?.name || e.moveKey}.`;
+        pend = { poke, moveKey: e.moveKey };
+      } else if (e.t === "cap") nota = `${nameOf(poke)} ya está en el nivel máximo (Nv. ${e.level}).`;
+      if (nota == null) continue;
+      this.battle.notes.push(nota);
+      this.battle.notePending.push(pend);
     }
   }
 
