@@ -3,7 +3,7 @@
   "source": "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   "license": null,
   "licenseNote": "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
-  "importedAt": "2026-12-10T13:53:46.664Z",
+  "importedAt": "2026-12-11T11:20:01.637Z",
   "tileSize": 32,
   "mapCount": 154,
   "objectLayers": 0
@@ -191387,11 +191387,11 @@
      "y": 21
     },
     {
-     "x": 13,
-     "y": 25
+     "x": 12,
+     "y": 21
     },
     {
-     "x": 13,
+     "x": 12,
      "y": 26
     },
     {

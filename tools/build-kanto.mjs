@@ -687,11 +687,31 @@ for (const r of routeGround) {
 }
 if (routeItemsLeft.length) console.log("Rutas sin todos sus objetos:", routeItemsLeft.join(" · "));
 // Árboles cortables de las rutas Tiled: misma colocación que las bolas, y sin
-// pisar los objetos ni las personas que ya están puestas.
+// pisar los objetos ni las personas que ya están puestas ni ninguna salida
+// (puertas de ruta, bocas de cueva, enlaces y entrada): un árbol sobre la
+// casilla de una puerta la dejaría cerrada hasta cortarlo.
 for (const r of await repoRouteTrees()) {
   const def = maps.find(m => m.id === r.id);
   if (!def) continue;
-  const avoid = new Set([...(def.frItems || []), ...(def.frPeople || [])].map(it => it.y * def.w + it.x));
+  const warps = [
+    ...(def.doors || []),
+    ...(def.caveWarps || []),
+    ...(def.exits || []),
+    ...(def.entry ? [def.entry] : [])
+  ].filter(p => typeof p?.x === "number" && typeof p?.y === "number");
+  // Tampoco en la casilla de al lado de una salida: un árbol ahí puede cerrar
+  // el único acceso a una puerta.
+  const nearWarps = [];
+  for (const p of warps) {
+    nearWarps.push(p);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = p.x + dx, ny = p.y + dy;
+      if (nx >= 0 && ny >= 0 && nx < def.w && ny < def.h) nearWarps.push({ x: nx, y: ny });
+    }
+  }
+  const avoid = new Set([
+    ...(def.frItems || []), ...(def.frPeople || []), ...nearWarps
+  ].map(it => it.y * def.w + it.x));
   const placed = placeRouteSpots(def, r.trees, r.decW, r.decH, avoid);
   if (placed.length) def.frTrees = placed;
 }

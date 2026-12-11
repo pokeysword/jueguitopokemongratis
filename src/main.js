@@ -19,6 +19,7 @@ import { preloadKanto, KANTO_BY_ID } from "./game/kanto.js";
 import { preloadCharacters } from "./game/characters.js";
 import { DOOR_TYPES } from "./game/kanto-links.js";
 import { levelCapInfo } from "./game/levelcap.js";
+import { diveIdFor, isDiveId } from "./game/dive.js";
 
 const SAVE_KEY = "senda_esmeralda_save_v1";
 // Casa del jugador en Pueblo Paleta: adonde se vuelve al perder antes de pisar
@@ -217,6 +218,17 @@ async function interact() {
     Audio.sfx("select");
     return UI.say([[null, "¡Has cortado el árbol! El paso queda libre."]]);
   }
+  // Buceo: bajo el agua se sube desde el punto de subida; en la superficie, una
+  // zona de buceo pide la MO Buceo y un Pokémon que sepa el movimiento.
+  if (w.map?.kind === "dive") {
+    const a = w.map.ascent;
+    if (a && Math.abs(p.x - a.x) + Math.abs(p.y - a.y) <= 1) return diveUp();
+  }
+  const zona = w.diveSpotAt(p.x, p.y);
+  if (zona) {
+    if (!canDive()) return UI.say([[null, "Aquí el mar es muy hondo.\nNecesitas la MO Buceo y un Pokémon que sepa Buceo."]]);
+    return diveDown(zona);
+  }
   const here = w.itemAt(f.x, f.y) || w.itemAt(p.x, p.y);
   if (here) {
     game.flags[here.flag] = true;
@@ -346,7 +358,7 @@ function openMainMenu() {
   });
   item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
   item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
-  if (canFly()) item("🕊️", "Volar", "Ir a una ciudad ya visitada", flyMenu);
+  if (canFly() && game.world.map?.kind !== "dive") item("🕊️", "Volar", "Ir a una ciudad ya visitada", flyMenu);
   item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
   item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
@@ -367,6 +379,30 @@ function canFly() { return (game.bag["mo-vuelo"] || 0) > 0 && knowsMove("fly"); 
 // Surf y Buceo: hace falta la MO en la mochila y un Pokémon que sepa el movimiento.
 const canSurf = () => (game.bag["mo-surf"] || 0) > 0 && knowsMove("surf");
 const canDive = () => (game.bag["mo-buceo"] || 0) > 0 && knowsMove("dive");
+
+// ---------------- Buceo (MO) ----------------
+// En una zona de buceo se baja a su fondo marino y allí se sube desde el punto
+// de subida. Cada zona tiene su propio fondo (`dive:` + mapa + casilla).
+function diveDown(zona) {
+  Audio.sfx("select");
+  UI.toast("Bajas al fondo del mar.");
+  FX.play("fade", { close: 200, open: 240, onMid: () => {
+    enterMap(diveIdFor(game.mapId, zona.x, zona.y), "south");
+    const a = game.world.map.ascent;
+    if (a) game.world.placePlayer(a.x, a.y);
+    game.world.player.dir = "up";
+  }});
+}
+function diveUp() {
+  const up = game.world.map.diveUp;
+  if (!up) return;
+  Audio.sfx("select");
+  FX.play("fade", { close: 200, open: 240, onMid: () => {
+    enterMap(up.to, "south");
+    game.world.placePlayer(up.x, up.y);
+    game.world.player.dir = "down";
+  }});
+}
 async function flyMenu() {
   const towns = Object.values(KANTO_BY_ID)
     .filter(m => m.kind === "town" && game.flags["town_" + m.id])
@@ -588,7 +624,7 @@ function loadGame() {
     game.world.getFlags = () => game.flags;
     game.world.canSurf = canSurf;
     document.getElementById("titleScreen").classList.add("hidden");
-    const mapId = KANTO_BY_ID[d.mapId] ? d.mapId : "pallet";
+    const mapId = KANTO_BY_ID[d.mapId] || isDiveId(d.mapId) ? d.mapId : "pallet";
     enterMap(mapId, "south", { x: d.x, y: d.y });
     UI.toast("Partida cargada.");
     if (d.candyAdded) UI.toast("El profesor te deja un Caramelo Raro ∞: está en la Mochila.", 4000);
@@ -1179,6 +1215,11 @@ function update(dt) {
         }
       }
     }
+          // Primera vez en una zona de buceo: se avisa de que se puede bajar.
+          if (canDive() && game.world.diveSpotAt(game.world.player.x, game.world.player.y)) {
+            const hint = "divehint_" + game.mapId;
+            if (!game.flags[hint]) { game.flags[hint] = true; UI.toast("Agua profunda: pulsa C para bucear."); }
+          }
     drawWorld();
   } else if (game.mode === "battle") {
     updateBattleFx(dt);

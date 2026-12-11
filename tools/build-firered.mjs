@@ -848,7 +848,9 @@ const ITEM_KEY = {
   // Las MT tiradas por el suelo del mapa: Ruta 25 (MT43), Ruta 24 (MT45) y
   // Ruta 12 (MT48), más las de Monte Luna (09 y 46), la Ruta 4 (05), el
   // Escondite Rocket (12, 21 y 49), Silf. S.A. (01, 08 y 41) y la Ruta 9 (40).
-  // El juego no las enseña: entran como objetos de la mochila.
+  // Entran en la mochila como los demás objetos y se enseñan desde ella:
+  // `handleBagItem` abre la pantalla de MT con `effect.tm`, que lista los
+  // Pokémon compatibles y enseña el movimiento; la MT no se gasta.
   ITEM_TM01: "mt01",
   ITEM_TM05: "mt05",
   ITEM_TM08: "mt08",
@@ -1030,9 +1032,10 @@ const REPO_ROUTES = [
   ["Route7", "route7"], ["Route8", "route8"], ["Route9", "route9"],
   ["Route10", "route10"], ["Route11", "route11"],
   // Las rutas 12 y 23 son mapas Tiled como las anteriores: las bolas del decomp
-  // se reparten igual. La Ruta 12 trae un Hierro y una MT (la MT se queda fuera,
-  // como las demás que el juego no puede usar; ver `ITEM_KEY`); la Ruta 23 solo
-  // trae objetos ocultos, que aquí se ven como bolas porque no hay Buscaobjetos.
+  // se reparten igual. La Ruta 12 trae un Hierro y la MT48, que entran en la
+  // mochila y se enseñan desde ella como cualquier otra MT (ver `ITEM_KEY`); la
+  // Ruta 23 solo trae objetos ocultos, que aquí se ven como bolas porque no hay
+  // Buscaobjetos.
   ["Route12", "route12"], ["Route23", "route23"]
 ];
 

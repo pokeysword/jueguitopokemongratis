@@ -12,6 +12,11 @@ export const isDiveId = id => String(id).startsWith(DIVE_PREFIX);
 // Un fondo marino por zona de buceo: `dive:<mapa>:<x>,<y>`.
 export const diveIdFor = (mapId, x, y) => `${DIVE_PREFIX}${mapId}:${x},${y}`;
 
+// Tamaño mínimo de la masa de agua para que cuente como mar abierto. Las
+// charcas de los pueblos (el estanque de Paleta, el de Azulona, el lago de la
+// Ruta 12...) no llegan y no se marcan con el aro de Buceo.
+export const MIN_OPEN_WATER = 40;
+
 // Zonas de buceo de un mapa: casillas de mar abierto (la casilla y sus ocho
 // vecinas son agua), separadas entre sí para que no se solapen. Se calculan una
 // vez por mapa y se guardan en él.
@@ -29,6 +34,33 @@ export function diveSpots(map) {
     }
     if (open) cands.push({ x, y });
   }
+  if (!cands.length) { map.diveZones = []; return map.diveZones; }
+  // Tamaño de la masa de agua de cada casilla: solo vale el agua grande.
+  const comp = new Int32Array(w * h).fill(-1);
+  const size = (sx, sy) => {
+    const start = sy * w + sx;
+    if (comp[start] >= 0) return comp[start];
+    const cola = [start];
+    comp[start] = -2; // en curso
+    const celdas = [start];
+    for (let qi = 0; qi < cola.length; qi++) {
+      const c = cola[qi], cx = c % w, cy = (c - cx) / w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (!water(nx, ny)) continue;
+        const j = ny * w + nx;
+        if (comp[j] !== -1) continue;
+        comp[j] = -2;
+        celdas.push(j);
+        cola.push(j);
+      }
+    }
+    for (const j of celdas) comp[j] = celdas.length;
+    return celdas.length;
+  };
+  const abiertas = cands.filter(c => size(c.x, c.y) >= MIN_OPEN_WATER);
+  cands.length = 0;
+  cands.push(...abiertas);
   // Primera zona: la más centrada del mar, para que no quede en una esquina
   // del mapa.
   const cx = (w - 1) / 2, cy = (h - 1) / 2;

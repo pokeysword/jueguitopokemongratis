@@ -6,6 +6,7 @@ import { createPokemon } from "./pokemon.js";
 import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
 import { characterFor, drawCharacterSprite } from "./characters.js";
 import { GYM_PUZZLES } from "./gym-puzzles.js";
+import { isDiveId, buildDiveMap, diveSpots } from "./dive.js";
 
 export const TILE = 32;
 export const T = {
@@ -165,6 +166,12 @@ export class World {
 
   get(id) {
     if (this.cache.has(id)) return this.cache.get(id);
+    // Fondo marino de una zona de buceo: se genera al bajar.
+    if (isDiveId(id)) {
+      const dive = buildDiveMap(id);
+      this.cache.set(id, dive);
+      return dive;
+    }
     if (KANTO_BY_ID[id] && !id.startsWith("int:")) {
       const map = buildKantoMap(id);
       this.attachNpcs(map);
@@ -925,6 +932,11 @@ export class World {
     const flags = this.getFlags?.() || this.flagsRef || {};
     return flags[t.flag] ? null : t;
   }
+  // Zona de buceo en una casilla: mar abierto donde se puede bajar con la MO
+  // Buceo (ver `dive.js`).
+  diveSpotAt(x, y) {
+    return diveSpots(this.map).find(s => s.x === x && s.y === y) || null;
+  }
   // Casilla de guion pendiente (los `coord_events` del decomp): al terminar el
   // paso sobre ella se lanza su escena, una sola vez por partida.
   triggerAt(x, y) {
@@ -1214,6 +1226,7 @@ export class World {
       // mismo desplazamiento de cámara que los personajes: si no, la bola y el
       // fósil se quedaban clavados en la pantalla y parecían flotar sobre él.
       ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+      for (const s of diveSpots(map)) this.drawDiveMark(ctx, s.x, s.y, false, time);
       for (const it of map.items || []) {
         const bob = Math.sin(time / 380 + it.x) * 2;
         drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
@@ -1234,6 +1247,7 @@ export class World {
     const x0 = Math.max(0, Math.floor(cam.x / TILE) - 1), x1 = Math.min(map.w - 1, Math.ceil((cam.x + W) / TILE) + 1);
     const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1), y1 = Math.min(map.h - 1, Math.ceil((cam.y + H) / TILE) + 1);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.drawTile(ctx, map, x, y, time);
+    if (map.kind === "dive" && map.ascent) this.drawDiveMark(ctx, map.ascent.x, map.ascent.y, true, time);
     for (const it of map.items || []) {
       const bob = Math.sin(time / 380 + it.x) * 2;
       drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
@@ -1351,6 +1365,25 @@ export class World {
     }
   }
 
+  // Señal de una zona de buceo (un aro con una flecha en el agua) y del punto
+  // de subida del fondo marino (la misma flecha, al revés).
+  drawDiveMark(ctx, x, y, up, time) {
+    const sx = x * TILE + TILE / 2, sy = y * TILE + TILE / 2;
+    const alpha = 0.55 + Math.sin(time / 300) * 0.25;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "#bff0ff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sx, sy, 11, 0, 7); ctx.stroke();
+    ctx.globalAlpha = Math.min(1, alpha + 0.3);
+    ctx.fillStyle = "#eafcff";
+    const s = up ? -1 : 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + 8 * s); ctx.lineTo(sx + 7, sy - 2 * s); ctx.lineTo(sx + 3, sy - 2 * s);
+    ctx.lineTo(sx + 3, sy - 8 * s); ctx.lineTo(sx - 3, sy - 8 * s); ctx.lineTo(sx - 3, sy - 2 * s);
+    ctx.lineTo(sx - 7, sy - 2 * s); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
   drawGrassOverlay(ctx, map, x0, x1, y0, y1) {
     const p = this.player;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -1362,6 +1395,39 @@ export class World {
       ctx.fillStyle = "#63b567";
       for (let i = 0; i < 3; i++) { const bx = sx + 6 + i * 9; ctx.beginPath(); ctx.moveTo(bx, sy + 26); ctx.lineTo(bx + 3, sy + 12); ctx.lineTo(bx + 6, sy + 26); ctx.fill(); }
     }
+  }
+
+  // ¿El jugador va sobre el agua? Se mira la casilla de destino mientras anda,
+  // así la tabla desaparece en cuanto empieza el paso a tierra.
+  surfingAt() {
+    const p = this.player;
+    const t = this.tileAt(p.moving ? p.tx : p.x, p.moving ? p.ty : p.y);
+    return t === T.WATER;
+  }
+
+  // Tabla de surf y espuma: la señal de que se va sobre el agua. La tabla va a
+  // los pies y se mece un poco; a los lados salen dos ondas mientras se anda.
+  drawSurf(ctx, cx, bottom, time, moving) {
+    const bob = Math.sin(time / 220) * 1.5;
+    ctx.save();
+    // Espuma y estela bajo la tabla.
+    ctx.fillStyle = "#dff6ff";
+    ctx.beginPath(); ctx.ellipse(cx, bottom + 2, 16, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7fd3ef";
+    ctx.beginPath(); ctx.ellipse(cx, bottom, 13, 4, 0, 0, 7); ctx.fill();
+    // Tabla: bordes oscuros y la tabla clara encima.
+    ctx.fillStyle = "#8a5a1e";
+    ctx.beginPath(); ctx.ellipse(cx, bottom - 3 + bob, 14, 4.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f2c14e";
+    ctx.beginPath(); ctx.ellipse(cx, bottom - 4 + bob, 13, 3.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff3c4";
+    ctx.fillRect(cx - 6, bottom - 6 + bob, 12, 2);
+    // Ondas de los lados: se abren al avanzar.
+    const t = moving ? Math.sin(time / 120) * 3 : 0;
+    ctx.strokeStyle = "#eafcff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx - 15 - t, bottom - 2, 5, 0.25, Math.PI - 0.25); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 15 + t, bottom - 2, 5, 0.25, Math.PI - 0.25); ctx.stroke();
+    ctx.restore();
   }
 
   drawPlayer(ctx, time) {
@@ -1379,8 +1445,13 @@ export class World {
       hop = -Math.sin(Math.PI * (1 - Math.min(1, falta / (2 * TILE)))) * 16;
     }
     const cx = Math.round(p.px) + 16, bottom = Math.round(p.py + hop) + 32;
-    if (drawCharacterSprite(ctx, "red", cx, bottom, p.dir, p.moving, frame)) return;
-    drawTrainer(ctx, cx, bottom - 8, p.dir, p.style, frame);
+    // Sobre el agua, la tabla se dibuja bajo el sprite y el sprite sube un poco:
+    // se ve que va surfeando y no caminando por el agua.
+    const surf = this.surfingAt();
+    const lift = surf ? 8 : 0;
+    if (surf) this.drawSurf(ctx, cx, bottom, time, p.moving);
+    if (drawCharacterSprite(ctx, "red", cx, bottom - lift, p.dir, p.moving, frame)) return;
+    drawTrainer(ctx, cx, bottom - 8 - lift, p.dir, p.style, frame);
   }
 
   drawNpc(ctx, n, time) {
