@@ -27,7 +27,10 @@ export const LINKS = [
 
   { from: "cerulean", x: 20, y: 39, to: "route5", tx: 20, ty: 1, dir: "down" },
   { from: "route5", x: 28, y: 39, to: "vermilion", tx: 27, ty: 1, dir: "down" },
-  { from: "vermilion", x: 27, y: 0, to: "route6", tx: 26, ty: 39, dir: "up" },
+  // Carmín tiene una sola boca al norte y la comparten la Ruta 5 (calles 27-28)
+  // y la Ruta 6 (29): cada enlace sale y llega por su tramo, así que al volver
+  // desde la Ruta 6 no se acaba en la 5.
+  { from: "vermilion", x: 29, y: 0, to: "route6", tx: 26, ty: 39, dir: "up" },
   { from: "route6", x: 26, y: 0, to: "saffron", tx: 30, ty: 55, dir: "up" },
 
   { from: "saffron", x: 0, y: 30, to: "route7", tx: 26, ty: 23, dir: "left" },
@@ -49,7 +52,11 @@ export const LINKS = [
   // desemboca en Isla Canela.
   { from: "pallet", x: 10, y: 19, to: "route21n", tx: 10, ty: 1, dir: "down" },
   { from: "route21n", x: 12, y: 49, to: "route21s", tx: 12, ty: 1, dir: "down" },
-  { from: "route21s", x: 12, y: 49, to: "cinnabar", tx: 19, ty: 1, dir: "down" },
+  // La playa de la Ruta 21 Sur acaba en x=17 (18-19 son rocas y el tramo de
+  // 20-23 es una isla sin salida) y la boca de Canela cae en x=19, así que el
+  // enlace se pone lo más cerca posible: cruzarlo por x=12 dejaba al jugador
+  // siete casillas al este de donde salió.
+  { from: "route21s", x: 16, y: 49, to: "cinnabar", tx: 18, ty: 1, dir: "down" },
 
   { from: "viridian", x: 0, y: 17, to: "route22", tx: 21, ty: 10, dir: "left" },
   { from: "route22", x: 11, y: 0, to: "route23", tx: 11, ty: 28, dir: "up" },
