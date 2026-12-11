@@ -530,83 +530,73 @@ class UIEngine {
     });
   }
 
-  // ---------------- MT ----------------
-  // Una MT se usa desde la mochila: se elige a quién enseñarla entre los
-  // Pokémon compatibles y, si ya lleva cuatro movimientos, cuál olvida. La MT
-  // no se gasta, como en Rojo Fuego. Resuelve cuando se cierra.
+  // ---------------- MT y MO ----------------
+  // Una máquina se usa desde la mochila: se elige a quién enseñarla entre los
+  // Pokémon compatibles y, si ya lleva cuatro movimientos, cuál olvida. No se
+  // gasta, como en Rojo Fuego.
   tmScreen(game, key) {
-    return new Promise(resolve => {
-      const it = itemData(key);
-      const moveKey = it?.effect?.tm;
-      const mov = moveKey ? moveData(moveKey) : null;
-      let settled = false;
-      const finish = v => { if (settled) return; settled = true; resolve(v); };
-      if (!mov) { this.toast("Esa MT no tiene movimiento."); finish(false); return; }
-      const lista = game.party
-        .map((p, i) => ({ p, i }))
-        .filter(({ p }) => canLearnMachine(p, moveKey));
-      const body = h("div");
-      const abre = () => {
-        body.innerHTML = "";
-        // Sin ningún compatible, se avisa en vez de dejar la lista vacía.
-        if (!lista.length) {
-          body.append(h("p", "emptyPad", `Ninguno de tu equipo puede aprender ${mov.name}.`));
-          return;
-        }
-        lista.forEach(({ p, i }) => {
-          const sabe = p.moves.some(m => m.key === moveKey);
-          const row = h("button", "partyRow");
-          row.type = "button";
-          row.innerHTML = `${monImgTag(p)}<div style="flex:1">
-            <div class="pname">${nameOf(p)} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
-            <div class="meta"><span>Nv. ${p.level}</span><span>${p.moves.length}/4 movimientos</span></div></div>`;
-          row.addEventListener("click", () => {
-            Audio.sfx("select");
-            if (sabe) { this.toast(`${nameOf(p)} ya sabe ${mov.name}.`); return; }
-            if (p.moves.length < 4) {
-              const r = teachMove(p, moveKey);
-              if (r === "learned") {
-                Audio.sfx("heal");
-                this.toast(`${nameOf(p)} ha aprendido ${mov.name}.`);
-                this.closeMenu(); finish(true);
-              } else this.toast("No se pudo enseñar el movimiento.");
-              return;
-            }
-            this.olvidar(game, p, moveKey, () => abre());
-          });
-          body.append(row);
+    const it = itemData(key);
+    // Las MT usan `effect.tm` y las MO `effect.hm`; el valor ya es la clave del
+    // movimiento (Corte, Vuelo, Surf, Buceo...).
+    const moveKey = it?.effect?.tm || it?.effect?.hm;
+    const mov = moveData(moveKey);
+    if (!mov) return this.toast("Esa MT no tiene movimiento.");
+    const lista = game.party.filter(p => canLearnMachine(p, moveKey));
+    const body = h("div");
+    const abre = () => {
+      body.innerHTML = "";
+      // Sin ningún compatible, se avisa en vez de dejar la lista vacía.
+      if (!lista.length) {
+        body.append(h("p", "emptyPad", `Ninguno de tu equipo puede aprender ${mov.name}.`));
+        return;
+      }
+      for (const p of lista) {
+        const sabe = p.moves.some(m => m.key === moveKey);
+        const row = h("button", "partyRow");
+        row.type = "button";
+        row.innerHTML = `${monImgTag(p)}<div style="flex:1">
+          <div class="pname">${nameOf(p)} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
+          <div class="meta"><span>Nv. ${p.level}</span><span>${p.moves.length}/4 movimientos</span></div></div>`;
+        row.addEventListener("click", () => {
+          Audio.sfx("select");
+          if (sabe) return this.toast(`${nameOf(p)} ya sabe ${mov.name}.`);
+          // Con cuatro movimientos se elige cuál se olvida.
+          if (p.moves.length >= 4) return this.olvidar(p, moveKey, abre);
+          teachMove(p, moveKey);
+          Audio.sfx("heal");
+          this.toast(`${nameOf(p)} ha aprendido ${mov.name}.`);
+          this.closeMenu();
         });
-        paintIcons(body);
-      };
-      abre();
-      this.openMenu({
-        title: `${it.name} · ${mov.name}`,
-        body,
-        footer: lista.length ? "Elige a quién se la enseñas. La MT no se gasta." : "",
-        onClose: () => finish(false)
-      });
+        body.append(row);
+      }
+      paintIcons(body);
+    };
+    abre();
+    this.openMenu({
+      title: `${it.name} · ${mov.name}`,
+      body,
+      footer: lista.length ? `Elige a quién se la enseñas. La ${it.effect?.hm ? "MO" : "MT"} no se gasta.` : ""
     });
   }
 
-  // Con cuatro movimientos, la MT pide cuál se olvida. Cancelar vuelve a la
+  // Con cuatro movimientos, la máquina pide cuál se olvida. Cancelar vuelve a la
   // lista de Pokémon sin tocar nada.
-  olvidar(game, poke, moveKey, volver) {
+  olvidar(poke, moveKey, volver) {
     const mov = moveData(moveKey);
     const body = h("div");
-    poke.moves.forEach(m => {
+    for (const m of poke.moves) {
       const name = moveData(m.key)?.name || m.key;
       const b = h("button", "menuItem");
       b.type = "button";
       b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP</small></span>`;
       b.addEventListener("click", () => {
-        const r = teachMove(poke, moveKey, m.key);
-        if (r !== "forgot") { this.toast("No se pudo enseñar el movimiento."); return; }
+        teachMove(poke, moveKey, m.key);
         Audio.sfx("heal");
         this.toast(`${nameOf(poke)} ha olvidado ${name} y ha aprendido ${mov.name}.`);
         this.closeMenu();
       });
       body.append(b);
-    });
+    }
     this.openMenu({
       title: `¿Qué olvida ${nameOf(poke)}?`,
       body,
