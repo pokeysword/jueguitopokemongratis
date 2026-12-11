@@ -3,13 +3,28 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
+import { networkInterfaces } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const port = Number(process.env.PORT) || 8080;
+// Por defecto solo escucha en este ordenador. Con `--lan` (o HOST=...) abre el
+// puerto a la red local, para probar el juego desde el móvil u otro equipo.
+const lan = process.argv.includes("--lan");
+const host = process.env.HOST || (lan ? "0.0.0.0" : "127.0.0.1");
 const url = `http://127.0.0.1:${port}/`;
+const lanUrls = () => {
+  const out = [];
+  for (const list of Object.values(networkInterfaces())) {
+    for (const i of list || []) {
+      if (i.family !== "IPv4" || i.internal) continue;
+      out.push(`http://${i.address}:${port}/`);
+    }
+  }
+  return out;
+};
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -59,10 +74,19 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-server.listen(port, "127.0.0.1", () => {
+server.listen(port, host, () => {
   console.log(`Servidor en ${url}`);
   console.log(`Juego:  ${url}`);
   console.log(`Panel:  ${url}progreso.html`);
+  if (host !== "127.0.0.1") {
+    const nets = lanUrls();
+    if (nets.length) {
+      console.log(`Desde la red local (${host}):`);
+      for (const u of nets) console.log(`  ${u}`);
+    } else {
+      console.log(`Escuchando en ${host}:${port}, sin dirección de red local a la vista.`);
+    }
+  }
   console.log("Ctrl+C para parar.");
   openBrowser(url);
 });

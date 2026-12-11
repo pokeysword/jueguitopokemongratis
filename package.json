@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Fan game de Pokémon en Kanto con historia original (HTML5 + Canvas, sin dependencias).",
   "scripts": {
-    "start": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs --lan",
+    "start:local": "node tools/serve.mjs",
     "data": "node tools/build-data.mjs",
     "test": "node tools/test-battle.mjs",
     "check": "node tools/test-items.mjs && node tools/test-dive.mjs && node tools/test-caves.mjs && node tools/test-doors.mjs && node tools/audit-kanto-mapas.mjs && node tools/audit-kanto-npcs.mjs && node tools/audit-trainers.mjs && node tools/audit-building-doors.mjs"
