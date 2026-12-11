@@ -12,14 +12,12 @@ export const isDiveId = id => String(id).startsWith(DIVE_PREFIX);
 // Un fondo marino por zona de buceo: `dive:<mapa>:<x>,<y>`.
 export const diveIdFor = (mapId, x, y) => `${DIVE_PREFIX}${mapId}:${x},${y}`;
 
-// Tamaño mínimo de la masa de agua para que cuente como mar abierto. Una masa
-// grande vale siempre (el mar de Carmín o de Canela, el agua de la Ruta 10);
-// una más pequeña vale si es honda, con un bloque de `DEEP_WATER` x `DEEP_WATER`
-// casillas de agua (el lago de Verde o el de la Ruta 12). Las charcas de dos a
-// cuatro casillas de fondo (Paleta, Azulona, Fucsia) y el estanque y el arroyo
-// de la Ruta 6 no llegan a ninguna de las dos y no se marcan con el aro de
-// Buceo.
-export const MIN_OPEN_WATER = 100;
+// El agua tiene que ser honda: un bloque de `DEEP_WATER` x `DEEP_WATER`
+// casillas de agua. Cuenta el mar de Carmín o de Canela, y también los lagos de
+// 6x5 de Verde y de la Ruta 12. No cuentan las masas estrechas aunque sean
+// largas (el canal de 3 de ancho de la Ruta 10), ni las charcas de dos a cuatro
+// casillas de fondo (Paleta, Azulona, Fucsia), ni el estanque y el arroyo de la
+// Ruta 6: todas esas se quedan sin el aro de Buceo.
 export const DEEP_WATER = 5;
 
 // Zonas de buceo de un mapa: casillas de mar abierto (la casilla y sus ocho
@@ -40,29 +38,6 @@ export function diveSpots(map) {
     if (open) cands.push({ x, y });
   }
   if (!cands.length) { map.diveZones = []; return map.diveZones; }
-  // Tamaño de la masa de agua de cada casilla: solo vale el agua grande.
-  const comp = new Int32Array(w * h).fill(-1);
-  const size = (sx, sy) => {
-    const start = sy * w + sx;
-    if (comp[start] >= 0) return comp[start];
-    const cola = [start];
-    comp[start] = -2; // en curso
-    const celdas = [start];
-    for (let qi = 0; qi < cola.length; qi++) {
-      const c = cola[qi], cx = c % w, cy = (c - cx) / w;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cx + dx, ny = cy + dy;
-        if (!water(nx, ny)) continue;
-        const j = ny * w + nx;
-        if (comp[j] !== -1) continue;
-        comp[j] = -2;
-        celdas.push(j);
-        cola.push(j);
-      }
-    }
-    for (const j of celdas) comp[j] = celdas.length;
-    return celdas.length;
-  };
   // ¿Hay un bloque de agua de `DEEP_WATER` casillas que incluya esta casilla?
   const honda = (sx, sy) => {
     for (let oy = 1 - DEEP_WATER; oy <= 0; oy++) for (let ox = 1 - DEEP_WATER; ox <= 0; ox++) {
@@ -74,7 +49,7 @@ export function diveSpots(map) {
     }
     return false;
   };
-  const abiertas = cands.filter(c => size(c.x, c.y) >= MIN_OPEN_WATER || honda(c.x, c.y));
+  const abiertas = cands.filter(c => honda(c.x, c.y));
   cands.length = 0;
   cands.push(...abiertas);
   // Primera zona: la más centrada del mar, para que no quede en una esquina
