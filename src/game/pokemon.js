@@ -198,9 +198,12 @@ export function gainExp(poke, amount, cap = 100) {
         poke.moves.push({ key: mk, pp: move(mk)?.pp || 10, maxPp: move(mk)?.pp || 10 });
         events.push({ t: "learn", moveKey: mk, poke });
       } else {
-        const old = poke.moves.shift();
-        poke.moves.push({ key: mk, pp: move(mk)?.pp || 10, maxPp: move(mk)?.pp || 10 });
-        events.push({ t: "forget", oldKey: old.key, moveKey: mk, poke });
+        // Con cuatro movimientos no se cambia nada sin preguntar: el movimiento
+        // queda pendiente y el jugador decide (cambiar uno o dejarlo). Ver
+        // `UI.elegirCambio` y `resolvePendingMoves` en main.js.
+        poke.pendingMoves = poke.pendingMoves || [];
+        if (!poke.pendingMoves.includes(mk)) poke.pendingMoves.push(mk);
+        events.push({ t: "pending", moveKey: mk, poke });
       }
     }
   }
@@ -214,12 +217,17 @@ export function canLearnMachine(poke, moveKey) {
   return !!species(poke.species)?.machines?.includes(moveKey);
 }
 
-// Enseña un movimiento de máquina: lo añade, o cambia por él el que se indique
-// en `forgetKey`. La pantalla ya comprueba el hueco, la compatibilidad y que el
-// Pokémon no lo sepa, así que aquí no hay nada que devolver.
+// Enseña un movimiento de máquina: lo añade si hay hueco, o cambia por él el
+// que se indique en `forgetKey`. Nunca deja más de cuatro movimientos, aunque
+// la pantalla ya mira el hueco antes de llamar. La compatibilidad y que el
+// Pokémon no lo sepa también las mira la pantalla, así que aquí no hay nada
+// que devolver.
 export function teachMove(poke, moveKey, forgetKey = null) {
   const nuevo = { key: moveKey, pp: move(moveKey)?.pp || 10, maxPp: move(moveKey)?.pp || 10 };
-  if (!forgetKey) { poke.moves.push(nuevo); return; }
+  if (!forgetKey) {
+    if (poke.moves.length < 4) poke.moves.push(nuevo);
+    return;
+  }
   const i = poke.moves.findIndex(m => m.key === forgetKey);
   if (i >= 0) poke.moves[i] = nuevo;
 }

@@ -11,7 +11,7 @@ import { Battle } from "./game/battle.js";
 import { battleBg, terrainFor } from "./game/battle-bg.js";
 import {
   createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp, expForLevel,
-  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, typesOf
+  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, typesOf, teachMove
 } from "./game/pokemon.js";
 import { MAPS, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
 import { monImgTag, preloadSprites } from "./core/images.js";
@@ -494,7 +494,7 @@ async function useCandy(key) {
   else if (subidas > 1) notas.push(`¡${nameOf(p)} sube ${subidas} niveles y llega al nivel ${p.level}!`);
   for (const e of events) {
     if (e.t === "learn") notas.push(`¡${nameOf(p)} aprende ${moveData(e.moveKey).name}!`);
-    if (e.t === "forget") notas.push(`¡${nameOf(p)} olvida ${moveData(e.oldKey).name} y aprende ${moveData(e.moveKey).name}!`);
+    if (e.t === "pending") notas.push(`${nameOf(p)} quiere aprender ${moveData(e.moveKey).name}.`);
   }
   // Si pediste más niveles de los que quedaban, se avisa dónde se ha parado.
   if (subidas && subidas < pedidos) notas.push(`${nameOf(p)} se queda en el nivel máximo de la partida (Nv. ${cap}).`);
@@ -1179,6 +1179,27 @@ async function altarEncounter() {
 // `npcWalk`) pero el jugador no acepta teclas ni cruza puertas por su cuenta.
 const SIN_ENTRADA = { isDown: () => false };
 
+// Movimientos que se aprenden al subir de nivel con cuatro movimientos ya
+// ocupados: `gainExp` los deja pendientes y aquí el jugador elige si cambia uno
+// o si no aprende nada. Se atiende en cuanto se puede volver a andar, así sirve
+// tanto al salir de un combate como al usar el Caramelo Raro.
+let pendingLearn = false;
+function resolvePendingMoves() {
+  if (pendingLearn || game.mode !== "world" || UI.busy || game.scriptRunning) return;
+  const poke = game.party.find(p => p.pendingMoves?.length);
+  if (!poke) return;
+  const moveKey = poke.pendingMoves.shift();
+  if (!moveKey) return;
+  const nombre = moveData(moveKey)?.name || moveKey;
+  if (poke.moves.length < 4) {
+    teachMove(poke, moveKey);
+    UI.toast(`${nameOf(poke)} ha aprendido ${nombre}.`);
+    return;
+  }
+  pendingLearn = true;
+  UI.elegirCambio(poke, moveKey).finally(() => { pendingLearn = false; });
+}
+
 function update(dt) {
   FX.update(dt);
   if (game.mode === "world") {
@@ -1220,6 +1241,7 @@ function update(dt) {
             const hint = "divehint_" + game.mapId;
             if (!game.flags[hint]) { game.flags[hint] = true; UI.toast("Agua profunda: pulsa C para bucear."); }
           }
+    if (!UI.busy && !game.scriptRunning) resolvePendingMoves();
     drawWorld();
   } else if (game.mode === "battle") {
     updateBattleFx(dt);

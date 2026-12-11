@@ -560,11 +560,16 @@ class UIEngine {
         row.innerHTML = `${monImgTag(p)}<div style="flex:1">
           <div class="pname">${nameOf(p)} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
           <div class="meta"><span>Nv. ${p.level}</span><span>${p.moves.length}/4 movimientos</span></div></div>`;
-        row.addEventListener("click", () => {
+        row.addEventListener("click", async () => {
           Audio.sfx("select");
           if (sabe) return this.toast(`${nameOf(p)} ya sabe ${mov.name}.`);
-          // Con cuatro movimientos se elige cuál se olvida.
-          if (p.moves.length >= 4) return this.olvidar(p, moveKey, abre);
+          // Con cuatro movimientos decide el jugador: cambiar uno o dejarlo.
+          if (p.moves.length >= 4) {
+            const r = await this.elegirCambio(p, moveKey);
+            // Si cerró con X se vuelve a la lista; si eligió, se sale del todo.
+            if (r !== "cancel") this.closeMenu();
+            return;
+          }
           teachMove(p, moveKey);
           Audio.sfx("heal");
           this.toast(`${nameOf(p)} ha aprendido ${mov.name}.`);
@@ -582,29 +587,47 @@ class UIEngine {
     });
   }
 
-  // Con cuatro movimientos, la máquina pide cuál se olvida. Cancelar vuelve a la
-  // lista de Pokémon sin tocar nada.
-  olvidar(poke, moveKey, volver) {
+  // Con cuatro movimientos, el jugador decide si cambia uno por `moveKey` y por
+  // cuál, o si lo deja todo como está. Devuelve `true` si cambió algo, `false`
+  // si decidió no cambiarlo y `"cancel"` si cerró con X.
+  elegirCambio(poke, moveKey) {
     const mov = moveData(moveKey);
-    const body = h("div");
-    for (const m of poke.moves) {
-      const name = moveData(m.key)?.name || m.key;
-      const b = h("button", "menuItem");
-      b.type = "button";
-      b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP</small></span>`;
-      b.addEventListener("click", () => {
-        teachMove(poke, moveKey, m.key);
-        Audio.sfx("heal");
-        this.toast(`${nameOf(poke)} ha olvidado ${name} y ha aprendido ${mov.name}.`);
+    return new Promise(resolve => {
+      let hecho = false;
+      const fin = v => { if (!hecho) { hecho = true; resolve(v); } };
+      const body = h("div");
+      for (const m of poke.moves) {
+        const name = moveData(m.key)?.name || m.key;
+        const b = h("button", "menuItem");
+        b.type = "button";
+        b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP</small></span>`;
+        b.addEventListener("click", () => {
+          Audio.sfx("select");
+          teachMove(poke, moveKey, m.key);
+          Audio.sfx("heal");
+          this.toast(`${nameOf(poke)} ha olvidado ${name} y ha aprendido ${mov.name}.`);
+          fin(true);
+          this.closeMenu();
+        });
+        body.append(b);
+      }
+      // También se puede decir que no: se queda con sus cuatro movimientos.
+      const no = h("button", "menuItem");
+      no.type = "button";
+      no.innerHTML = `<span style="flex:1">No cambiar ningún movimiento<small>Se queda como está</small></span>`;
+      no.addEventListener("click", () => {
+        Audio.sfx("cancel");
+        this.toast(`${nameOf(poke)} no aprende ${mov.name}.`);
+        fin(false);
         this.closeMenu();
       });
-      body.append(b);
-    }
-    this.openMenu({
-      title: `¿Qué olvida ${nameOf(poke)}?`,
-      body,
-      footer: `Va a aprender ${mov.name}.`,
-      onClose: () => volver()
+      body.append(no);
+      this.openMenu({
+        title: `¿Cambia ${nameOf(poke)} un movimiento por ${mov.name}?`,
+        body,
+        footer: `Va a aprender ${mov.name}. Elige cuál olvida o que no cambie nada.`,
+        onClose: () => fin("cancel")
+      });
     });
   }
 

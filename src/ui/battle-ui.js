@@ -153,7 +153,7 @@ export class BattleUI {
       if (e.t === "exp") this.battle.notes.push(`${nameOf(poke)} gana ${e.amount} EXP.`);
       else if (e.t === "levelup") { this.battle.notes.push(`¡${nameOf(poke)} sube al nivel ${e.level}!`); Audio.sfx("levelup"); }
       else if (e.t === "learn") this.battle.notes.push(`${nameOf(poke)} aprende ${moveData(e.moveKey)?.name || e.moveKey}.`);
-      else if (e.t === "forget") this.battle.notes.push(`${nameOf(poke)} olvida ${moveData(e.oldKey)?.name || e.oldKey} y aprende ${moveData(e.moveKey)?.name || e.moveKey}.`);
+      else if (e.t === "pending") this.battle.notes.push(`${nameOf(poke)} quiere aprender ${moveData(e.moveKey)?.name || e.moveKey}.`);
       else if (e.t === "cap") this.battle.notes.push(`${nameOf(poke)} ya está en el nivel máximo (Nv. ${e.level}).`);
     }
   }
