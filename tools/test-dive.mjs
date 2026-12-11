@@ -11,7 +11,7 @@
 //   node tools/test-dive.mjs             (data/kanto/maps.json)
 //   node tools/test-dive.mjs otro.json   (otra copia, para probar el propio test)
 import { readFileSync } from "node:fs";
-import { diveSpots, buildDiveMap, diveIdFor, MIN_OPEN_WATER } from "../src/game/dive.js";
+import { diveSpots, buildDiveMap, diveIdFor, MIN_OPEN_WATER, DEEP_WATER } from "../src/game/dive.js";
 
 const ROOT = new URL("../", import.meta.url);
 const mapsFile = process.argv[2] ? new URL(process.argv[2], `file://${process.cwd()}/`) : new URL("data/kanto/maps.json", ROOT);
@@ -95,7 +95,20 @@ for (const m of maps) {
         cola.push([nx, ny]);
       }
     }
-    if (vistos.size < MIN_OPEN_WATER) fail(`${m.id}: la zona (${s.x},${s.y}) está en una charca de ${vistos.size} casillas, no en agua abierta`);
+    // Vale el agua grande o la que tiene un bloque hondo de `DEEP_WATER`.
+    const honda = (sx, sy) => {
+      for (let oy = 1 - DEEP_WATER; oy <= 0; oy++) for (let ox = 1 - DEEP_WATER; ox <= 0; ox++) {
+        let llena = true;
+        for (let dy = 0; dy < DEEP_WATER && llena; dy++) for (let dx = 0; dx < DEEP_WATER; dx++) {
+          if (!agua(sx + ox + dx, sy + oy + dy)) { llena = false; break; }
+        }
+        if (llena) return true;
+      }
+      return false;
+    };
+    if (vistos.size < MIN_OPEN_WATER && !honda(s.x, s.y)) {
+      fail(`${m.id}: la zona (${s.x},${s.y}) está en una charca de ${vistos.size} casillas y sin fondo, no en agua abierta`);
+    }
     // Mar abierto: la zona y sus ocho vecinas son agua, no una orilla.
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!agua(s.x + dx, s.y + dy)) fail(`${m.id}: la zona de buceo (${s.x},${s.y}) toca tierra en (${s.x + dx},${s.y + dy})`);
