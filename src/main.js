@@ -423,8 +423,10 @@ async function flyMenu() {
 function handleBagItem(key) {
   const it = itemData(key);
   if (!it) return;
-  // Las MT se usan desde aquí: se elige a quién se le enseña (ver `tmScreen`).
-  if (it.effect?.tm) return UI.tmScreen(game, key);
+  // Las MT y las MO se usan desde aquí: se elige a quién se le enseña (ver
+  // `tmScreen`). Sin esto la MO Corte se quedaba en la mochila y ningún Pokémon
+  // podía aprender el movimiento, así que no había forma de cortar un árbol.
+  if (it.effect?.tm || it.effect?.hm) return UI.tmScreen(game, key);
   if (it.category === "ball") return UI.toast("Las Poké Balls solo se usan en combate.");
   if (["heal", "status", "pp"].includes(it.category)) return UI.menuUseItem(game, key, () => { game.cooldown = performance.now() + 150; });
   if (it.category === "stone") return useStone(key);
@@ -878,7 +880,8 @@ async function gymMenu(npc) {
   await UI.say([[gym.leader, gym.win]]);
   if (gym.reward) { game.bag[gym.reward] = (game.bag[gym.reward] || 0) + 1; UI.toast(`Obtienes ${itemData(gym.reward)?.name || gym.reward}.`); }
   // MT del líder: el `giveitem_msg` y el `msgbox` de después, con el texto del
-  // decomp (el juego todavía no tiene sistema de MT, así que se guarda).
+  // decomp. Igual que las MT del suelo, entra en la mochila y se enseña desde
+  // ella con `handleBagItem`.
   const tm = game.world.map.tiled?.frTm;
   if (tm) {
     game.bag[tm.item] = (game.bag[tm.item] || 0) + 1;
