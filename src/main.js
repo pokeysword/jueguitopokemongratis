@@ -948,6 +948,7 @@ async function avisoTopeAntes(cfg) {
 
 async function startBattle(cfg) {
   if (!game.party.length || game.party.every(isFainted)) { UI.toast("No tienes Pokémon en condiciones."); return false; }
+  game.endBattleSeq = false;
   if (game.party[0] && isFainted(game.party[0])) {
     // Sacar al primero sano.
     const i = game.party.findIndex(p => !isFainted(p));
@@ -1001,6 +1002,10 @@ async function startBattle(cfg) {
     result = { type: "error" };
     UI.toast("Error inesperado en el combate. Revisa la consola.");
   }
+  // Desde aquí y hasta el final de las notas no se pregunta por los movimientos
+  // pendientes: si no, la pregunta se abría entre dos avisos del final del
+  // combate y quedaba debajo del siguiente.
+  game.endBattleSeq = true;
   // Vuelta al mapa con el mismo fundido de las puertas, más corto: el combate
   // se desmonta a mitad y el mapa aparece ya con el equipo al día.
   await FX.play("fade", {
@@ -1019,9 +1024,16 @@ async function startBattle(cfg) {
     }
   });
   const win = result && (result.type === "win" || result.type === "captured");
-  // Notas de experiencia.
+  // Notas de experiencia. La del movimiento pendiente se pregunta en el acto:
+  // el jugador elige justo después de leer «quiere aprender …», no al final de
+  // todas las notas.
   if (battle.notes.length) {
-    for (const n of battle.notes.slice(0, 8)) await UI.say([[null, n]]);
+    const notas = battle.notes.slice(0, 8);
+    for (let i = 0; i < notas.length; i++) {
+      await UI.say([[null, notas[i]]]);
+      const pend = battle.notePending?.[i];
+      if (pend) await atenderMovimiento(pend.poke, pend.moveKey);
+    }
   }
   if (result?.type === "captured") {
     const caught = result.caught;
@@ -1062,6 +1074,7 @@ async function startBattle(cfg) {
     UI.toast(`Has perdido ${loss} ₽.`);
   }
   if (win && !result?.type?.includes("captured")) await checkEvolutions();
+  game.endBattleSeq = false;
   game.cooldown = performance.now() + 250;
   Audio.startMusic(game.world.map?.music || "town");
   return win;
@@ -1184,20 +1197,41 @@ const SIN_ENTRADA = { isDown: () => false };
 // o si no aprende nada. Se atiende en cuanto se puede volver a andar, así sirve
 // tanto al salir de un combate como al usar el Caramelo Raro.
 let pendingLearn = false;
-function resolvePendingMoves() {
-  if (pendingLearn || game.mode !== "world" || UI.busy || game.scriptRunning) return;
-  const poke = game.party.find(p => p.pendingMoves?.length);
-  if (!poke) return;
-  const moveKey = poke.pendingMoves.shift();
-  if (!moveKey) return;
+// Cerrada la pregunta con X, el movimiento sigue pendiente y se vuelve a
+// preguntar al dar el siguiente paso, no en el acto.
+let pendingWaitStep = false;
+
+const quitarPendiente = (poke, moveKey) => {
+  const i = (poke.pendingMoves || []).indexOf(moveKey);
+  if (i >= 0) poke.pendingMoves.splice(i, 1);
+};
+
+// Pregunta por un movimiento pendiente: con hueco entra solo; con cuatro, el
+// jugador elige cambiar uno o dejarlo. Se usa al final del combate (justo
+// después de su nota) y en el mundo, al volver a poder andar.
+async function atenderMovimiento(poke, moveKey) {
   const nombre = moveData(moveKey)?.name || moveKey;
   if (poke.moves.length < 4) {
+    quitarPendiente(poke, moveKey);
     teachMove(poke, moveKey);
     UI.toast(`${nameOf(poke)} ha aprendido ${nombre}.`);
     return;
   }
+  const r = await UI.elegirCambio(poke, moveKey);
+  // Con X no se decide nada: el movimiento no se pierde y se pregunta otra vez
+  // al dar el siguiente paso.
+  if (r === "cancel") pendingWaitStep = true;
+  else quitarPendiente(poke, moveKey);
+}
+
+function resolvePendingMoves() {
+  if (pendingLearn || pendingWaitStep || game.mode !== "world" || UI.busy || UI.currentModal || game.scriptRunning || game.endBattleSeq) return;
+  const poke = game.party.find(p => p.pendingMoves?.length);
+  if (!poke) return;
+  const moveKey = poke.pendingMoves[0];
+  if (!moveKey) return;
   pendingLearn = true;
-  UI.elegirCambio(poke, moveKey).finally(() => { pendingLearn = false; });
+  atenderMovimiento(poke, moveKey).finally(() => { pendingLearn = false; });
 }
 
 function update(dt) {
@@ -1209,6 +1243,9 @@ function update(dt) {
     if (jugable) {
       if (res?.warp) { doWarp(res.warp); }
       else if (res?.stepped) {
+        // Un paso más: ya se puede volver a preguntar por el movimiento que
+        // quedó pendiente tras cerrar la pregunta con X.
+        pendingWaitStep = false;
         const w = game.world.finishStep();
         if (w?.warp) { doWarp(w.warp); }
         else {
