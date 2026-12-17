@@ -15,11 +15,13 @@ const { maps } = JSON.parse(readFileSync(new URL("data/kanto/maps.json", ROOT), 
 const BY_ID = new Map(maps.map(m => [m.id, m]));
 const CAVES = ["mtmoon", "mtmoon_b1f", "mtmoon_b2f", "rocktunnel", "rocktunnel_b1f"];
 // Boca de superficie -> (mapa, planta, entrada) de cada cueva.
+// Casillas de los warps de la Ruta 4 y la Ruta 10 que entran en cada cueva
+// (map.json del decomp).
 const MOUTHS = [
-  { route: "route4", x: 29, y: 20, cave: "mtmoon" },
-  { route: "route4", x: 42, y: 20, cave: "mtmoon_b1f" },
-  { route: "route10", x: 8, y: 63, cave: "rocktunnel" },
-  { route: "route10", x: 8, y: 25, cave: "rocktunnel" }
+  { route: "route4", x: 19, y: 5, cave: "mtmoon" },
+  { route: "route4", x: 32, y: 5, cave: "mtmoon_b1f" },
+  { route: "route10", x: 8, y: 57, cave: "rocktunnel" },
+  { route: "route10", x: 8, y: 19, cave: "rocktunnel" }
 ];
 
 const fails = [];

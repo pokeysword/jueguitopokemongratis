@@ -1,5 +1,5 @@
 // Punto de entrada: bucle, escenas, guion, combates y guardado.
-import { loadData, D, species, item as itemData, move as moveData, megaForm, spritePath } from "./data/index.js";
+import { loadData, D, species, item as itemData, move as moveData, megaForm } from "./data/index.js";
 import { Input } from "./core/input.js";
 import { Audio } from "./core/audio.js";
 import { FX } from "./core/screen-fx.js";
@@ -11,10 +11,10 @@ import { Battle } from "./game/battle.js";
 import { battleBg, terrainFor } from "./game/battle-bg.js";
 import {
   createPokemon, createSilvano, fullHeal, maxHpOf, expGain, gainExp, expForLevel,
-  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, typesOf, teachMove
+  evolutionTarget, evolvePoke, isFainted, nameOf, levelFromExp, healPoke, teachMove
 } from "./game/pokemon.js";
 import { MAPS, GYMS, E4, CHAMPION, TRAINERS, SCRIPTS, buildTeam } from "./game/story.js";
-import { monImgTag, preloadSprites } from "./core/images.js";
+import { monImgTag, preloadSprites, spriteFor } from "./core/images.js";
 import { preloadKanto, KANTO_BY_ID } from "./game/kanto.js";
 import { preloadCharacters } from "./game/characters.js";
 import { DOOR_TYPES } from "./game/kanto-links.js";
@@ -22,9 +22,22 @@ import { levelCapInfo } from "./game/levelcap.js";
 import { diveIdFor, isDiveId } from "./game/dive.js";
 
 const SAVE_KEY = "senda_esmeralda_save_v1";
+// Copia de seguridad: antes de escribir el guardado nuevo, el anterior pasa a
+// esta clave. Si el principal se corrompe, se carga el respaldo.
+const SAVE_KEY_BACKUP = SAVE_KEY + "_prev";
+// Dos huecos de guardado, cada uno con su copia de seguridad. El primero usa la
+// clave de siempre, así las partidas que ya existían siguen en su sitio.
+const SAVE_KEY_2 = SAVE_KEY + "_2";
+const HUECOS = [
+  { n: 1, key: SAVE_KEY, prev: SAVE_KEY_BACKUP },
+  { n: 2, key: SAVE_KEY_2, prev: SAVE_KEY_2 + "_prev" }
+];
 // Casa del jugador en Pueblo Paleta: adonde se vuelve al perder antes de pisar
 // ningún Centro Pokémon.
-const HOME_MAP = "int:pallet:casa:12:7";
+// Casa del jugador en el Paleta del decomp: la puerta está en (6,7) del pueblo.
+// La casa del jugador en el Paleta del decomp: la misma que abre la puerta
+// (6,7) del pueblo, para que entrar y empezar usen un único mapa.
+const HOME_MAP = "fr:PalletTown_PlayersHouse_1F";
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
@@ -48,11 +61,16 @@ const game = {
   mapName: "",
   // Última ciudad con Centro Pokémon: es adonde se vuelve al perder un combate.
   lastCenter: "viridian",
+  // Retorno de la Cuerda Huida y pasos que quedan de repelente.
+  caveReturn: null,
+  repelSteps: 0,
   battle: null,
   battleText: "",
   megaAllowed: false,
   // Equipo con el que se ganó la Liga, para la placa del Salón de la Fama.
   hallOfFame: null,
+  // Hueco de guardado en el que escribe esta partida (1 o 2).
+  slot: 1,
   steps: 0,
   world: new World(),
   battleUI: null,
@@ -71,6 +89,8 @@ const STONE_KEYS = {
 // ---------------- Arranque ----------------
 async function init() {
   UI.init();
+  // Marcas de los textos: el nombre sale siempre del jugador, nunca en crudo.
+  UI.setTextVars(() => ({ PLAYER: game.name || "Tú", RIVAL: "Malvo" }));
   try {
     await loadData();
   } catch (err) {
@@ -82,8 +102,7 @@ async function init() {
   preloadKanto();
   preloadCharacters();
   getImage(BALL_ICON);   // el indicador de equipo ya tiene su sprite al empezar
-  const save = localStorage.getItem(SAVE_KEY);
-  if (save) document.getElementById("btnContinue").disabled = false;
+  actualizarBotonContinuar();
   requestAnimationFrame(loop);
 }
 
@@ -107,11 +126,13 @@ function wireTitle() {
     const nm = (document.getElementById("nameInput").value || "Fer").trim().slice(0, 10) || "Fer";
     game.name = nm;
     document.getElementById("nameScreen").classList.add("hidden");
-    newGame();
+    // Antes de empezar se elige el hueco, para saber dónde se guarda.
+    showSlots("new");
   };
   document.getElementById("nameOk").addEventListener("click", start);
   document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
-  document.getElementById("btnContinue").addEventListener("click", () => { Audio.init(); Audio.sfx("select"); loadGame(); });
+  document.getElementById("btnContinue").addEventListener("click", () => { Audio.init(); Audio.sfx("select"); showSlots("load"); });
+  document.getElementById("slotBack").addEventListener("click", volverDeHuecos);
 }
 
 function wireInput() {
@@ -139,14 +160,19 @@ function newGame() {
   game.badges = []; game.flags = {};
   game.dexSeen = new Set(); game.dexCaught = new Set(); game.box = [];
   game.playSeconds = 0; game.megaAllowed = false;
+  game.lastCenter = "viridian"; game.hallOfFame = null;
+  game.caveReturn = null; game.repelSteps = 0; game.steps = 0;
+  game.battle = null; game.battleText = ""; game.battleUI = null;
+  game.scriptRunning = false; game.endBattleSeq = false;
+  pendingLearn = false; pendingWaitStep = false;
   UI.setTextSpeed("normal");
   game.mode = "world";
   game.world = new World();
   game.world.flagsRef = game.flags;
   game.world.getFlags = () => game.flags;
   game.world.canSurf = canSurf;
-  // La aventura empieza en casa, con Mamá y el profesor esperando.
-  enterMap(HOME_MAP, "south");
+  // La aventura empieza en casa, delante de Mamá y del profesor.
+  enterMap(HOME_MAP, "south", { x: 8, y: 5, exact: true }, "up");
   Audio.startMusic("town");
   setTimeout(() => runScript("intro").catch(err => console.error("intro", err)), 350);
 }
@@ -168,6 +194,20 @@ function centerTownOf(id) {
   return Object.keys(DOOR_TYPES).find(townHasCenter) || "viridian";
 }
 
+// Lanza una escena al entrar en un mapa en cuanto el juego vuelve a estar
+// disponible. Antes se rendía a los 420 ms: si el jugador abría el menú o
+// seguía otro guion, la escena se perdía para siempre y la bandera ya estaba
+// marcada como hecha.
+function runWhenReady(fn) {
+  let tries = 0;
+  const attempt = () => {
+    if (game.mode !== "world") return;
+    if (!UI.busy && !game.scriptRunning && !FX.active()) { fn(); return; }
+    if (++tries < 80) setTimeout(attempt, 250);
+  };
+  setTimeout(attempt, 420);
+}
+
 function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   const map = game.world.enter(id, fromDir, spawn, arriveDir);
   game.mapId = map.id;
@@ -178,26 +218,27 @@ function enterMap(id, fromDir = "south", spawn = null, arriveDir = null) {
   // Un Centro Pokémon es lo único que fija el punto al que se vuelve al perder:
   // entrar en una casa de una ciudad con Centro no cuenta. Mientras no se haya
   // pisado ninguno, el jugador vuelve a casa de su madre (`center_visited`).
-  if (map.id.includes(":centro:")) {
-    const town = map.id.split(":")[1];
+  if (map.interiorType === "centro" || map.id.includes(":centro:")) {
+    const town = map.interiorOf || map.id.split(":")[1];
     game.flags.center_visited = true;
     if (townHasCenter(town)) game.lastCenter = town;
   }
   // Salón de la Fama: al entrar se lee la placa con el equipo que ganó la Liga
   // (se guarda al vencer al Campeón, en `runLeague`).
   if (map.id === "fr:PokemonLeague_HallOfFame" && game.hallOfFame) {
-    setTimeout(() => {
-      if (game.mode === "world" && !UI.busy && !game.scriptRunning) runScript("hall_fama").catch(() => {});
-    }, 420);
+    runWhenReady(() => {
+      if (game.mapId === map.id) runScript("hall_fama").catch(() => {});
+    });
   }
   // Ciudad visitada: la MO Vuelo solo deja ir a sitios donde ya has estado.
   if (map.kind === "town") game.flags["town_" + map.id] = true;
   const auto = AUTO_SCRIPTS[map.id];
   if (auto && !game.flags["auto_" + auto.script] && game.badges.length >= auto.minBadges) {
-    game.flags["auto_" + auto.script] = true;
-    setTimeout(() => {
-      if (game.mode === "world" && !UI.busy && !game.scriptRunning) runScript(auto.script).catch(err => console.error("script", auto.script, err));
-    }, 420);
+    runWhenReady(() => {
+      if (game.mapId !== map.id || game.flags["auto_" + auto.script]) return;
+      game.flags["auto_" + auto.script] = true;
+      runScript(auto.script).catch(err => console.error("script", auto.script, err));
+    });
   }
   return map;
 }
@@ -229,6 +270,8 @@ async function interact() {
     if (!canDive()) return UI.say([[null, "Aquí el mar es muy hondo.\nNecesitas la MO Buceo y un Pokémon que sepa Buceo."]]);
     return diveDown(zona);
   }
+  // Pesca: agua justo delante y una caña en la mochila.
+  if (bestRod() && w.tileAt(f.x, f.y) === 3) return pescar();
   const here = w.itemAt(f.x, f.y) || w.itemAt(p.x, p.y);
   if (here) {
     game.flags[here.flag] = true;
@@ -252,7 +295,7 @@ async function interact() {
     // Gurús Pesca: entregan su caña con el guion del decomp.
     if (npc.role === "rod") return rodGift(npc);
     if (npc.kind === "nurse") return nurseMenu(npc);
-    if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida"]);
+    if (npc.kind === "clerk") return UI.shopScreen(game, ["pokeball", "superball", "pocion", "superpocion", "antidoto", "antiparalisis", "cuerda-huida", "repelente"]);
     if (npc.kind === "leader") return gymMenu(npc);
     if (npc.kind === "league") return leagueMemberBattle(npc);
     if (npc.kind === "trainer") return trainerBattle(npc);
@@ -359,7 +402,7 @@ function openMainMenu() {
   item("⚔️", "Equipo", `${game.party.length}/6 Pokémon`, () => UI.partyScreen(game));
   item("🪪", "Carné", "Dinero, medallas y nivel máximo", () => UI.trainerCard(game));
   if (canFly() && game.world.map?.kind !== "dive") item("🕊️", "Volar", "Ir a una ciudad ya visitada", flyMenu);
-  item("💾", "Guardar", "Guarda la partida en este navegador", () => saveGame());
+  item("💾", "Guardar", `Hueco ${game.slot} · elige dónde guardar`, () => showSlots("save"));
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
   item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
   item("💬", "Texto", `Velocidad: ${UI.textSpeedLabel}`, () => {
@@ -378,6 +421,10 @@ const knowsMove = key => game.party.some(p => p.moves?.some(m => m.key === key))
 function canFly() { return (game.bag["mo-vuelo"] || 0) > 0 && knowsMove("fly"); }
 // Surf y Buceo: hace falta la MO en la mochila y un Pokémon que sepa el movimiento.
 const canSurf = () => (game.bag["mo-surf"] || 0) > 0 && knowsMove("surf");
+// Pesca: la mejor caña de la mochila elige la tabla de agua de la zona (común,
+// media o rara). Se pesca con agua justo delante y el botón de acción.
+const RODS = [["supercaña", "super"], ["caña-buena", "buena"], ["caña-vieja", "vieja"]];
+const bestRod = () => RODS.find(([k]) => (game.bag[k] || 0) > 0)?.[1] || null;
 const canDive = () => (game.bag["mo-buceo"] || 0) > 0 && knowsMove("dive");
 
 // ---------------- Buceo (MO) ----------------
@@ -404,18 +451,17 @@ function diveUp() {
   }});
 }
 async function flyMenu() {
+  const here = game.world.map?.kind === "town" ? game.world.map.id : null;
   const towns = Object.values(KANTO_BY_ID)
-    .filter(m => m.kind === "town" && game.flags["town_" + m.id])
+    .filter(m => m.kind === "town" && game.flags["town_" + m.id] && m.id !== here)
     .map(m => ({ id: m.id, name: m.name }));
-  if (towns.length < 2) return UI.toast("Todavía no conoces otra ciudad.");
+  if (!towns.length) return UI.toast("Todavía no conoces otra ciudad.");
   const id = await UI.townMap(game, towns);
   if (!id) return;
-  enterMap(id, "south");
-  const map = game.world.map;
-  const e = map.entry || { x: Math.floor(map.w / 2), y: map.h - 3 };
-  game.world.player.x = e.x;
-  game.world.player.y = e.y;
-  game.world.player.dir = "down";
+  // La entrada se pasa antes de colocar al jugador: sprite, cámara y casilla
+  // lógica quedan en el mismo punto.
+  const entry = KANTO_BY_ID[id]?.entry;
+  const map = enterMap(id, "south", entry ? { x: entry.x, y: entry.y } : null, "down");
   Audio.sfx("select");
   UI.toast(`Vuelo a ${map.name}.`);
 }
@@ -432,7 +478,43 @@ function handleBagItem(key) {
   if (it.category === "stone") return useStone(key);
   if (it.category === "candy" || it.effect?.levelUp) return useCandy(key);
   if (it.category === "held" || it.category === "mega") return equipItem(key);
+  // Cañas: se usan en el agua, mirando al agua y pulsando el botón de acción.
+  if (it.effect?.rod) return UI.say([[null, "Apunta al agua y pulsa C para pescar."]]);
+  if (it.effect?.repel) return useRepel(key);
+  if (it.effect?.escape) return useRope(key);
   UI.toast(it.desc || it.name);
+}
+
+// Cuerda Huida: saca al jugador de la cueva y lo deja en la boca por la que
+// entró. Fuera de una cueva no hace nada y no se gasta.
+async function useRope(key) {
+  const it = itemData(key);
+  const back = game.caveReturn;
+  if (game.world.map?.kind !== "cave" || !back) {
+    return UI.toast("La Cuerda Huida solo sirve dentro de una cueva.");
+  }
+  game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
+  Audio.sfx("select");
+  await UI.say([[null, `${it.name}: la cueva se queda atrás.`]]);
+  FX.play("fade", {
+    close: 130, open: 190, onMid: () => {
+      enterMap(back.map, "south", { x: back.x, y: back.y });
+      game.caveReturn = null;
+      game.world.warpLock = true;
+    }
+  });
+}
+
+// Repelente: por unos pasos no salen Pokémon salvajes. Se lleva uno a la vez:
+// usar otro repone los pasos que queden, como en Rojo Fuego.
+async function useRepel(key) {
+  const it = itemData(key);
+  const pasos = it.effect?.repel || 0;
+  if (!pasos) return;
+  game.bag[key]--; if (game.bag[key] <= 0) delete game.bag[key];
+  game.repelSteps = pasos;
+  Audio.sfx("select");
+  await UI.say([[null, `Usas ${it.name}. Los Pokémon salvajes no saldrán en ${pasos} pasos.`]]);
 }
 
 // Evolución que provoca esa piedra en ese Pokémon, o null si no reacciona.
@@ -526,6 +608,7 @@ function heldChip(p) {
   const it = p.heldItem ? itemData(p.heldItem) : null;
   return it ? `<span class="heldIco">${iconTag(p.heldItem, it.category)}${it.name}</span>` : "";
 }
+const shinyPill = p => p.shiny ? ' <span class="pill shiny">✦ SHINY</span>' : "";
 
 function pcScreen() {
   const body = document.createElement("div");
@@ -536,8 +619,13 @@ function pcScreen() {
     game.party.forEach((p, i) => {
       const row = document.createElement("button");
       row.className = "partyRow";
-      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} · ${p.hp}/${maxHpOf(p)} PS ${heldChip(p)}</div></div>`;
-      if (game.party.length > 1) row.addEventListener("click", () => { if (game.box.length >= 1) { const b = game.box.shift(); game.box.push(game.party.splice(i, 1)[0]); game.party.push(b); draw(); } });
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}${shinyPill(p)}</div><div class="meta">Nv. ${p.level} · ${p.hp}/${maxHpOf(p)} PS ${heldChip(p)}</div></div>`;
+      if (game.party.length > 1) row.addEventListener("click", () => {
+        const enviado = game.party.splice(i, 1)[0];
+        if (game.box.length) game.party.push(game.box.shift());
+        game.box.push(enviado);
+        draw();
+      });
       list.append(row);
     });
     const box = document.createElement("div");
@@ -547,7 +635,7 @@ function pcScreen() {
     game.box.forEach((p, i) => {
       const row = document.createElement("button");
       row.className = "partyRow";
-      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta">Nv. ${p.level} ${heldChip(p)}</div></div>`;
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}${shinyPill(p)}</div><div class="meta">Nv. ${p.level} ${heldChip(p)}</div></div>`;
       row.addEventListener("click", () => {
         if (game.party.length < 6) { game.party.push(game.box.splice(i, 1)[0]); draw(); }
         else UI.toast("Tu equipo está lleno.");
@@ -558,7 +646,7 @@ function pcScreen() {
     paintIcons(body);
   };
   draw();
-  UI.openMenu({ title: "PC de almacenamiento", body, footer: "Pulsa un Pokémon de la caja para pasarlo al equipo." });
+  UI.openMenu({ title: "PC de almacenamiento", body, footer: "Pulsa uno del equipo para enviarlo a la caja, o uno de la caja para pasarlo al equipo." });
 }
 
 // ---------------- Guardado ----------------
@@ -566,11 +654,26 @@ function pcScreen() {
 // `migrateSave` para que las partidas viejas se adapten sin perderse.
 const SAVE_VERSION = 4;
 function migrateSave(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  // Datos base saneados: una partida con campos cambiados de tipo no debe
+  // reventar al cargar ni al abrir el Carné.
+  if (!Array.isArray(d.party)) d.party = [];
+  if (!Array.isArray(d.box)) d.box = [];
+  if (!Array.isArray(d.badges)) d.badges = [];
+  if (!d.flags || typeof d.flags !== "object" || Array.isArray(d.flags)) d.flags = {};
+  if (!d.bag || typeof d.bag !== "object" || Array.isArray(d.bag)) d.bag = {};
+  if (typeof d.name !== "string" || !d.name) d.name = "Fer";
+  d.gender = d.gender === "f" ? "f" : "m";
+  if (d.money != null && Number.isFinite(Number(d.money))) d.money = Number(d.money);
+  else d.money = 3000;
+  if (d.coins != null && Number.isFinite(Number(d.coins))) d.coins = Math.max(0, Math.floor(Number(d.coins)));
+  else d.coins = 0;
+  if (!Number.isFinite(Number(d.playSeconds)) || Number(d.playSeconds) < 0) d.playSeconds = 0;
+  else d.playSeconds = Number(d.playSeconds);
   const v = d.v || 1;
   // v2: velocidad del texto (Pausa → Texto). Las partidas viejas iban a normal.
   if (v < 2) d.textSpeed = d.textSpeed || "normal";
   // v3: fichas del Casino y blanqueo en una ciudad con Centro.
-  if (d.coins == null) d.coins = 0;
   if (!townHasCenter(d.lastCenter)) d.lastCenter = "viridian";
   // v4: el blanqueo vuelve a casa mientras no se haya pisado ningún Centro. Una
   // partida vieja ya jugaba con el retorno al Centro, así que se queda así.
@@ -587,37 +690,111 @@ function migrateSave(d) {
   d.v = SAVE_VERSION;
   return d;
 }
-function saveGame({ auto = false } = {}) {
+// Hueco por número (1 o 2). Cualquier otro valor cae en el primero.
+const huecoDe = n => HUECOS.find(h => h.n === n) || HUECOS[0];
+
+// Nombre del mapa para la ficha del hueco.
+function nombreDeMapa(id) {
+  if (typeof id === "string" && id.startsWith("int:")) {
+    const [, town, type] = id.split(":");
+    const ciudad = KANTO_BY_ID[town]?.name;
+    const tipo = { centro: "Centro Pokémon", tienda: "Tienda", gimnasio: "Gimnasio", casa: "Casa", laboratorio: "Laboratorio", torre: "Torre Pokémon", casino: "Casino", museo: "Museo", dojo: "Dojo", silph: "Silph S.A.", liga: "Liga Pokémon" }[type];
+    if (ciudad && tipo) return `${tipo} · ${ciudad}`;
+    if (ciudad) return ciudad;
+  }
+  const m = KANTO_BY_ID[id];
+  return m?.name || id || "Kanto";
+}
+
+// Fecha del guardado, en corto: 14/12/2026, 18:30.
+function fechaDeGuardado(t) {
+  const d = new Date(t || Date.now());
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("es-ES", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+}
+
+// Partida de un hueco. Si la clave principal no se puede leer se usa su copia de
+// seguridad, y `deCopia` avisa de ello. Devuelve null si el hueco está vacío.
+function leerHueco(n) {
+  const h = huecoDe(n);
+  try {
+    const d = parseSave(localStorage.getItem(h.key));
+    if (d) return { n: h.n, d, deCopia: false };
+  } catch { /* se prueba la copia */ }
+  try {
+    const d = parseSave(localStorage.getItem(h.prev));
+    if (d) return { n: h.n, d, deCopia: true };
+  } catch { /* nada guardado */ }
+  return null;
+}
+
+// El botón Continuar depende de que haya partida en algún hueco.
+function actualizarBotonContinuar() {
+  document.getElementById("btnContinue").disabled = !HUECOS.some(h => leerHueco(h.n));
+}
+
+function saveGame({ auto = false, slot = game.slot } = {}) {
+  const h = huecoDe(slot);
   const data = {
-    v: SAVE_VERSION, name: game.name, gender: game.gender, money: game.money, coins: game.coins, badges: game.badges,
+    v: SAVE_VERSION, slot: h.n, name: game.name, gender: game.gender, money: game.money, coins: game.coins, badges: game.badges,
     flags: game.flags, bag: game.bag, party: game.party, box: game.box,
     dexSeen: [...game.dexSeen], dexCaught: [...game.dexCaught], playSeconds: game.playSeconds,
-    mapId: game.mapId.startsWith("int:") ? game.mapId.split(":")[1] : game.mapId,
+    mapId: game.mapId,
     x: game.world.player.x, y: game.world.player.y,
     lastCenter: game.lastCenter, megaAllowed: game.megaAllowed, textSpeed: UI.textSpeed,
-    hallOfFame: game.hallOfFame, savedAt: Date.now()
+    hallOfFame: game.hallOfFame,
+    caveReturn: game.caveReturn || null, repelSteps: game.repelSteps || 0,
+    savedAt: Date.now()
   };
-  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  // El guardado que había en ese hueco pasa a su copia de seguridad. Solo si se
+  // puede leer: una partida corrupta no debe pisar un respaldo bueno.
+  try {
+    const prev = localStorage.getItem(h.key);
+    if (prev) {
+      try { JSON.parse(prev); localStorage.setItem(h.prev, prev); } catch { /* se queda el respaldo anterior */ }
+    }
+    localStorage.setItem(h.key, JSON.stringify(data));
+  } catch {
+    UI.toast("No se pudo guardar la partida. Revisa el espacio del navegador.");
+    return false;
+  }
+  game.slot = h.n;
   if (!auto) Audio.sfx("save");
-  UI.toast("Partida guardada.");
-  document.getElementById("btnContinue").disabled = false;
+  UI.toast(`Partida guardada en el hueco ${h.n}.`);
+  actualizarBotonContinuar();
+  return true;
 }
 // Guardado automático en los hitos que se perderían al cerrar la pestaña:
-// medalla, captura y combate de gimnasio.
+// medalla, captura, combate de gimnasio y Liga.
 function autoSave() { saveGame({ auto: true }); }
-function loadGame() {
-  const raw = localStorage.getItem(SAVE_KEY);
-  if (!raw) return UI.toast("No hay partida guardada.");
+// Lee una partida de una clave. Devuelve null si no hay nada y falla si el
+// texto no es una partida utilizable.
+function parseSave(raw) {
+  if (!raw) return null;
+  const d = migrateSave(JSON.parse(raw));
+  if (!d || typeof d.mapId !== "string" || !d.mapId) throw new Error("partida incompleta");
+  return d;
+}
+function loadGame(slot = game.slot) {
+  // Si el guardado del hueco no se puede leer, se prueba su copia anterior.
+  const leido = leerHueco(slot);
+  if (!leido) return UI.toast("Ese hueco está vacío.");
+  const d = leido.d, restored = leido.deCopia;
   try {
-    const d = migrateSave(JSON.parse(raw));
     Object.assign(game, {
       name: d.name, gender: d.gender || "m", money: d.money, coins: d.coins || 0,
       badges: d.badges || [], flags: d.flags || {},
       bag: d.bag || {}, party: d.party || [], box: d.box || [], playSeconds: d.playSeconds || 0,
       dexSeen: new Set(d.dexSeen || []), dexCaught: new Set(d.dexCaught || []),
-      lastCenter: d.lastCenter || "viridian", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null
+      lastCenter: d.lastCenter || "viridian", megaAllowed: !!d.megaAllowed, hallOfFame: d.hallOfFame || null,
+      caveReturn: d.caveReturn && typeof d.caveReturn === "object" ? d.caveReturn : null,
+      repelSteps: Math.max(0, Number(d.repelSteps) || 0), steps: 0,
+      battle: null, battleText: "", battleUI: null, scriptRunning: false, endBattleSeq: false
     });
     UI.setTextSpeed(d.textSpeed || "normal");
+    game.slot = leido.n;
     game.mode = "world";
     game.world = new World();
     // Sin esto, tras cargar una partida el mundo no veía las banderas: los
@@ -626,11 +803,117 @@ function loadGame() {
     game.world.getFlags = () => game.flags;
     game.world.canSurf = canSurf;
     document.getElementById("titleScreen").classList.add("hidden");
-    const mapId = KANTO_BY_ID[d.mapId] || isDiveId(d.mapId) ? d.mapId : "pallet";
-    enterMap(mapId, "south", { x: d.x, y: d.y });
-    UI.toast("Partida cargada.");
+    const mapId = (KANTO_BY_ID[d.mapId] || (typeof d.mapId === "string" && d.mapId.startsWith("int:")) || isDiveId(d.mapId)) ? d.mapId : "pallet";
+    pendingLearn = false; pendingWaitStep = false;
+    const spawn = Number.isFinite(Number(d.x)) && Number.isFinite(Number(d.y))
+      ? { x: Number(d.x), y: Number(d.y) } : null;
+    try { enterMap(mapId, "south", spawn); }
+    catch {
+      // Un mapa interior inexistente en una partida editada no debe dejar la
+      // pantalla a medias: se cae al pueblo inicial.
+      enterMap("pallet", "south");
+    }
+    game.cooldown = performance.now() + 250;
+    UI.toast(restored ? "Partida restaurada de la copia de seguridad." : "Partida cargada.");
     if (d.candyAdded) UI.toast("El profesor te deja un Caramelo Raro ∞: está en la Mochila.", 4000);
   } catch (e) { UI.toast("La partida está dañada."); }
+}
+
+// ---------------- Pantalla de huecos ----------------
+// Sirve para cargar, para guardar (sobrescribir) y para elegir el hueco de una
+// partida nueva. Cada tarjeta enseña nombre, mapa y fecha del guardado.
+let huecoPendiente = null;   // hueco que espera un segundo toque para sobrescribirse
+let modoHuecos = "load";
+
+function showSlots(modo) {
+  modoHuecos = modo;
+  huecoPendiente = null;
+  const pantalla = document.getElementById("slotScreen");
+  pantalla.dataset.modo = modo;
+  document.getElementById("slotTitle").textContent = modo === "load" ? "Cargar partida"
+    : modo === "save" ? "Guardar partida" : "¿Dónde empiezo?";
+  document.getElementById("slotHint").textContent = modo === "load"
+    ? "Elige la partida que quieres continuar."
+    : modo === "save"
+      ? "Elige el hueco. El guardado anterior queda de reserva."
+      : "Elige el hueco de esta aventura.";
+  const lista = document.getElementById("slotList");
+  lista.innerHTML = "";
+  for (const h of HUECOS) {
+    const leido = leerHueco(h.n);
+    const d = leido?.d;
+    const b = document.createElement("button");
+    b.className = "slotCard" + (d ? "" : " empty");
+    if (modo === "load" && !d) b.disabled = true;
+    const num = document.createElement("span");
+    num.className = "slotNum";
+    num.textContent = String(h.n);
+    const cuerpo = document.createElement("span");
+    cuerpo.className = "slotBody";
+    const nombre = document.createElement("span");
+    nombre.className = "slotName";
+    nombre.textContent = d ? (d.name || "Sin nombre") : "Hueco vacío";
+    // Mapa y fecha van en dos líneas: así la fecha nunca se corta.
+    const mapa = document.createElement("span");
+    mapa.className = "slotMeta";
+    mapa.textContent = d
+      ? `${nombreDeMapa(d.mapId)}${leido.deCopia ? " · copia" : ""}`
+      : "Ninguna partida guardada";
+    cuerpo.append(nombre, mapa);
+    if (d) {
+      const fecha = document.createElement("span");
+      fecha.className = "slotDate";
+      fecha.textContent = fechaDeGuardado(d.savedAt);
+      cuerpo.append(fecha);
+    }
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "slotTag";
+    etiqueta.textContent = modo === "save" && h.n === game.slot ? "Actual" : "";
+    b.append(num, cuerpo, etiqueta);
+    b.addEventListener("click", () => elegirHueco(h.n, !!d, b, nombre));
+    lista.append(b);
+  }
+  pantalla.classList.remove("hidden");
+  // Mientras se elige, el mundo no anda por detrás.
+  if (modo === "save") game.scriptRunning = true;
+}
+
+function elegirHueco(n, tienePartida, boton, nombreEl) {
+  // Sobrescribir un hueco pide dos toques: el segundo confirma. Una partida
+  // nueva siempre pide confirmación, aunque el hueco sea el de la partida en
+  // curso: al empezar de cero esa partida se perderá con el primer guardado.
+  // Al guardar sí vale el hueco en uso, porque su copia anterior queda de
+  // reserva.
+  const pisa = tienePartida && (modoHuecos === "new" || n !== game.slot);
+  if (modoHuecos !== "load" && pisa && huecoPendiente !== n) {
+    huecoPendiente = n;
+    boton.classList.add("confirm");
+    nombreEl.textContent = "Pulsa otra vez para sobrescribir";
+    return;
+  }
+  // Elegir un hueco cierra solo la pantalla de huecos. `volverDeHuecos` es para
+  // el botón Volver: en una partida nueva volvería a enseñar la pantalla del
+  // nombre encima del juego.
+  if (modoHuecos === "load") { volverDeHuecos(); return loadGame(n); }
+  if (modoHuecos === "save") { volverDeHuecos(); return saveGame({ slot: n }); }
+  cerrarHuecos();
+  game.slot = n;
+  newGame();
+}
+
+// Cierra la pantalla de huecos sin abrir otra cosa encima.
+function cerrarHuecos() {
+  document.getElementById("slotScreen").classList.add("hidden");
+  huecoPendiente = null;
+  game.scriptRunning = false;
+}
+
+function volverDeHuecos() {
+  const pantalla = document.getElementById("slotScreen");
+  const modo = pantalla.dataset.modo;
+  cerrarHuecos();
+  if (modo === "new") document.getElementById("nameScreen").classList.remove("hidden");
+  else if (modo !== "save") document.getElementById("titleScreen").classList.remove("hidden");
 }
 
 // ---------------- Caminar durante los guiones ----------------
@@ -702,7 +985,9 @@ async function runScript(id) {
 
 async function runStep(step) {
   if (step.say) {
-    for (const line of step.say) await UI.say([line]);
+    // Los textos de guion también llevan {PLAYER}: así sale el nombre que se
+    // escribió al empezar y no un nombre fijo.
+    for (const line of step.say) await UI.say([line.map(t => (t == null ? t : frLine(t)))]);
   } else if (step.hallOfFame) {
     // Placa del Salón de la Fama: el equipo con el que se ganó la Liga, tres
     // Pokémon por página para que quepan en la caja de diálogo.
@@ -712,12 +997,12 @@ async function runStep(step) {
     await UI.say([["Placa del Salón de la Fama",
       `${h.name || "Campeón"} venció a la Liga${fecha ? ` el ${fecha}` : ""}\ncon ${h.team.length} Pokémon.`]]);
     for (let i = 0; i < h.team.length; i += 3) {
-      const page = h.team.slice(i, i + 3).map(m => `· ${m.nick || species(m.species).name} · Nv. ${m.level}`).join("\n");
+      const page = h.team.slice(i, i + 3).map(m => `· ${m.nick || species(m.species).name}${m.shiny ? " ✦ SHINY" : ""} · Nv. ${m.level}`).join("\n");
       await UI.say([["Placa del Salón de la Fama", page]]);
     }
   } else if (step.ask) {
     let i = -1;
-    while (i < 0) i = await UI.ask(step.ask.q, step.ask.options);
+    while (i < 0) i = await UI.ask(frLine(step.ask.q), step.ask.options);
     if (step.ask.options[i]?.steps) await runSteps(step.ask.options[i].steps);
   } else if (step.give) {
     const [key, qty] = step.give;
@@ -729,10 +1014,11 @@ async function runStep(step) {
   } else if (step.giveMon) {
     const [sid, lvl] = step.giveMon;
     const p = createPokemon(sid, lvl);
-    game.party.push(p);
+    if (game.party.length < 6) game.party.push(p);
+    else game.box.push(p);
     game.dexSeen.add(sid); game.dexCaught.add(sid);
     Audio.sfx("catch");
-    await UI.say([[null, `¡${species(sid).name} se une a tu equipo!`]]);
+    await UI.say([[null, game.party.includes(p) ? `¡${species(sid).name} se une a tu equipo!` : `¡${species(sid).name} se ha enviado al PC!`]]);
     await avisoTope(p);
   } else if (step.walk) {
     if (typeof step.walk === "string") {
@@ -745,8 +1031,9 @@ async function runStep(step) {
   } else if (step.escort) {
     const [npcId, npcTo, playerTo] = step.escort;
     const npc = npcById(npcId);
+    const destino = casillaDePaso(playerTo[0], playerTo[1]);
     await Promise.all([
-      walkTo(game.world.player, playerTo[0], playerTo[1]),
+      walkTo(game.world.player, destino.x, destino.y),
       npc ? walkTo(npc, npcTo[0], npcTo[1]) : null
     ]);
   } else if (step.npcRemove) {
@@ -754,18 +1041,24 @@ async function runStep(step) {
     if (npc) game.world.map.npcs = game.world.map.npcs.filter(n => n !== npc);
   } else if (step.warp) {
     const [mapId, wx, wy, wdir] = step.warp;
-    enterMap(mapId, "south");
-    await sleep(500);
-    if (wx != null) {
-      const pl = game.world.player;
-      pl.x = wx; pl.y = wy; pl.tx = wx; pl.ty = wy; pl.px = wx * 32; pl.py = wy * 32; pl.dir = wdir || "down";
-      await sleep(200);
-    }
+    // El cambio de mapa va dentro del fundido: se tapa la pantalla, se carga
+    // el mapa y se coloca al jugador en su casilla, y vuelve a abrirse ya allí.
+    await FX.play("fade", { close: 130, open: 190, onMid: () => {
+      enterMap(mapId, "south");
+      if (wx != null) {
+        const c = casillaDePaso(wx, wy);
+        game.world.placePlayer(c.x, c.y);
+        game.world.player.dir = wdir || "down";
+      }
+    } });
   } else if (step.flag) {
     game.flags[step.flag] = true;
-    // Los interiores se cachean: al terminar el prólogo la casa se reconstruye
-    // sin el profesor, que ya está en el laboratorio.
-    if (step.flag === "intro_done") game.world.interiors = new Map();
+    // Los mapas se cachean: al terminar el prólogo la casa y el pueblo se
+    // reconstruyen sin el profesor, que ya está en el laboratorio.
+    if (step.flag === "intro_done") {
+      game.world.interiors = new Map();
+      game.world.cache = new Map();
+    }
   } else if (step.battle) {
     await trainerScriptBattle(step.battle);
   } else if (step.joinSilvano) {
@@ -790,6 +1083,30 @@ async function runStep(step) {
   }
 }
 async function runSteps(steps) { for (const s of steps) await runStep(s); }
+
+// Casilla de paso de un guion (los `warp` y `escort` del prólogo llevan las
+// coordenadas escritas). Si en el mapa cargado esa casilla no se pisa o es una
+// salida, se usa la pisable más cercana. Así el mismo prólogo vale para el
+// Pueblo Paleta actual y para el mapa viejo de Tiled, que tenía otras medidas.
+function casillaDePaso(x, y) {
+  const w = game.world;
+  const m = w.map;
+  if (!m) return { x, y };
+  const puertas = m.doors || m.tiled?.doors || [];
+  const ocupada = (cx, cy) => cx < 0 || cy < 0 || cx >= m.w || cy >= m.h ||
+    w.blocked(cx, cy) || !!w.warpAt(cx, cy) ||
+    puertas.some(d => d.x === cx && d.y === cy);
+  if (!ocupada(x, y)) return { x, y };
+  for (let r = 1; r <= 8; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+        if (!ocupada(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+      }
+    }
+  }
+  return { x, y };
+}
 
 async function trainerScriptBattle(cfg) {
   const win = await startBattle({
@@ -848,6 +1165,9 @@ async function spottedBy(npc) {
     if (npc.homeX != null && (npc.x !== npc.homeX || npc.y !== npc.homeY)) {
       npc.x = npc.homeX; npc.y = npc.homeY;
       npc.moving = false; npc.tx = npc.x; npc.ty = npc.y;
+      // Sin limpiar la posición dibujada, el NPC seguía pintándose donde se
+      // acercó a retar al jugador aunque su casilla lógica ya era la de casa.
+      npc.px = null; npc.py = null;
     }
     npc.alert = 0;
     game.scriptRunning = false;
@@ -855,8 +1175,38 @@ async function spottedBy(npc) {
   }
 }
 
+// Revancha: un entrenador ya vencido repite el combate con su equipo subido.
+// Cada vuelta añade seis niveles y el premio sube a la mitad. El tope es el
+// nivel máximo de la partida más dos, para que no se quede por debajo.
+function rematchTeam(npc) {
+  const cap = levelCapInfo(game.badges, !!game.flags.champion_win).cap;
+  const veces = Number(game.flags["revancha_" + npc.flag]) || 0;
+  const subida = 6 * (veces + 1);
+  return (npc.team || []).map(([sp, lv]) => [sp, Math.min(cap + 2, lv + subida)]);
+}
+
 async function trainerBattle(npc) {
   const say = (pages, fallback) => UI.say(npcPages(npc, pages, fallback));
+  // Entrenador ya vencido: ofrece revancha con el equipo más fuerte.
+  if (npc.flag && game.flags[npc.flag] && npc.team?.length) {
+    const team = rematchTeam(npc);
+    const nivel = Math.max(...team.map(t => t[1]));
+    const i = await UI.ask(
+      `${npc.cls} ${npc.name}: «¡Vaya, has vuelto! He entrenado desde entonces.»\n¿Repetimos el combate?`,
+      [{ label: "Revancha", sub: `Su equipo llega al Nv. ${nivel}` }, { label: "Ahora no" }]
+    );
+    if (i !== 0) return UI.say([[npc.name, "¡Hasta la próxima!"]]);
+    const win = await startBattle({
+      trainer: npc.name, cls: npc.cls, team: buildTeam(team),
+      reward: Math.round((npc.reward || 200) * 1.5), canRun: false
+    });
+    if (win) {
+      game.flags["revancha_" + npc.flag] = (Number(game.flags["revancha_" + npc.flag]) || 0) + 1;
+      autoSave();
+      await UI.say([[npc.name, "¡Buen combate otra vez! Vuelve cuando quieras."]]);
+    }
+    return;
+  }
   if (game.flags[npc.flag]) return say(npc.post, "¡Buen combate! Sigue entrenando.");
   if (npc.intro?.length) await say(npc.intro);
   else await UI.say([[npc.cls + " " + npc.name, `${npc.name} te ha visto y se acerca.`]]);
@@ -864,6 +1214,7 @@ async function trainerBattle(npc) {
   if (win) {
     game.flags[npc.flag] = true;
     npc.defeated = true;
+    if (game.mapId.includes(":gimnasio:")) autoSave();
     if (npc.post?.length) await say(npc.post);
   }
 }
@@ -986,6 +1337,8 @@ async function startBattle(cfg) {
         badgeCount: game.badges.length,
         levelCap: levelCapInfo(game.badges, !!game.flags.champion_win).cap,
         megaAllowed: game.megaAllowed,
+        megaLine: cfg.megaLine || null,
+        dexCaught: game.dexCaught.size,
         money: game.money,
         ui: bui
       });
@@ -1031,9 +1384,8 @@ async function startBattle(cfg) {
   // el jugador elige justo después de leer «quiere aprender …», no al final de
   // todas las notas.
   if (battle.notes.length) {
-    const notas = battle.notes.slice(0, 8);
-    for (let i = 0; i < notas.length; i++) {
-      await UI.say([[null, notas[i]]]);
+    for (let i = 0; i < battle.notes.length; i++) {
+      await UI.say([[null, battle.notes[i]]]);
       const pend = battle.notePending?.[i];
       if (pend) await atenderMovimiento(pend.poke, pend.moveKey);
     }
@@ -1052,8 +1404,8 @@ async function startBattle(cfg) {
     const prize = cfg.reward || 500;
     game.money += prize;
     await UI.say([[null, `Has ganado ${prize} ₽.`]]);
-    // Combates de gimnasio: los del líder ya guardan al dar la medalla.
-    if (game.mapId.includes(":gimnasio:") && !/Líder/.test(cfg.cls || "")) autoSave();
+    // Los entrenadores de gimnasio guardan en `trainerBattle` cuando ya tienen
+    // su bandera marcada; los líderes guardan en `gymMenu`.
   }
   if (result?.type === "lose") {
     const loss = Math.floor(game.money / 2);
@@ -1125,8 +1477,22 @@ async function checkEvolutions() {
   }
 }
 
-async function wildBattle(map) {
-  const enc = game.world.encounter(map);
+// Pesca: lanza la caña con agua delante. La caña decide qué tabla se usa y no
+// se gasta nada; como mucho, no pica nada.
+async function pescar() {
+  const rod = bestRod();
+  if (!rod) return;
+  const enc = game.world.fishEncounter(rod);
+  if (!enc) return UI.say([[null, "Aquí no pica nada."]]);
+  await UI.say([[null, "¡Has lanzado la caña!"]]);
+  if (Math.random() > 0.7) return UI.say([[null, "No pica nada. Prueba otra vez."]]);
+  Audio.sfx("encounter");
+  await UI.say([[null, "¡Algo muerde el anzuelo!"]]);
+  await startBattle({ team: [enc.poke], wild: true, canRun: true });
+}
+
+async function wildBattle(map, kind = "grass") {
+  const enc = kind === "surf" ? game.world.waterEncounter(map) : game.world.encounter(map);
   if (!enc) return;
   Audio.sfx("encounter");
   const win = await startBattle({ team: [enc.poke], wild: true, canRun: true });
@@ -1146,6 +1512,7 @@ async function leagueMemberBattle(npc) {
   const win = await startBattle({ trainer: e.name, cls: e.cls, team: buildTeam(e.team), reward: 3000, canRun: false, music: "league" });
   if (!win) return;
   game.flags["e4_" + e.name] = true;
+  autoSave();
   Audio.sfx("badge");
   UI.toast(`${e.name} ha caído. La puerta se abre.`);
 }
@@ -1154,7 +1521,7 @@ async function leagueMemberBattle(npc) {
 async function runLeague() {
   healParty();
   await UI.say([[CHAMPION.cls + " " + CHAMPION.name, CHAMPION.intro]]);
-  const win = await startBattle({ trainer: CHAMPION.name, cls: CHAMPION.cls, team: buildTeam(CHAMPION.team), reward: 8000, canRun: false, music: "league" });
+  const win = await startBattle({ trainer: CHAMPION.name, cls: CHAMPION.cls, team: buildTeam(CHAMPION.team), reward: 8000, canRun: false, music: "league", megaLine: CHAMPION.megaLine });
   if (!win) return;
   game.flags.champion_win = true;
   Audio.sfx("badge");
@@ -1162,7 +1529,7 @@ async function runLeague() {
   // Fama (sala al norte de la del Campeón).
   game.hallOfFame = {
     name: game.name, at: Date.now(),
-    team: game.party.map(p => ({ species: p.species, level: p.level, nick: p.nickname || null }))
+    team: game.party.map(p => ({ species: p.species, level: p.level, nick: p.nickname || null, shiny: !!p.shiny }))
   };
   // Se dice aquí mismo, no solo en el Carné: al vencer al Campeón el tope cae.
   const sinTope = levelCapInfo(game.badges, true).cap;
@@ -1172,6 +1539,7 @@ async function runLeague() {
     [null, `Con la Liga en tus manos ya no hay tope de nivel: tu equipo puede llegar hasta el Nv. ${sinTope}.`]
   ]);
   game.flags.postgame = true;
+  autoSave();
 }
 
 async function altarEncounter() {
@@ -1193,12 +1561,14 @@ async function altarEncounter() {
 // ---------------- Bucle ----------------
 // Entrada muda: durante un guion el mundo sigue animando (pasos de `walk` y
 // `npcWalk`) pero el jugador no acepta teclas ni cruza puertas por su cuenta.
-const SIN_ENTRADA = { isDown: () => false };
+const SIN_ENTRADA = { isDown: () => false, mute: true };
 
 // Probabilidad de encuentro salvaje por paso en hierba alta. Antes era 0.14 y
 // salían demasiado a menudo; con 0.07 un combate llega cada catorce pasos de
-// media.
+// media. En el agua, nadando, es algo más baja: el mar es un camino largo y no
+// conviene cortarlo cada pocos pasos.
 const WILD_STEP_RATE = 0.07;
+const SURF_STEP_RATE = 0.05;
 
 // Movimientos que se aprenden al subir de nivel con cuatro movimientos ya
 // ocupados: `gainExp` los deja pendientes y aquí el jugador elige si cambia uno
@@ -1219,6 +1589,7 @@ const quitarPendiente = (poke, moveKey) => {
 // después de su nota) y en el mundo, al volver a poder andar.
 async function atenderMovimiento(poke, moveKey) {
   const nombre = moveData(moveKey)?.name || moveKey;
+  if (poke.moves.some(m => m.key === moveKey)) { quitarPendiente(poke, moveKey); return; }
   if (poke.moves.length < 4) {
     quitarPendiente(poke, moveKey);
     teachMove(poke, moveKey);
@@ -1233,7 +1604,7 @@ async function atenderMovimiento(poke, moveKey) {
 }
 
 function resolvePendingMoves() {
-  if (pendingLearn || pendingWaitStep || game.mode !== "world" || UI.busy || UI.currentModal || game.scriptRunning || game.endBattleSeq) return;
+  if (pendingLearn || pendingWaitStep || game.mode !== "world" || UI.busy || UI.currentModal || game.scriptRunning || game.endBattleSeq || FX.active()) return;
   const poke = game.party.find(p => p.pendingMoves?.length);
   if (!poke) return;
   const moveKey = poke.pendingMoves[0];
@@ -1277,9 +1648,21 @@ function update(dt) {
               spottedBy(seen).catch(err => console.error("avistamiento", err));
             } else {
               const tile = game.world.tileAt(game.world.player.x, game.world.player.y);
-              if (tile === 1 && game.world.map.zone && !game.flags.no_encounters) {
+              // Encuentros a pie en la hierba alta y nadando en el agua. Cada uno
+              // con su ritmo y su tabla: la del agua es la misma que la de la
+              // pesca, así que el mar deja de ser camino vacío.
+              const enHierba = tile === 1;
+              const nadando = tile === 3 && !!game.world.surfingAt?.();
+              if ((enHierba || nadando) && game.world.map.zone && !game.flags.no_encounters) {
                 game.steps++;
-                if (Math.random() < WILD_STEP_RATE) wildBattle(game.world.map);
+                // El repelente gasta un paso en cada ocasión de encuentro y no
+                // deja salir Pokémon salvajes mientras le queden pasos.
+                if (game.repelSteps > 0) {
+                  game.repelSteps--;
+                  if (!game.repelSteps) UI.toast("El repelente ya no hace efecto.");
+                } else if (Math.random() < (nadando ? SURF_STEP_RATE : WILD_STEP_RATE)) {
+                  wildBattle(game.world.map, nadando ? "surf" : "grass");
+                }
               }
             }
           }
@@ -1308,6 +1691,15 @@ function loop(ts) {
 window.__tick = (dt = 16, times = 1) => { for (let i = 0; i < times; i++) update(dt); };
 
 function doWarp(w) {
+  // Devuelve al jugador a la casilla de delante del warp cuando una puerta o un
+  // sello le impiden cruzar (nunca a una casilla sólida).
+  const retrocede = () => {
+    const p = game.world.player;
+    const d = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[w.dir];
+    if (!d) return;
+    const x = p.x + d[0], y = p.y + d[1];
+    if (!game.world.blocked(x, y)) game.world.placePlayer(x, y);
+  };
   if (w.require && !game.flags[w.require]) {
     UI.say([[null, w.requireText || "La puerta está cerrada."]]);
     return;
@@ -1326,13 +1718,13 @@ function doWarp(w) {
     const gym = GYMS[w.gate];
     if (gym && !game.badges.includes(gym.badge)) {
       UI.say([[null, `Un control de la Liga bloquea el paso.\nNecesitas la ${gym.badgeName} para continuar.`]]);
-      game.world.placePlayer(9, 1);
+      retrocede();
       return;
     }
   }
-  if (w.to === "santuario_esmeralda" && !game.flags.postgame) {
+  if ((w.to === "santuario" || w.to === "santuario_esmeralda") && !game.flags.postgame) {
     UI.say([[null, "Un sello de la Liga cierra el sendero.\nSolo tras vencer al Campeón podrás cruzarlo."]]);
-    game.world.placePlayer(17, 8);
+    retrocede();
     return;
   }
   // Ascensor sin mapa propio: se elige planta y se va a la casilla del ascensor
@@ -1345,8 +1737,13 @@ function doWarp(w) {
   // casilla "libre de warps" hasta ocho celdas más allá.
   const sameMap = w.to === game.world.map?.id;
   const spawn = w.tx != null && w.ty != null ? { x: w.tx, y: w.ty, exact: sameMap } : null;
+  // De dónde se entra a la cueva: la Cuerda Huida devuelve ahí.
+  const from = { kind: game.world.map?.kind, id: game.world.map?.id, x: game.world.player.x, y: game.world.player.y };
   const go = () => {
     enterMap(w.to, w.dir === "up" ? "south" : "north", spawn, w.dir);
+    const now = game.world.map;
+    if (now?.kind === "cave" && from.kind !== "cave") game.caveReturn = { map: from.id, x: from.x, y: from.y };
+    else if (now?.kind !== "cave") game.caveReturn = null;
     // Las puertas cortan la marcha: el jugador aparece en la casilla de la
     // fachada (o del felpudo) y no sigue andando por la dirección que llevaba
     // pulsada. Los enlaces de ruta no se tocan: ahí el paso puede seguir.
@@ -1502,7 +1899,7 @@ function drawBattle() {
   // La plataforma del rival cambia con su tipo: los acuáticos nadan y los
   // voladores flotan (ver paintPlatform en battle-bg.js). El agua manda sobre el
   // vuelo: Gyarados, que es agua/volador, tiene que nadar, no levitar.
-  const foeTypes = typesOf(b.f);
+  const foeTypes = b.typesOf(b.f);
   const deco = foeTypes.includes("water") ? "water" : foeTypes.includes("flying") ? "flying" : null;
   const bg = battleBg(game.battleTerrain || "grass", deco);
   if (bg.ready) {
@@ -1545,8 +1942,12 @@ function drawBattle() {
   // sombra de vuelo siguen donde estaban.
   // Con la bola cerrándose, el rival ya no está en la arena.
   const absorbed = b.fx?.kind === "ball" && b.fx.t >= 600;
-  if (!absorbed) drawMonSprite(b, "f", 352, 124, 112, false, FOE_FEET_Y);
+  if (!absorbed) {
+    drawMonSprite(b, "f", 352, 124, 112, false, FOE_FEET_Y);
+    drawShinySparkles(b, "f", 352, 124, 112);
+  }
   drawMonSprite(b, "p", 154, 214, 128, true);
+  drawShinySparkles(b, "p", 154, 214, 128);
   ctx.restore();
 
   // Destello de megaevolución.
@@ -1573,35 +1974,56 @@ const BALL_ICON = "assets/items/pokeball.png";
 const BALL_R = 6;           // medio lado del sprite: la bola ocupa 12 px
 const BALL_GAP = 15;        // casilla de cada bola en la fila, pegadas
 
-// Una Poké Ball del indicador. La debilitada va en gris y apagada, como si ya
-// se hubiera gastado. Si el PNG todavía no ha cargado se dibuja un círculo del
-// color del bando para que la fila nunca quede vacía.
+// Silueta negra de la bola, al tamaño pedido. Se pinta en un lienzo aparte para
+// que el relleno negro no toque el resto del combate, y se guarda: el sprite no
+// cambia de forma.
+const blackBalls = new Map();
+function blackBall(r) {
+  if (blackBalls.has(r)) return blackBalls.get(r);
+  const rec = getImage(BALL_ICON);
+  if (!rec.ok) return null;
+  const c = document.createElement("canvas");
+  c.width = c.height = r * 2;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.drawImage(rec.img, 0, 0, r * 2, r * 2);
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = "#0d1510";
+  g.fillRect(0, 0, r * 2, r * 2);
+  blackBalls.set(r, c);
+  return c;
+}
+
+// Una Poké Ball del indicador. La del Pokémon debilitado va entera en negro, así
+// que se distingue de un vistazo. Si el PNG todavía no ha cargado se dibuja un
+// círculo del color del bando para que la fila nunca quede vacía.
 function drawBallIcon(cx, cy, r, { faint = false, color = "#e2694f" } = {}) {
   const rec = getImage(BALL_ICON);
   ctx.save();
-  if (faint) { ctx.globalAlpha = 0.32; ctx.filter = "grayscale(1)"; }
-  if (rec.ok) {
+  const negra = faint ? blackBall(r) : null;
+  if (negra) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(negra, Math.round(cx - r), Math.round(cy - r));
+  } else if (rec.ok) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(rec.img, Math.round(cx - r), Math.round(cy - r), r * 2, r * 2);
   } else {
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7);
-    ctx.fillStyle = color;
+    ctx.fillStyle = faint ? "#0d1510" : color;
     ctx.fill();
   }
   ctx.restore();
 }
 
-// Bolas del equipo: cuántos Pokémon le quedan al rival y cuántos te quedan a ti.
-// Solo en combates contra entrenadores (en uno salvaje el rival siempre es uno).
-// Una Poké Ball por Pokémon; la gastada queda gris y la que está en el campo
-// lleva un aro amarillo. Al lado va el número que queda.
+// Bolas del equipo: una por Pokémon del rival y una por cada uno tuyo. Solo en
+// combates contra entrenadores (en uno salvaje el rival siempre es uno). La del
+// debilitado va en negro y la que está en el campo lleva un aro amarillo. No se
+// escribe ningún número: las bolas ya dicen cuántos quedan.
 function drawTeamPips(b) {
   if (!b?.trainer) return;
   const fila = (team, actual, x, y, color) => {
     const total = Math.min(6, team.length);
-    const vivos = team.filter(p => !isFainted(p)).length;
     ctx.save();
-    ctx.font = "bold 10px ui-monospace, monospace";
     for (let i = 0; i < total; i++) {
       drawBallIcon(x + i * BALL_GAP, y, BALL_R, { faint: isFainted(team[i]), color });
     }
@@ -1614,20 +2036,9 @@ function drawTeamPips(b) {
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
-    // El número va sobre una placa oscura: encima de la hierba clara, el texto
-    // suelto no se leía.
-    const etiqueta = `${vivos}/${total}`;
-    const tx = x + (total - 1) * BALL_GAP + 16;
-    const ancho = ctx.measureText(etiqueta).width;
-    ctx.fillStyle = "rgba(8,18,13,.82)";
-    ctx.beginPath(); ctx.roundRect(tx - 5, y - 8, ancho + 10, 16, 4); ctx.fill();
-    ctx.fillStyle = "#e8f4ec";
-    ctx.fillText(etiqueta, tx, y + 4);
     ctx.restore();
   };
   fila(b.foeTeam, b.foeIndex, 22, 84, "#e2694f");
-  // La fila del jugador deja 3 píxeles de aire con la caja de diálogo: el borde
-  // de abajo de la placa del número queda en y=219 y la caja empieza en y=223.
   fila(b.playerTeam, b.playerIndex, 286, 212, "#4fbf7a");
 }
 
@@ -1670,7 +2081,7 @@ function measureFeet(img) {
 // sprite se sube o se baja lo que haga falta según su última fila opaca.
 function drawMonSprite(b, side, cx, cy, size, flip = false, feetY = null) {
   const poke = side === "p" ? b.p : b.f;
-  const path = poke.battleMega ? "assets/sprites/" + (megaForm(poke.battleMega)?.spriteFile || species(poke.species).sprite) : spritePath(poke.species);
+  const path = spriteFor(poke);
   const cached = getImage(path);
   // Durante la captura el rival se desvanece dentro de la bola.
   const absorb = b.fx?.kind === "ball" && b.fx.target === side && b.fx.t > 380
@@ -1688,6 +2099,33 @@ function drawMonSprite(b, side, cx, cy, size, flip = false, feetY = null) {
     ctx.fillStyle = "#d9f2e3"; ctx.font = "bold 11px ui-monospace"; ctx.textAlign = "center";
     ctx.fillText(nameOf(poke).slice(0, 12), cx, cy);
     ctx.textAlign = "left";
+  }
+  ctx.restore();
+}
+
+// Destellos dorados alrededor de un Pokémon shiny en el campo de batalla.
+function drawShinySparkles(b, side, cx, cy, size) {
+  const poke = side === "p" ? b.p : b.f;
+  if (!poke?.shiny) return;
+  const t = performance.now() / 1000;
+  ctx.save();
+  ctx.strokeStyle = "#fff3a8";
+  ctx.lineCap = "round";
+  for (let i = 0; i < 3; i++) {
+    const ph = t * 1.7 + i * 2.3;
+    const a = Math.sin(ph);
+    if (a < 0.2) continue;
+    const sx = cx + Math.cos(ph * 0.9 + i * 2.6) * size * 0.34;
+    const sy = cy - size * 0.05 + Math.sin(ph * 1.2 + i * 1.7) * size * 0.3;
+    const r = 1.8 + a * 2.8;
+    ctx.globalAlpha = Math.min(1, a * 1.1);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx - r, sy); ctx.lineTo(sx + r, sy);
+    ctx.moveTo(sx, sy - r); ctx.lineTo(sx, sy + r);
+    ctx.moveTo(sx - r * 0.45, sy - r * 0.45); ctx.lineTo(sx + r * 0.45, sy + r * 0.45);
+    ctx.moveTo(sx - r * 0.45, sy + r * 0.45); ctx.lineTo(sx + r * 0.45, sy - r * 0.45);
+    ctx.stroke();
   }
   ctx.restore();
 }
@@ -1824,8 +2262,12 @@ function drawHpBox(b, side) {
     ctx.fillText(texto, tagX + 4, y + 47);
     tagX += ancho + 4;
   };
+  const st = b.st(poke);
   if (poke.status) tag(names[poke.status] || poke.status.toUpperCase(), "#f7d060");
+  if (st.vol.confusion > 0) tag("CONF", "#ffb86b");
+  if (st.vol.recharge) tag("REC", "#8bdcff");
   if (poke.battleMega) tag("MEGA", "#bc8cff");
+  if (poke.shiny) tag("✦ SHINY", "#f7e58a");
   ctx.fillStyle = "#dff2e6";
   ctx.font = "bold 9px ui-monospace, monospace";
   ctx.textAlign = "right";

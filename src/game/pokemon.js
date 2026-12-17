@@ -1,5 +1,5 @@
 // Modelo de Pokémon: creación, estadísticas, experiencia, movimientos y evolución.
-import { D, species, move, movesForSpecies, megaForm } from "../data/index.js";
+import { D, species, move, movesForSpecies, megaForm, item as itemData } from "../data/index.js";
 import { clamp, randInt } from "../core/rng.js";
 
 export const NATURES = [
@@ -91,6 +91,21 @@ export function abilityOf(poke, override = null) {
   const sp = species(poke.species);
   return sp.abilities[0] || { key: "run-away", name: "Fuga" };
 }
+// Forma mega que permite el objeto equipado, o la excepción sin piedra de
+// Rayquaza. El movimiento requerido se comprueba en quien llama.
+export function megaFormFor(poke) {
+  const held = poke.heldItem ? itemData(poke.heldItem) : null;
+  if (held?.effect?.mega) {
+    const m = megaForm(held.effect.mega);
+    return m && m.baseId === poke.species ? m : null;
+  }
+  for (const key of species(poke.species)?.mega || []) {
+    const m = megaForm(key);
+    if (m && m.baseId === poke.species && !m.stone && m.requiresMove) return m;
+  }
+  return null;
+}
+
 // Forma mega activa: dura lo que dura el combate (se limpia al debilitarse o
 // al terminar), y mientras tanto manda su nombre, tipos, stats y habilidad.
 export function megaOverrideOf(poke) {
@@ -108,6 +123,8 @@ export function nameOf(poke) {
 export function isSilvano(poke) { return !!poke.isSilvano; }
 
 let UID = 1;
+// Probabilidad de shiny: 1 de cada 512, como en los juegos de Gen 6.
+export const SHINY_ODDS = 1 / 512;
 export function createPokemon(speciesId, level = 5, opts = {}) {
   const sp = species(speciesId);
   if (!sp) throw new Error("Especie desconocida " + speciesId);
@@ -122,7 +139,7 @@ export function createPokemon(speciesId, level = 5, opts = {}) {
     status: null, statusTurns: 0, toxCounter: 0, friendship: opts.friendship ?? 70,
     heldItem: opts.heldItem || null, abilityKey: opts.abilityKey || sp.abilities[0]?.key || null,
     gender: opts.gender || (Math.random() < 0.5 ? "m" : "f"),
-    shiny: opts.shiny ?? (Math.random() < 1 / 512), metLevel: level,
+    shiny: opts.shiny ?? (Math.random() < SHINY_ODDS), metLevel: level,
     original: opts.original ?? true, isSilvano: false, battleMega: null, hp: 0,
     // Nivel en el que se rechazó la evolución: no se vuelve a preguntar hasta
     // que suba de nivel (ver checkEvolutions en main.js).
@@ -207,6 +224,9 @@ export function gainExp(poke, amount, cap = 100) {
       }
     }
   }
+  // Al tocar el tope no se guarda el exceso de EXP: si no, al subir el tope
+  // el Pokémon saltaba varios niveles de golpe con el siguiente combate.
+  if (poke.level >= limit) poke.exp = Math.min(poke.exp, expForLevel(sp.growth, limit));
   return events;
 }
 
@@ -223,6 +243,7 @@ export function canLearnMachine(poke, moveKey) {
 // Pokémon no lo sepa también las mira la pantalla, así que aquí no hay nada
 // que devolver.
 export function teachMove(poke, moveKey, forgetKey = null) {
+  if (poke.moves.some(m => m.key === moveKey)) return;
   const nuevo = { key: moveKey, pp: move(moveKey)?.pp || 10, maxPp: move(moveKey)?.pp || 10 };
   if (!forgetKey) {
     if (poke.moves.length < 4) poke.moves.push(nuevo);
@@ -248,12 +269,22 @@ export function evolvePoke(poke, forcedTarget = null) {
   if (!target) return null;
   const beforeMax = maxHpOf(poke);
   poke.species = target;
+  const sp = species(target);
+  // La habilidad pasa a la de la nueva especie (Magikarp → Gyarados ya no
+  // conserva «Rattled»), y una evolución con piedra deja de estar bloqueada
+  // por un «Ahora no» anterior.
+  if (sp?.abilities?.[0]) poke.abilityKey = sp.abilities[0].key;
+  poke.noEvolveAt = null;
+  poke.battleMega = null;
   const afterMax = maxHpOf(poke);
   poke.hp = Math.min(afterMax, poke.hp + (afterMax - beforeMax));
-  const sp = species(target);
   for (const mk of learnedAt(sp, poke.level)) {
     if (poke.moves.some(m => m.key === mk)) continue;
     if (poke.moves.length < 4) poke.moves.push({ key: mk, pp: move(mk)?.pp || 10, maxPp: move(mk)?.pp || 10 });
+    else {
+      poke.pendingMoves = poke.pendingMoves || [];
+      if (!poke.pendingMoves.includes(mk)) poke.pendingMoves.push(mk);
+    }
   }
   return target;
 }
@@ -264,6 +295,10 @@ export function serializePoke(p) {
 export function deserializePoke(o) {
   const p = { ...o, uid: UID++ };
   p.hp = clamp(p.hp, 0, maxHpOf(p));
+  p.statusTurns = p.statusTurns ?? 0;
+  p.toxCounter = p.toxCounter ?? 0;
+  p.noEvolveAt = p.noEvolveAt ?? null;
+  p.pendingMoves = p.pendingMoves || [];
   return p;
 }
 

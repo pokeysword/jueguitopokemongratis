@@ -1,6 +1,7 @@
 // Auditoría de la colocación de los NPC de los mapas importados (`frNpcs`).
 // Comprueba que ninguno quede sobre un muro, encima de otro, sobre una salida,
-// un objeto del suelo o un cartel, y que todos se puedan alcanzar desde una
+// en el frente de una puerta, sobre un objeto del suelo o un cartel, y que todos
+// se puedan alcanzar desde una
 // entrada del mapa o hablar con ellos a través del mostrador (lo que hace
 // `World.npcInFront`: dos casillas con una pared en medio).
 //
@@ -84,14 +85,21 @@ function components(m, extraOpen = []) {
 }
 
 let total = 0, mapsWithNpcs = 0;
+// Mapas del decomp revisados: se cuenta aparte para que la salida diga cuántos
+// de los 33 exteriores nuevos han pasado por la auditoría.
+const decompMaps = new Set();
 const rows = [];
 
 for (const m of maps) {
   // Los entrenadores del repo (`frNpcs`) y la gente de las rutas que solo habla
   // (`frPeople`): todos ocupan casilla y todos se auditan igual.
   const list = [...(m.frNpcs || []), ...(m.frPeople || [])];
-  if (!list.length || !m.solid) continue;
+  if (!list.length) continue;
+  // Con personajes y sin rejilla no se puede comprobar nada: es un fallo, no
+  // un mapa que se salta en silencio.
+  if (!m.solid) { fail(`${m.id}: tiene ${list.length} personaje(s) y ninguna rejilla de colisiones`); continue; }
   mapsWithNpcs++;
+  if (m.decomp) decompMaps.add(m.id);
   total += list.length;
 
   // Puertas del cuestionario de Canela: el jugador las abre al acertar.
@@ -111,6 +119,15 @@ for (const m of maps) {
   for (const k of exits.keys()) addHere(+k.split(",")[0], +k.split(",")[1]);
   if (m.entry) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) addHere(m.entry.x + dx, m.entry.y + dy);
 
+  // Frentes de puerta: la casilla de la calle delante de cada puerta, con la
+  // misma regla que `frentesDePuerta` en `src/game/world.js`. Un personaje ahí
+  // tapa la entrada y, al salir del edificio, el jugador aparece encima de él.
+  const fronts = new Map();
+  for (const d of m.doors || []) {
+    const f = d.front || (typeof d.y === "number" && d.y + 1 < m.h ? { x: d.x, y: d.y + 1 } : null);
+    if (f && typeof f.x === "number" && typeof f.y === "number") fronts.set(key(f.x, f.y), `la puerta (${d.x},${d.y})`);
+  }
+
   // Objetos y carteles del suelo: un NPC no puede compartir casilla con ellos.
   const objects = new Map();
   for (const it of m.frItems || []) objects.set(key(it.x, it.y), `el objeto ${it.key || ""}`.trim());
@@ -126,6 +143,7 @@ for (const m of maps) {
     seen.set(k, who);
     if (exits.has(k)) fail(`${m.id}: ${who} sobre una salida (${k}, ${exits.get(k)})`);
     if (objects.has(k)) fail(`${m.id}: ${who} sobre ${objects.get(k)} (${k})`);
+    if (fronts.has(k)) fail(`${m.id}: ${who} en el frente de ${fronts.get(k)} (${k})`);
 
     const i = at(m, n.x, n.y);
     if (solid(m, i)) {
@@ -161,4 +179,4 @@ if (fails.length) {
 }
 const behind = rows.filter(r => r.endsWith("tras el mostrador")).length;
 const exposed = rows.filter(r => r.endsWith("expuesto")).length;
-console.log(`NPC OK: ${total} personajes en ${mapsWithNpcs} mapas, todos en suelo pisable, sin pisarse, fuera de salidas, objetos y carteles. ${behind} se hablan desde el mostrador y ${exposed} va expuesto sobre su peana.`);
+console.log(`NPC OK: ${total} personajes en ${mapsWithNpcs} mapas (${decompMaps.size} del decomp), todos en suelo pisable, sin pisarse, fuera de salidas, frentes de puerta, objetos y carteles. ${behind} se hablan desde el mostrador y ${exposed} va expuesto sobre su peana.`);

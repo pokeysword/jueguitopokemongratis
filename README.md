@@ -10,7 +10,9 @@ Hecho con HTML5 + Canvas + módulos ES. **Sin dependencias, sin build y sin cone
 node tools/serve.mjs
 ```
 
-Abre solo <http://127.0.0.1:8080/> (el servidor lanza el navegador; con `NO_OPEN=1` no lo abre). Sirve siempre la carpeta del proyecto, así que da igual desde dónde se ejecute; si el 8080 está ocupado, usa `PORT=8081 node tools/serve.mjs`. Hace falta un servidor estático porque el juego carga JSON con `fetch` y usa módulos ES (no funciona abriendo `index.html` con doble clic).
+En este ordenador abre <http://127.0.0.1:8080/> (el servidor lanza el navegador; con `NO_OPEN=1` no lo abre). Sirve siempre la carpeta del proyecto, así que da igual desde dónde se ejecute; si el 8080 está ocupado, usa `PORT=8081 node tools/serve.mjs`. Hace falta un servidor estático porque el juego carga JSON con `fetch` y usa módulos ES (no funciona abriendo `index.html` con doble clic).
+
+Para jugar desde **otro PC, móvil o tablet** de la misma red: el servidor escucha en todas las interfaces y al arrancar imprime las direcciones `http://<IP-local>:8080/` (por ejemplo `http://192.168.2.4:8080/`). En el otro equipo escribe esa dirección, **no** `localhost` (allí `localhost` es el propio dispositivo). Si no carga, permite el puerto en el cortafuegos de Windows (Entrada → Nueva regla → Puerto TCP 8080) o ejecuta como administrador: `netsh advfirewall firewall add rule name="Senda Esmeralda 8080" dir=in action=allow protocol=TCP localport=8080`. Para que solo sea accesible en este ordenador: `node tools/serve.mjs --local` (o `npm run start:local`).
 
 ### Controles
 
@@ -18,8 +20,9 @@ Abre solo <http://127.0.0.1:8080/> (el servidor lanza el navegador; con `NO_OPEN
 | --- | --- | --- |
 | Mover | Flechas o WASD | D-pad |
 | A / confirmar / hablar | Enter o C | botón A |
-| B / cancelar | X, Esc o Retroceso | botón B |
-| Menú | Z | botón Z |
+| B / cancelar | Esc o Retroceso | botón B |
+| Menú | X | botón ☰ |
+| Correr | Z o Shift | botón Z |
 | Menús de combate | Flechas para moverse, Enter o C para elegir, X/Esc para volver | tocar |
 | Música on/off | desde el menú | menú |
 
@@ -65,7 +68,7 @@ node tools/build-firered.mjs # solo: convierte los interiores de pret (lo llama 
 node tools/build-characters.mjs # recorta y genera las hojas de pret/pokefirered
 node tools/test-battle.mjs   # 40 combates automáticos sin navegador
 npm run check                # mapas, objetos y puertas: test-items, test-caves, test-doors y audit-kanto-mapas de una vez
-node tools/serve.mjs        # servidor estático en 127.0.0.1:8080
+node tools/serve.mjs        # servidor estático en todas las interfaces (puerto 8080, accesible en la red local)
 ```
 
 El panel de progreso está en <http://127.0.0.1:8080/progreso.html> y lee `progress.json` cada 10 segundos.

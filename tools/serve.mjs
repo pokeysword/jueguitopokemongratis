@@ -10,10 +10,11 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const port = Number(process.env.PORT) || 8080;
-// Por defecto solo escucha en este ordenador. Con `--lan` (o HOST=...) abre el
-// puerto a la red local, para probar el juego desde el móvil u otro equipo.
-const lan = process.argv.includes("--lan");
-const host = process.env.HOST || (lan ? "0.0.0.0" : "127.0.0.1");
+// Por defecto escucha en todas las interfaces (0.0.0.0) para que se pueda abrir
+// desde otro PC o el móvil con la IP local. Con `--local` (o HOST=127.0.0.1)
+// se limita a este ordenador. `--lan` se sigue aceptando por compatibilidad.
+const localOnly = process.argv.includes("--local");
+const host = process.env.HOST || (localOnly ? "127.0.0.1" : "0.0.0.0");
 const url = `http://127.0.0.1:${port}/`;
 const lanUrls = () => {
   const out = [];
@@ -81,7 +82,7 @@ server.listen(port, host, () => {
   if (host !== "127.0.0.1") {
     const nets = lanUrls();
     if (nets.length) {
-      console.log(`Desde la red local (${host}):`);
+      console.log("Desde otro PC o el móvil (misma red wifi/LAN, no uses localhost):");
       for (const u of nets) console.log(`  ${u}`);
     } else {
       console.log(`Escuchando en ${host}:${port}, sin dirección de red local a la vista.`);

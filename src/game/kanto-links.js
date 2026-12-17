@@ -1,7 +1,8 @@
-// Conexiones del Kanto importado. El repositorio no trae capa de objetos,
-// así que las transiciones se declaran aquí con coordenadas verificadas sobre
-// las celdas transitables de cada mapa (documentado en GDD.md).
-export const LINKS = [
+// Conexiones del Kanto importado. Los enlaces de los exteriores del decomp
+// los calcula tools/build-kanto.mjs (KANTO_LINKS); los de las Rutas 21, 24 y 25
+// siguen escritos a mano aquí, porque esos mapas no salen del mismo conversor.
+import * as KANTO_DATA from "../../data/kanto/maps.js";
+export const LEGACY_LINKS = [
   { from: "pallet", x: 18, y: 0, to: "route1", tx: 18, ty: 38, dir: "up" },
   { from: "route1", x: 17, y: 0, to: "viridian", tx: 23, ty: 38, dir: "up" },
   { from: "viridian", x: 20, y: 0, to: "route2", tx: 22, ty: 78, dir: "up" },
@@ -18,8 +19,11 @@ export const LINKS = [
   // camino del norte de la ciudad (Puente Pepita) y la 25 sigue al este hasta
   // el cabo, donde está la casa de Bill. La 24 baja a la ciudad por la misma
   // carretera y la 25 vuelve a la 24 por su borde oeste.
-  { from: "cerulean", x: 27, y: 0, to: "route24", tx: 11, ty: 39, dir: "up" },
-  { from: "route24", x: 11, y: 39, to: "cerulean", tx: 27, ty: 0, dir: "down" },
+  // La boca norte de Celeste ocupa x=21..24, pero el pasillo es x=22..24 y la
+  // Ruta 24 mide 3 (x=10..12). Se ancla en x=23 y se recorta la casilla x=21:
+  // así cada columna sale enfrente y no se pega a la del extremo.
+  { from: "cerulean", x: 23, y: 0, to: "route24", tx: 11, ty: 39, dir: "up", trim: true },
+  { from: "route24", x: 11, y: 39, to: "cerulean", tx: 23, ty: 0, dir: "down", trim: true },
   // La boca este de la Ruta 24 está en la calle horizontal del norte (filas
   // 7-9): el hueco de las filas 3-5 queda cerrado por las vallas del mapa.
   { from: "route24", x: 23, y: 8, to: "route25", tx: 0, ty: 8, dir: "right" },
@@ -52,11 +56,11 @@ export const LINKS = [
   // desemboca en Isla Canela.
   { from: "pallet", x: 10, y: 19, to: "route21n", tx: 10, ty: 1, dir: "down" },
   { from: "route21n", x: 12, y: 49, to: "route21s", tx: 12, ty: 1, dir: "down" },
-  // La playa de la Ruta 21 Sur acaba en x=17 (18-19 son rocas y el tramo de
-  // 20-23 es una isla sin salida) y la boca de Canela cae en x=19, así que el
-  // enlace se pone lo más cerca posible: cruzarlo por x=12 dejaba al jugador
-  // siete casillas al este de donde salió.
-  { from: "route21s", x: 16, y: 49, to: "cinnabar", tx: 18, ty: 1, dir: "down" },
+  // La playa de la Ruta 21 Sur llega hasta x=13 y la boca de Canela ocupa
+  // x=12..15. Se ancla en x=14 (agua) y se recorta a las columnas que salen
+  // enfrente: x=12 y x=13 cruzan andando (tierra con tierra), y x=14 y x=15
+  // solo con Surf (en la Ruta 21 Sur son agua).
+  { from: "route21s", x: 14, y: 49, to: "cinnabar", tx: 14, ty: 1, dir: "down", trim: true, surf: true },
 
   { from: "viridian", x: 0, y: 17, to: "route22", tx: 21, ty: 10, dir: "left" },
   { from: "route22", x: 11, y: 0, to: "route23", tx: 11, ty: 28, dir: "up" },
@@ -78,7 +82,11 @@ export const LINKS = [
 // del (62,29) en Azafrán, sin arte de puerta) están puestas a mano para que el
 // edificio no se quede sin entrada. `tools/test-doors.mjs` comprueba que la
 // tabla y los mapas digan lo mismo.
-export const DOOR_TYPES = {
+// Enlaces efectivos: los que escribe el build (KANTO_LINKS). Si todavía no
+// existen (primer build), se usan los escritos a mano.
+export const LINKS = KANTO_DATA.KANTO_LINKS || LEGACY_LINKS;
+
+const LEGACY_DOOR_TYPES = {
   pallet: { "22,13": "laboratorio" },
   viridian: { "36,10": "gimnasio", "26,26": "centro", "36,19": "tienda" },
   pewter: { "19,22": "gimnasio", "21,31": "centro", "32,24": "tienda", "21,13": "museo" },
@@ -91,20 +99,20 @@ export const DOOR_TYPES = {
   cinnabar: { "26,4": "gimnasio", "20,11": "centro", "25,11": "tienda", "14,4": "laboratorio", "12,3": "casa" }
 };
 
+// Tipos de puerta del decomp ("x,y" por mapa). Si el build aún no los escribió,
+// se usan los de Tiled que había a mano.
+export const DOOR_TYPES = KANTO_DATA.KANTO_DOOR_TYPES || LEGACY_DOOR_TYPES;
+
 // Entradas especiales (cuevas, Liga y Santuario). Las cuevas son las del
 // repositorio (MtMoon_1F/B1F/B2F y RockTunnel_1F/B1F): aquí solo van las bocas
 // de la superficie; cada escalera entre plantas lleva su destino en el propio
 // mapa (`caveWarps`, generado en tools/build-firered.mjs).
 export const SPECIAL_WARPS = [
-  // Monte Luna: boca oeste del macizo (Ruta 4) y boca este, que entra por la B1F.
-  // Las coordenadas caen bajo el arco oscuro de la capa Mountain (GID 1071 del
-  // tileset): (29,19) y (42,19); el warp va en la casilla de camino de delante.
-  { from: "route4", x: 29, y: 20, to: "mtmoon", tx: 18, ty: 36, dir: "up" },
-  { from: "route4", x: 42, y: 20, to: "mtmoon_b1f", tx: 46, ty: 4, dir: "up" },
-  // Túnel Roca: boca norte, junto a la Ruta 9, y boca sur (la de la Lavanda).
-  // Los arcos de la capa Mountain están en (8,24) y (8,62).
-  { from: "route10", x: 8, y: 25, to: "rocktunnel", tx: 17, ty: 3, dir: "up" },
-  { from: "route10", x: 8, y: 63, to: "rocktunnel", tx: 18, ty: 36, dir: "up" },
+  // Monte Luna y Túnel Roca: las bocas las pone el build en KANTO_SPECIAL con la
+  // casilla del `warp_event` del decomp, la misma que usa la ruta para entrar en
+  // la cueva. Ruta 4 en (19,5) y (32,5); Ruta 10 en (8,19) y (8,57).
+  ...(KANTO_DATA.KANTO_SPECIAL || []),
+
   // La puerta de la Liga entra por la sala de Nívea del repositorio (pret/pokefirered),
   // en la casilla delante de su salida inferior. Solo abre con las ocho medallas:
   // el guardia de la Meseta Añil cierra el paso (ver `doWarp` en main.js).

@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { moveFlags } from "./move-flags.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CSV = join(ROOT, "tools", "pokeapi");
@@ -339,10 +340,12 @@ for (const p of dex) {
 }
 const moveOut = {};
 for (const [key, m] of usedMoves) {
+  const flags = moveFlags(key, m.category);
   moveOut[key] = {
     id: m.id, key, name: m.name, type: m.type, category: m.category,
     power: m.power, accuracy: m.accuracy, pp: m.pp, priority: m.priority,
-    meta: m.meta, statChanges: m.statChanges
+    meta: m.meta, statChanges: m.statChanges,
+    makesContact: flags.makesContact, powder: flags.powder
   };
 }
 // Movimiento exclusivo del legendario Silvano.
@@ -351,7 +354,7 @@ moveOut["rama-primigenia"] = {
   power: 100, accuracy: 95, pp: 10, priority: 0,
   meta: { category: 0, ailment: 0, ailmentChance: 0, drain: 50, healing: 0, critRate: 0,
     flinchChance: 0, statChance: 0, minHits: 0, maxHits: 0, minTurns: 0, maxTurns: 0 },
-  statChanges: [], exclusive: "silvano"
+  statChanges: [], makesContact: false, powder: false, exclusive: "silvano"
 };
 
 // ---------- Objetos ----------
@@ -415,6 +418,11 @@ const itemDefs = [
   ["mt46", "MT46", "key", 0, { tm: "thief" }, "Máquina Técnica: Ladrón."],
   ["mt49", "MT49", "key", 0, { tm: "snatch" }, "Máquina Técnica: Robo."],
   ["cuerda-huida", "Cuerda Huida", "key", 550, { escape: true }, "Escapa al instante de una cueva o guarida."],
+  // Repelente: corta los encuentros salvajes durante un número de pasos. Dura
+  // 100, 200 y 250 pasos, como en Rojo Fuego.
+  ["repelente", "Repelente", "key", 350, { repel: 100 }, "Evita los Pokémon salvajes durante 100 pasos."],
+  ["super-repelente", "Superrepelente", "key", 500, { repel: 200 }, "Evita los Pokémon salvajes durante 200 pasos."],
+  ["repelente-maximo", "Repelente Máximo", "key", 700, { repel: 250 }, "Evita los Pokémon salvajes durante 250 pasos."],
   ["caramelo-raro", "Caramelo Raro", "key", 4800, { levelUp: 1 }, "Sube un nivel a un Pokémon."],
   // Caramelo Raro infinito del profesor: categoría propia (`candy`) para que la
   // mochila lo agrupe aparte, y `infinite` para que nunca se gaste.
@@ -546,6 +554,23 @@ zonesOut.parque_nacional = {
   }),
   pools: park
 };
+// Pesca: tabla de agua por zona. Son especies de tipo Agua repartidas en las
+// tres cañas por fuerza: la vieja saca las comunes, la buena las medias y la
+// supercaña las raras. Así el agua deja de estar vacía y cada caña vale para
+// algo distinto. Los niveles son los de la zona.
+const fishHash = (z, id) => hash("fish" + z + id) % 1000;
+for (const z of ZONES) {
+  const cand = dex.filter(p => !p.isLegendary && !p.isMythical &&
+    (p.types || []).includes("water") && p.bst >= 200 && p.bst <= z.bstMax + 60);
+  cand.sort((a, b) => fishHash(z.id, a.id) - fishHash(z.id, b.id));
+  zonesOut[z.id].fish = cand.slice(0, 12).map(p => ({
+    species: p.id,
+    rod: p.bst <= 360 ? "vieja" : p.bst <= 470 ? "buena" : "super",
+    weight: p.bst <= 360 ? 20 : p.bst <= 470 ? 10 : 5,
+    min: z.levels[0],
+    max: z.levels[1]
+  }));
+}
 // Legendarios: altares del Santuario (post-game) y encuentros fijos.
 const legends = dex.filter(p => p.isLegendary || p.isMythical).map(p => p.id);
 zonesOut.santuario_esmeralda.legendaries = legends.map((id, i) => ({ species: id, level: 50 + (i % 4) * 5 + (dex[id - 1].isMythical ? 2 : 0) }));
@@ -560,7 +585,9 @@ writeFileSync(join(DATA, "meta.json"), JSON.stringify({ typeNames: TYPE_NAMES, s
 
 // ---------- manifest de sprites ----------
 const manifest = { source: "pokemondb.net", set: "bank (Gen 6 Pokémon Bank, 128x128)", generatedAt: new Date().toISOString(), base: "assets/sprites/", pokemon: {}, forms: {} };
-for (const p of dex) manifest.pokemon[p.id] = { file: p.sprite, slug: p.slug, name: p.name };
+// PokéAPI llama a algunas especies con sufijo de sexo, pero pokemondb no.
+const SPRITE_SLUG_FIX = { "frillish-male": "frillish", "jellicent-male": "jellicent", "pyroar-male": "pyroar" };
+for (const p of dex) manifest.pokemon[p.id] = { file: p.sprite, slug: SPRITE_SLUG_FIX[p.slug] || p.slug, name: p.name };
 for (const m of megaForms) {
   const suffix = m.suffix === "mega" ? "mega" : m.suffix;
   const file = String(m.baseId).padStart(3, "0") + "-" + suffix + ".png";

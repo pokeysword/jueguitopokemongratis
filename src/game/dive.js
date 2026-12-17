@@ -12,19 +12,21 @@ export const isDiveId = id => String(id).startsWith(DIVE_PREFIX);
 // Un fondo marino por zona de buceo: `dive:<mapa>:<x>,<y>`.
 export const diveIdFor = (mapId, x, y) => `${DIVE_PREFIX}${mapId}:${x},${y}`;
 
-// El agua tiene que ser honda: un bloque de `DEEP_WATER` x `DEEP_WATER`
-// casillas de agua. Cuenta el mar de Carmín o de Canela, y también los lagos de
-// 6x5 de Verde y de la Ruta 12. No cuentan las masas estrechas aunque sean
-// largas (el canal de 3 de ancho de la Ruta 10), ni las charcas de dos a cuatro
-// casillas de fondo (Paleta, Azulona, Fucsia), ni el estanque y el arroyo de la
-// Ruta 6: todas esas se quedan sin el aro de Buceo.
+// El agua tiene que ser honda y de mar abierto: un bloque de `DEEP_WATER` x
+// `DEEP_WATER` casillas de agua dentro de la masa de agua más grande del mapa,
+// y esa masa tiene que llegar al borde del mapa. Así el mar de Carmín, Canela,
+// las Rutas 19, 20 y 21 y la costa de la Ruta 13 tienen zona, y las charcas
+// cerradas se quedan sin ella: el estanque de la Ruta 17, el de la Ruta 23, el
+// de Verde, los del Cabo de Celeste y los canales de una casilla de ancho.
 export const DEEP_WATER = 5;
 
 // Zonas de buceo de un mapa: casillas de mar abierto (la casilla y sus ocho
 // vecinas son agua), separadas entre sí para que no se solapen. Se calculan una
 // vez por mapa y se guardan en él.
 export function diveSpots(map) {
-  if (!map?.tiles?.length || map.kind === "dive") return [];
+  // Solo exteriores: el agua de un interior (la piscina del gimnasio de
+  // Celeste) no es mar abierto y no lleva a ningún fondo.
+  if (!map?.tiles?.length || map.kind === "dive" || map.kind === "interior") return [];
   if (map.diveZones) return map.diveZones;
   const w = map.w, h = map.h;
   const water = (x, y) => x >= 0 && y >= 0 && x < w && y < h && map.tiles[y][x] === WATER;
@@ -49,20 +51,47 @@ export function diveSpots(map) {
     }
     return false;
   };
-  const abiertas = cands.filter(c => honda(c.x, c.y));
-  cands.length = 0;
-  cands.push(...abiertas);
+  // Masa de agua de cada casilla, para quedarse solo con la mayor y exigir que
+  // sea mar abierto (toca el borde del mapa).
+  const comp = new Int32Array(w * h).fill(-1);
+  const sizes = [];
+  const enBorde = [];
+  for (let i = 0; i < w * h; i++) {
+    const x = i % w, y = (i - x) / w;
+    if (comp[i] >= 0 || !water(x, y)) continue;
+    const id = sizes.length, q = [i];
+    let n = 0, borde = false;
+    comp[i] = id;
+    while (q.length) {
+      const c = q.pop(); n++;
+      const cx = c % w, cy = (c - cx) / w;
+      if (cx === 0 || cy === 0 || cx === w - 1 || cy === h - 1) borde = true;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (!water(nx, ny)) continue;
+        const j = ny * w + nx;
+        if (comp[j] < 0) { comp[j] = id; q.push(j); }
+      }
+    }
+    sizes.push(n); enBorde.push(borde);
+  }
+  const mayor = sizes.length ? sizes.indexOf(Math.max(...sizes)) : -1;
+  const marAbierto = mayor >= 0 && enBorde[mayor];
+  const abiertas = marAbierto
+    ? cands.filter(c => honda(c.x, c.y) && comp[c.y * w + c.x] === mayor)
+    : [];
   // Primera zona: la más centrada del mar, para que no quede en una esquina
   // del mapa.
   const cx = (w - 1) / 2, cy = (h - 1) / 2;
-  cands.sort((a, b) => (Math.abs(a.x - cx) + Math.abs(a.y - cy)) - (Math.abs(b.x - cx) + Math.abs(b.y - cy)) || a.y - b.y || a.x - b.x);
+  abiertas.sort((a, b) => (Math.abs(a.x - cx) + Math.abs(a.y - cy)) - (Math.abs(b.x - cx) + Math.abs(b.y - cy)) || a.y - b.y || a.x - b.x);
   const spots = [];
-  if (cands.length) {
-    spots.push(cands[0]);
-    // La segunda, lo más lejos posible de la primera, para que el mapa tenga
-    // más de un sitio donde bajar.
+  if (abiertas.length) {
+    spots.push(abiertas[0]);
+    // La segunda, lo más lejos posible de la primera y a 6 casillas o más, para
+    // que el mapa tenga más de un sitio donde bajar. Si no hay sitio, el mapa
+    // se queda con una sola zona.
     let best = null, bestD = -1;
-    for (const c of cands) {
+    for (const c of abiertas) {
       const d = Math.abs(c.x - spots[0].x) + Math.abs(c.y - spots[0].y);
       if (d > bestD) { bestD = d; best = c; }
     }

@@ -34,10 +34,13 @@ export function spriteFile(id) {
   const sp = species(id);
   return sp ? sp.sprite : String(id).padStart(3, "0") + ".png";
 }
-export function spritePath(id) { return "assets/sprites/" + spriteFile(id); }
-export function megaSpritePath(metaKey) {
+export function spritePath(id, shiny = false) {
+  return "assets/sprites/" + (shiny ? "shiny/" : "") + spriteFile(id);
+}
+export function shinySpritePath(id) { return spritePath(id, true); }
+export function megaSpritePath(metaKey, shiny = false) {
   const m = megaForm(metaKey);
-  return m ? "assets/sprites/" + (m.spriteFile || "") : spritePath(1);
+  return m ? "assets/sprites/" + (shiny ? "shiny/" : "") + (m.spriteFile || "") : spritePath(1, shiny);
 }
 export function movesForSpecies(id, level) {
   const sp = species(id); if (!sp) return [];

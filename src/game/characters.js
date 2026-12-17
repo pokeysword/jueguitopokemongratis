@@ -31,6 +31,15 @@ const BY_PALETTE = {
   nurse: "nurse", clerk: "clerk"
 };
 
+// Gráfico del decomp (`gfx` del object_event) -> hoja de personaje. Casi todos
+// son el nombre en minúsculas; estos dos no tienen hoja con ese nombre.
+const GFX_ALIAS = { POKE_MANIAC: "rocker", SWIMMER_M_WATER: "swimmer_m_land" };
+export function spriteForGfx(gfx) {
+  if (!gfx) return null;
+  const key = GFX_ALIAS[gfx] || String(gfx).toLowerCase();
+  return CHARACTERS[key] ? key : null;
+}
+
 export function characterFor(n, isPlayer = false) {
   if (isPlayer) return "red";
   if (!n) return "man";

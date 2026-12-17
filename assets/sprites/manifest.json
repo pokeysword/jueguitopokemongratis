@@ -1,7 +1,7 @@
 {
  "source": "pokemondb.net",
  "set": "bank (Gen 6 Pokémon Bank, 128x128)",
- "generatedAt": "2026-12-10T13:46:42.892Z",
+ "generatedAt": "2026-12-14T07:55:40.664Z",
  "base": "assets/sprites/",
  "pokemon": {
   "1": {
@@ -2961,12 +2961,12 @@
   },
   "592": {
    "file": "592.png",
-   "slug": "frillish-male",
+   "slug": "frillish",
    "name": "Frillish"
   },
   "593": {
    "file": "593.png",
-   "slug": "jellicent-male",
+   "slug": "jellicent",
    "name": "Jellicent"
   },
   "594": {
@@ -3341,7 +3341,7 @@
   },
   "668": {
    "file": "668.png",
-   "slug": "pyroar-male",
+   "slug": "pyroar",
    "name": "Pyroar"
   },
   "669": {

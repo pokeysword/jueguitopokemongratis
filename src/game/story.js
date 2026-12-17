@@ -4,7 +4,8 @@ import { createPokemon } from "./pokemon.js";
 // Kanto real: los 22 mapas del repositorio más rutas/cuevas/Liga propios.
 // Las conexiones viven en src/game/kanto-links.js.
 export const MAPS = [
-  { id: "pallet", name: "Pueblo Paleta", kind: "town", nurse: true },
+  // Paleta no tiene Centro Pokémon en Rojo Fuego: aquí tampoco hay enfermera.
+  { id: "pallet", name: "Pueblo Paleta", kind: "town" },
   { id: "route1", name: "Ruta 1", kind: "route", zone: "ruta1" },
   { id: "viridian", name: "Ciudad Verde", kind: "town", nurse: true },
   { id: "route2", name: "Ruta 2", kind: "route", zone: "bosque_verdoso" },
@@ -81,7 +82,7 @@ export const LEAGUE_CHAMPION_ROOM = "PokemonLeague_ChampionsRoom";
 
 export const CHAMPION = {
   name: "Malvo", palette: "champion", cls: "Campeón de Kanto", type: "dark",
-  team: [[248, 54], [625, 54], [262, 55], [359, 55, "houndoominite"], [635, 56], [229, 57, "houndoominite"]],
+  team: [[248, 54], [625, 54], [262, 55], [359, 55], [635, 56], [229, 57, "houndoominite"]],
   intro: "Has llegado hasta aquí persiguiendo una mentira piadosa. Kanto no necesita un bosque que sueña: necesita músculo, orden… y alguien que no tema al vacío.",
   megaLine: "Lía… esto es por ti. ¡Megaevoluciona, Houndoom!",
   win: "…El Ánima no era un arma. Era un recuerdo. Mi hermana lo sabía y yo preferí no escucharla."
@@ -135,14 +136,16 @@ export const TRAINERS = {
   route12: [
     { name: "Ígnea", cls: "Vulcanóloga", team: [[126, 33], [219, 34]], reward: 900 }
   ],
+  // Las islas de la Ruta 21 del decomp: los entrenadores van sobre tierra, en
+  // los islotes a los que se llega nadando.
   route21n: [
-    { name: "Marina", cls: "Nadadora", x: 12, y: 19, team: [[116, 34], [131, 35]], reward: 940 }
+    { name: "Marina", cls: "Nadadora", x: 14, y: 4, team: [[116, 34], [131, 35]], reward: 940 }
   ],
   // El tramo sur reparte a sus entrenadores por las curvas del camino.
   route21s: [
-    { name: "Brisa", cls: "Nadadora", x: 10, y: 16, team: [[120, 35], [119, 36]], reward: 980 },
-    { name: "Remo", cls: "Pescador", x: 12, y: 27, team: [[118, 36], [129, 37]], reward: 1000 },
-    { name: "Coral", cls: "Bañista", x: 10, y: 37, team: [[98, 37], [121, 38]], reward: 1020 }
+    { name: "Brisa", cls: "Nadadora", x: 9, y: 8, team: [[120, 35], [119, 36]], reward: 980 },
+    { name: "Remo", cls: "Pescador", x: 9, y: 22, team: [[118, 36], [129, 37]], reward: 1000 },
+    { name: "Coral", cls: "Bañista", x: 9, y: 37, team: [[98, 37], [121, 38]], reward: 1020 }
   ],
   route22: [
     { name: "Álex", cls: "Rival", team: [[18, 38], [65, 39], [59, 40], [9, 41]], reward: 2000, rival: true }
@@ -201,25 +204,30 @@ export const SIGNS = {};
 export const SCRIPTS = {
   intro: [
     // En casa: Mamá presenta al profesor y él te lleva al laboratorio.
-    { say: [["Mamá", "Fer, mira quién ha venido a casa. El profesor Tejo lleva toda la mañana preguntando por ti."]] },
+    // {PLAYER} lo cambia main.js por el nombre que se escribe al empezar.
+    { say: [["Mamá", "{PLAYER}, mira quién ha venido a casa. El profesor Tejo lleva toda la mañana preguntando por ti."]] },
     { say: [["Prof. Tejo", "¡Ah, por fin! Soy Tejo, el profesor de Pueblo Paleta: estudio el Ánima de Kanto.\nTu madre dice que no le tienes miedo al bosque, y eso es justo lo que necesito."]] },
     { say: [["Mamá", "Dice que un chico como tú debería llevar un Pokémon al lado. Y yo también lo creo."]] },
     { say: [["Prof. Tejo", "Ven conmigo al laboratorio. Allí te lo explico con calma y eliges compañero."]] },
     { say: [["Mamá", "Anda, ve con él. Y no vuelvas tarde."]] },
-    // Tejo sale de casa y el jugador le sigue a pie hasta la calle.
+    // Tejo va a la estera de la puerta y el jugador le sigue hasta ella. El
+    // cambio a la calle va con fundido; al volver a casa, Tejo ya no está.
     { npcWalk: ["tejo_casa", 4, 8] },
-    { npcRemove: "tejo_casa" },
-    { walk: [4, 8] },
-    { warp: ["pallet", 12, 8, "left"] },
+    { walk: [5, 8] },
+    // Sale a la calle por la puerta (6,7): aparece en (6,8), frente a Tejo,
+    // que espera a su derecha en (7,8).
+    { warp: ["pallet", 6, 8, "right"] },
     { say: [["Prof. Tejo", "El laboratorio está calle abajo. Sígueme, no te quedes atrás."]] },
-    // Los dos bajan la calle a la vez, él delante.
-    { escort: ["tejo_calle", [21, 14], [20, 14]] },
-    { say: [["Narrador", "El profesor Tejo empuja la puerta del laboratorio y entra; tú vas tras él."]] },
+    // Los dos bajan la calle a la vez, él un paso delante, hasta la puerta del
+    // laboratorio en (16,13); la casilla de delante es la (16,14).
+    { escort: ["tejo_calle", [16, 14], [15, 14]] },
+    { say: [["Prof. Tejo", "Este es mi laboratorio. Pasa, pasa."]] },
     { npcRemove: "tejo_calle" },
-    { walk: [22, 13] },
-    { warp: ["int:pallet:laboratorio:22:13"] },
-    // Se planta delante del profesor para hablar con él cara a cara.
-    { walk: "prof_tejo" },
+    { walk: [16, 14] },
+    // Dentro se entra por delante del warp de la puerta, en (6,11), y se sube
+    // hasta (6,4) para hablar con el profesor (6,3) cara a cara.
+    { warp: ["fr:PalletTown_ProfessorOaksLab", 6, 11, "up"] },
+    { walk: [6, 4] },
     { say: [["Prof. Tejo", "Bienvenido a mi laboratorio. Lo que voy a contarte no sale en los periódicos, así que escucha."]] },
     { say: [["Prof. Tejo", "El Bosque Esmeralda lleva mil años latiendo bajo nuestras ciudades.\nSu guardián es Silvano, un Skiddo que no envejece: mientras el Ánima lata, él respira."]] },
     { say: [["Prof. Tejo", "Pero el Ánima se está apagando. Alguien la está drenando… y no sé quién."]] },
@@ -242,7 +250,7 @@ export const SCRIPTS = {
     { setItem: ["mo-corte", 1] }, { setItem: ["mo-vuelo", 1] },
     { setItem: ["mo-surf", 1] }, { setItem: ["mo-buceo", 1] },
     { flag: "has_starter" }, { flag: "intro_done" },
-    { say: [["Prof. Tejo", "Cuando salgas, la Ruta 1 sube al norte del pueblo. Si el Bosque sufre, los Pokémon lo notarán.\n¡Cuida de tu equipo y cuídate tú!"]] }
+    { say: [["Prof. Tejo", "Ya tienes tu equipo. Sal por la puerta de abajo, cruza el pueblo hacia el norte y toma la Ruta 1.\nSi el Bosque sufre, los Pokémon lo notarán. ¡Cuida de tu equipo y cuídate tú!"]] }
   ],
   mama: [
     { ifFlag: "intro_done", say: [["Mamá", "¿Ya te vas? Lleva pociones y no te metas en hierba alta sin Pokémon.\nY saluda a la Maestra Hiedra si pasas por el bosque."]] },

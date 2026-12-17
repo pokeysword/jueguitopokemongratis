@@ -4,8 +4,9 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
 import { join, dirname, basename, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateFirered, generateCaves, generateRoutes, repoRouteGroundItems, repoRouteNpcs, repoRouteTrees } from "./build-firered.mjs";
+import { generateFirered, generateCaves, generateRoutes, generateOutdoors, repoRouteGroundItems, repoRouteNpcs, repoRouteTrees, CAVE_PRETS } from "./build-firered.mjs";
 import { decodePng } from "./png-decode.mjs";
+import { BUILD_ID } from "./kanto-build-id.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "tools", "kanto", "Pokemon-Kanto-Tiled-Maps-main");
@@ -274,7 +275,7 @@ function findMaps(dir, acc = []) {
 }
 import { createRequire } from "node:module";
 import { generateCustom } from "./kanto-custom.mjs";
-import { DOOR_TYPES, LINKS } from "../src/game/kanto-links.js";
+import { DOOR_TYPES, LEGACY_LINKS as LINKS } from "../src/game/kanto-links.js";
 const require = createRequire(import.meta.url);
 
 const maps = [];
@@ -310,7 +311,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   // árboles, montaña o agua. Hierba alta = encuentros.
   const solid = new Array(w * h).fill(false);
   const grass = new Array(w * h).fill(false);
-  const ledge = new Array(w * h).fill(false);
+  const ledge = new Array(w * h).fill("0");
   const propPass = new Set((PROP_PASS[id] || []).map(([x, y]) => y * w + x));
   for (const layer of layers) {
     for (let i = 0; i < w * h; i++) {
@@ -319,7 +320,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
       if (SOLID_LAYERS.has(layer.name)) solid[i] = true;
       if (layer.name === "Objects" && isPropGid(g) && !propPass.has(i)) solid[i] = true;
       if (GRASS_LAYERS.has(layer.name)) grass[i] = true;
-      if (layer.name === "Objects" && LEDGE_GIDS.has(g)) ledge[i] = true;
+      if (layer.name === "Objects" && LEDGE_GIDS.has(g)) ledge[i] = "d";
     }
   }
   // Puertas: cada fachada se detecta por su fila inferior. No se parte del
@@ -575,7 +576,7 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
   // El desnivel solo existe donde se puede pisar: si otra capa cierra la
   // casilla (un árbol dibujado encima del borde, una valla), manda la colisión
   // y ahí no hay salto.
-  for (let i = 0; i < w * h; i++) if (ledge[i] && solid[i]) ledge[i] = false;
+  for (let i = 0; i < w * h; i++) if (ledge[i] !== "0" && solid[i]) ledge[i] = "0";
   // Bordes: nunca sólidos en las celdas de salida (se abren en el cargador si hay enlace).
   maps.push({
     id, name, file: "/" + relative(ROOT, join(OUT, relative(SRC, file))).split("\\").join("/"),
@@ -585,16 +586,128 @@ for (const file of findMaps(join(SRC, "Kanto maps"))) {
     roof: roof.map(Number).join(""),
     solid: solid.map(Number).join(""),
     grass: grass.map(Number).join(""),
-    ledge: ledge.map(Number).join("")
+    ledge: ledge.join("")
   });
 }
 const custom = generateCustom(OUT, DATA);
 maps.push(...custom);
 
-// Interiores reales de pret/pokefirered: cada puerta del juego apunta al mapa
-// del repositorio que le corresponde (laboratorio del Prof. Oak, gimnasios,
-// centros, tiendas, casas...).
-const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, maps.filter(m => m.kind === "town"), maps.filter(m => m.kind === "route"));
+// Exteriores del decomp: los 33 mapas de Rojo Fuego sustituyen a los de Tiled
+// (ciudades, meseta y rutas), con sus casetas de paso incluidas. Cada uno trae
+// su layout, sus objetos, sus entrenadores y sus puertas.
+const outdoors = await generateOutdoors(join(ROOT, "assets", "maps", "firered"));
+const outdoorIds = new Set(outdoors.entries.map(e => e.id));
+for (let i = maps.length - 1; i >= 0; i--) if (outdoorIds.has(maps[i].id)) maps.splice(i, 1);
+maps.push(...outdoors.entries);
+console.log(`Exteriores del decomp: ${outdoors.entries.length} mapas · ${outdoors.links.length} enlaces · ${outdoors.warnings.filter(w => /casilla pisable/.test(w)).length} aviso(s) de borde`);
+// Tipo de cada puerta por mapa, sacado de los warps del decomp ("x,y" -> tipo).
+// Es la tabla que dice a qué Centro se vuelve al perder.
+const doorTypes = {};
+for (const e of outdoors.entries) {
+  // Solo las ciudades: la tabla se usa para volver al Centro al perder.
+  if (e.kind !== "town" || !e.doors?.length) continue;
+  doorTypes[e.id] = {};
+  for (const d of e.doors) doorTypes[e.id][`${d.x},${d.y}`] = d.type || "casa";
+}
+
+// Enlaces del juego: los del decomp para los 33 exteriores y los de siempre
+// para lo que queda fuera de ellos (Rutas 21, 24 y 25, cuevas y Santuario).
+const decompIds = new Set(outdoors.entries.filter(e => e.kind !== "interior").map(e => e.id));
+// La casilla del enlace en el decomp a veces cae en el borde sólido del mapa
+// (la fila 0 de una ciudad). Se lleva a la primera pisable a menos de tres
+// casillas, hacia dentro del mapa.
+// Componente pisable más grande de cada mapa: la calle principal. Un enlace
+// tiene que caer en ella, no en un rincón cerrado del borde.
+const calleDe = new Map();
+const calle = m => {
+  if (calleDe.has(m.id)) return calleDe.get(m.id);
+  const comp = new Int32Array(m.w * m.h).fill(-1);
+  const sizes = [];
+  for (let i = 0; i < m.w * m.h; i++) {
+    if (comp[i] >= 0 || m.solid[i] !== "0") continue;
+    const id = sizes.length, q = [i];
+    comp[i] = id;
+    while (q.length) {
+      const c = q.pop(), cx = c % m.w, cy = (c / m.w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
+        const j = ny * m.w + nx;
+        if (comp[j] < 0 && m.solid[j] === "0") { comp[j] = id; q.push(j); }
+      }
+    }
+    sizes.push(0);
+    for (let k = 0; k < comp.length; k++) if (comp[k] === id) sizes[id]++;
+  }
+  const main = sizes.length ? sizes.indexOf(Math.max(...sizes)) : -1;
+  calleDe.set(m.id, { comp, main });
+  return calleDe.get(m.id);
+};
+const nearCell = (id, x, y) => {
+  const m = outdoors.entries.find(e => e.id === id);
+  if (!m) return { x, y };
+  const { comp, main } = calle(m);
+  // Hacia dentro del mapa desde el borde en el que cae la casilla.
+  let ix = 0, iy = 0;
+  if (y <= 2) iy = 1; else if (y >= m.h - 3) iy = -1;
+  else if (x <= 2) ix = 1; else if (x >= m.w - 3) ix = -1;
+  const libre = (nx, ny) => nx >= 0 && ny >= 0 && nx < m.w && ny < m.h && m.solid[ny * m.w + nx] === "0";
+  for (let r = 0; r <= 12; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+        const nx = x + dx, ny = y + dy;
+        // La casilla tiene que pisarse y llevar al interior del mapa, no a un
+        // callejón de tres casillas como la punta de una calle cortada.
+        if (!libre(nx, ny) || comp[ny * m.w + nx] !== main) continue;
+        if (ix || iy) {
+          const bx = nx + ix, by = ny + iy;
+          if (libre(bx, by) && comp[by * m.w + bx] !== main) continue;
+        }
+        return { x: nx, y: ny };
+      }
+    }
+  }
+  return { x, y };
+};
+// Enlaces del decomp con bocas de distinto ancho (o desplazadas): las casillas
+// que no caben enfrente se recortan en vez de pegarse al extremo de la otra
+// boca. Son los mismos casos que el enlace de la Ruta 21 Sur con Canela.
+const TRIM_LINKS = new Set([
+  ["fuchsia", "route15"], // 4 casillas frente a 3: sobra la última de Fucsia
+  ["pewter", "route3"],   // 4 y 4, pero desplazadas: sobra una en cada boca
+  ["route9", "route10"]   // 2 casillas frente a 3: sobra la primera de la Ruta 10
+].map(p => [...p].sort().join("|")));
+// Celeste y la Ruta 4 comparten borde de tierra y agua: el enlace del decomp
+// caía en el canal y se quedaba con una sola casilla de la Ruta 4. Se ancla en
+// las bocas de tierra que encajan por el desplazamiento del mapa: Celeste
+// x0, y=20..22 y Ruta 4 x107, y=10..12 (3 casillas en cada lado).
+const LINK_FIXES = {
+  "cerulean>route4": { x: 0, y: 20, tx: 107, ty: 10 },
+  "route4>cerulean": { x: 107, y: 10, tx: 0, ty: 20 }
+};
+const kantoLinks = [
+  ...outdoors.links,
+  ...LINKS.filter(l => !(decompIds.has(l.from) && decompIds.has(l.to)))
+].map(l => {
+  const a = nearCell(l.from, l.x, l.y);
+  const b = nearCell(l.to, l.tx, l.ty);
+  const trim = l.trim || TRIM_LINKS.has([l.from, l.to].sort().join("|"));
+  const fix = LINK_FIXES[`${l.from}>${l.to}`];
+  return {
+    ...l,
+    x: fix?.x ?? a.x, y: fix?.y ?? a.y,
+    tx: fix?.tx ?? b.x, ty: fix?.ty ?? b.y,
+    ...(trim ? { trim: true } : {})
+  };
+});
+
+// Interiores reales de pret/pokefirered: las puertas de los exteriores del
+// decomp ya dicen a qué mapa del repositorio entran.
+// Las puertas de las cuevas ya no piden una copia de una sala: Monte Luna y el
+// Túnel Roca se construyen enteros en `generateCaves`, con sus escaleras.
+const preDoors = Object.fromEntries(Object.entries(outdoors.doors).filter(([, v]) => !CAVE_PRETS.has(v.name)));
+const firered = await generateFirered(join(ROOT, "assets", "maps", "firered"), DATA, [], [], preDoors);
 maps.push(...firered.entries);
 
 
@@ -604,6 +717,26 @@ const caves = await generateCaves(join(ROOT, "assets", "maps", "firered"), DATA)
 for (const entry of caves.entries) {
   const i = maps.findIndex(m => m.id === entry.id);
   if (i >= 0) maps[i] = entry; else maps.push(entry);
+}
+// La puerta de la cueva deja al jugador en la primera casilla pisable por
+// dentro de su boca, no encima del warp de salida: si cae sobre el warp, el
+// juego tiene que apartarlo y puede hacerlo hacia un lado sin camino. Cada boca
+// tiene la suya (el Túnel Roca tiene dos).
+for (const m of outdoors.entries) {
+  for (const d of m.doors || []) {
+    const c = caves.entries.find(e => e.id === d.to);
+    if (!c) continue;
+    const boca = (c.caveWarps || []).find(w => w.to === m.id && w.tx === d.x && w.ty === d.y);
+    if (!boca) continue;
+    const water = c.layers?.find(l => l.name === "Water")?.data || null;
+    const pisa = (x, y) => x >= 0 && y >= 0 && x < c.w && y < c.h && c.solid[y * c.w + x] === "0" && !(water && water[y * c.w + x] > 0);
+    const antes = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    const orden = boca.y > c.h / 2 ? antes : [[0, 1], [0, -1], [-1, 0], [1, 0]];
+    for (const [dx, dy] of orden) {
+      if (pisa(boca.x + dx, boca.y + dy)) { d.entry = { x: boca.x + dx, y: boca.y + dy }; break; }
+    }
+    if (!d.entry && c.entry) d.entry = { x: c.entry.x, y: c.entry.y };
+  }
 }
 // Rutas reales del repositorio convertidas del decomp: la Ruta 21 (Route21_North
 // y Route21_South) sustituye a los dos tramos dibujados a mano, y las Rutas 24
@@ -676,11 +809,127 @@ function placeRouteSpots(def, list, decW, decH, avoid = new Set()) {
   return out;
 }
 
+// Objetos de un mapa del decomp: se quedan tal cual si su casilla es pisable y
+// no corta el paso entre las bocas del mapa. Las bolas de las paredes (objetos
+// ocultos del original) se dejan fuera: aquí solo se recogen al pisarlas.
+function placeDecompItems(def, list) {
+  const { w, h } = def;
+  const at = (x, y) => y * w + x;
+  const walk = i => def.solid[i] === "0";
+  const mouths = [];
+  for (const l of kantoLinks) {
+    if (l.from === def.id) mouths.push(at(l.x, l.y));
+    if (l.to === def.id) mouths.push(at(l.tx, l.ty));
+  }
+  const nodes = mouths.filter(i => walk(i));
+  if (!nodes.length) return [];
+  const bfs = blocked => {
+    const seen = new Set([nodes[0]]);
+    const q = [nodes[0]];
+    while (q.length) {
+      const i = q.pop();
+      const x = i % w, y = (i - x) / w;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (seen.has(j) || blocked.has(j) || !walk(j)) continue;
+        seen.add(j); q.push(j);
+      }
+    }
+    return seen;
+  };
+  const out = [];
+  const blocked = new Set();
+  for (const it of list) {
+    const i = at(it.x, it.y);
+    if (!walk(i) || nodes.includes(i) || blocked.has(i)) continue;
+    const after = bfs(new Set([...blocked, i]));
+    if (!nodes.every(n => after.has(n))) continue;
+    // Y el objeto tiene que quedar al lado de una casilla a la que se llegue:
+    // si su celda era la única entrada del rincón, no se podría recoger.
+    const touched = [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([dx, dy]) => {
+      const nx = it.x + dx, ny = it.y + dy;
+      if (nx < 0 || ny < 0 || nx >= def.w || ny >= def.h) return false;
+      return after.has(ny * def.w + nx);
+    });
+    if (!touched) continue;
+    blocked.add(i);
+    out.push({ ...it });
+  }
+  return out;
+}
+
+// Árboles cortables de los mapas del decomp: solo se quedan los que no cortan
+// el paso. En el original algunos árboles cierran atajos hasta que se cortan;
+// aquí la MO Corte existe, pero un árbol que separe dos puertas dejaría el mapa
+// a medias si el jugador no la tiene todavía.
+function placeDecompTrees(def, list) {
+  const { w, h } = def;
+  const at = (x, y) => y * w + x;
+  const walk = i => def.solid[i] === "0";
+  const mouths = [];
+  const add = (x, y) => {
+    for (const [dx, dy] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      if (walk(at(nx, ny))) { mouths.push(at(nx, ny)); return; }
+    }
+  };
+  for (const l of kantoLinks) {
+    if (l.from === def.id) add(l.x, l.y);
+    if (l.to === def.id) add(l.tx, l.ty);
+  }
+  for (const d of def.doors || []) add(d.x, d.y);
+  if (def.entry) add(def.entry.x, def.entry.y);
+  const nodes = [...new Set(mouths)];
+  if (!nodes.length) return [];
+  const bfs = blocked => {
+    const seen = new Set([nodes[0]]);
+    const q = [nodes[0]];
+    while (q.length) {
+      const i = q.pop();
+      const x = i % w, y = (i - x) / w;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (seen.has(j) || blocked.has(j) || !walk(j)) continue;
+        seen.add(j); q.push(j);
+      }
+    }
+    return seen;
+  };
+  const out = [];
+  // Los objetos del suelo también cierran su casilla: hay que seguir pudiendo
+  // llegar a la de al lado para recogerlos.
+  const items = (def.frItems || []).map(it => at(it.x, it.y));
+  const blocked = new Set(items);
+  const itemsOk = reach => (def.frItems || []).every(it => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => {
+    const nx = it.x + dx, ny = it.y + dy;
+    if (nx < 0 || ny < 0 || nx >= w || ny >= h) return false;
+    return reach.has(at(nx, ny));
+  }));
+  for (const t of list) {
+    if (!(t.x >= 0 && t.y >= 0 && t.x < w && t.y < h)) continue;
+    const i = at(t.x, t.y);
+    if (!walk(i) || nodes.includes(i) || blocked.has(i)) continue;
+    const after = bfs(new Set([...blocked, i]));
+    if (!nodes.every(n => after.has(n)) || !itemsOk(after)) continue;
+    blocked.add(i);
+    out.push({ x: t.x, y: t.y });
+  }
+  return out;
+}
+
 const routeGround = await repoRouteGroundItems();
 const routeItemsLeft = [];
 for (const r of routeGround) {
   const def = maps.find(m => m.id === r.id);
   if (!def) { routeItemsLeft.push(`${r.pret} (sin mapa en el juego)`); continue; }
+  // Mapa del decomp: la casilla del objeto es ya la suya, no hay que llevarla
+  // a la escala de un mapa Tiled.
+  if (def.decomp) { def.frItems = placeDecompItems(def, r.items); continue; }
   const placed = placeRouteSpots(def, r.items, r.decW, r.decH);
   if (placed.length) def.frItems = placed;
   if (placed.length !== r.items.length) routeItemsLeft.push(`${r.pret}: ${r.items.length - placed.length} sin hueco`);
@@ -692,7 +941,7 @@ if (routeItemsLeft.length) console.log("Rutas sin todos sus objetos:", routeItem
 // casilla de una puerta la dejaría cerrada hasta cortarlo.
 for (const r of await repoRouteTrees()) {
   const def = maps.find(m => m.id === r.id);
-  if (!def) continue;
+  if (!def || def.decomp) continue;
   const warps = [
     ...(def.doors || []),
     ...(def.caveWarps || []),
@@ -719,7 +968,7 @@ for (const r of await repoRouteTrees()) {
 // su celda y su frase vienen del decomp. El juego las coloca al cargar el mapa.
 for (const r of await repoRouteNpcs()) {
   const def = maps.find(m => m.id === r.id);
-  if (!def) continue;
+  if (!def || def.decomp) continue;
   // Las bolas ya ocupan su casilla: nadie se pone encima. La celda del decomp se
   // lleva a la escala del mapa Tiled y, si cae en un árbol o en el agua, se
   // busca la pisable más cercana sin cortar las bocas del mapa.
@@ -727,26 +976,597 @@ for (const r of await repoRouteNpcs()) {
   const placed = placeRouteSpots(def, r.people, r.decW, r.decH, avoid);
   if (placed.length) def.frPeople = placed;
 }
+// Casetas de paso: la puerta de la ruta abre el mapa de la caseta (con sus dos
+// salidas), no la copia del repositorio, y se aterriza en el lado de la ruta.
+const gateByPret = new Map((outdoors.gates || []).map(g => [g.pretName, g]));
+const gateById = new Map((outdoors.gates || []).map(g => [g.id, g]));
+for (const def of maps) {
+  for (const d of def.doors || []) {
+    const pret = d.to?.startsWith("fr:") ? d.to.slice(3) : null;
+    const gate = (pret ? gateByPret.get(pret) : null) || gateById.get(d.to) || null;
+    if (!gate) continue;
+    const back = (gate.outdoorWarps || []).find(w => w.to === def.id);
+    d.to = gate.id;
+    // Se aterriza al lado de la casilla que vuelve al mapa, no encima: una
+    // llegada sobre un warp podría dispararlo otra vez.
+    const warps = (gate.outdoorWarps || []).map(w => w.y * gate.w + w.x);
+    const libre = (x, y) => x >= 0 && y >= 0 && x < gate.w && y < gate.h &&
+      gate.solid[y * gate.w + x] === "0" && !warps.includes(y * gate.w + x);
+    let entry = null;
+    if (back) for (let r = 1; r <= 3 && !entry; r++) {
+      for (let dy = -r; dy <= r && !entry; dy++) {
+        for (let dx = -r; dx <= r && !entry; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) !== r) continue;
+          if (libre(back.x + dx, back.y + dy)) entry = { x: back.x + dx, y: back.y + dy };
+        }
+      }
+    }
+    d.entry = entry || { ...gate.entry };
+  }
+}
+
 const fireredDoors = {};
-for (const [key, name] of Object.entries(firered.doors)) {
+for (const [key, val] of Object.entries(firered.doors)) {
+  const own = outdoors.doors[key];
+  const name = own?.name || (typeof val === "string" ? val : val?.name);
   const m = firered.meta[name];
-  if (!m) continue;                       // interior que el repo no deja convertir
-  fireredDoors[key] = { name, entry: m.entry };
+  const entry = own?.entry || m?.entry;
+  if (!entry) continue;                   // interior que el repo no deja convertir
+  fireredDoors[key] = { name, entry, front: own?.front || val?.front || null };
+}
+for (const m of maps) if (m.decomp && m.frTrees?.length) m.frTrees = placeDecompTrees(m, m.frTrees);
+
+// NPC de un interior que cae en una zona sin salida (el muelle del Santa Ana se
+// entra desde el barco, no desde la calle): se lleva a una zona que sí alcanza
+// el jugador, a la casilla libre más cercana.
+function placeReachableNpcs(def) {
+  const list = def.frNpcs || [];
+  if (!list.length) return;
+  const w = def.w, h = def.h;
+  const walk = i => def.solid[i] === "0";
+  const comp = new Int32Array(w * h).fill(-1);
+  for (let i = 0; i < w * h; i++) {
+    if (comp[i] >= 0 || !walk(i)) continue;
+    const id = i, q = [i];
+    comp[i] = id;
+    while (q.length) {
+      const c = q.pop(), x = c % w, y = (c - x) / w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (comp[j] < 0 && walk(j)) { comp[j] = id; q.push(j); }
+      }
+    }
+  }
+  // Zonas del jugador: la entrada y cada casilla de salida pisable.
+  const ok = new Set();
+  const addOk = (x, y) => {
+    if (x == null || y == null) return;
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    if (comp[y * w + x] >= 0) ok.add(comp[y * w + x]);
+  };
+  if (def.entry) addOk(def.entry.x, def.entry.y);
+  for (const d of def.doors || []) addOk(d.x, d.y);
+  for (const wr of def.outdoorWarps || []) addOk(wr.x, wr.y);
+  for (const wr of def.caveWarps || []) addOk(wr.x, wr.y);
+  for (const wr of def.frWarps || []) addOk(wr.x, wr.y);
+  if (!ok.size) return;
+  const busy = new Set([
+    ...list.map(n => n.y * w + n.x),
+    ...(def.frItems || []).map(i => i.y * w + i.x),
+    ...(def.frTrees || []).map(t => t.y * w + t.x),
+    ...(def.doors || []).map(d => d.y * w + d.x),
+    ...(def.outdoorWarps || []).map(x => x.y * w + x.x),
+    ...(def.caveWarps || []).map(x => x.y * w + x.x),
+    ...(def.frWarps || []).map(x => x.y * w + x.x),
+    ...(def.entry ? [def.entry.y * w + def.entry.x] : [])
+  ]);
+  for (const n of list) {
+    const here = comp[n.y * w + n.x];
+    if (ok.has(here)) continue;
+    let best = null, bestD = Infinity;
+    for (let i = 0; i < w * h; i++) {
+      if (!ok.has(comp[i]) || busy.has(i)) continue;
+      const x = i % w, y = (i - x) / w;
+      const d = Math.abs(x - n.x) + Math.abs(y - n.y);
+      if (d < bestD) { bestD = d; best = { x, y }; }
+    }
+    if (!best) continue;
+    busy.delete(n.y * w + n.x);
+    busy.add(best.y * w + best.x);
+    n.x = best.x; n.y = best.y;
+  }
+}
+for (const m of maps) placeReachableNpcs(m);
+
+// Ningún personaje delante de una puerta: tapa la entrada y, al salir del
+// edificio, el jugador aparece encima de él. Es la misma regla que
+// `frentesDePuerta` en `src/game/world.js`, pero en los datos: el que caiga en
+// un frente de puerta se lleva a la casilla pisable más cercana que no tape otra
+// puerta, una salida, un objeto, un cartel ni a otro personaje. La auditoría
+// (`tools/audit-kanto-npcs.mjs`) falla si queda alguno.
+function apartarDePuertas(def) {
+  const fronts = new Set();
+  for (const d of def.doors || []) {
+    const f = d.front || (typeof d.y === "number" && d.y + 1 < def.h ? { x: d.x, y: d.y + 1 } : null);
+    if (f && typeof f.x === "number" && typeof f.y === "number") fronts.add(f.y * def.w + f.x);
+  }
+  if (!fronts.size) return;
+  const list = [...(def.frNpcs || []), ...(def.frPeople || [])];
+  const ocupadas = new Set(list.map(n => n.y * def.w + n.x));
+  const addAll = ps => { for (const p of ps || []) if (typeof p?.x === "number" && typeof p?.y === "number") ocupadas.add(p.y * def.w + p.x); };
+  addAll(def.frItems); addAll(def.frSigns); addAll(def.doors); addAll(def.caveWarps);
+  addAll(def.exits); addAll(def.outdoorWarps); addAll(def.entry ? [def.entry] : []);
+  for (const n of list) {
+    if (!fronts.has(n.y * def.w + n.x)) continue;
+    let best = null;
+    for (let r = 1; r <= 4 && !best; r++) {
+      for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = n.x + dx, y = n.y + dy;
+        if (x < 0 || y < 0 || x >= def.w || y >= def.h) continue;
+        const i = y * def.w + x;
+        if (def.solid[i] !== "0" || ocupadas.has(i) || fronts.has(i)) continue;
+        best = { x, y };
+        break;
+      }
+    }
+    if (!best) continue;
+    ocupadas.delete(n.y * def.w + n.x);
+    console.log(`Frente de puerta libre: ${def.id} ${n.name || n.kind || "npc"} (${n.x},${n.y}) → (${best.x},${best.y})`);
+    n.x = best.x; n.y = best.y;
+    ocupadas.add(best.y * def.w + best.x);
+  }
+}
+for (const m of maps) apartarDePuertas(m);
+
+const kantoSpecial = [];
+for (const def of maps.filter(m => m.kind === "cave")) {
+  for (const w of def.caveWarps || []) {
+    const target = maps.find(m => m.id === w.to);
+    if (!target || target.kind === "cave" || target.kind === "interior") continue;
+    // La boca es la casilla del `warp_event` del decomp: la misma que usa el
+    // mapa de fuera para entrar en la cueva. No se busca otra más cercana.
+    const out = { x: w.tx, y: w.ty };
+    const inn = { x: w.x, y: w.y };
+    if (target.solid[out.y * target.w + out.x] !== "0") {
+      console.warn(`boca fuera de camino: ${target.id} (${out.x},${out.y}) -> ${def.id}`);
+    }
+    if (def.solid[inn.y * def.w + inn.x] !== "0") {
+      console.warn(`boca en roca: ${def.id} (${inn.x},${inn.y}) -> ${target.id}`);
+    }
+    kantoSpecial.push({ from: target.id, x: out.x, y: out.y, to: def.id, tx: inn.x, ty: inn.y, dir: "up" });
+  }
+}
+
+// Zonas andables de cada mapa (el agua no se anda) y el grafo que las une por
+// enlaces, puertas y escaleras. Un rincón no está cortado si se llega a él por
+// dentro de otro mapa: la Ruta 4 cruza el Monte Luna, la Ruta 2 el Bosque Verde
+// y la Ruta 23 la puerta de la Liga. Sin este grafo se avisaba de esas zonas.
+// Cada boca de dentro vuelve al frente de su propia puerta. La salida se escribe
+// con el mapa y la casilla, sin que el juego tenga que adivinarla. Si un interior
+// tiene varias puertas a la misma calle, cada puerta se lleva una boca: no vale
+// que todas salgan por el mismo sitio (pasaba en la caseta de la Ruta 16).
+const puertasDeInterior = new Map();
+for (const m of maps) {
+  for (const d of m.doors || []) {
+    if (!d.to || !d.entry) continue;
+    const f = d.front || { x: d.x, y: d.y + 1 };
+    if (!puertasDeInterior.has(d.to)) puertasDeInterior.set(d.to, []);
+    puertasDeInterior.get(d.to).push({ town: m.id, x: d.x, y: d.y, front: f, entry: d.entry });
+  }
+}
+const dirDeFrente = (d, f) => (f.y > d.y ? "down" : f.y < d.y ? "up" : f.x > d.x ? "right" : "left");
+const ponerBoca = (w, p) => {
+  w.to = p.town;
+  w.tx = p.front.x;
+  w.ty = p.front.y;
+  w.dir = dirDeFrente(p, p.front);
+};
+for (const m of maps) {
+  const bocas = (m.frWarps || []).filter(w => w.to === "town");
+  if (!bocas.length) continue;
+  const puertas = puertasDeInterior.get(m.id) || [];
+  if (!puertas.length) continue;
+  // Solo se reparten si todas las puertas del interior dan a la misma calle.
+  const calle = puertas[0].town;
+  if (puertas.some(p => p.town !== calle)) continue;
+  // Una puerta puede compartir felpudo con su vecina del mismo muro. Se agrupan
+  // por felpudo: cada grupo reparte sus bocas entre sus hojas.
+  const grupos = new Map();
+  for (const p of puertas) {
+    const k = `${p.entry.x},${p.entry.y}`;
+    if (!grupos.has(k)) grupos.set(k, { entry: p.entry, hojas: [], bocas: [] });
+    grupos.get(k).hojas.push(p);
+  }
+  for (const w of bocas) {
+    let mejor = null;
+    for (const g of grupos.values()) {
+      const d = Math.abs(w.x - g.entry.x) + Math.abs(w.y - g.entry.y);
+      if (!mejor || d < mejor.d) mejor = { d, g };
+    }
+    mejor.g.bocas.push(w);
+  }
+  for (const g of grupos.values()) {
+    if (!g.bocas.length) continue;
+    // Las bocas se ordenan como las hojas: primero a la izquierda, y si no, arriba.
+    const porX = new Set(g.hojas.map(p => p.front.x)).size > 1;
+    const orden = (a, b) => (porX ? a.x - b.x : a.y - b.y) || a.y - b.y || a.x - b.x;
+    g.bocas.sort(orden);
+    g.hojas.sort(orden);
+    // Cada hoja se lleva una boca; las que sobran van a la hoja de su altura.
+    g.bocas.forEach((w, i) => ponerBoca(w, g.hojas[i % g.hojas.length]));
+  }
+}
+
+// Las dos casetas del Bosque de la Ruta 2 (norte y sur) tienen todas sus
+// salidas a la Ruta 2: el otro lado era el Bosque Verde, que no está. La calle
+// tiene dos puertas seguidas y el pasillo dos carriles: izquierda (x=6) y
+// derecha (x=7). Cada puerta entra por su carril y cada boca de abajo vuelve al
+// frente de la misma puerta. La puerta de arriba no es salida: en la norte
+// queda solo como entrada y en la sur se cierra porque daba al bosque.
+const CASETAS_BOSQUE = new Map([
+  ["fr:Route2_ViridianForest_NorthEntrance", { entradaArriba: true }],
+  ["fr:Route2_ViridianForest_SouthEntrance", { entradaArriba: false }]
+]);
+for (const m of maps) {
+  for (const [id, cfg] of CASETAS_BOSQUE) {
+    const dentro = maps.find(x => x.id === id);
+    if (!dentro) continue;
+    let salidas = dentro.frWarps || [];
+    if (!salidas.length || salidas.some(w => w.to !== m.id)) continue;
+    // Puertas de la calle de la caseta, de izquierda a derecha.
+    const hojas = (m.doors || []).filter(o => o.to === id && o.front)
+      .sort((a, b) => a.front.x - b.front.x || a.front.y - b.front.y);
+    if (hojas.length < 2) continue;
+    // Dentro solo se sale por abajo: se quitan las bocas de arriba (y=1).
+    salidas = salidas.filter(w => w.y !== 1);
+    dentro.frWarps = salidas;
+    const i6 = 1 * dentro.w + 6, i7 = 1 * dentro.w + 7;
+    if (cfg.entradaArriba) {
+      // La caseta norte usa la puerta de arriba como entrada: se abre el
+      // segundo hueco (6,1) copiando el tile de la puerta (7,1).
+      if (dentro.solid[i6] !== "0") {
+        for (const l of dentro.layers || []) if (l.data) l.data[i6] = l.data[i7];
+        dentro.solid = dentro.solid.slice(0, i6) + "0" + dentro.solid.slice(i6 + 1);
+      }
+    } else {
+      // La caseta sur no tiene bosque al norte: el hueco de arriba se cierra
+      // con la esquina izquierda (7) y el tramo recto (6) del tileset. A la
+      // derecha ya está la esquina 14, así que el muro queda continuo.
+      for (const l of dentro.layers || []) if (l.data) { l.data[i6] = 7; l.data[i7] = 6; }
+      dentro.solid = dentro.solid.slice(0, i6) + "11" + dentro.solid.slice(i6 + 2);
+    }
+    // Cada puerta entra por su carril, una casilla dentro. La vuelta es la boca
+    // de abajo del mismo carril; la extra (8,10) va con la puerta derecha.
+    const carriles = [6, 7];
+    hojas.forEach((hoja, i) => {
+      const x = carriles[Math.min(i, carriles.length - 1)];
+      hoja.entry = { x, y: cfg.entradaArriba ? 2 : 9 };
+      hoja.return = { x, y: 10 };
+    });
+    for (const w of salidas) {
+      const hoja = hojas[w.x === 6 ? 0 : 1];
+      w.tx = hoja.front.x; w.ty = hoja.front.y;
+      w.dir = cfg.entradaArriba ? "up" : "down";
+    }
+  }
+}
+
+const ZONAS = new Map();
+const PORID = new Map(maps.map(m => [m.id, m]));
+// La llegada de una puerta tiene que pisarse en el mapa de dentro. Un warp que
+// se empuja contra un muro (la boca de las Islas Espuma) deja la llegada en el
+// muro: se guarda la casilla pisable de al lado, que es donde aparece el jugador.
+for (const m of maps) {
+  for (const d of m.doors || []) {
+    const dest = PORID.get(d.to);
+    if (!dest || !d.entry) continue;
+    const agua = dest.layers?.find(l => l.name === "Water")?.data || null;
+    const pisa = (x, y) => x >= 0 && y >= 0 && x < dest.w && y < dest.h &&
+      dest.solid[y * dest.w + x] === "0" && !(agua && agua[y * dest.w + x] > 0);
+    if (pisa(d.entry.x, d.entry.y)) continue;
+    let mejor = null;
+    for (let r = 1; r <= 3 && !mejor; r++) {
+      for (let dy = -r; dy <= r && !mejor; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          if (pisa(d.entry.x + dx, d.entry.y + dy)) { mejor = { x: d.entry.x + dx, y: d.entry.y + dy }; break; }
+        }
+      }
+    }
+    if (!mejor && dest.entry && pisa(dest.entry.x, dest.entry.y)) mejor = { x: dest.entry.x, y: dest.entry.y };
+    if (mejor) d.entry = mejor;
+    else delete d.entry;
+  }
+}
+function zonasDe(m) {
+  if (ZONAS.has(m.id)) return ZONAS.get(m.id);
+  const w = m.w, h = m.h;
+  const water = m.layers?.find(l => l.name === "Water")?.data || null;
+  const anda = i => m.solid[i] === "0" && !(water && water[i] > 0);
+  const comp = new Int32Array(w * h).fill(-1);
+  const sizes = [];
+  for (let i = 0; i < w * h; i++) {
+    if (comp[i] >= 0 || !anda(i)) continue;
+    const id = sizes.length, q = [i];
+    comp[i] = id;
+    let n = 0;
+    while (q.length) {
+      const c = q.pop(); n++;
+      const cx = c % w, cy = (c / w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (comp[j] < 0 && anda(j)) { comp[j] = id; q.push(j); }
+      }
+    }
+    sizes.push(n);
+  }
+  const out = { comp, sizes };
+  ZONAS.set(m.id, out);
+  return out;
+}
+// Zona de una casilla. Si la casilla es sólida (una puerta, el borde del mapa)
+// se usa la zona de al lado: allí se planta el jugador al salir.
+function zonaDe(id, x, y) {
+  const m = PORID.get(id);
+  if (!m || x == null || y == null || x < 0 || y < 0 || x >= m.w || y >= m.h) return null;
+  const { comp } = zonasDe(m);
+  const i = y * m.w + x;
+  if (comp[i] >= 0) return `${id}#${comp[i]}`;
+  // Casilla sólida (una puerta, el borde del mapa o un warp que se empuja): se
+  // usa la zona pisable más cercana, que es donde el juego deja al jugador.
+  for (let r = 1; r <= 3; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
+        const k = comp[ny * m.w + nx];
+        if (k >= 0) return `${id}#${k}`;
+      }
+    }
+  }
+  return null;
+}
+const pasos = new Map();
+const uneZonas = (a, b) => {
+  if (!a || !b) return;
+  if (!pasos.has(a)) pasos.set(a, new Set());
+  if (!pasos.has(b)) pasos.set(b, new Set());
+  pasos.get(a).add(b);
+  pasos.get(b).add(a);
+};
+for (const l of kantoLinks) uneZonas(zonaDe(l.from, l.x, l.y), zonaDe(l.to, l.tx, l.ty));
+// Puertas que abren cada interior: una casa vuelve a su frente y una caseta
+// sale por la puerta de su otro lado.
+const entradasA = new Map();
+for (const m of maps) {
+  for (const d of m.doors || []) {
+    if (!d.to) continue;
+    const frente = d.front || { x: d.x, y: d.y + 1 };
+    if (!entradasA.has(d.to)) entradasA.set(d.to, []);
+    entradasA.get(d.to).push({ town: m.id, front: frente, entry: d.entry || null });
+  }
+}
+for (const m of maps) {
+  for (const d of m.doors || []) {
+    const dest = PORID.get(d.to);
+    if (!dest) continue;
+    const dentro = d.entry || dest.entry;
+    uneZonas(zonaDe(m.id, d.x, d.y), dentro ? zonaDe(dest.id, dentro.x, dentro.y) : null);
+  }
+  // Salida de un interior a la calle: vuelve al frente de su puerta.
+  for (const w of m.frWarps || []) {
+    if (w.to !== "town") continue;
+    const propias = entradasA.get(m.id) || [];
+    const suya = propias.filter(p => p.entry && p.entry.x === w.x && p.entry.y === w.y);
+    for (const p of suya.length ? suya : propias) {
+      uneZonas(zonaDe(m.id, w.x, w.y), zonaDe(p.town, p.front.x, p.front.y));
+    }
+  }
+  for (const w of [...(m.caveWarps || []), ...(m.outdoorWarps || [])]) {
+    if (!PORID.has(w.to)) continue;
+    uneZonas(zonaDe(m.id, w.x, w.y), zonaDe(w.to, w.tx, w.ty));
+  }
+}
+// Recorrido desde la calle principal de cada pueblo y ruta: la zona que recibe
+// más enlaces y, a igualdad, la más grande (lo mismo que mira la auditoría).
+const alcanzable = new Set();
+for (const m of maps) {
+  const { comp, sizes } = zonasDe(m);
+  if (!sizes.length) continue;
+  const votes = new Map();
+  for (const l of kantoLinks) {
+    if (l.from === m.id) { const c = comp[l.y * m.w + l.x]; if (c >= 0) votes.set(c, (votes.get(c) || 0) + 1); }
+    if (l.to === m.id) { const c = comp[l.ty * m.w + l.tx]; if (c >= 0) votes.set(c, (votes.get(c) || 0) + 1); }
+  }
+  const main = votes.size
+    ? [...votes.entries()].sort((a, b) => (b[1] - a[1]) || (sizes[b[0]] - sizes[a[0]]))[0][0]
+    : sizes.indexOf(Math.max(...sizes));
+  alcanzable.add(`${m.id}#${main}`);
+}
+const colaZonas = [...alcanzable];
+for (let k = 0; k < colaZonas.length; k++) {
+  for (const v of pasos.get(colaZonas[k]) || []) {
+    if (alcanzable.has(v)) continue;
+    alcanzable.add(v);
+    colaZonas.push(v);
+  }
+}
+
+// Algunas puertas del decomp dan a un jardín cerrado por setos y algún enlace
+// cae en un rincón sin salida a pie (el agua no se anda: hace falta Surf). Se
+// abre un paso de como mucho cuatro casillas hasta la calle principal del mapa:
+// setos, roca o una lengua de agua que pasa a ser un paso de tierra, copiando
+// el suelo de la casilla anterior. Nunca toca la casilla de una puerta.
+function abrirRincones() {
+  const abiertos = [];
+  // Sitios a los que no llega ni un hueco de dos setos (suelen ser puertas de
+  // caseta o rincones al otro lado del agua): se avisan juntos, sin ruido.
+  const sinSalida = [];
+  abrirRincones.sinSalida = sinSalida;
+  for (const m of maps) {
+    if (!m.decomp || (m.kind !== "town" && m.kind !== "route")) continue;
+    const w = m.w, h = m.h;
+    const water = m.layers?.find(l => l.name === "Water")?.data || null;
+    const anda = i => m.solid[i] === "0" && !(water && water[i] > 0);
+    const comp = new Int32Array(w * h).fill(-1);
+    const sizes = [];
+    for (let i = 0; i < w * h; i++) {
+      if (comp[i] >= 0 || !anda(i)) continue;
+      const id = sizes.length, q = [i];
+      let n = 0;
+      comp[i] = id;
+      while (q.length) {
+        const c = q.pop(); n++;
+        const cx = c % w, cy = (c / w) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (comp[j] < 0 && anda(j)) { comp[j] = id; q.push(j); }
+        }
+      }
+      sizes.push(n);
+    }
+    if (sizes.length < 2) continue;
+    const main = sizes.indexOf(Math.max(...sizes));
+    // Masa de agua del mapa: la mayor que llega al borde. A su orilla se llega
+    // nadando, así que un rincón que la toca no está cortado (la puerta este de
+    // las Islas Espuma en la Ruta 20, por ejemplo).
+    let mar = null;
+    if (water) {
+      const wc = new Int32Array(w * h).fill(-1);
+      const tam = [], borde = [];
+      for (let i = 0; i < w * h; i++) {
+        if (wc[i] >= 0 || !(water[i] > 0)) continue;
+        const id = tam.length, q = [i];
+        wc[i] = id;
+        let n = 0, enBorde = false;
+        while (q.length) {
+          const c = q.pop(); n++;
+          const cx = c % w, cy = (c / w) | 0;
+          if (cx === 0 || cy === 0 || cx === w - 1 || cy === h - 1) enBorde = true;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const j = ny * w + nx;
+            if (wc[j] < 0 && water[j] > 0) { wc[j] = id; q.push(j); }
+          }
+        }
+        tam.push(n); borde.push(enBorde);
+      }
+      let mayor = -1;
+      for (let i = 0; i < tam.length; i++) if (borde[i] && (mayor < 0 || tam[i] > tam[mayor])) mayor = i;
+      if (mayor >= 0) mar = { wc, id: mayor };
+    }
+    const juntoAlMar = c0 => {
+      if (!mar) return false;
+      for (let i = 0; i < w * h; i++) {
+        if (comp[i] !== c0) continue;
+        const cx = i % w, cy = (i / w) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (water[j] > 0 && mar.wc[j] === mar.id) return true;
+        }
+      }
+      return false;
+    };
+    const metas = [];
+    for (const d of m.doors || []) {
+      const f = d.front || (d.y + 1 < h ? { x: d.x, y: d.y + 1 } : null);
+      if (f) metas.push({ x: f.x, y: f.y, que: `puerta ${d.x},${d.y}` });
+    }
+    for (const l of kantoLinks) {
+      if (l.from === m.id) metas.push({ x: l.x, y: l.y, que: `enlace ${l.to}` });
+      if (l.to === m.id) metas.push({ x: l.tx, y: l.ty, que: `enlace ${l.from}` });
+    }
+    for (const t of metas) {
+      if (t.x < 0 || t.y < 0 || t.x >= w || t.y >= h) continue;
+      const i0 = t.y * w + t.x;
+      if (comp[i0] < 0 || comp[i0] === main) continue;
+      const MAX = 4;
+      const puertas = new Set((m.doors || []).map(d => d.y * w + d.x));
+      const cost = new Int32Array(w * h).fill(-1);
+      const prev = new Int32Array(w * h).fill(-1);
+      const q = [i0];
+      cost[i0] = 0;
+      let fin = -1;
+      while (q.length && fin < 0) {
+        const c = q.shift();
+        const cx = c % w, cy = (c / w) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (cost[j] >= 0 || puertas.has(j)) continue;
+          const agua = !!water && water[j] > 0;
+          const abre = m.solid[j] !== "0" || agua;
+          const nc = cost[c] + (abre ? 1 : 0);
+          if (nc > MAX) continue;
+          cost[j] = nc;
+          prev[j] = c;
+          if (!abre && comp[j] === main) { fin = j; break; }
+          q.push(j);
+        }
+      }
+      // Si la zona se alcanza andando por otro mapa (la Ruta 4 por dentro del
+      // Monte Luna), no es un rincón cortado y no se avisa.
+      if (fin < 0) {
+        if (!alcanzable.has(`${m.id}#${comp[i0]}`) && !juntoAlMar(comp[i0])) sinSalida.push(`${m.id} ${t.que} (${t.x},${t.y})`);
+        continue;
+      }
+      const ground = m.layers?.find(l => l.name === "Ground")?.data || null;
+      for (let c = fin; c !== i0 && c >= 0; c = prev[c]) {
+        const agua = !!water && water[c] > 0;
+        if (m.solid[c] === "0" && !agua) continue;
+        const cx = c % w, cy = (c / w) | 0;
+        m.solid = m.solid.slice(0, c) + "0" + m.solid.slice(c + 1);
+        if (agua) {
+          // Un paso de tierra sobre el agua: se dibuja con el suelo de la
+          // casilla anterior y deja de contar como agua.
+          water[c] = 0;
+          if (ground && prev[c] >= 0) ground[c] = ground[prev[c]];
+        }
+        m.frTrees = (m.frTrees || []).filter(x => !(x.x === cx && x.y === cy));
+        abiertos.push(`${m.id} (${cx},${cy})`);
+      }
+    }
+  }
+  return abiertos;
+}
+const huecos = abrirRincones();
+if (huecos.length) console.warn(`Setos abiertos: ${huecos.join(" · ")}`);
+if (abrirRincones.sinSalida.length) {
+  console.warn(`Rincones sin salida a pie: ${abrirRincones.sinSalida.length} (${abrirRincones.sinSalida.join(" · ")})`);
 }
 
 maps.sort((a, b) => (a.kind === b.kind ? a.id.localeCompare(b.id) : a.kind === "town" ? -1 : 1));
 
 const meta = {
+  build: BUILD_ID,
   source: "https://github.com/Shipairtime/Pokemon-Kanto-Tiled-Maps",
   license: null,
   licenseNote: "El repositorio no declara licencia. Uso no comercial con crédito; ver CREDITS.md.",
   importedAt: new Date().toISOString(),
+  // Rincones a los que no se llega a pie y que el conversor no pudo abrir (ver
+  // `abrirRincones`). Tiene que quedar vacío: un rincón cortado deja una puerta
+  // o un enlace sin salida. Los que tocan el mar no se apuntan: se llega
+  // nadando. Lo vigila `tools/test-corners.mjs`.
+  cutCorners: abrirRincones.sinSalida,
   tileSize: 32,
   mapCount: maps.length,
   objectLayers: 0
 };
 writeFileSync(join(DATA, "maps.json"), JSON.stringify({ meta, maps }, null, 1));
-writeFileSync(join(DATA, "maps.js"), `// Generado por tools/build-kanto.mjs — no editar a mano.\nexport const KANTO_MAPS = ${JSON.stringify(maps)};\nexport const KANTO_META = ${JSON.stringify(meta)};\nexport const FIRERED_DOORS = ${JSON.stringify(fireredDoors)};\n`);
+writeFileSync(join(DATA, "maps.js"), `// Generado por tools/build-kanto.mjs — no editar a mano.\nexport const KANTO_MAPS = ${JSON.stringify(maps)};\nexport const KANTO_META = ${JSON.stringify(meta)};\nexport const FIRERED_DOORS = ${JSON.stringify(fireredDoors)};\nexport const KANTO_LINKS = ${JSON.stringify(kantoLinks)};
+export const KANTO_DOOR_TYPES = ${JSON.stringify(doorTypes)};\nexport const KANTO_SPECIAL = ${JSON.stringify(kantoSpecial)};\n`);
 console.log(`Kanto: ${maps.length} mapas · repo: ${maps.filter(m => !m.interiorType && !m.file.includes("/custom/")).length} · propios: ${maps.filter(m => m.file.includes("/custom/")).length}`);
 console.log(`Tilesets: ${[...new Set(maps.flatMap(m => m.tilesets.map(t => t.name)))].join(", ")}`);
 for (const m of maps) console.log(` ${m.id.padEnd(9)} ${m.w}x${m.h} capas=${m.layers.length} solidos=${[...m.solid].filter(c => c === "1").length} hierba=${[...m.grass].filter(c => c === "1").length}`);

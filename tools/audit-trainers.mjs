@@ -32,6 +32,9 @@ const fails = [];
 const rows = [];
 let total = 0;
 let mapsWithTrainers = 0;
+// Mapas del decomp con entrenadores: la salida lo dice para que se vea que los
+// 33 exteriores nuevos también pasan por aquí.
+const decompMaps = new Set();
 
 // Zonas pisables del mapa y qué se llega a ellas. Las puertas que abre el
 // enigma de un gimnasio cuentan como suelo. Dos zonas son la misma si las une
@@ -43,11 +46,14 @@ function zonas(map) {
   if (Array.isArray(gym?.doors)) for (const [x, y] of gym.doors.flat()) abiertas.add(x + "," + y);
   const pisa = (x, y) => x >= 0 && y >= 0 && x < map.w && y < map.h &&
     (WALKABLE.has(map.tiles[y]?.[x]) || abiertas.has(x + "," + y));
+  // Para llegar a las islas de la Ruta 21 se nada: el agua cuenta como paso
+  // (con Surf), pero no como sitio donde se puede poner un entrenador.
+  const anda = (x, y) => pisa(x, y) || map.tiles[y]?.[x] === T.WATER;
 
   const comp = new Map();
   const tam = [];
   for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
-    if (!pisa(x, y) || comp.has(x + "," + y)) continue;
+    if (!anda(x, y) || comp.has(x + "," + y)) continue;
     const id = tam.length, cola = [[x, y]];
     comp.set(x + "," + y, id);
     let n = 0;
@@ -56,7 +62,7 @@ function zonas(map) {
       n++;
       for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
         const nx = cx + dx, ny = cy + dy, k = nx + "," + ny;
-        if (!pisa(nx, ny) || comp.has(k)) continue;
+        if (!anda(nx, ny) || comp.has(k)) continue;
         comp.set(k, id);
         cola.push([nx, ny]);
       }
@@ -106,6 +112,7 @@ for (const id of ids) {
   const trainers = (map.npcs || []).filter(n => n.kind === "trainer");
   if (!trainers.length) continue;
   mapsWithTrainers++;
+  if (map.def?.decomp) decompMaps.add(map.id);
   total += trainers.length;
   const { pisa, seLlega } = zonas(map);
 
@@ -137,4 +144,4 @@ if (fails.length) {
   console.error(`Entrenadores: ${fails.length} fallo(s)\n  ` + fails.join("\n  "));
   process.exit(1);
 }
-console.log(`Entrenadores OK: ${total} en ${mapsWithTrainers} mapas, todos con una casilla pisable delante, en la zona por la que se anda y sin quedar apretados.`);
+console.log(`Entrenadores OK: ${total} en ${mapsWithTrainers} mapas (${decompMaps.size} del decomp), todos con una casilla pisable delante, en la zona por la que se anda y sin quedar apretados.`);

@@ -17,11 +17,12 @@ export function image(path) {
 }
 
 export function spriteFor(poke) {
+  const shiny = !!poke.shiny;
   if (poke.battleMega) {
     const m = megaForm(poke.battleMega);
-    if (m?.spriteFile) return "assets/sprites/" + m.spriteFile;
+    if (m?.spriteFile) return "assets/sprites/" + (shiny ? "shiny/" : "") + m.spriteFile;
   }
-  return spritePath(poke.species);
+  return spritePath(poke.species, shiny);
 }
 export function missingSprites() { return [...missing]; }
 

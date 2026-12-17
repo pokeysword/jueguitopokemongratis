@@ -4564,23 +4564,4648 @@
    "file": "015-mega.png",
    "url": "https://img.pokemondb.net/sprites/bank/normal/beedrill-mega.png",
    "bytes": 4890
-  }
- ],
- "failed": [
+  },
   {
-   "id": "668",
-   "file": "668.png",
-   "slug": "pyroar-male",
-   "error": "404 https://img.pokemondb.net/sprites/x-y/normal/pyroar-male.png"
+   "id": "1#shiny",
+   "file": "shiny/001.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bulbasaur.png",
+   "bytes": 2193
+  },
+  {
+   "id": "2#shiny",
+   "file": "shiny/002.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ivysaur.png",
+   "bytes": 3111
+  },
+  {
+   "id": "3#shiny",
+   "file": "shiny/003.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/venusaur.png",
+   "bytes": 5389
+  },
+  {
+   "id": "4#shiny",
+   "file": "shiny/004.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/charmander.png",
+   "bytes": 2325
+  },
+  {
+   "id": "5#shiny",
+   "file": "shiny/005.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/charmeleon.png",
+   "bytes": 3025
+  },
+  {
+   "id": "6#shiny",
+   "file": "shiny/006.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/charizard.png",
+   "bytes": 4076
+  },
+  {
+   "id": "7#shiny",
+   "file": "shiny/007.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/squirtle.png",
+   "bytes": 2448
+  },
+  {
+   "id": "8#shiny",
+   "file": "shiny/008.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wartortle.png",
+   "bytes": 3277
+  },
+  {
+   "id": "9#shiny",
+   "file": "shiny/009.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blastoise.png",
+   "bytes": 5037
+  },
+  {
+   "id": "10#shiny",
+   "file": "shiny/010.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/caterpie.png",
+   "bytes": 1823
+  },
+  {
+   "id": "11#shiny",
+   "file": "shiny/011.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/metapod.png",
+   "bytes": 1719
+  },
+  {
+   "id": "12#shiny",
+   "file": "shiny/012.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/butterfree.png",
+   "bytes": 4145
+  },
+  {
+   "id": "13#shiny",
+   "file": "shiny/013.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/weedle.png",
+   "bytes": 1594
+  },
+  {
+   "id": "14#shiny",
+   "file": "shiny/014.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kakuna.png",
+   "bytes": 1867
+  },
+  {
+   "id": "15#shiny",
+   "file": "shiny/015.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beedrill.png",
+   "bytes": 4392
+  },
+  {
+   "id": "16#shiny",
+   "file": "shiny/016.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pidgey.png",
+   "bytes": 2033
+  },
+  {
+   "id": "17#shiny",
+   "file": "shiny/017.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pidgeotto.png",
+   "bytes": 3236
+  },
+  {
+   "id": "18#shiny",
+   "file": "shiny/018.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pidgeot.png",
+   "bytes": 4312
+  },
+  {
+   "id": "19#shiny",
+   "file": "shiny/019.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rattata.png",
+   "bytes": 2161
+  },
+  {
+   "id": "20#shiny",
+   "file": "shiny/020.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/raticate.png",
+   "bytes": 3102
+  },
+  {
+   "id": "21#shiny",
+   "file": "shiny/021.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spearow.png",
+   "bytes": 2162
+  },
+  {
+   "id": "22#shiny",
+   "file": "shiny/022.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/fearow.png",
+   "bytes": 4550
+  },
+  {
+   "id": "23#shiny",
+   "file": "shiny/023.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ekans.png",
+   "bytes": 1465
+  },
+  {
+   "id": "24#shiny",
+   "file": "shiny/024.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/arbok.png",
+   "bytes": 3081
+  },
+  {
+   "id": "25#shiny",
+   "file": "shiny/025.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pikachu.png",
+   "bytes": 2273
+  },
+  {
+   "id": "26#shiny",
+   "file": "shiny/026.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/raichu.png",
+   "bytes": 3528
+  },
+  {
+   "id": "27#shiny",
+   "file": "shiny/027.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sandshrew.png",
+   "bytes": 2198
+  },
+  {
+   "id": "28#shiny",
+   "file": "shiny/028.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sandslash.png",
+   "bytes": 3783
+  },
+  {
+   "id": "29#shiny",
+   "file": "shiny/029.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidoran-f.png",
+   "bytes": 1845
+  },
+  {
+   "id": "30#shiny",
+   "file": "shiny/030.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidorina.png",
+   "bytes": 2202
+  },
+  {
+   "id": "31#shiny",
+   "file": "shiny/031.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidoqueen.png",
+   "bytes": 4050
+  },
+  {
+   "id": "32#shiny",
+   "file": "shiny/032.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidoran-m.png",
+   "bytes": 2137
+  },
+  {
+   "id": "33#shiny",
+   "file": "shiny/033.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidorino.png",
+   "bytes": 2447
+  },
+  {
+   "id": "34#shiny",
+   "file": "shiny/034.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nidoking.png",
+   "bytes": 5066
+  },
+  {
+   "id": "35#shiny",
+   "file": "shiny/035.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/clefairy.png",
+   "bytes": 1766
+  },
+  {
+   "id": "36#shiny",
+   "file": "shiny/036.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/clefable.png",
+   "bytes": 2597
+  },
+  {
+   "id": "37#shiny",
+   "file": "shiny/037.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vulpix.png",
+   "bytes": 2280
+  },
+  {
+   "id": "38#shiny",
+   "file": "shiny/038.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ninetales.png",
+   "bytes": 3628
+  },
+  {
+   "id": "39#shiny",
+   "file": "shiny/039.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jigglypuff.png",
+   "bytes": 1898
+  },
+  {
+   "id": "40#shiny",
+   "file": "shiny/040.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wigglytuff.png",
+   "bytes": 2583
+  },
+  {
+   "id": "41#shiny",
+   "file": "shiny/041.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zubat.png",
+   "bytes": 2189
+  },
+  {
+   "id": "42#shiny",
+   "file": "shiny/042.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/golbat.png",
+   "bytes": 2750
+  },
+  {
+   "id": "43#shiny",
+   "file": "shiny/043.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/oddish.png",
+   "bytes": 2121
+  },
+  {
+   "id": "44#shiny",
+   "file": "shiny/044.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gloom.png",
+   "bytes": 2922
+  },
+  {
+   "id": "45#shiny",
+   "file": "shiny/045.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vileplume.png",
+   "bytes": 2199
+  },
+  {
+   "id": "46#shiny",
+   "file": "shiny/046.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/paras.png",
+   "bytes": 2195
+  },
+  {
+   "id": "47#shiny",
+   "file": "shiny/047.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/parasect.png",
+   "bytes": 3146
+  },
+  {
+   "id": "48#shiny",
+   "file": "shiny/048.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/venonat.png",
+   "bytes": 2436
+  },
+  {
+   "id": "49#shiny",
+   "file": "shiny/049.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/venomoth.png",
+   "bytes": 3287
+  },
+  {
+   "id": "50#shiny",
+   "file": "shiny/050.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/diglett.png",
+   "bytes": 1387
+  },
+  {
+   "id": "51#shiny",
+   "file": "shiny/051.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dugtrio.png",
+   "bytes": 2124
+  },
+  {
+   "id": "52#shiny",
+   "file": "shiny/052.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/meowth.png",
+   "bytes": 2853
+  },
+  {
+   "id": "53#shiny",
+   "file": "shiny/053.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/persian.png",
+   "bytes": 2970
+  },
+  {
+   "id": "54#shiny",
+   "file": "shiny/054.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/psyduck.png",
+   "bytes": 1872
+  },
+  {
+   "id": "55#shiny",
+   "file": "shiny/055.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/golduck.png",
+   "bytes": 3443
+  },
+  {
+   "id": "56#shiny",
+   "file": "shiny/056.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mankey.png",
+   "bytes": 2281
+  },
+  {
+   "id": "57#shiny",
+   "file": "shiny/057.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/primeape.png",
+   "bytes": 3019
+  },
+  {
+   "id": "58#shiny",
+   "file": "shiny/058.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/growlithe.png",
+   "bytes": 2614
+  },
+  {
+   "id": "59#shiny",
+   "file": "shiny/059.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/arcanine.png",
+   "bytes": 4468
+  },
+  {
+   "id": "60#shiny",
+   "file": "shiny/060.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/poliwag.png",
+   "bytes": 2175
+  },
+  {
+   "id": "61#shiny",
+   "file": "shiny/061.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/poliwhirl.png",
+   "bytes": 2909
+  },
+  {
+   "id": "62#shiny",
+   "file": "shiny/062.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/poliwrath.png",
+   "bytes": 2995
+  },
+  {
+   "id": "63#shiny",
+   "file": "shiny/063.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/abra.png",
+   "bytes": 2360
+  },
+  {
+   "id": "64#shiny",
+   "file": "shiny/064.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kadabra.png",
+   "bytes": 4200
+  },
+  {
+   "id": "65#shiny",
+   "file": "shiny/065.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/alakazam.png",
+   "bytes": 4803
+  },
+  {
+   "id": "66#shiny",
+   "file": "shiny/066.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/machop.png",
+   "bytes": 2140
+  },
+  {
+   "id": "67#shiny",
+   "file": "shiny/067.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/machoke.png",
+   "bytes": 4560
+  },
+  {
+   "id": "68#shiny",
+   "file": "shiny/068.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/machamp.png",
+   "bytes": 4838
+  },
+  {
+   "id": "69#shiny",
+   "file": "shiny/069.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bellsprout.png",
+   "bytes": 1957
+  },
+  {
+   "id": "70#shiny",
+   "file": "shiny/070.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/weepinbell.png",
+   "bytes": 2063
+  },
+  {
+   "id": "71#shiny",
+   "file": "shiny/071.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/victreebel.png",
+   "bytes": 3411
+  },
+  {
+   "id": "72#shiny",
+   "file": "shiny/072.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tentacool.png",
+   "bytes": 1998
+  },
+  {
+   "id": "73#shiny",
+   "file": "shiny/073.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tentacruel.png",
+   "bytes": 3688
+  },
+  {
+   "id": "74#shiny",
+   "file": "shiny/074.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/geodude.png",
+   "bytes": 1991
+  },
+  {
+   "id": "75#shiny",
+   "file": "shiny/075.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/graveler.png",
+   "bytes": 2949
+  },
+  {
+   "id": "76#shiny",
+   "file": "shiny/076.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/golem.png",
+   "bytes": 4800
+  },
+  {
+   "id": "77#shiny",
+   "file": "shiny/077.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ponyta.png",
+   "bytes": 2613
+  },
+  {
+   "id": "78#shiny",
+   "file": "shiny/078.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rapidash.png",
+   "bytes": 4449
+  },
+  {
+   "id": "79#shiny",
+   "file": "shiny/079.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slowpoke.png",
+   "bytes": 1830
+  },
+  {
+   "id": "80#shiny",
+   "file": "shiny/080.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slowbro.png",
+   "bytes": 4254
+  },
+  {
+   "id": "81#shiny",
+   "file": "shiny/081.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magnemite.png",
+   "bytes": 1401
+  },
+  {
+   "id": "82#shiny",
+   "file": "shiny/082.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magneton.png",
+   "bytes": 3358
+  },
+  {
+   "id": "83#shiny",
+   "file": "shiny/083.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/farfetchd.png",
+   "bytes": 2195
+  },
+  {
+   "id": "84#shiny",
+   "file": "shiny/084.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/doduo.png",
+   "bytes": 2288
+  },
+  {
+   "id": "85#shiny",
+   "file": "shiny/085.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dodrio.png",
+   "bytes": 3791
+  },
+  {
+   "id": "86#shiny",
+   "file": "shiny/086.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seel.png",
+   "bytes": 1615
+  },
+  {
+   "id": "87#shiny",
+   "file": "shiny/087.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dewgong.png",
+   "bytes": 1730
+  },
+  {
+   "id": "88#shiny",
+   "file": "shiny/088.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/grimer.png",
+   "bytes": 2042
+  },
+  {
+   "id": "89#shiny",
+   "file": "shiny/089.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/muk.png",
+   "bytes": 3114
+  },
+  {
+   "id": "90#shiny",
+   "file": "shiny/090.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shellder.png",
+   "bytes": 2164
+  },
+  {
+   "id": "91#shiny",
+   "file": "shiny/091.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cloyster.png",
+   "bytes": 4142
+  },
+  {
+   "id": "92#shiny",
+   "file": "shiny/092.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gastly.png",
+   "bytes": 2222
+  },
+  {
+   "id": "93#shiny",
+   "file": "shiny/093.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/haunter.png",
+   "bytes": 2496
+  },
+  {
+   "id": "94#shiny",
+   "file": "shiny/094.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gengar.png",
+   "bytes": 2697
+  },
+  {
+   "id": "95#shiny",
+   "file": "shiny/095.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/onix.png",
+   "bytes": 3410
+  },
+  {
+   "id": "96#shiny",
+   "file": "shiny/096.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/drowzee.png",
+   "bytes": 2062
+  },
+  {
+   "id": "97#shiny",
+   "file": "shiny/097.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hypno.png",
+   "bytes": 3457
+  },
+  {
+   "id": "98#shiny",
+   "file": "shiny/098.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/krabby.png",
+   "bytes": 2622
+  },
+  {
+   "id": "99#shiny",
+   "file": "shiny/099.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kingler.png",
+   "bytes": 2917
+  },
+  {
+   "id": "100#shiny",
+   "file": "shiny/100.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/voltorb.png",
+   "bytes": 1618
+  },
+  {
+   "id": "101#shiny",
+   "file": "shiny/101.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/electrode.png",
+   "bytes": 2045
+  },
+  {
+   "id": "102#shiny",
+   "file": "shiny/102.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/exeggcute.png",
+   "bytes": 2056
+  },
+  {
+   "id": "103#shiny",
+   "file": "shiny/103.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/exeggutor.png",
+   "bytes": 4852
+  },
+  {
+   "id": "104#shiny",
+   "file": "shiny/104.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cubone.png",
+   "bytes": 1873
+  },
+  {
+   "id": "105#shiny",
+   "file": "shiny/105.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/marowak.png",
+   "bytes": 2850
+  },
+  {
+   "id": "106#shiny",
+   "file": "shiny/106.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hitmonlee.png",
+   "bytes": 2760
+  },
+  {
+   "id": "107#shiny",
+   "file": "shiny/107.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hitmonchan.png",
+   "bytes": 2982
+  },
+  {
+   "id": "108#shiny",
+   "file": "shiny/108.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lickitung.png",
+   "bytes": 2845
+  },
+  {
+   "id": "109#shiny",
+   "file": "shiny/109.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/koffing.png",
+   "bytes": 1936
+  },
+  {
+   "id": "110#shiny",
+   "file": "shiny/110.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/weezing.png",
+   "bytes": 3445
+  },
+  {
+   "id": "111#shiny",
+   "file": "shiny/111.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rhyhorn.png",
+   "bytes": 2502
+  },
+  {
+   "id": "112#shiny",
+   "file": "shiny/112.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rhydon.png",
+   "bytes": 3690
+  },
+  {
+   "id": "113#shiny",
+   "file": "shiny/113.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chansey.png",
+   "bytes": 2534
+  },
+  {
+   "id": "114#shiny",
+   "file": "shiny/114.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tangela.png",
+   "bytes": 3219
+  },
+  {
+   "id": "115#shiny",
+   "file": "shiny/115.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kangaskhan.png",
+   "bytes": 4409
+  },
+  {
+   "id": "116#shiny",
+   "file": "shiny/116.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/horsea.png",
+   "bytes": 1789
+  },
+  {
+   "id": "117#shiny",
+   "file": "shiny/117.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seadra.png",
+   "bytes": 2702
+  },
+  {
+   "id": "118#shiny",
+   "file": "shiny/118.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/goldeen.png",
+   "bytes": 1777
+  },
+  {
+   "id": "119#shiny",
+   "file": "shiny/119.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seaking.png",
+   "bytes": 2728
+  },
+  {
+   "id": "120#shiny",
+   "file": "shiny/120.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/staryu.png",
+   "bytes": 2180
+  },
+  {
+   "id": "121#shiny",
+   "file": "shiny/121.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/starmie.png",
+   "bytes": 3312
+  },
+  {
+   "id": "122#shiny",
+   "file": "shiny/122.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mr-mime.png",
+   "bytes": 4104
+  },
+  {
+   "id": "123#shiny",
+   "file": "shiny/123.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scyther.png",
+   "bytes": 3872
+  },
+  {
+   "id": "124#shiny",
+   "file": "shiny/124.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jynx.png",
+   "bytes": 3924
+  },
+  {
+   "id": "125#shiny",
+   "file": "shiny/125.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/electabuzz.png",
+   "bytes": 4193
+  },
+  {
+   "id": "126#shiny",
+   "file": "shiny/126.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magmar.png",
+   "bytes": 4050
+  },
+  {
+   "id": "127#shiny",
+   "file": "shiny/127.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pinsir.png",
+   "bytes": 3887
+  },
+  {
+   "id": "128#shiny",
+   "file": "shiny/128.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tauros.png",
+   "bytes": 3826
+  },
+  {
+   "id": "129#shiny",
+   "file": "shiny/129.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magikarp.png",
+   "bytes": 2215
+  },
+  {
+   "id": "130#shiny",
+   "file": "shiny/130.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gyarados.png",
+   "bytes": 4642
+  },
+  {
+   "id": "131#shiny",
+   "file": "shiny/131.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lapras.png",
+   "bytes": 3295
+  },
+  {
+   "id": "132#shiny",
+   "file": "shiny/132.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ditto.png",
+   "bytes": 1163
+  },
+  {
+   "id": "133#shiny",
+   "file": "shiny/133.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/eevee.png",
+   "bytes": 2103
+  },
+  {
+   "id": "134#shiny",
+   "file": "shiny/134.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vaporeon.png",
+   "bytes": 3375
+  },
+  {
+   "id": "135#shiny",
+   "file": "shiny/135.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jolteon.png",
+   "bytes": 3308
+  },
+  {
+   "id": "136#shiny",
+   "file": "shiny/136.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/flareon.png",
+   "bytes": 3525
+  },
+  {
+   "id": "137#shiny",
+   "file": "shiny/137.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/porygon.png",
+   "bytes": 1708
+  },
+  {
+   "id": "138#shiny",
+   "file": "shiny/138.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/omanyte.png",
+   "bytes": 2014
+  },
+  {
+   "id": "139#shiny",
+   "file": "shiny/139.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/omastar.png",
+   "bytes": 3325
+  },
+  {
+   "id": "140#shiny",
+   "file": "shiny/140.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kabuto.png",
+   "bytes": 1727
+  },
+  {
+   "id": "141#shiny",
+   "file": "shiny/141.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kabutops.png",
+   "bytes": 3330
+  },
+  {
+   "id": "142#shiny",
+   "file": "shiny/142.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aerodactyl.png",
+   "bytes": 3730
+  },
+  {
+   "id": "143#shiny",
+   "file": "shiny/143.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/snorlax.png",
+   "bytes": 3490
+  },
+  {
+   "id": "144#shiny",
+   "file": "shiny/144.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/articuno.png",
+   "bytes": 4396
+  },
+  {
+   "id": "145#shiny",
+   "file": "shiny/145.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zapdos.png",
+   "bytes": 4543
+  },
+  {
+   "id": "146#shiny",
+   "file": "shiny/146.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/moltres.png",
+   "bytes": 5288
+  },
+  {
+   "id": "147#shiny",
+   "file": "shiny/147.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dratini.png",
+   "bytes": 1766
+  },
+  {
+   "id": "148#shiny",
+   "file": "shiny/148.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dragonair.png",
+   "bytes": 2244
+  },
+  {
+   "id": "149#shiny",
+   "file": "shiny/149.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dragonite.png",
+   "bytes": 3872
+  },
+  {
+   "id": "150#shiny",
+   "file": "shiny/150.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mewtwo.png",
+   "bytes": 2771
+  },
+  {
+   "id": "151#shiny",
+   "file": "shiny/151.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mew.png",
+   "bytes": 1465
+  },
+  {
+   "id": "152#shiny",
+   "file": "shiny/152.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chikorita.png",
+   "bytes": 1913
+  },
+  {
+   "id": "153#shiny",
+   "file": "shiny/153.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bayleef.png",
+   "bytes": 2908
+  },
+  {
+   "id": "154#shiny",
+   "file": "shiny/154.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/meganium.png",
+   "bytes": 4080
+  },
+  {
+   "id": "155#shiny",
+   "file": "shiny/155.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cyndaquil.png",
+   "bytes": 1640
+  },
+  {
+   "id": "156#shiny",
+   "file": "shiny/156.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/quilava.png",
+   "bytes": 2053
+  },
+  {
+   "id": "157#shiny",
+   "file": "shiny/157.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/typhlosion.png",
+   "bytes": 2665
+  },
+  {
+   "id": "158#shiny",
+   "file": "shiny/158.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/totodile.png",
+   "bytes": 2577
+  },
+  {
+   "id": "159#shiny",
+   "file": "shiny/159.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/croconaw.png",
+   "bytes": 3039
+  },
+  {
+   "id": "160#shiny",
+   "file": "shiny/160.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/feraligatr.png",
+   "bytes": 4743
+  },
+  {
+   "id": "161#shiny",
+   "file": "shiny/161.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sentret.png",
+   "bytes": 2417
+  },
+  {
+   "id": "162#shiny",
+   "file": "shiny/162.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/furret.png",
+   "bytes": 3015
+  },
+  {
+   "id": "163#shiny",
+   "file": "shiny/163.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hoothoot.png",
+   "bytes": 2532
+  },
+  {
+   "id": "164#shiny",
+   "file": "shiny/164.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/noctowl.png",
+   "bytes": 3608
+  },
+  {
+   "id": "165#shiny",
+   "file": "shiny/165.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ledyba.png",
+   "bytes": 2784
+  },
+  {
+   "id": "166#shiny",
+   "file": "shiny/166.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ledian.png",
+   "bytes": 3061
+  },
+  {
+   "id": "167#shiny",
+   "file": "shiny/167.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spinarak.png",
+   "bytes": 1593
+  },
+  {
+   "id": "168#shiny",
+   "file": "shiny/168.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ariados.png",
+   "bytes": 2882
+  },
+  {
+   "id": "169#shiny",
+   "file": "shiny/169.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/crobat.png",
+   "bytes": 3856
+  },
+  {
+   "id": "170#shiny",
+   "file": "shiny/170.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chinchou.png",
+   "bytes": 2662
+  },
+  {
+   "id": "171#shiny",
+   "file": "shiny/171.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lanturn.png",
+   "bytes": 2677
+  },
+  {
+   "id": "172#shiny",
+   "file": "shiny/172.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pichu.png",
+   "bytes": 1986
+  },
+  {
+   "id": "173#shiny",
+   "file": "shiny/173.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cleffa.png",
+   "bytes": 1652
+  },
+  {
+   "id": "174#shiny",
+   "file": "shiny/174.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/igglybuff.png",
+   "bytes": 1480
+  },
+  {
+   "id": "175#shiny",
+   "file": "shiny/175.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/togepi.png",
+   "bytes": 2242
+  },
+  {
+   "id": "176#shiny",
+   "file": "shiny/176.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/togetic.png",
+   "bytes": 2033
+  },
+  {
+   "id": "177#shiny",
+   "file": "shiny/177.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/natu.png",
+   "bytes": 1779
+  },
+  {
+   "id": "178#shiny",
+   "file": "shiny/178.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/xatu.png",
+   "bytes": 3327
+  },
+  {
+   "id": "179#shiny",
+   "file": "shiny/179.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mareep.png",
+   "bytes": 2661
+  },
+  {
+   "id": "180#shiny",
+   "file": "shiny/180.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/flaaffy.png",
+   "bytes": 2613
+  },
+  {
+   "id": "181#shiny",
+   "file": "shiny/181.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ampharos.png",
+   "bytes": 3220
+  },
+  {
+   "id": "182#shiny",
+   "file": "shiny/182.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bellossom.png",
+   "bytes": 2980
+  },
+  {
+   "id": "183#shiny",
+   "file": "shiny/183.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/marill.png",
+   "bytes": 2104
+  },
+  {
+   "id": "184#shiny",
+   "file": "shiny/184.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/azumarill.png",
+   "bytes": 3430
+  },
+  {
+   "id": "185#shiny",
+   "file": "shiny/185.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sudowoodo.png",
+   "bytes": 2779
+  },
+  {
+   "id": "186#shiny",
+   "file": "shiny/186.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/politoed.png",
+   "bytes": 3493
+  },
+  {
+   "id": "187#shiny",
+   "file": "shiny/187.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hoppip.png",
+   "bytes": 2051
+  },
+  {
+   "id": "188#shiny",
+   "file": "shiny/188.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skiploom.png",
+   "bytes": 1960
+  },
+  {
+   "id": "189#shiny",
+   "file": "shiny/189.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jumpluff.png",
+   "bytes": 3199
+  },
+  {
+   "id": "190#shiny",
+   "file": "shiny/190.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aipom.png",
+   "bytes": 2715
+  },
+  {
+   "id": "191#shiny",
+   "file": "shiny/191.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sunkern.png",
+   "bytes": 1872
+  },
+  {
+   "id": "192#shiny",
+   "file": "shiny/192.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sunflora.png",
+   "bytes": 2537
+  },
+  {
+   "id": "193#shiny",
+   "file": "shiny/193.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/yanma.png",
+   "bytes": 2823
+  },
+  {
+   "id": "194#shiny",
+   "file": "shiny/194.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wooper.png",
+   "bytes": 1858
+  },
+  {
+   "id": "195#shiny",
+   "file": "shiny/195.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/quagsire.png",
+   "bytes": 1929
+  },
+  {
+   "id": "196#shiny",
+   "file": "shiny/196.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/espeon.png",
+   "bytes": 2867
+  },
+  {
+   "id": "197#shiny",
+   "file": "shiny/197.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/umbreon.png",
+   "bytes": 2216
+  },
+  {
+   "id": "198#shiny",
+   "file": "shiny/198.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/murkrow.png",
+   "bytes": 2220
+  },
+  {
+   "id": "199#shiny",
+   "file": "shiny/199.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slowking.png",
+   "bytes": 3742
+  },
+  {
+   "id": "200#shiny",
+   "file": "shiny/200.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/misdreavus.png",
+   "bytes": 2195
+  },
+  {
+   "id": "201#shiny",
+   "file": "shiny/201.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/unown.png",
+   "bytes": 1799
+  },
+  {
+   "id": "202#shiny",
+   "file": "shiny/202.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wobbuffet.png",
+   "bytes": 1903
+  },
+  {
+   "id": "203#shiny",
+   "file": "shiny/203.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/girafarig.png",
+   "bytes": 3116
+  },
+  {
+   "id": "204#shiny",
+   "file": "shiny/204.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pineco.png",
+   "bytes": 2770
+  },
+  {
+   "id": "205#shiny",
+   "file": "shiny/205.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/forretress.png",
+   "bytes": 3348
+  },
+  {
+   "id": "206#shiny",
+   "file": "shiny/206.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dunsparce.png",
+   "bytes": 2241
+  },
+  {
+   "id": "207#shiny",
+   "file": "shiny/207.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gligar.png",
+   "bytes": 3570
+  },
+  {
+   "id": "208#shiny",
+   "file": "shiny/208.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/steelix.png",
+   "bytes": 4070
+  },
+  {
+   "id": "209#shiny",
+   "file": "shiny/209.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/snubbull.png",
+   "bytes": 2686
+  },
+  {
+   "id": "210#shiny",
+   "file": "shiny/210.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/granbull.png",
+   "bytes": 3779
+  },
+  {
+   "id": "211#shiny",
+   "file": "shiny/211.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/qwilfish.png",
+   "bytes": 2060
+  },
+  {
+   "id": "212#shiny",
+   "file": "shiny/212.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scizor.png",
+   "bytes": 4473
+  },
+  {
+   "id": "213#shiny",
+   "file": "shiny/213.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shuckle.png",
+   "bytes": 2280
+  },
+  {
+   "id": "214#shiny",
+   "file": "shiny/214.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/heracross.png",
+   "bytes": 3781
+  },
+  {
+   "id": "215#shiny",
+   "file": "shiny/215.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sneasel.png",
+   "bytes": 2682
+  },
+  {
+   "id": "216#shiny",
+   "file": "shiny/216.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/teddiursa.png",
+   "bytes": 2411
+  },
+  {
+   "id": "217#shiny",
+   "file": "shiny/217.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ursaring.png",
+   "bytes": 4495
+  },
+  {
+   "id": "218#shiny",
+   "file": "shiny/218.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slugma.png",
+   "bytes": 2135
+  },
+  {
+   "id": "219#shiny",
+   "file": "shiny/219.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magcargo.png",
+   "bytes": 3513
+  },
+  {
+   "id": "220#shiny",
+   "file": "shiny/220.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swinub.png",
+   "bytes": 1363
+  },
+  {
+   "id": "221#shiny",
+   "file": "shiny/221.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/piloswine.png",
+   "bytes": 2610
+  },
+  {
+   "id": "222#shiny",
+   "file": "shiny/222.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/corsola.png",
+   "bytes": 2571
+  },
+  {
+   "id": "223#shiny",
+   "file": "shiny/223.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/remoraid.png",
+   "bytes": 1882
+  },
+  {
+   "id": "224#shiny",
+   "file": "shiny/224.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/octillery.png",
+   "bytes": 2538
+  },
+  {
+   "id": "225#shiny",
+   "file": "shiny/225.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/delibird.png",
+   "bytes": 2859
+  },
+  {
+   "id": "226#shiny",
+   "file": "shiny/226.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mantine.png",
+   "bytes": 3388
+  },
+  {
+   "id": "227#shiny",
+   "file": "shiny/227.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skarmory.png",
+   "bytes": 2940
+  },
+  {
+   "id": "228#shiny",
+   "file": "shiny/228.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/houndour.png",
+   "bytes": 2561
+  },
+  {
+   "id": "229#shiny",
+   "file": "shiny/229.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/houndoom.png",
+   "bytes": 4044
+  },
+  {
+   "id": "230#shiny",
+   "file": "shiny/230.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kingdra.png",
+   "bytes": 2898
+  },
+  {
+   "id": "231#shiny",
+   "file": "shiny/231.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/phanpy.png",
+   "bytes": 2019
+  },
+  {
+   "id": "232#shiny",
+   "file": "shiny/232.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/donphan.png",
+   "bytes": 4105
+  },
+  {
+   "id": "233#shiny",
+   "file": "shiny/233.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/porygon2.png",
+   "bytes": 2179
+  },
+  {
+   "id": "234#shiny",
+   "file": "shiny/234.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/stantler.png",
+   "bytes": 3621
+  },
+  {
+   "id": "235#shiny",
+   "file": "shiny/235.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/smeargle.png",
+   "bytes": 3406
+  },
+  {
+   "id": "236#shiny",
+   "file": "shiny/236.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tyrogue.png",
+   "bytes": 2507
+  },
+  {
+   "id": "237#shiny",
+   "file": "shiny/237.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hitmontop.png",
+   "bytes": 2543
+  },
+  {
+   "id": "238#shiny",
+   "file": "shiny/238.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/smoochum.png",
+   "bytes": 2603
+  },
+  {
+   "id": "239#shiny",
+   "file": "shiny/239.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/elekid.png",
+   "bytes": 2466
+  },
+  {
+   "id": "240#shiny",
+   "file": "shiny/240.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magby.png",
+   "bytes": 2370
+  },
+  {
+   "id": "241#shiny",
+   "file": "shiny/241.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/miltank.png",
+   "bytes": 3631
+  },
+  {
+   "id": "242#shiny",
+   "file": "shiny/242.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blissey.png",
+   "bytes": 2548
+  },
+  {
+   "id": "243#shiny",
+   "file": "shiny/243.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/raikou.png",
+   "bytes": 4458
+  },
+  {
+   "id": "244#shiny",
+   "file": "shiny/244.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/entei.png",
+   "bytes": 4995
+  },
+  {
+   "id": "245#shiny",
+   "file": "shiny/245.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/suicune.png",
+   "bytes": 4383
+  },
+  {
+   "id": "246#shiny",
+   "file": "shiny/246.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/larvitar.png",
+   "bytes": 2122
+  },
+  {
+   "id": "247#shiny",
+   "file": "shiny/247.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pupitar.png",
+   "bytes": 2353
+  },
+  {
+   "id": "248#shiny",
+   "file": "shiny/248.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tyranitar.png",
+   "bytes": 5044
+  },
+  {
+   "id": "249#shiny",
+   "file": "shiny/249.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lugia.png",
+   "bytes": 4753
+  },
+  {
+   "id": "250#shiny",
+   "file": "shiny/250.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ho-oh.png",
+   "bytes": 6728
+  },
+  {
+   "id": "251#shiny",
+   "file": "shiny/251.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/celebi.png",
+   "bytes": 2354
+  },
+  {
+   "id": "252#shiny",
+   "file": "shiny/252.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/treecko.png",
+   "bytes": 2489
+  },
+  {
+   "id": "253#shiny",
+   "file": "shiny/253.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/grovyle.png",
+   "bytes": 3804
+  },
+  {
+   "id": "254#shiny",
+   "file": "shiny/254.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sceptile.png",
+   "bytes": 5055
+  },
+  {
+   "id": "255#shiny",
+   "file": "shiny/255.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/torchic.png",
+   "bytes": 1813
+  },
+  {
+   "id": "256#shiny",
+   "file": "shiny/256.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/combusken.png",
+   "bytes": 3318
+  },
+  {
+   "id": "257#shiny",
+   "file": "shiny/257.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blaziken.png",
+   "bytes": 4281
+  },
+  {
+   "id": "258#shiny",
+   "file": "shiny/258.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mudkip.png",
+   "bytes": 2255
+  },
+  {
+   "id": "259#shiny",
+   "file": "shiny/259.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/marshtomp.png",
+   "bytes": 3154
+  },
+  {
+   "id": "260#shiny",
+   "file": "shiny/260.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swampert.png",
+   "bytes": 5183
+  },
+  {
+   "id": "261#shiny",
+   "file": "shiny/261.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/poochyena.png",
+   "bytes": 2474
+  },
+  {
+   "id": "262#shiny",
+   "file": "shiny/262.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mightyena.png",
+   "bytes": 3884
+  },
+  {
+   "id": "263#shiny",
+   "file": "shiny/263.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zigzagoon.png",
+   "bytes": 2647
+  },
+  {
+   "id": "264#shiny",
+   "file": "shiny/264.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/linoone.png",
+   "bytes": 2842
+  },
+  {
+   "id": "265#shiny",
+   "file": "shiny/265.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wurmple.png",
+   "bytes": 1998
+  },
+  {
+   "id": "266#shiny",
+   "file": "shiny/266.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/silcoon.png",
+   "bytes": 1774
+  },
+  {
+   "id": "267#shiny",
+   "file": "shiny/267.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beautifly.png",
+   "bytes": 3519
+  },
+  {
+   "id": "268#shiny",
+   "file": "shiny/268.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cascoon.png",
+   "bytes": 1966
+  },
+  {
+   "id": "269#shiny",
+   "file": "shiny/269.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dustox.png",
+   "bytes": 3797
+  },
+  {
+   "id": "270#shiny",
+   "file": "shiny/270.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lotad.png",
+   "bytes": 1615
+  },
+  {
+   "id": "271#shiny",
+   "file": "shiny/271.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lombre.png",
+   "bytes": 2811
+  },
+  {
+   "id": "272#shiny",
+   "file": "shiny/272.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ludicolo.png",
+   "bytes": 4724
+  },
+  {
+   "id": "273#shiny",
+   "file": "shiny/273.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seedot.png",
+   "bytes": 1845
+  },
+  {
+   "id": "274#shiny",
+   "file": "shiny/274.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nuzleaf.png",
+   "bytes": 2930
+  },
+  {
+   "id": "275#shiny",
+   "file": "shiny/275.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shiftry.png",
+   "bytes": 5366
+  },
+  {
+   "id": "276#shiny",
+   "file": "shiny/276.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/taillow.png",
+   "bytes": 2000
+  },
+  {
+   "id": "277#shiny",
+   "file": "shiny/277.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swellow.png",
+   "bytes": 2504
+  },
+  {
+   "id": "278#shiny",
+   "file": "shiny/278.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wingull.png",
+   "bytes": 1562
+  },
+  {
+   "id": "279#shiny",
+   "file": "shiny/279.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pelipper.png",
+   "bytes": 2377
+  },
+  {
+   "id": "280#shiny",
+   "file": "shiny/280.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ralts.png",
+   "bytes": 1936
+  },
+  {
+   "id": "281#shiny",
+   "file": "shiny/281.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kirlia.png",
+   "bytes": 2607
+  },
+  {
+   "id": "282#shiny",
+   "file": "shiny/282.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gardevoir.png",
+   "bytes": 3109
+  },
+  {
+   "id": "283#shiny",
+   "file": "shiny/283.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/surskit.png",
+   "bytes": 1911
+  },
+  {
+   "id": "284#shiny",
+   "file": "shiny/284.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/masquerain.png",
+   "bytes": 3180
+  },
+  {
+   "id": "285#shiny",
+   "file": "shiny/285.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shroomish.png",
+   "bytes": 1793
+  },
+  {
+   "id": "286#shiny",
+   "file": "shiny/286.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/breloom.png",
+   "bytes": 3177
+  },
+  {
+   "id": "287#shiny",
+   "file": "shiny/287.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slakoth.png",
+   "bytes": 1972
+  },
+  {
+   "id": "288#shiny",
+   "file": "shiny/288.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vigoroth.png",
+   "bytes": 2747
+  },
+  {
+   "id": "289#shiny",
+   "file": "shiny/289.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slaking.png",
+   "bytes": 4283
+  },
+  {
+   "id": "290#shiny",
+   "file": "shiny/290.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nincada.png",
+   "bytes": 2121
+  },
+  {
+   "id": "291#shiny",
+   "file": "shiny/291.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ninjask.png",
+   "bytes": 3112
+  },
+  {
+   "id": "292#shiny",
+   "file": "shiny/292.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shedinja.png",
+   "bytes": 2310
+  },
+  {
+   "id": "293#shiny",
+   "file": "shiny/293.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/whismur.png",
+   "bytes": 1846
+  },
+  {
+   "id": "294#shiny",
+   "file": "shiny/294.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/loudred.png",
+   "bytes": 4587
+  },
+  {
+   "id": "295#shiny",
+   "file": "shiny/295.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/exploud.png",
+   "bytes": 4797
+  },
+  {
+   "id": "296#shiny",
+   "file": "shiny/296.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/makuhita.png",
+   "bytes": 2911
+  },
+  {
+   "id": "297#shiny",
+   "file": "shiny/297.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hariyama.png",
+   "bytes": 4876
+  },
+  {
+   "id": "298#shiny",
+   "file": "shiny/298.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/azurill.png",
+   "bytes": 1745
+  },
+  {
+   "id": "299#shiny",
+   "file": "shiny/299.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/nosepass.png",
+   "bytes": 2521
+  },
+  {
+   "id": "300#shiny",
+   "file": "shiny/300.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skitty.png",
+   "bytes": 2198
+  },
+  {
+   "id": "301#shiny",
+   "file": "shiny/301.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/delcatty.png",
+   "bytes": 3230
+  },
+  {
+   "id": "302#shiny",
+   "file": "shiny/302.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sableye.png",
+   "bytes": 2501
+  },
+  {
+   "id": "303#shiny",
+   "file": "shiny/303.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mawile.png",
+   "bytes": 3124
+  },
+  {
+   "id": "304#shiny",
+   "file": "shiny/304.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aron.png",
+   "bytes": 1651
+  },
+  {
+   "id": "305#shiny",
+   "file": "shiny/305.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lairon.png",
+   "bytes": 2630
+  },
+  {
+   "id": "306#shiny",
+   "file": "shiny/306.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aggron.png",
+   "bytes": 4837
+  },
+  {
+   "id": "307#shiny",
+   "file": "shiny/307.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/meditite.png",
+   "bytes": 2364
+  },
+  {
+   "id": "308#shiny",
+   "file": "shiny/308.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/medicham.png",
+   "bytes": 3217
+  },
+  {
+   "id": "309#shiny",
+   "file": "shiny/309.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/electrike.png",
+   "bytes": 2205
+  },
+  {
+   "id": "310#shiny",
+   "file": "shiny/310.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/manectric.png",
+   "bytes": 3563
+  },
+  {
+   "id": "311#shiny",
+   "file": "shiny/311.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/plusle.png",
+   "bytes": 2024
+  },
+  {
+   "id": "312#shiny",
+   "file": "shiny/312.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/minun.png",
+   "bytes": 1975
+  },
+  {
+   "id": "313#shiny",
+   "file": "shiny/313.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/volbeat.png",
+   "bytes": 3217
+  },
+  {
+   "id": "314#shiny",
+   "file": "shiny/314.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/illumise.png",
+   "bytes": 3042
+  },
+  {
+   "id": "315#shiny",
+   "file": "shiny/315.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/roselia.png",
+   "bytes": 2714
+  },
+  {
+   "id": "316#shiny",
+   "file": "shiny/316.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gulpin.png",
+   "bytes": 1721
+  },
+  {
+   "id": "317#shiny",
+   "file": "shiny/317.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swalot.png",
+   "bytes": 3216
+  },
+  {
+   "id": "318#shiny",
+   "file": "shiny/318.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/carvanha.png",
+   "bytes": 2348
+  },
+  {
+   "id": "319#shiny",
+   "file": "shiny/319.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sharpedo.png",
+   "bytes": 2915
+  },
+  {
+   "id": "320#shiny",
+   "file": "shiny/320.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wailmer.png",
+   "bytes": 2831
+  },
+  {
+   "id": "321#shiny",
+   "file": "shiny/321.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wailord.png",
+   "bytes": 4504
+  },
+  {
+   "id": "322#shiny",
+   "file": "shiny/322.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/numel.png",
+   "bytes": 2269
+  },
+  {
+   "id": "323#shiny",
+   "file": "shiny/323.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/camerupt.png",
+   "bytes": 4184
+  },
+  {
+   "id": "324#shiny",
+   "file": "shiny/324.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/torkoal.png",
+   "bytes": 3768
+  },
+  {
+   "id": "325#shiny",
+   "file": "shiny/325.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spoink.png",
+   "bytes": 1812
+  },
+  {
+   "id": "326#shiny",
+   "file": "shiny/326.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/grumpig.png",
+   "bytes": 3293
+  },
+  {
+   "id": "327#shiny",
+   "file": "shiny/327.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spinda.png",
+   "bytes": 2931
+  },
+  {
+   "id": "328#shiny",
+   "file": "shiny/328.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/trapinch.png",
+   "bytes": 1599
+  },
+  {
+   "id": "329#shiny",
+   "file": "shiny/329.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vibrava.png",
+   "bytes": 2643
+  },
+  {
+   "id": "330#shiny",
+   "file": "shiny/330.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/flygon.png",
+   "bytes": 4348
+  },
+  {
+   "id": "331#shiny",
+   "file": "shiny/331.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cacnea.png",
+   "bytes": 2917
+  },
+  {
+   "id": "332#shiny",
+   "file": "shiny/332.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cacturne.png",
+   "bytes": 3778
+  },
+  {
+   "id": "333#shiny",
+   "file": "shiny/333.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swablu.png",
+   "bytes": 2134
+  },
+  {
+   "id": "334#shiny",
+   "file": "shiny/334.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/altaria.png",
+   "bytes": 3455
+  },
+  {
+   "id": "335#shiny",
+   "file": "shiny/335.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zangoose.png",
+   "bytes": 3029
+  },
+  {
+   "id": "336#shiny",
+   "file": "shiny/336.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seviper.png",
+   "bytes": 3704
+  },
+  {
+   "id": "337#shiny",
+   "file": "shiny/337.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lunatone.png",
+   "bytes": 1983
+  },
+  {
+   "id": "338#shiny",
+   "file": "shiny/338.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/solrock.png",
+   "bytes": 3395
+  },
+  {
+   "id": "339#shiny",
+   "file": "shiny/339.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/barboach.png",
+   "bytes": 2258
+  },
+  {
+   "id": "340#shiny",
+   "file": "shiny/340.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/whiscash.png",
+   "bytes": 2676
+  },
+  {
+   "id": "341#shiny",
+   "file": "shiny/341.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/corphish.png",
+   "bytes": 2842
+  },
+  {
+   "id": "342#shiny",
+   "file": "shiny/342.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/crawdaunt.png",
+   "bytes": 4614
+  },
+  {
+   "id": "343#shiny",
+   "file": "shiny/343.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/baltoy.png",
+   "bytes": 2012
+  },
+  {
+   "id": "344#shiny",
+   "file": "shiny/344.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/claydol.png",
+   "bytes": 3228
+  },
+  {
+   "id": "345#shiny",
+   "file": "shiny/345.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lileep.png",
+   "bytes": 2954
+  },
+  {
+   "id": "346#shiny",
+   "file": "shiny/346.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cradily.png",
+   "bytes": 3987
+  },
+  {
+   "id": "347#shiny",
+   "file": "shiny/347.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/anorith.png",
+   "bytes": 1937
+  },
+  {
+   "id": "348#shiny",
+   "file": "shiny/348.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/armaldo.png",
+   "bytes": 5238
+  },
+  {
+   "id": "349#shiny",
+   "file": "shiny/349.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/feebas.png",
+   "bytes": 1655
+  },
+  {
+   "id": "350#shiny",
+   "file": "shiny/350.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/milotic.png",
+   "bytes": 4141
+  },
+  {
+   "id": "351#shiny",
+   "file": "shiny/351.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/castform.png",
+   "bytes": 1692
+  },
+  {
+   "id": "352#shiny",
+   "file": "shiny/352.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kecleon.png",
+   "bytes": 3135
+  },
+  {
+   "id": "353#shiny",
+   "file": "shiny/353.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shuppet.png",
+   "bytes": 1627
+  },
+  {
+   "id": "354#shiny",
+   "file": "shiny/354.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/banette.png",
+   "bytes": 2590
+  },
+  {
+   "id": "355#shiny",
+   "file": "shiny/355.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/duskull.png",
+   "bytes": 2128
+  },
+  {
+   "id": "356#shiny",
+   "file": "shiny/356.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dusclops.png",
+   "bytes": 3107
+  },
+  {
+   "id": "357#shiny",
+   "file": "shiny/357.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tropius.png",
+   "bytes": 3928
+  },
+  {
+   "id": "358#shiny",
+   "file": "shiny/358.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chimecho.png",
+   "bytes": 1788
+  },
+  {
+   "id": "359#shiny",
+   "file": "shiny/359.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/absol.png",
+   "bytes": 3335
+  },
+  {
+   "id": "360#shiny",
+   "file": "shiny/360.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wynaut.png",
+   "bytes": 1926
+  },
+  {
+   "id": "361#shiny",
+   "file": "shiny/361.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/snorunt.png",
+   "bytes": 1881
+  },
+  {
+   "id": "362#shiny",
+   "file": "shiny/362.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/glalie.png",
+   "bytes": 3390
+  },
+  {
+   "id": "363#shiny",
+   "file": "shiny/363.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spheal.png",
+   "bytes": 1843
+  },
+  {
+   "id": "364#shiny",
+   "file": "shiny/364.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sealeo.png",
+   "bytes": 2708
+  },
+  {
+   "id": "365#shiny",
+   "file": "shiny/365.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/walrein.png",
+   "bytes": 3824
+  },
+  {
+   "id": "366#shiny",
+   "file": "shiny/366.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/clamperl.png",
+   "bytes": 2479
+  },
+  {
+   "id": "367#shiny",
+   "file": "shiny/367.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/huntail.png",
+   "bytes": 2653
+  },
+  {
+   "id": "368#shiny",
+   "file": "shiny/368.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gorebyss.png",
+   "bytes": 2322
+  },
+  {
+   "id": "369#shiny",
+   "file": "shiny/369.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/relicanth.png",
+   "bytes": 3470
+  },
+  {
+   "id": "370#shiny",
+   "file": "shiny/370.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/luvdisc.png",
+   "bytes": 1336
+  },
+  {
+   "id": "371#shiny",
+   "file": "shiny/371.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bagon.png",
+   "bytes": 2284
+  },
+  {
+   "id": "372#shiny",
+   "file": "shiny/372.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shelgon.png",
+   "bytes": 2386
+  },
+  {
+   "id": "373#shiny",
+   "file": "shiny/373.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/salamence.png",
+   "bytes": 5059
+  },
+  {
+   "id": "374#shiny",
+   "file": "shiny/374.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beldum.png",
+   "bytes": 1346
+  },
+  {
+   "id": "375#shiny",
+   "file": "shiny/375.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/metang.png",
+   "bytes": 4291
+  },
+  {
+   "id": "376#shiny",
+   "file": "shiny/376.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/metagross.png",
+   "bytes": 6449
+  },
+  {
+   "id": "377#shiny",
+   "file": "shiny/377.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/regirock.png",
+   "bytes": 4485
+  },
+  {
+   "id": "378#shiny",
+   "file": "shiny/378.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/regice.png",
+   "bytes": 4544
+  },
+  {
+   "id": "379#shiny",
+   "file": "shiny/379.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/registeel.png",
+   "bytes": 4846
+  },
+  {
+   "id": "380#shiny",
+   "file": "shiny/380.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/latias.png",
+   "bytes": 2744
+  },
+  {
+   "id": "381#shiny",
+   "file": "shiny/381.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/latios.png",
+   "bytes": 3460
+  },
+  {
+   "id": "382#shiny",
+   "file": "shiny/382.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kyogre.png",
+   "bytes": 3290
+  },
+  {
+   "id": "383#shiny",
+   "file": "shiny/383.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/groudon.png",
+   "bytes": 6406
+  },
+  {
+   "id": "384#shiny",
+   "file": "shiny/384.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rayquaza.png",
+   "bytes": 6236
+  },
+  {
+   "id": "385#shiny",
+   "file": "shiny/385.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jirachi.png",
+   "bytes": 2640
+  },
+  {
+   "id": "386#shiny",
+   "file": "shiny/386.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/deoxys-normal.png",
+   "bytes": 4305
+  },
+  {
+   "id": "387#shiny",
+   "file": "shiny/387.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/turtwig.png",
+   "bytes": 2388
+  },
+  {
+   "id": "388#shiny",
+   "file": "shiny/388.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/grotle.png",
+   "bytes": 4285
+  },
+  {
+   "id": "389#shiny",
+   "file": "shiny/389.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/torterra.png",
+   "bytes": 5658
+  },
+  {
+   "id": "390#shiny",
+   "file": "shiny/390.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chimchar.png",
+   "bytes": 2788
+  },
+  {
+   "id": "391#shiny",
+   "file": "shiny/391.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/monferno.png",
+   "bytes": 3671
+  },
+  {
+   "id": "392#shiny",
+   "file": "shiny/392.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/infernape.png",
+   "bytes": 5760
+  },
+  {
+   "id": "393#shiny",
+   "file": "shiny/393.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/piplup.png",
+   "bytes": 2471
+  },
+  {
+   "id": "394#shiny",
+   "file": "shiny/394.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/prinplup.png",
+   "bytes": 3455
+  },
+  {
+   "id": "395#shiny",
+   "file": "shiny/395.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/empoleon.png",
+   "bytes": 5226
+  },
+  {
+   "id": "396#shiny",
+   "file": "shiny/396.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/starly.png",
+   "bytes": 1902
+  },
+  {
+   "id": "397#shiny",
+   "file": "shiny/397.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/staravia.png",
+   "bytes": 3378
+  },
+  {
+   "id": "398#shiny",
+   "file": "shiny/398.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/staraptor.png",
+   "bytes": 4708
+  },
+  {
+   "id": "399#shiny",
+   "file": "shiny/399.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bidoof.png",
+   "bytes": 2483
+  },
+  {
+   "id": "400#shiny",
+   "file": "shiny/400.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bibarel.png",
+   "bytes": 3224
+  },
+  {
+   "id": "401#shiny",
+   "file": "shiny/401.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kricketot.png",
+   "bytes": 2708
+  },
+  {
+   "id": "402#shiny",
+   "file": "shiny/402.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kricketune.png",
+   "bytes": 3803
+  },
+  {
+   "id": "403#shiny",
+   "file": "shiny/403.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shinx.png",
+   "bytes": 2807
+  },
+  {
+   "id": "404#shiny",
+   "file": "shiny/404.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/luxio.png",
+   "bytes": 4029
+  },
+  {
+   "id": "405#shiny",
+   "file": "shiny/405.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/luxray.png",
+   "bytes": 4135
+  },
+  {
+   "id": "406#shiny",
+   "file": "shiny/406.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/budew.png",
+   "bytes": 1894
+  },
+  {
+   "id": "407#shiny",
+   "file": "shiny/407.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/roserade.png",
+   "bytes": 2884
+  },
+  {
+   "id": "408#shiny",
+   "file": "shiny/408.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cranidos.png",
+   "bytes": 2710
+  },
+  {
+   "id": "409#shiny",
+   "file": "shiny/409.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rampardos.png",
+   "bytes": 3735
+  },
+  {
+   "id": "410#shiny",
+   "file": "shiny/410.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shieldon.png",
+   "bytes": 2218
+  },
+  {
+   "id": "411#shiny",
+   "file": "shiny/411.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bastiodon.png",
+   "bytes": 4415
+  },
+  {
+   "id": "412#shiny",
+   "file": "shiny/412.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/burmy.png",
+   "bytes": 2104
+  },
+  {
+   "id": "413#shiny",
+   "file": "shiny/413.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/wormadam-plant.png",
+   "bytes": 2854
+  },
+  {
+   "id": "414#shiny",
+   "file": "shiny/414.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mothim.png",
+   "bytes": 4273
+  },
+  {
+   "id": "415#shiny",
+   "file": "shiny/415.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/combee.png",
+   "bytes": 2254
+  },
+  {
+   "id": "416#shiny",
+   "file": "shiny/416.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vespiquen.png",
+   "bytes": 3810
+  },
+  {
+   "id": "417#shiny",
+   "file": "shiny/417.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pachirisu.png",
+   "bytes": 1930
+  },
+  {
+   "id": "418#shiny",
+   "file": "shiny/418.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/buizel.png",
+   "bytes": 2752
+  },
+  {
+   "id": "419#shiny",
+   "file": "shiny/419.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/floatzel.png",
+   "bytes": 3824
+  },
+  {
+   "id": "420#shiny",
+   "file": "shiny/420.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cherubi.png",
+   "bytes": 1805
+  },
+  {
+   "id": "421#shiny",
+   "file": "shiny/421.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cherrim.png",
+   "bytes": 2212
+  },
+  {
+   "id": "422#shiny",
+   "file": "shiny/422.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shellos.png",
+   "bytes": 2366
+  },
+  {
+   "id": "423#shiny",
+   "file": "shiny/423.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gastrodon.png",
+   "bytes": 3563
+  },
+  {
+   "id": "424#shiny",
+   "file": "shiny/424.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ambipom.png",
+   "bytes": 5703
+  },
+  {
+   "id": "425#shiny",
+   "file": "shiny/425.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/drifloon.png",
+   "bytes": 1782
+  },
+  {
+   "id": "426#shiny",
+   "file": "shiny/426.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/drifblim.png",
+   "bytes": 3770
+  },
+  {
+   "id": "427#shiny",
+   "file": "shiny/427.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/buneary.png",
+   "bytes": 2365
+  },
+  {
+   "id": "428#shiny",
+   "file": "shiny/428.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lopunny.png",
+   "bytes": 3530
+  },
+  {
+   "id": "429#shiny",
+   "file": "shiny/429.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mismagius.png",
+   "bytes": 3925
+  },
+  {
+   "id": "430#shiny",
+   "file": "shiny/430.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/honchkrow.png",
+   "bytes": 3532
+  },
+  {
+   "id": "431#shiny",
+   "file": "shiny/431.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/glameow.png",
+   "bytes": 3208
+  },
+  {
+   "id": "432#shiny",
+   "file": "shiny/432.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/purugly.png",
+   "bytes": 4296
+  },
+  {
+   "id": "433#shiny",
+   "file": "shiny/433.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chingling.png",
+   "bytes": 1959
+  },
+  {
+   "id": "434#shiny",
+   "file": "shiny/434.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/stunky.png",
+   "bytes": 3057
+  },
+  {
+   "id": "435#shiny",
+   "file": "shiny/435.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skuntank.png",
+   "bytes": 4009
+  },
+  {
+   "id": "436#shiny",
+   "file": "shiny/436.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bronzor.png",
+   "bytes": 1741
+  },
+  {
+   "id": "437#shiny",
+   "file": "shiny/437.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bronzong.png",
+   "bytes": 3162
+  },
+  {
+   "id": "438#shiny",
+   "file": "shiny/438.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bonsly.png",
+   "bytes": 2056
+  },
+  {
+   "id": "439#shiny",
+   "file": "shiny/439.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mime-jr.png",
+   "bytes": 2181
+  },
+  {
+   "id": "440#shiny",
+   "file": "shiny/440.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/happiny.png",
+   "bytes": 1565
+  },
+  {
+   "id": "441#shiny",
+   "file": "shiny/441.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chatot.png",
+   "bytes": 2224
+  },
+  {
+   "id": "442#shiny",
+   "file": "shiny/442.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spiritomb.png",
+   "bytes": 4006
+  },
+  {
+   "id": "443#shiny",
+   "file": "shiny/443.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gible.png",
+   "bytes": 2782
+  },
+  {
+   "id": "444#shiny",
+   "file": "shiny/444.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gabite.png",
+   "bytes": 3666
+  },
+  {
+   "id": "445#shiny",
+   "file": "shiny/445.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/garchomp.png",
+   "bytes": 5580
+  },
+  {
+   "id": "446#shiny",
+   "file": "shiny/446.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/munchlax.png",
+   "bytes": 2337
+  },
+  {
+   "id": "447#shiny",
+   "file": "shiny/447.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/riolu.png",
+   "bytes": 2516
+  },
+  {
+   "id": "448#shiny",
+   "file": "shiny/448.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lucario.png",
+   "bytes": 3754
+  },
+  {
+   "id": "449#shiny",
+   "file": "shiny/449.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hippopotas.png",
+   "bytes": 2411
+  },
+  {
+   "id": "450#shiny",
+   "file": "shiny/450.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hippowdon.png",
+   "bytes": 3230
+  },
+  {
+   "id": "451#shiny",
+   "file": "shiny/451.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skorupi.png",
+   "bytes": 3095
+  },
+  {
+   "id": "452#shiny",
+   "file": "shiny/452.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/drapion.png",
+   "bytes": 6859
+  },
+  {
+   "id": "453#shiny",
+   "file": "shiny/453.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/croagunk.png",
+   "bytes": 2851
+  },
+  {
+   "id": "454#shiny",
+   "file": "shiny/454.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/toxicroak.png",
+   "bytes": 3983
+  },
+  {
+   "id": "455#shiny",
+   "file": "shiny/455.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/carnivine.png",
+   "bytes": 3858
+  },
+  {
+   "id": "456#shiny",
+   "file": "shiny/456.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/finneon.png",
+   "bytes": 1894
+  },
+  {
+   "id": "457#shiny",
+   "file": "shiny/457.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lumineon.png",
+   "bytes": 3061
+  },
+  {
+   "id": "458#shiny",
+   "file": "shiny/458.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mantyke.png",
+   "bytes": 2009
+  },
+  {
+   "id": "459#shiny",
+   "file": "shiny/459.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/snover.png",
+   "bytes": 2912
+  },
+  {
+   "id": "460#shiny",
+   "file": "shiny/460.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/abomasnow.png",
+   "bytes": 4872
+  },
+  {
+   "id": "461#shiny",
+   "file": "shiny/461.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/weavile.png",
+   "bytes": 3872
+  },
+  {
+   "id": "462#shiny",
+   "file": "shiny/462.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magnezone.png",
+   "bytes": 3013
+  },
+  {
+   "id": "463#shiny",
+   "file": "shiny/463.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lickilicky.png",
+   "bytes": 2839
+  },
+  {
+   "id": "464#shiny",
+   "file": "shiny/464.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rhyperior.png",
+   "bytes": 6538
+  },
+  {
+   "id": "465#shiny",
+   "file": "shiny/465.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tangrowth.png",
+   "bytes": 5612
+  },
+  {
+   "id": "466#shiny",
+   "file": "shiny/466.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/electivire.png",
+   "bytes": 5714
+  },
+  {
+   "id": "467#shiny",
+   "file": "shiny/467.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/magmortar.png",
+   "bytes": 5692
+  },
+  {
+   "id": "468#shiny",
+   "file": "shiny/468.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/togekiss.png",
+   "bytes": 1809
+  },
+  {
+   "id": "469#shiny",
+   "file": "shiny/469.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/yanmega.png",
+   "bytes": 3412
+  },
+  {
+   "id": "470#shiny",
+   "file": "shiny/470.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/leafeon.png",
+   "bytes": 3207
+  },
+  {
+   "id": "471#shiny",
+   "file": "shiny/471.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/glaceon.png",
+   "bytes": 3136
+  },
+  {
+   "id": "472#shiny",
+   "file": "shiny/472.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gliscor.png",
+   "bytes": 4424
+  },
+  {
+   "id": "473#shiny",
+   "file": "shiny/473.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mamoswine.png",
+   "bytes": 5063
+  },
+  {
+   "id": "474#shiny",
+   "file": "shiny/474.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/porygon-z.png",
+   "bytes": 2255
+  },
+  {
+   "id": "475#shiny",
+   "file": "shiny/475.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gallade.png",
+   "bytes": 2730
+  },
+  {
+   "id": "476#shiny",
+   "file": "shiny/476.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/probopass.png",
+   "bytes": 3893
+  },
+  {
+   "id": "477#shiny",
+   "file": "shiny/477.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dusknoir.png",
+   "bytes": 5545
+  },
+  {
+   "id": "478#shiny",
+   "file": "shiny/478.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/froslass.png",
+   "bytes": 2988
+  },
+  {
+   "id": "479#shiny",
+   "file": "shiny/479.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rotom.png",
+   "bytes": 1953
+  },
+  {
+   "id": "480#shiny",
+   "file": "shiny/480.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/uxie.png",
+   "bytes": 2525
+  },
+  {
+   "id": "481#shiny",
+   "file": "shiny/481.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mesprit.png",
+   "bytes": 3272
+  },
+  {
+   "id": "482#shiny",
+   "file": "shiny/482.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/azelf.png",
+   "bytes": 2387
+  },
+  {
+   "id": "483#shiny",
+   "file": "shiny/483.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dialga.png",
+   "bytes": 7266
+  },
+  {
+   "id": "484#shiny",
+   "file": "shiny/484.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/palkia.png",
+   "bytes": 7061
+  },
+  {
+   "id": "485#shiny",
+   "file": "shiny/485.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/heatran.png",
+   "bytes": 5377
+  },
+  {
+   "id": "486#shiny",
+   "file": "shiny/486.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/regigigas.png",
+   "bytes": 7847
+  },
+  {
+   "id": "487#shiny",
+   "file": "shiny/487.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/giratina-altered.png",
+   "bytes": 7813
+  },
+  {
+   "id": "488#shiny",
+   "file": "shiny/488.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cresselia.png",
+   "bytes": 3654
+  },
+  {
+   "id": "489#shiny",
+   "file": "shiny/489.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/phione.png",
+   "bytes": 2533
+  },
+  {
+   "id": "490#shiny",
+   "file": "shiny/490.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/manaphy.png",
+   "bytes": 2583
+  },
+  {
+   "id": "491#shiny",
+   "file": "shiny/491.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/darkrai.png",
+   "bytes": 4489
+  },
+  {
+   "id": "492#shiny",
+   "file": "shiny/492.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shaymin-land.png",
+   "bytes": 2340
+  },
+  {
+   "id": "493#shiny",
+   "file": "shiny/493.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/arceus.png",
+   "bytes": 6176
+  },
+  {
+   "id": "494#shiny",
+   "file": "shiny/494.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/victini.png",
+   "bytes": 2431
+  },
+  {
+   "id": "495#shiny",
+   "file": "shiny/495.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/snivy.png",
+   "bytes": 2461
+  },
+  {
+   "id": "496#shiny",
+   "file": "shiny/496.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/servine.png",
+   "bytes": 2937
+  },
+  {
+   "id": "497#shiny",
+   "file": "shiny/497.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/serperior.png",
+   "bytes": 4339
+  },
+  {
+   "id": "498#shiny",
+   "file": "shiny/498.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tepig.png",
+   "bytes": 2418
+  },
+  {
+   "id": "499#shiny",
+   "file": "shiny/499.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pignite.png",
+   "bytes": 3959
+  },
+  {
+   "id": "500#shiny",
+   "file": "shiny/500.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/emboar.png",
+   "bytes": 6839
+  },
+  {
+   "id": "501#shiny",
+   "file": "shiny/501.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/oshawott.png",
+   "bytes": 1966
+  },
+  {
+   "id": "502#shiny",
+   "file": "shiny/502.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dewott.png",
+   "bytes": 2901
+  },
+  {
+   "id": "503#shiny",
+   "file": "shiny/503.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/samurott.png",
+   "bytes": 5155
+  },
+  {
+   "id": "504#shiny",
+   "file": "shiny/504.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/patrat.png",
+   "bytes": 2527
+  },
+  {
+   "id": "505#shiny",
+   "file": "shiny/505.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/watchog.png",
+   "bytes": 3166
+  },
+  {
+   "id": "506#shiny",
+   "file": "shiny/506.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lillipup.png",
+   "bytes": 2224
+  },
+  {
+   "id": "507#shiny",
+   "file": "shiny/507.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/herdier.png",
+   "bytes": 3506
+  },
+  {
+   "id": "508#shiny",
+   "file": "shiny/508.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/stoutland.png",
+   "bytes": 4891
+  },
+  {
+   "id": "509#shiny",
+   "file": "shiny/509.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/purrloin.png",
+   "bytes": 2702
+  },
+  {
+   "id": "510#shiny",
+   "file": "shiny/510.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/liepard.png",
+   "bytes": 3736
+  },
+  {
+   "id": "511#shiny",
+   "file": "shiny/511.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pansage.png",
+   "bytes": 2976
+  },
+  {
+   "id": "512#shiny",
+   "file": "shiny/512.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/simisage.png",
+   "bytes": 3775
+  },
+  {
+   "id": "513#shiny",
+   "file": "shiny/513.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pansear.png",
+   "bytes": 2967
+  },
+  {
+   "id": "514#shiny",
+   "file": "shiny/514.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/simisear.png",
+   "bytes": 4040
+  },
+  {
+   "id": "515#shiny",
+   "file": "shiny/515.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/panpour.png",
+   "bytes": 3274
+  },
+  {
+   "id": "516#shiny",
+   "file": "shiny/516.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/simipour.png",
+   "bytes": 4313
+  },
+  {
+   "id": "517#shiny",
+   "file": "shiny/517.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/munna.png",
+   "bytes": 1819
+  },
+  {
+   "id": "518#shiny",
+   "file": "shiny/518.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/musharna.png",
+   "bytes": 3647
+  },
+  {
+   "id": "519#shiny",
+   "file": "shiny/519.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pidove.png",
+   "bytes": 1842
+  },
+  {
+   "id": "520#shiny",
+   "file": "shiny/520.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tranquill.png",
+   "bytes": 3222
+  },
+  {
+   "id": "521#shiny",
+   "file": "shiny/521.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/unfezant.png",
+   "bytes": 4470
+  },
+  {
+   "id": "522#shiny",
+   "file": "shiny/522.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blitzle.png",
+   "bytes": 2760
+  },
+  {
+   "id": "523#shiny",
+   "file": "shiny/523.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zebstrika.png",
+   "bytes": 3869
+  },
+  {
+   "id": "524#shiny",
+   "file": "shiny/524.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/roggenrola.png",
+   "bytes": 2048
+  },
+  {
+   "id": "525#shiny",
+   "file": "shiny/525.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/boldore.png",
+   "bytes": 3671
+  },
+  {
+   "id": "526#shiny",
+   "file": "shiny/526.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gigalith.png",
+   "bytes": 5510
+  },
+  {
+   "id": "527#shiny",
+   "file": "shiny/527.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/woobat.png",
+   "bytes": 2236
+  },
+  {
+   "id": "528#shiny",
+   "file": "shiny/528.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swoobat.png",
+   "bytes": 3391
+  },
+  {
+   "id": "529#shiny",
+   "file": "shiny/529.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/drilbur.png",
+   "bytes": 2275
+  },
+  {
+   "id": "530#shiny",
+   "file": "shiny/530.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/excadrill.png",
+   "bytes": 4092
+  },
+  {
+   "id": "531#shiny",
+   "file": "shiny/531.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/audino.png",
+   "bytes": 3044
+  },
+  {
+   "id": "532#shiny",
+   "file": "shiny/532.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/timburr.png",
+   "bytes": 2768
+  },
+  {
+   "id": "533#shiny",
+   "file": "shiny/533.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gurdurr.png",
+   "bytes": 3946
+  },
+  {
+   "id": "534#shiny",
+   "file": "shiny/534.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/conkeldurr.png",
+   "bytes": 6066
+  },
+  {
+   "id": "535#shiny",
+   "file": "shiny/535.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tympole.png",
+   "bytes": 1537
+  },
+  {
+   "id": "536#shiny",
+   "file": "shiny/536.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/palpitoad.png",
+   "bytes": 3003
+  },
+  {
+   "id": "537#shiny",
+   "file": "shiny/537.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/seismitoad.png",
+   "bytes": 5991
+  },
+  {
+   "id": "538#shiny",
+   "file": "shiny/538.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/throh.png",
+   "bytes": 5022
+  },
+  {
+   "id": "539#shiny",
+   "file": "shiny/539.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sawk.png",
+   "bytes": 4097
+  },
+  {
+   "id": "540#shiny",
+   "file": "shiny/540.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sewaddle.png",
+   "bytes": 2056
+  },
+  {
+   "id": "541#shiny",
+   "file": "shiny/541.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swadloon.png",
+   "bytes": 2610
+  },
+  {
+   "id": "542#shiny",
+   "file": "shiny/542.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/leavanny.png",
+   "bytes": 3750
+  },
+  {
+   "id": "543#shiny",
+   "file": "shiny/543.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/venipede.png",
+   "bytes": 2659
+  },
+  {
+   "id": "544#shiny",
+   "file": "shiny/544.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/whirlipede.png",
+   "bytes": 3347
+  },
+  {
+   "id": "545#shiny",
+   "file": "shiny/545.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scolipede.png",
+   "bytes": 5240
+  },
+  {
+   "id": "546#shiny",
+   "file": "shiny/546.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cottonee.png",
+   "bytes": 1812
+  },
+  {
+   "id": "547#shiny",
+   "file": "shiny/547.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/whimsicott.png",
+   "bytes": 2910
+  },
+  {
+   "id": "548#shiny",
+   "file": "shiny/548.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/petilil.png",
+   "bytes": 2336
+  },
+  {
+   "id": "549#shiny",
+   "file": "shiny/549.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lilligant.png",
+   "bytes": 4256
+  },
+  {
+   "id": "550#shiny",
+   "file": "shiny/550.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/basculin-red-striped.png",
+   "bytes": 4045
+  },
+  {
+   "id": "551#shiny",
+   "file": "shiny/551.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sandile.png",
+   "bytes": 2319
+  },
+  {
+   "id": "552#shiny",
+   "file": "shiny/552.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/krokorok.png",
+   "bytes": 3233
+  },
+  {
+   "id": "553#shiny",
+   "file": "shiny/553.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/krookodile.png",
+   "bytes": 4623
+  },
+  {
+   "id": "554#shiny",
+   "file": "shiny/554.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/darumaka.png",
+   "bytes": 2166
+  },
+  {
+   "id": "555#shiny",
+   "file": "shiny/555.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/darmanitan-standard.png",
+   "bytes": 4505
+  },
+  {
+   "id": "556#shiny",
+   "file": "shiny/556.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/maractus.png",
+   "bytes": 4029
+  },
+  {
+   "id": "557#shiny",
+   "file": "shiny/557.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dwebble.png",
+   "bytes": 2151
+  },
+  {
+   "id": "558#shiny",
+   "file": "shiny/558.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/crustle.png",
+   "bytes": 4068
+  },
+  {
+   "id": "559#shiny",
+   "file": "shiny/559.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scraggy.png",
+   "bytes": 2494
+  },
+  {
+   "id": "560#shiny",
+   "file": "shiny/560.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scrafty.png",
+   "bytes": 3244
+  },
+  {
+   "id": "561#shiny",
+   "file": "shiny/561.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sigilyph.png",
+   "bytes": 5096
+  },
+  {
+   "id": "562#shiny",
+   "file": "shiny/562.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/yamask.png",
+   "bytes": 1790
+  },
+  {
+   "id": "563#shiny",
+   "file": "shiny/563.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cofagrigus.png",
+   "bytes": 6175
+  },
+  {
+   "id": "564#shiny",
+   "file": "shiny/564.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tirtouga.png",
+   "bytes": 2237
+  },
+  {
+   "id": "565#shiny",
+   "file": "shiny/565.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/carracosta.png",
+   "bytes": 3930
+  },
+  {
+   "id": "566#shiny",
+   "file": "shiny/566.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/archen.png",
+   "bytes": 2959
+  },
+  {
+   "id": "567#shiny",
+   "file": "shiny/567.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/archeops.png",
+   "bytes": 6356
+  },
+  {
+   "id": "568#shiny",
+   "file": "shiny/568.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/trubbish.png",
+   "bytes": 2255
+  },
+  {
+   "id": "569#shiny",
+   "file": "shiny/569.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/garbodor.png",
+   "bytes": 5989
+  },
+  {
+   "id": "570#shiny",
+   "file": "shiny/570.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zorua.png",
+   "bytes": 2658
+  },
+  {
+   "id": "571#shiny",
+   "file": "shiny/571.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zoroark.png",
+   "bytes": 4629
+  },
+  {
+   "id": "572#shiny",
+   "file": "shiny/572.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/minccino.png",
+   "bytes": 2758
+  },
+  {
+   "id": "573#shiny",
+   "file": "shiny/573.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cinccino.png",
+   "bytes": 3086
+  },
+  {
+   "id": "574#shiny",
+   "file": "shiny/574.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gothita.png",
+   "bytes": 2217
+  },
+  {
+   "id": "575#shiny",
+   "file": "shiny/575.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gothorita.png",
+   "bytes": 2689
+  },
+  {
+   "id": "576#shiny",
+   "file": "shiny/576.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gothitelle.png",
+   "bytes": 4077
+  },
+  {
+   "id": "577#shiny",
+   "file": "shiny/577.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/solosis.png",
+   "bytes": 2090
+  },
+  {
+   "id": "578#shiny",
+   "file": "shiny/578.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/duosion.png",
+   "bytes": 2538
+  },
+  {
+   "id": "579#shiny",
+   "file": "shiny/579.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/reuniclus.png",
+   "bytes": 6561
+  },
+  {
+   "id": "580#shiny",
+   "file": "shiny/580.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ducklett.png",
+   "bytes": 2280
+  },
+  {
+   "id": "581#shiny",
+   "file": "shiny/581.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swanna.png",
+   "bytes": 4096
+  },
+  {
+   "id": "582#shiny",
+   "file": "shiny/582.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vanillite.png",
+   "bytes": 1838
+  },
+  {
+   "id": "583#shiny",
+   "file": "shiny/583.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vanillish.png",
+   "bytes": 2519
+  },
+  {
+   "id": "584#shiny",
+   "file": "shiny/584.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vanilluxe.png",
+   "bytes": 3745
+  },
+  {
+   "id": "585#shiny",
+   "file": "shiny/585.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/deerling.png",
+   "bytes": 3051
+  },
+  {
+   "id": "586#shiny",
+   "file": "shiny/586.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sawsbuck.png",
+   "bytes": 4099
+  },
+  {
+   "id": "587#shiny",
+   "file": "shiny/587.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/emolga.png",
+   "bytes": 2760
+  },
+  {
+   "id": "588#shiny",
+   "file": "shiny/588.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/karrablast.png",
+   "bytes": 2536
+  },
+  {
+   "id": "589#shiny",
+   "file": "shiny/589.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/escavalier.png",
+   "bytes": 4255
+  },
+  {
+   "id": "590#shiny",
+   "file": "shiny/590.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/foongus.png",
+   "bytes": 1592
+  },
+  {
+   "id": "591#shiny",
+   "file": "shiny/591.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/amoonguss.png",
+   "bytes": 3704
+  },
+  {
+   "id": "594#shiny",
+   "file": "shiny/594.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/alomomola.png",
+   "bytes": 2745
+  },
+  {
+   "id": "595#shiny",
+   "file": "shiny/595.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/joltik.png",
+   "bytes": 1814
+  },
+  {
+   "id": "596#shiny",
+   "file": "shiny/596.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/galvantula.png",
+   "bytes": 3554
+  },
+  {
+   "id": "597#shiny",
+   "file": "shiny/597.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ferroseed.png",
+   "bytes": 3113
+  },
+  {
+   "id": "598#shiny",
+   "file": "shiny/598.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ferrothorn.png",
+   "bytes": 5621
+  },
+  {
+   "id": "599#shiny",
+   "file": "shiny/599.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/klink.png",
+   "bytes": 3322
+  },
+  {
+   "id": "600#shiny",
+   "file": "shiny/600.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/klang.png",
+   "bytes": 4188
+  },
+  {
+   "id": "601#shiny",
+   "file": "shiny/601.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/klinklang.png",
+   "bytes": 4362
+  },
+  {
+   "id": "602#shiny",
+   "file": "shiny/602.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tynamo.png",
+   "bytes": 1246
+  },
+  {
+   "id": "603#shiny",
+   "file": "shiny/603.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/eelektrik.png",
+   "bytes": 2820
+  },
+  {
+   "id": "604#shiny",
+   "file": "shiny/604.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/eelektross.png",
+   "bytes": 4295
+  },
+  {
+   "id": "605#shiny",
+   "file": "shiny/605.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/elgyem.png",
+   "bytes": 2045
+  },
+  {
+   "id": "606#shiny",
+   "file": "shiny/606.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beheeyem.png",
+   "bytes": 3288
+  },
+  {
+   "id": "607#shiny",
+   "file": "shiny/607.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/litwick.png",
+   "bytes": 2113
+  },
+  {
+   "id": "608#shiny",
+   "file": "shiny/608.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lampent.png",
+   "bytes": 2711
+  },
+  {
+   "id": "609#shiny",
+   "file": "shiny/609.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chandelure.png",
+   "bytes": 4775
+  },
+  {
+   "id": "610#shiny",
+   "file": "shiny/610.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/axew.png",
+   "bytes": 2126
+  },
+  {
+   "id": "611#shiny",
+   "file": "shiny/611.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/fraxure.png",
+   "bytes": 3682
+  },
+  {
+   "id": "612#shiny",
+   "file": "shiny/612.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/haxorus.png",
+   "bytes": 5637
+  },
+  {
+   "id": "613#shiny",
+   "file": "shiny/613.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cubchoo.png",
+   "bytes": 2186
+  },
+  {
+   "id": "614#shiny",
+   "file": "shiny/614.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beartic.png",
+   "bytes": 4300
+  },
+  {
+   "id": "615#shiny",
+   "file": "shiny/615.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cryogonal.png",
+   "bytes": 5800
+  },
+  {
+   "id": "616#shiny",
+   "file": "shiny/616.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/shelmet.png",
+   "bytes": 2133
+  },
+  {
+   "id": "617#shiny",
+   "file": "shiny/617.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/accelgor.png",
+   "bytes": 3308
+  },
+  {
+   "id": "618#shiny",
+   "file": "shiny/618.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/stunfisk.png",
+   "bytes": 3883
+  },
+  {
+   "id": "619#shiny",
+   "file": "shiny/619.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mienfoo.png",
+   "bytes": 2751
+  },
+  {
+   "id": "620#shiny",
+   "file": "shiny/620.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mienshao.png",
+   "bytes": 4013
+  },
+  {
+   "id": "621#shiny",
+   "file": "shiny/621.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/druddigon.png",
+   "bytes": 5815
+  },
+  {
+   "id": "622#shiny",
+   "file": "shiny/622.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/golett.png",
+   "bytes": 3528
+  },
+  {
+   "id": "623#shiny",
+   "file": "shiny/623.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/golurk.png",
+   "bytes": 7256
+  },
+  {
+   "id": "624#shiny",
+   "file": "shiny/624.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pawniard.png",
+   "bytes": 2626
+  },
+  {
+   "id": "625#shiny",
+   "file": "shiny/625.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bisharp.png",
+   "bytes": 4033
+  },
+  {
+   "id": "626#shiny",
+   "file": "shiny/626.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bouffalant.png",
+   "bytes": 4273
+  },
+  {
+   "id": "627#shiny",
+   "file": "shiny/627.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rufflet.png",
+   "bytes": 2591
+  },
+  {
+   "id": "628#shiny",
+   "file": "shiny/628.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/braviary.png",
+   "bytes": 4505
+  },
+  {
+   "id": "629#shiny",
+   "file": "shiny/629.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vullaby.png",
+   "bytes": 2898
+  },
+  {
+   "id": "630#shiny",
+   "file": "shiny/630.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mandibuzz.png",
+   "bytes": 4362
+  },
+  {
+   "id": "631#shiny",
+   "file": "shiny/631.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/heatmor.png",
+   "bytes": 3369
+  },
+  {
+   "id": "632#shiny",
+   "file": "shiny/632.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/durant.png",
+   "bytes": 2362
+  },
+  {
+   "id": "633#shiny",
+   "file": "shiny/633.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/deino.png",
+   "bytes": 2074
+  },
+  {
+   "id": "634#shiny",
+   "file": "shiny/634.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zweilous.png",
+   "bytes": 3798
+  },
+  {
+   "id": "635#shiny",
+   "file": "shiny/635.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hydreigon.png",
+   "bytes": 5447
+  },
+  {
+   "id": "636#shiny",
+   "file": "shiny/636.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/larvesta.png",
+   "bytes": 2871
+  },
+  {
+   "id": "637#shiny",
+   "file": "shiny/637.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/volcarona.png",
+   "bytes": 4252
+  },
+  {
+   "id": "638#shiny",
+   "file": "shiny/638.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/cobalion.png",
+   "bytes": 4279
+  },
+  {
+   "id": "639#shiny",
+   "file": "shiny/639.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/terrakion.png",
+   "bytes": 5476
+  },
+  {
+   "id": "640#shiny",
+   "file": "shiny/640.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/virizion.png",
+   "bytes": 4369
+  },
+  {
+   "id": "641#shiny",
+   "file": "shiny/641.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tornadus-incarnate.png",
+   "bytes": 4495
+  },
+  {
+   "id": "642#shiny",
+   "file": "shiny/642.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/thundurus-incarnate.png",
+   "bytes": 4317
+  },
+  {
+   "id": "643#shiny",
+   "file": "shiny/643.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/reshiram.png",
+   "bytes": 6219
+  },
+  {
+   "id": "644#shiny",
+   "file": "shiny/644.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zekrom.png",
+   "bytes": 5653
+  },
+  {
+   "id": "645#shiny",
+   "file": "shiny/645.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/landorus-incarnate.png",
+   "bytes": 4095
+  },
+  {
+   "id": "646#shiny",
+   "file": "shiny/646.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kyurem.png",
+   "bytes": 4618
+  },
+  {
+   "id": "647#shiny",
+   "file": "shiny/647.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/keldeo-ordinary.png",
+   "bytes": 3714
+  },
+  {
+   "id": "648#shiny",
+   "file": "shiny/648.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/meloetta-aria.png",
+   "bytes": 2497
+  },
+  {
+   "id": "649#shiny",
+   "file": "shiny/649.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/genesect.png",
+   "bytes": 4573
+  },
+  {
+   "id": "650#shiny",
+   "file": "shiny/650.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chespin.png",
+   "bytes": 2830
+  },
+  {
+   "id": "651#shiny",
+   "file": "shiny/651.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/quilladin.png",
+   "bytes": 3455
+  },
+  {
+   "id": "652#shiny",
+   "file": "shiny/652.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/chesnaught.png",
+   "bytes": 6617
+  },
+  {
+   "id": "653#shiny",
+   "file": "shiny/653.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/fennekin.png",
+   "bytes": 2542
+  },
+  {
+   "id": "654#shiny",
+   "file": "shiny/654.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/braixen.png",
+   "bytes": 3886
+  },
+  {
+   "id": "655#shiny",
+   "file": "shiny/655.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/delphox.png",
+   "bytes": 4888
+  },
+  {
+   "id": "656#shiny",
+   "file": "shiny/656.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/froakie.png",
+   "bytes": 2590
+  },
+  {
+   "id": "657#shiny",
+   "file": "shiny/657.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/frogadier.png",
+   "bytes": 3017
+  },
+  {
+   "id": "658#shiny",
+   "file": "shiny/658.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/greninja.png",
+   "bytes": 3553
+  },
+  {
+   "id": "659#shiny",
+   "file": "shiny/659.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bunnelby.png",
+   "bytes": 2586
+  },
+  {
+   "id": "660#shiny",
+   "file": "shiny/660.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/diggersby.png",
+   "bytes": 3808
+  },
+  {
+   "id": "661#shiny",
+   "file": "shiny/661.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/fletchling.png",
+   "bytes": 1881
+  },
+  {
+   "id": "662#shiny",
+   "file": "shiny/662.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/fletchinder.png",
+   "bytes": 2749
+  },
+  {
+   "id": "663#shiny",
+   "file": "shiny/663.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/talonflame.png",
+   "bytes": 4917
+  },
+  {
+   "id": "664#shiny",
+   "file": "shiny/664.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scatterbug.png",
+   "bytes": 1640
+  },
+  {
+   "id": "665#shiny",
+   "file": "shiny/665.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spewpa.png",
+   "bytes": 1729
+  },
+  {
+   "id": "666#shiny",
+   "file": "shiny/666.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/vivillon.png",
+   "bytes": 6466
+  },
+  {
+   "id": "667#shiny",
+   "file": "shiny/667.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/litleo.png",
+   "bytes": 2471
+  },
+  {
+   "id": "669#shiny",
+   "file": "shiny/669.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/flabebe.png",
+   "bytes": 3018
+  },
+  {
+   "id": "670#shiny",
+   "file": "shiny/670.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/floette.png",
+   "bytes": 3360
+  },
+  {
+   "id": "671#shiny",
+   "file": "shiny/671.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/florges.png",
+   "bytes": 5367
+  },
+  {
+   "id": "672#shiny",
+   "file": "shiny/672.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skiddo.png",
+   "bytes": 3426
+  },
+  {
+   "id": "673#shiny",
+   "file": "shiny/673.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gogoat.png",
+   "bytes": 4716
+  },
+  {
+   "id": "674#shiny",
+   "file": "shiny/674.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pancham.png",
+   "bytes": 2332
+  },
+  {
+   "id": "675#shiny",
+   "file": "shiny/675.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pangoro.png",
+   "bytes": 5020
+  },
+  {
+   "id": "676#shiny",
+   "file": "shiny/676.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/furfrou.png",
+   "bytes": 2516
+  },
+  {
+   "id": "677#shiny",
+   "file": "shiny/677.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/espurr.png",
+   "bytes": 2078
+  },
+  {
+   "id": "678#shiny",
+   "file": "shiny/678.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/meowstic-male.png",
+   "bytes": 3293
+  },
+  {
+   "id": "679#shiny",
+   "file": "shiny/679.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/honedge.png",
+   "bytes": 3416
+  },
+  {
+   "id": "680#shiny",
+   "file": "shiny/680.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/doublade.png",
+   "bytes": 4617
+  },
+  {
+   "id": "681#shiny",
+   "file": "shiny/681.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aegislash-shield.png",
+   "bytes": 4425
+  },
+  {
+   "id": "682#shiny",
+   "file": "shiny/682.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/spritzee.png",
+   "bytes": 2120
+  },
+  {
+   "id": "683#shiny",
+   "file": "shiny/683.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aromatisse.png",
+   "bytes": 4373
+  },
+  {
+   "id": "684#shiny",
+   "file": "shiny/684.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swirlix.png",
+   "bytes": 2044
+  },
+  {
+   "id": "685#shiny",
+   "file": "shiny/685.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slurpuff.png",
+   "bytes": 3053
+  },
+  {
+   "id": "686#shiny",
+   "file": "shiny/686.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/inkay.png",
+   "bytes": 2051
+  },
+  {
+   "id": "687#shiny",
+   "file": "shiny/687.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/malamar.png",
+   "bytes": 4893
+  },
+  {
+   "id": "688#shiny",
+   "file": "shiny/688.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/binacle.png",
+   "bytes": 3753
+  },
+  {
+   "id": "689#shiny",
+   "file": "shiny/689.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/barbaracle.png",
+   "bytes": 7266
+  },
+  {
+   "id": "690#shiny",
+   "file": "shiny/690.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skrelp.png",
+   "bytes": 2288
+  },
+  {
+   "id": "691#shiny",
+   "file": "shiny/691.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dragalge.png",
+   "bytes": 4683
+  },
+  {
+   "id": "692#shiny",
+   "file": "shiny/692.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/clauncher.png",
+   "bytes": 2261
+  },
+  {
+   "id": "693#shiny",
+   "file": "shiny/693.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/clawitzer.png",
+   "bytes": 4759
+  },
+  {
+   "id": "694#shiny",
+   "file": "shiny/694.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/helioptile.png",
+   "bytes": 2685
+  },
+  {
+   "id": "695#shiny",
+   "file": "shiny/695.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/heliolisk.png",
+   "bytes": 2949
+  },
+  {
+   "id": "696#shiny",
+   "file": "shiny/696.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tyrunt.png",
+   "bytes": 3507
+  },
+  {
+   "id": "697#shiny",
+   "file": "shiny/697.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tyrantrum.png",
+   "bytes": 6073
+  },
+  {
+   "id": "698#shiny",
+   "file": "shiny/698.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/amaura.png",
+   "bytes": 2186
+  },
+  {
+   "id": "699#shiny",
+   "file": "shiny/699.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aurorus.png",
+   "bytes": 3790
+  },
+  {
+   "id": "700#shiny",
+   "file": "shiny/700.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sylveon.png",
+   "bytes": 3493
+  },
+  {
+   "id": "701#shiny",
+   "file": "shiny/701.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hawlucha.png",
+   "bytes": 3969
+  },
+  {
+   "id": "702#shiny",
+   "file": "shiny/702.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/dedenne.png",
+   "bytes": 2492
+  },
+  {
+   "id": "703#shiny",
+   "file": "shiny/703.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/carbink.png",
+   "bytes": 2152
+  },
+  {
+   "id": "704#shiny",
+   "file": "shiny/704.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/goomy.png",
+   "bytes": 1770
+  },
+  {
+   "id": "705#shiny",
+   "file": "shiny/705.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sliggoo.png",
+   "bytes": 2535
+  },
+  {
+   "id": "706#shiny",
+   "file": "shiny/706.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/goodra.png",
+   "bytes": 3672
+  },
+  {
+   "id": "707#shiny",
+   "file": "shiny/707.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/klefki.png",
+   "bytes": 3093
+  },
+  {
+   "id": "708#shiny",
+   "file": "shiny/708.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/phantump.png",
+   "bytes": 2717
+  },
+  {
+   "id": "709#shiny",
+   "file": "shiny/709.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/trevenant.png",
+   "bytes": 6277
+  },
+  {
+   "id": "710#shiny",
+   "file": "shiny/710.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pumpkaboo-average.png",
+   "bytes": 1727
+  },
+  {
+   "id": "711#shiny",
+   "file": "shiny/711.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gourgeist-average.png",
+   "bytes": 3217
+  },
+  {
+   "id": "712#shiny",
+   "file": "shiny/712.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/bergmite.png",
+   "bytes": 2415
+  },
+  {
+   "id": "713#shiny",
+   "file": "shiny/713.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/avalugg.png",
+   "bytes": 5469
+  },
+  {
+   "id": "714#shiny",
+   "file": "shiny/714.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/noibat.png",
+   "bytes": 3009
+  },
+  {
+   "id": "715#shiny",
+   "file": "shiny/715.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/noivern.png",
+   "bytes": 4279
+  },
+  {
+   "id": "716#shiny",
+   "file": "shiny/716.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/xerneas.png",
+   "bytes": 5788
+  },
+  {
+   "id": "717#shiny",
+   "file": "shiny/717.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/yveltal.png",
+   "bytes": 6441
+  },
+  {
+   "id": "718#shiny",
+   "file": "shiny/718.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/zygarde-50.png",
+   "bytes": 5014
+  },
+  {
+   "id": "719#shiny",
+   "file": "shiny/719.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/diancie.png",
+   "bytes": 3438
+  },
+  {
+   "id": "720#shiny",
+   "file": "shiny/720.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/hoopa.png",
+   "bytes": 4102
+  },
+  {
+   "id": "721#shiny",
+   "file": "shiny/721.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/volcanion.png",
+   "bytes": 6057
+  },
+  {
+   "id": "venusaur-mega#shiny",
+   "file": "shiny/003-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/venusaur-mega.png",
+   "bytes": 7863
+  },
+  {
+   "id": "charizard-mega-x#shiny",
+   "file": "shiny/006-mega-x.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/charizard-mega-x.png",
+   "bytes": 5074
+  },
+  {
+   "id": "charizard-mega-y#shiny",
+   "file": "shiny/006-mega-y.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/charizard-mega-y.png",
+   "bytes": 5758
+  },
+  {
+   "id": "blastoise-mega#shiny",
+   "file": "shiny/009-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blastoise-mega.png",
+   "bytes": 5475
+  },
+  {
+   "id": "alakazam-mega#shiny",
+   "file": "shiny/065-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/alakazam-mega.png",
+   "bytes": 5534
+  },
+  {
+   "id": "gengar-mega#shiny",
+   "file": "shiny/094-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gengar-mega.png",
+   "bytes": 4560
+  },
+  {
+   "id": "kangaskhan-mega#shiny",
+   "file": "shiny/115-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kangaskhan-mega.png",
+   "bytes": 5182
+  },
+  {
+   "id": "pinsir-mega#shiny",
+   "file": "shiny/127-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pinsir-mega.png",
+   "bytes": 7437
+  },
+  {
+   "id": "gyarados-mega#shiny",
+   "file": "shiny/130-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gyarados-mega.png",
+   "bytes": 5811
+  },
+  {
+   "id": "aerodactyl-mega#shiny",
+   "file": "shiny/142-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aerodactyl-mega.png",
+   "bytes": 4989
+  },
+  {
+   "id": "mewtwo-mega-x#shiny",
+   "file": "shiny/150-mega-x.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mewtwo-mega-x.png",
+   "bytes": 2856
+  },
+  {
+   "id": "mewtwo-mega-y#shiny",
+   "file": "shiny/150-mega-y.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mewtwo-mega-y.png",
+   "bytes": 3088
+  },
+  {
+   "id": "ampharos-mega#shiny",
+   "file": "shiny/181-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/ampharos-mega.png",
+   "bytes": 4674
+  },
+  {
+   "id": "scizor-mega#shiny",
+   "file": "shiny/212-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/scizor-mega.png",
+   "bytes": 4690
+  },
+  {
+   "id": "heracross-mega#shiny",
+   "file": "shiny/214-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/heracross-mega.png",
+   "bytes": 5555
+  },
+  {
+   "id": "houndoom-mega#shiny",
+   "file": "shiny/229-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/houndoom-mega.png",
+   "bytes": 5605
+  },
+  {
+   "id": "tyranitar-mega#shiny",
+   "file": "shiny/248-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/tyranitar-mega.png",
+   "bytes": 6452
+  },
+  {
+   "id": "blaziken-mega#shiny",
+   "file": "shiny/257-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/blaziken-mega.png",
+   "bytes": 5263
+  },
+  {
+   "id": "gardevoir-mega#shiny",
+   "file": "shiny/282-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gardevoir-mega.png",
+   "bytes": 3226
+  },
+  {
+   "id": "mawile-mega#shiny",
+   "file": "shiny/303-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/mawile-mega.png",
+   "bytes": 3970
+  },
+  {
+   "id": "aggron-mega#shiny",
+   "file": "shiny/306-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/aggron-mega.png",
+   "bytes": 7122
+  },
+  {
+   "id": "medicham-mega#shiny",
+   "file": "shiny/308-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/medicham-mega.png",
+   "bytes": 4894
+  },
+  {
+   "id": "manectric-mega#shiny",
+   "file": "shiny/310-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/manectric-mega.png",
+   "bytes": 5080
+  },
+  {
+   "id": "banette-mega#shiny",
+   "file": "shiny/354-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/banette-mega.png",
+   "bytes": 4597
+  },
+  {
+   "id": "absol-mega#shiny",
+   "file": "shiny/359-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/absol-mega.png",
+   "bytes": 4690
+  },
+  {
+   "id": "garchomp-mega#shiny",
+   "file": "shiny/445-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/garchomp-mega.png",
+   "bytes": 6672
+  },
+  {
+   "id": "lucario-mega#shiny",
+   "file": "shiny/448-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lucario-mega.png",
+   "bytes": 4690
+  },
+  {
+   "id": "abomasnow-mega#shiny",
+   "file": "shiny/460-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/abomasnow-mega.png",
+   "bytes": 7800
+  },
+  {
+   "id": "latias-mega#shiny",
+   "file": "shiny/380-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/latias-mega.png",
+   "bytes": 3533
+  },
+  {
+   "id": "latios-mega#shiny",
+   "file": "shiny/381-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/latios-mega.png",
+   "bytes": 3666
+  },
+  {
+   "id": "swampert-mega#shiny",
+   "file": "shiny/260-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/swampert-mega.png",
+   "bytes": 6669
+  },
+  {
+   "id": "sceptile-mega#shiny",
+   "file": "shiny/254-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sceptile-mega.png",
+   "bytes": 6428
+  },
+  {
+   "id": "sableye-mega#shiny",
+   "file": "shiny/302-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sableye-mega.png",
+   "bytes": 4154
+  },
+  {
+   "id": "altaria-mega#shiny",
+   "file": "shiny/334-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/altaria-mega.png",
+   "bytes": 5441
+  },
+  {
+   "id": "gallade-mega#shiny",
+   "file": "shiny/475-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/gallade-mega.png",
+   "bytes": 3729
+  },
+  {
+   "id": "audino-mega#shiny",
+   "file": "shiny/531-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/audino-mega.png",
+   "bytes": 3474
+  },
+  {
+   "id": "sharpedo-mega#shiny",
+   "file": "shiny/319-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/sharpedo-mega.png",
+   "bytes": 3752
+  },
+  {
+   "id": "slowbro-mega#shiny",
+   "file": "shiny/080-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/slowbro-mega.png",
+   "bytes": 3552
+  },
+  {
+   "id": "steelix-mega#shiny",
+   "file": "shiny/208-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/steelix-mega.png",
+   "bytes": 6858
+  },
+  {
+   "id": "pidgeot-mega#shiny",
+   "file": "shiny/018-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pidgeot-mega.png",
+   "bytes": 5092
+  },
+  {
+   "id": "glalie-mega#shiny",
+   "file": "shiny/362-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/glalie-mega.png",
+   "bytes": 4367
+  },
+  {
+   "id": "diancie-mega#shiny",
+   "file": "shiny/719-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/diancie-mega.png",
+   "bytes": 5585
+  },
+  {
+   "id": "metagross-mega#shiny",
+   "file": "shiny/376-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/metagross-mega.png",
+   "bytes": 8052
+  },
+  {
+   "id": "kyogre-primal#shiny",
+   "file": "shiny/382-primal.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/kyogre-primal.png",
+   "bytes": 5438
+  },
+  {
+   "id": "groudon-primal#shiny",
+   "file": "shiny/383-primal.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/groudon-primal.png",
+   "bytes": 6558
+  },
+  {
+   "id": "rayquaza-mega#shiny",
+   "file": "shiny/384-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/rayquaza-mega.png",
+   "bytes": 7347
+  },
+  {
+   "id": "camerupt-mega#shiny",
+   "file": "shiny/323-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/camerupt-mega.png",
+   "bytes": 4945
+  },
+  {
+   "id": "lopunny-mega#shiny",
+   "file": "shiny/428-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/lopunny-mega.png",
+   "bytes": 4437
+  },
+  {
+   "id": "salamence-mega#shiny",
+   "file": "shiny/373-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/salamence-mega.png",
+   "bytes": 4240
+  },
+  {
+   "id": "beedrill-mega#shiny",
+   "file": "shiny/015-mega.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/beedrill-mega.png",
+   "bytes": 5102
+  },
+  {
+   "id": "592#shiny",
+   "file": "shiny/592.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/frillish.png",
+   "bytes": 3423
+  },
+  {
+   "id": "593#shiny",
+   "file": "shiny/593.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/jellicent.png",
+   "bytes": 3800
+  },
+  {
+   "id": "668#shiny",
+   "file": "shiny/668.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/pyroar.png",
+   "bytes": 4990
+  },
+  {
+   "id": "672#shiny",
+   "file": "shiny/672.png",
+   "url": "https://img.pokemondb.net/sprites/bank/shiny/skiddo.png",
+   "bytes": 3426
   }
  ],
+ "failed": [],
  "skipped": 0,
- "updatedAt": "2026-11-25T09:42:54.024Z",
+ "updatedAt": "2026-12-17T08:35:04.418Z",
  "summary": {
-  "total": 771,
-  "checked": 771,
-  "downloaded": 110,
-  "skipped": 660,
-  "failed": 1
+  "total": 1542,
+  "checked": 1542,
+  "downloaded": 4,
+  "skipped": 1538,
+  "failed": 0
  }
 }

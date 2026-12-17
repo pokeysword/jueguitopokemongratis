@@ -245,6 +245,16 @@ async function trainerNames() {
   return trainerTable;
 }
 const humanName = s => s.toLowerCase().replace(/(^|[\s\-'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+// Nombres de oficio que el decomp deja en inglés. Los nombres propios
+// (BILL, MR. FUJI, DAISY…) y los de los Pokémon se quedan como están.
+const NPC_NAME_ES = {
+  Man: "Hombre",
+  Mom: "Mamá",
+  Warden: "Alcaide",
+  Grunt: "Recluta",
+  Speary: "Pico"
+};
+const nombreNpc = n => NPC_NAME_ES[n] || n;
 
 // Muchas frases del decomp empiezan por el nombre de quien habla ("BILL: ...",
 // "MR. FUJI: ..."): se usa como nombre del NPC y se quita de la frase.
@@ -254,7 +264,7 @@ function takeSpeaker(pages) {
   if (!m) return { pages, name: null };
   const first = pages[0].slice(m[0].length).trim();
   const rest = first ? [first, ...pages.slice(1)] : pages.slice(1);
-  return { pages: rest, name: humanName(m[1].trim()) };
+  return { pages: rest, name: nombreNpc(humanName(m[1].trim())) };
 }
 
 // Cuelga de cada object_event su texto real: la frase al hablar y, en los
@@ -352,7 +362,7 @@ function decodeIndexed(buf) {
     const key = png.rgba[i * 4] * 65536 + png.rgba[i * 4 + 1] * 256 + png.rgba[i * 4 + 2];
     data[i] = lut.get(key) ?? 0;
   }
-  return { w: png.width, h: png.height, data };
+  return { w: png.width, h: png.height, data, palette: plte };
 }
 function parsePal(text) {
   const lines = text.split(/\r?\n/).filter(l => l.trim());
@@ -372,6 +382,18 @@ const tileCache = new Map();
 // los de Condominiums). Sin esto, ni Silph S.A. ni el escondite Rocket ni el
 // ascensor del centro comercial se podían convertir (404 en tiles.png).
 const TILESET_GFX_ALIAS = { silph_co: "condominiums" };
+// Tiles del tileset primario General que el juego sustituye en cada momento
+// por un cuadro de animación (`src/tileset_anims.c`, QueueAnimTiles_General_*):
+// el agua y sus bordes, la arena mojada y la flor. En `tiles.png` son dibujos
+// de relleno grises, y el color sale de la paleta 6 del tileset secundario, que
+// en PalletTown y CeladonCity es toda cero (y en ViridianCity e IndigoPlateau
+// no existe). Por eso el agua salía negra o sin pintar. Aquí se carga el
+// cuadro 0 de cada animación con su propia paleta.
+const GENERAL_ANIMS = [
+  { from: 416, count: 48, dir: "water_current_landwatersedge" },
+  { from: 464, count: 18, dir: "sandwatersedge" },
+  { from: 508, count: 4, dir: "flower" }
+];
 async function tileset(kind, dir) {
   const key = kind + "/" + dir;
   if (tileCache.has(key)) return tileCache.get(key);
@@ -383,8 +405,21 @@ async function tileset(kind, dir) {
     meta: await get(base + "metatiles.bin"),
     attrs: await get(base + "metatile_attributes.bin"),
     tiles: decodeIndexed(await get(gfxBase + "tiles.png")),
-    pals: new Map()
+    pals: new Map(),
+    anim: new Map()
   };
+  if (kind === "primary" && dir === "general") {
+    for (const a of GENERAL_ANIMS) {
+      const frame = decodeIndexed(await get(`${base}anim/${a.dir}/0.png`));
+      // Paleta del cuadro (el PNG trae los 16 colores en su PLTE).
+      const pal = new Uint8Array(16 * 4);
+      for (let i = 0; i < 16 && i * 3 + 2 < frame.palette.length; i++) {
+        pal[i * 4] = frame.palette[i * 3]; pal[i * 4 + 1] = frame.palette[i * 3 + 1];
+        pal[i * 4 + 2] = frame.palette[i * 3 + 2]; pal[i * 4 + 3] = 255;
+      }
+      for (let k = 0; k < a.count; k++) ts.anim.set(a.from + k, { frame, local: k, pal });
+    }
+  }
   tileCache.set(key, ts);
   return ts;
 }
@@ -400,21 +435,34 @@ async function palette(ts, i) {
 // El índice de tile es global al par de tilesets: 0..PRIMARY_TILES-1 son del
 // primario y el resto del secundario. La paleta se elige por ranura: las 6
 // primeras son del tileset primario y de la 6 en adelante del secundario.
-function paintMetatile(dst, pTs, sTs, ts, id, primaryTiles) {
+function paintMetatile(dst, pTs, sTs, ts, id, primaryTiles, layer = "both") {
   const off = id * 16;
   if (off + 16 > ts.meta.length) return;
-  for (let j = 0; j < 8; j++) {
+  const fromJ = layer === "upper" ? 4 : 0;
+  const toJ = layer === "lower" ? 4 : 8;
+  for (let j = fromJ; j < toJ; j++) {
     const v = ts.meta.readUInt16LE(off + j * 2);
     const tile = v & 0x3ff, hf = v & 0x400 ? 1 : 0, vf = v & 0x800 ? 1 : 0, p = (v >> 12) & 0xf;
-    const sheet = tile < primaryTiles ? pTs.tiles : sTs.tiles;
-    const local = tile < primaryTiles ? tile : tile - primaryTiles;
+    // Los tiles animados del primario se pintan con el cuadro de animación.
+    const anim = tile < primaryTiles ? pTs.anim.get(tile) : null;
+    const sheet = anim ? anim.frame : tile < primaryTiles ? pTs.tiles : sTs.tiles;
+    const local = anim ? anim.local : tile < primaryTiles ? tile : tile - primaryTiles;
     if (local * 8 >= sheet.w * sheet.h / 8 * 8) continue;
-    const pal = p < 6 ? pTs.pals.get(p) : sTs.pals.get(p);
+    let pal = p < 6 ? pTs.pals.get(p) : sTs.pals.get(p);
+    // Paleta del tileset que no sirve para el agua: sin ella, entera a cero
+    // (pallet_town, celadon_city) o casi toda a cero (cerulean_cave tiene un
+    // solo color). En ese caso se usa la del cuadro de animación.
+    if (anim) {
+      const negros = pal ? Array.from({ length: pal.length / 4 }, (_, i) =>
+        !pal[i * 4] && !pal[i * 4 + 1] && !pal[i * 4 + 2] ? 1 : 0).reduce((a, b) => a + b, 0) : 16;
+      if (negros >= 4) pal = anim.pal;
+    }
     if (!pal) continue;
+    const cols = sheet.w / 8;
     const dx = (j % 2) * 8, dy = (Math.floor(j / 2) % 2) * 8;
     for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) {
-      const sx = (local % 16) * 8 + (hf ? 7 - px : px);
-      const sy = Math.floor(local / 16) * 8 + (vf ? 7 - py : py);
+      const sx = (local % cols) * 8 + (hf ? 7 - px : px);
+      const sy = Math.floor(local / cols) * 8 + (vf ? 7 - py : py);
       if (sx >= sheet.w || sy >= sheet.h) continue;
       const pix = sheet.data[sy * sheet.w + sx];
       if (!pix) continue;
@@ -459,10 +507,60 @@ async function tilesetDirs() {
 // ------------------------------- Mapas ---------------------------------
 // Los ascensores y las plantas del Escondite Rocket no tienen puerta propia a
 // la calle, así que el tipo por nombre los dejaba en «Casa».
+// Nombres propios de interiores que el tipo genérico dejaría en «Casa».
+// Las casas sin nombre del decomp (CeruleanCity_House3, etc.) siguen en «Casa».
+const INTERIOR_NAMES = new Map(Object.entries({
+  CeladonCity_Condominiums_1F: "Condominios de Azulona",
+  CeladonCity_Condominiums_2F: "Condominios de Azulona",
+  CeladonCity_Hotel: "Hotel de Azulona",
+  CeladonCity_Restaurant: "Restaurante de Azulona",
+  CeruleanCave_1F: "Cueva Celeste",
+  DiglettsCave_NorthEntrance: "Cueva Diglett",
+  DiglettsCave_SouthEntrance: "Cueva Diglett",
+  FuchsiaCity_SafariZone_Entrance: "Zona Safari",
+  FuchsiaCity_SafariZone_Office: "Oficina de la Zona Safari",
+  FuchsiaCity_WardensHouse: "Casa del Alcaide",
+  LavenderTown_VolunteerPokemonHouse: "Casa de Voluntarios",
+  PewterCity_Museum_2F: "Museo de Ciencias",
+  PokemonMansion_1F: "Mansión Pokémon",
+  PokemonMansion_2F: "Mansión Pokémon",
+  PowerPlant: "Central Eléctrica",
+  Route11_EastEntrance_1F: "Caseta de la Ruta 11",
+  Route12_FishingHouse: "Casa de Pesca",
+  Route12_NorthEntrance_1F: "Caseta de la Ruta 12",
+  Route15_WestEntrance_1F: "Caseta de la Ruta 15",
+  Route16_House: "Casa de la Ruta 16",
+  Route16_NorthEntrance_1F: "Caseta de la Ruta 16",
+  Route18_EastEntrance_1F: "Caseta de la Ruta 18",
+  Route2_EastBuilding: "Edificio Este de la Ruta 2",
+  Route2_House: "Casa de la Ruta 2",
+  Route2_ViridianForest_NorthEntrance: "Caseta Norte del Bosque",
+  Route2_ViridianForest_SouthEntrance: "Caseta Sur del Bosque",
+  Route22_NorthEntrance: "Caseta de la Ruta 22",
+  Route5_PokemonDayCare: "Guardería Pokémon",
+  Route5_SouthEntrance: "Caseta de la Ruta 5",
+  Route6_NorthEntrance: "Caseta de la Ruta 6",
+  Route7_EastEntrance: "Caseta de la Ruta 7",
+  Route8_WestEntrance: "Caseta de la Ruta 8",
+  SaffronCity_CopycatsHouse_1F: "Casa de Copiona",
+  SaffronCity_CopycatsHouse_2F: "Casa de Copiona",
+  SaffronCity_MrPsychicsHouse: "Casa del Sr. Místico",
+  SeafoamIslands_1F: "Islas Espuma",
+  SSAnne_Exterior: "S.S. Anne",
+  UndergroundPath_EastEntrance: "Paso Subterráneo",
+  UndergroundPath_NorthEntrance: "Paso Subterráneo",
+  UndergroundPath_SouthEntrance: "Paso Subterráneo",
+  UndergroundPath_WestEntrance: "Paso Subterráneo"
+}));
 function mapName(pretName, type) {
   if (/_Elevator$/.test(pretName)) return "Ascensor";
   if (/^SilphCo_\d+F$/.test(pretName)) return "Silph S.A.";
   if (/^RocketHideout_B\d+F$/.test(pretName)) return "Escondite Rocket";
+  if (/PokemonTrainerFanClub|PokemonFanClub/.test(pretName)) return "Club de Fans";
+  if (/^ViridianCity_School$/.test(pretName)) return "Escuela";
+  if (/^VictoryRoad_\d+F$/.test(pretName)) return "Calle Victoria";
+  const own = INTERIOR_NAMES.get(pretName);
+  if (own) return own;
   return labelFor(type);
 }
 
@@ -566,7 +664,20 @@ async function isInteriorMap(name) {
 // su compañero) queda detrás del tabique dorado que separa las dos salas, sin
 // comunicación con la entrada ni con su puerta de la calle.
 const OPEN_CELLS = {
-  PewterCity_Museum_1F: [[15, 4, "s:33"]]
+  PewterCity_Museum_1F: [[15, 4, "s:33"]],
+  // Ruta 4: el mapa del decomp tiene dos tramos de tierra separados por la
+  // roca (el de Celeste, x107, y el del Centro, la cueva y la Ruta 3, x0..21).
+  // Se abre un pasillo de tierra de dos casillas de alto entre los dos para
+  // que se pueda ir andando de un extremo al otro sin rodear por la cueva.
+  // La última casilla de cada fila copia el borde beige→hierba de (39,6), que
+  // ya usa el mapa: así el camino desemboca en la hierba con su onda y no con
+  // un corte recto.
+  Route4: [
+    ...Array.from({ length: 7 }, (_, k) => [22 + k, 10, [21, 10]]),
+    ...Array.from({ length: 7 }, (_, k) => [22 + k, 11, [21, 11]]),
+    [29, 10, [39, 6]],
+    [29, 11, [39, 6]]
+  ]
 };
 
 async function buildInterior(pretName, type, outDir, interiorNames) {
@@ -590,6 +701,26 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   // Bloques: id de metatil, colisión (bits 10-11) y elevación.
   // En Rojo Fuego el tileset primario ocupa 640 metatiles; a partir de ahí
   // empieza el secundario del mapa.
+  // Atributos de cada metatil (4 bytes en Rojo Fuego): el byte bajo es el
+  // comportamiento, y de ahí sale el agua y la hierba alta sin adivinar por el
+  // color. Sin ellos, el mar de la Ruta 21 o el de Canela quedaba como muro.
+  const attributes = async ref => {
+    try { return await get(`data/tilesets/${ref.kind}/${ref.dir}/metatile_attributes.bin`); }
+    catch { return Buffer.alloc(0); }
+  };
+  const atP = await attributes(pRef), atS = await attributes(sRef);
+  // Agua navegable: charca, rápida, profunda, cascada y mar. Los charcos
+  // (0x16, 0x17) se quedan fuera porque se pisan a pie.
+  const WATER_BEHAVIORS = new Set([0x10, 0x11, 0x12, 0x13, 0x15, 0x1a, 0x1b]);
+  // Desniveles (`MB_JUMP_*` en include/constants/metatile_behaviors.h): el
+  // metatil guarda la dirección en la que se salta por encima de él. En el
+  // mapa se guarda como `d`/`u`/`l`/`r` (abajo, arriba, izquierda, derecha).
+  const LEDGE_BEHAVIORS = new Map([[0x38, "r"], [0x39, "l"], [0x3a, "u"], [0x3b, "d"]]);
+  const behaviorAt = (ts, id) => {
+    const at = ts === pTs ? atP : atS;
+    const off = id * 4;
+    return off + 4 <= at.length ? at.readUInt32LE(off) & 0xff : 0;
+  };
   const used = new Map(); // "p:123" -> { ts, id }
   const cells = [];
   const arrows = [], stops = [];
@@ -601,7 +732,8 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     const id = raw < PRIMARY_METATILES ? raw : raw - PRIMARY_METATILES;
     const key = (ts === pTs ? "p" : "s") + ":" + id;
     if (!used.has(key)) used.set(key, { ts, id, key });
-    cells.push({ key, solid: ((v >> 10) & 3) !== 0 });
+    const beh = behaviorAt(ts, id);
+    cells.push({ key, solid: ((v >> 10) & 3) !== 0, water: WATER_BEHAVIORS.has(beh), grass: beh === 0x02, ledge: LEDGE_BEHAVIORS.get(beh) || "0" });
     if (spins) {
       const x = i % w, y = Math.floor(i / w);
       const ar = SPIN_ARROWS.get(raw);
@@ -637,7 +769,10 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     }
   }
 
-  // Hoja de metatiles usados, 16 por fila, ya escalada x2.
+  // Hojas de metatiles usados, 16 por fila, ya escaladas x2. Los metatiles de
+  // Rojo Fuego tienen dos capas (4 tiles abajo y 4 arriba): el suelo y los
+  // objetos altos (tejados, árboles, muros). Se guardan en dos imágenes para
+  // poder dibujar la capa alta por encima o por debajo de los personajes.
   const keys = [...used.keys()];
   const gidOf = new Map(keys.map((k, i) => [k, i + 1]));
   const cols = Math.min(16, keys.length);
@@ -645,29 +780,63 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
   const sheetW = cols * BLOCK, sheetH = rows * BLOCK;
   const sheet = Buffer.alloc(sheetW * sheetH * 4);
   const tmp = Buffer.alloc(16 * 16 * 4);
-  keys.forEach((key, i) => {
-    const { ts, id } = used.get(key);
-    tmp.fill(0);
-    paintMetatile(tmp, pTs, sTs, ts, id, primaryTiles);
-    const ox = (i % cols) * BLOCK, oy = Math.floor(i / cols) * BLOCK;
+  const paintInto = (dst, dstW, ox, oy) => {
     for (let y = 0; y < BLOCK; y++) for (let x = 0; x < BLOCK; x++) {
       const si = ((y / SCALE | 0) * 16 + (x / SCALE | 0)) * 4;
       if (!tmp[si + 3]) continue;
-      const di = ((oy + y) * sheetW + ox + x) * 4;
-      sheet[di] = tmp[si]; sheet[di + 1] = tmp[si + 1]; sheet[di + 2] = tmp[si + 2]; sheet[di + 3] = 255;
+      const di = ((oy + y) * dstW + ox + x) * 4;
+      dst[di] = tmp[si]; dst[di + 1] = tmp[si + 1]; dst[di + 2] = tmp[si + 2]; dst[di + 3] = 255;
     }
+  };
+  const topHas = new Map();
+  keys.forEach((key, i) => {
+    const { ts, id } = used.get(key);
+    tmp.fill(0);
+    paintMetatile(tmp, pTs, sTs, ts, id, primaryTiles, "lower");
+    paintInto(sheet, sheetW, (i % cols) * BLOCK, Math.floor(i / cols) * BLOCK);
+    tmp.fill(0);
+    paintMetatile(tmp, pTs, sTs, ts, id, primaryTiles, "upper");
+    let any = false;
+    for (let p = 3; p < tmp.length; p += 4) if (tmp[p]) { any = true; break; }
+    topHas.set(key, any);
+  });
+  const topKeys = keys.filter(key => topHas.get(key));
+  const topCols = topKeys.length ? Math.min(16, topKeys.length) : 0;
+  const topRows = topKeys.length ? Math.ceil(topKeys.length / topCols) : 0;
+  const topW = topCols * BLOCK, topH = topRows * BLOCK;
+  const topSheet = topKeys.length ? Buffer.alloc(topW * topH * 4) : null;
+  const topGidOf = new Map(topKeys.map((k, i) => [k, keys.length + 1 + i]));
+  topKeys.forEach((key, i) => {
+    const { ts, id } = used.get(key);
+    tmp.fill(0);
+    paintMetatile(tmp, pTs, sTs, ts, id, primaryTiles, "upper");
+    paintInto(topSheet, topW, (i % topCols) * BLOCK, Math.floor(i / topCols) * BLOCK);
   });
 
   const file = `${pretName}.png`;
   writeFileSync(join(outDir, file), encodePng(sheetW, sheetH, sheet));
+  const topFile = `${pretName}_top.png`;
+  if (topKeys.length) writeFileSync(join(outDir, topFile), encodePng(topW, topH, topSheet));
 
   const data = cells.map(c => gidOf.get(c.key));
-  const solidGrid = cells.map(c => (c.solid ? "1" : "0"));
+  const topData = topKeys.length ? cells.map(c => topGidOf.get(c.key) || 0) : null;
+  // Un desnivel se salta: en el decomp su metatil suele venir con colisión,
+  // pero en el juego la casilla tiene que ser pisable para que `beginStep`
+  // aplique la regla del salto (como en los mapas de Tiled).
+  const solidGrid = cells.map(c => (c.solid && c.ledge === "0" ? "1" : "0"));
+  // Agua y hierba alta del decomp: la capa `Water` es la que lee el juego para
+  // dejar surfear y para las zonas de buceo, y `grass` la que da encuentros.
+  const waterCells = cells.map(c => c.water);
+  const grassGrid = cells.map(c => (c.grass ? "1" : "0")).join("");
   for (const { x, y, from, key } of openSpecs) {
-    data[y * w + x] = from ? data[from[1] * w + from[0]] : gidOf.get(key);
+    const src = from ? from[1] * w + from[0] : null;
+    data[y * w + x] = src != null ? data[src] : gidOf.get(key);
+    if (topData) topData[y * w + x] = src != null ? topData[src] : (topGidOf.get(key) || 0);
     solidGrid[y * w + x] = "0";
   }
   const solid = solidGrid.join("");
+  // Desniveles: solo cuentan donde la casilla se puede pisar.
+  const ledgeGrid = cells.map((c, i) => (solid[i] === "0" ? c.ledge : "0")).join("");
 
   // Warps del mapa del repo, cada uno con su destino. La puerta a la calle es
   // el warp que no lleva a otro interior; la entrada se coloca delante de ella
@@ -716,18 +885,28 @@ async function buildInterior(pretName, type, outDir, interiorNames) {
     if (solid[y * w + door.x] === "0") { entry = { x: door.x, y }; break; }
   }
 
+  const tilesets = [{
+    firstgid: 1, name: `${pretName} tiles`, tilewidth: BLOCK, tileheight: BLOCK,
+    columns: cols, tilecount: keys.length, image: `/assets/maps/firered/${file}`,
+    imagewidth: sheetW, imageheight: sheetH
+  }];
+  const layers = [{ name: "Ground", data }];
+  if (topKeys.length) {
+    tilesets.push({
+      firstgid: keys.length + 1, name: `${pretName} top tiles`, tilewidth: BLOCK, tileheight: BLOCK,
+      columns: topCols, tilecount: topKeys.length, image: `/assets/maps/firered/${topFile}`,
+      imagewidth: topW, imageheight: topH
+    });
+    layers.push({ name: "Upper", data: topData });
+  }
+  if (waterCells.some(Boolean)) layers.push({ name: "Water", data: waterCells.map(v => (v ? 1 : 0)) });
   return {
     entry: {
       id: "fr:" + pretName, pretName, name: mapName(pretName, type),
       file: `/assets/maps/firered/${file}`,
       w, h, tilewidth: BLOCK, tileheight: BLOCK, kind: "interior", zone: null,
-      tilesets: [{
-        firstgid: 1, name: `${pretName} tiles`, tilewidth: BLOCK, tileheight: BLOCK,
-        columns: cols, tilecount: keys.length, image: `/assets/maps/firered/${file}`,
-        imagewidth: sheetW, imageheight: sheetH
-      }],
-      layers: [{ name: "Ground", data }],
-      solid, grass: "0".repeat(w * h), doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry,
+      tilesets, layers,
+      solid, grass: grassGrid, ledge: ledgeGrid, doors: [], exits: warps.map(c => ({ x: c.x, y: c.y })), entry,
       ...(tmGift ? { frTm: tmGift } : {})
     },
     w, h, door: { x: door.x, y: door.y }, warps, objects, items, signs,
@@ -1088,7 +1267,7 @@ function peopleOf(objects) {
       !NPC_SKIP.test(o.script || "") && o.text?.length)
     .map(o => ({
       kind: "npc", gfx: String(o.gfx || "").replace(/^OBJ_EVENT_GFX_/, ""),
-      x: o.x, y: o.y, dir: o.dir || "down", name: o.name || null,
+      x: o.x, y: o.y, dir: o.dir || "down", name: o.name ? nombreNpc(o.name) : null,
       text: enEspanol(o.text)
     }));
 }
@@ -1140,6 +1319,75 @@ async function speciesIds() {
   for (const m of src.matchAll(/^#define SPECIES_([A-Z0-9_]+)\s+(\d+)/gm)) speciesTable.set(m[1], +m[2]);
   return speciesTable;
 }
+let trainerClassRefsCache = null;
+async function trainerClasses() {
+  if (trainerClassRefsCache) return trainerClassRefsCache;
+  trainerClassRefsCache = new Map();
+  const src = await getText("src/data/trainers.h");
+  const re = /\[(TRAINER_[A-Z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n\s{0,8}\},/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const cls = /\.trainerClass\s*=\s*(TRAINER_CLASS_[A-Z0-9_]+)/.exec(m[2]);
+    if (cls) trainerClassRefsCache.set(m[1], cls[1]);
+  }
+  return trainerClassRefsCache;
+}
+// Clases del decomp que salen en los interiores convertidos (gimnasios, Dojo,
+// Silph S.A., Mansión, Calle Victoria...).
+const TRAINER_CLASS_ES = {
+  TRAINER_CLASS_YOUNGSTER: "Joven",
+  TRAINER_CLASS_BUG_CATCHER: "Cazabichos",
+  TRAINER_CLASS_LASS: "Colegiala",
+  TRAINER_CLASS_SAILOR: "Marinero",
+  TRAINER_CLASS_CAMPER: "Campista",
+  TRAINER_CLASS_PICNICKER: "Excursionista",
+  TRAINER_CLASS_POKEMANIAC: "Pokémaníaco",
+  TRAINER_CLASS_SUPER_NERD: "Cerebrito",
+  TRAINER_CLASS_HIKER: "Montañero",
+  TRAINER_CLASS_BIKER: "Motorista",
+  TRAINER_CLASS_BURGLAR: "Ladrón",
+  TRAINER_CLASS_ENGINEER: "Ingeniero",
+  TRAINER_CLASS_FISHERMAN: "Pescador",
+  TRAINER_CLASS_SWIMMER_M: "Nadador",
+  TRAINER_CLASS_SWIMMER_F: "Nadadora",
+  TRAINER_CLASS_CUE_BALL: "Matón",
+  TRAINER_CLASS_GAMER: "Jugador",
+  TRAINER_CLASS_BEAUTY: "Bañista",
+  TRAINER_CLASS_PSYCHIC: "Psíquico",
+  TRAINER_CLASS_ROCKER: "Roquero",
+  TRAINER_CLASS_JUGGLER: "Malabarista",
+  TRAINER_CLASS_TAMER: "Domador",
+  TRAINER_CLASS_BIRD_KEEPER: "Criapájaros",
+  TRAINER_CLASS_BLACK_BELT: "Karateka",
+  TRAINER_CLASS_RIVAL_EARLY: "Rival",
+  TRAINER_CLASS_RIVAL_LATE: "Rival",
+  TRAINER_CLASS_SCIENTIST: "Científico",
+  TRAINER_CLASS_BOSS: "Jefe",
+  TRAINER_CLASS_LEADER: "Líder de gimnasio",
+  TRAINER_CLASS_TEAM_ROCKET: "Team Rocket",
+  TRAINER_CLASS_COOLTRAINER: "Entrenador guay",
+  TRAINER_CLASS_ELITE_FOUR: "Alto Mando",
+  TRAINER_CLASS_CHAMPION: "Campeón",
+  TRAINER_CLASS_GENTLEMAN: "Caballero",
+  TRAINER_CLASS_CHANNELER: "Médium",
+  TRAINER_CLASS_TWINS: "Gemelos",
+  TRAINER_CLASS_COOL_COUPLE: "Pareja guay",
+  TRAINER_CLASS_YOUNG_COUPLE: "Pareja joven",
+  TRAINER_CLASS_CRUSH_KIN: "Pareja de forzudos",
+  TRAINER_CLASS_SIS_AND_BRO: "Hermanos",
+  TRAINER_CLASS_PKMN_PROF: "Profesor Pokémon",
+  TRAINER_CLASS_PKMN_BREEDER: "Criador Pokémon",
+  TRAINER_CLASS_PKMN_RANGER: "Ranger Pokémon",
+  TRAINER_CLASS_AROMA_LADY: "Dama Aroma",
+  TRAINER_CLASS_RUIN_MANIAC: "Arqueólogo",
+  TRAINER_CLASS_LADY: "Dama",
+  TRAINER_CLASS_PAINTER: "Pintor",
+  TRAINER_CLASS_TUBER: "Bañista",
+  TRAINER_CLASS_CRUSH_GIRL: "Chica fuerte",
+  TRAINER_CLASS_PLAYER: "Entrenador"
+};
+// Plantas sin puerta a la calle que también reciben sus entrenadores del decomp.
+const EXTRA_TRAINER_MAPS = new Set(["SilphCo_2F", "PokemonMansion_2F", "RocketHideout_B1F"]);
 let trainerPartyRefsCache = null;
 async function trainerPartyRefs() {
   if (trainerPartyRefsCache) return trainerPartyRefsCache;
@@ -1196,7 +1444,7 @@ async function caveTrainers(objects) {
     out.push({
       kind: "trainer", gfx, sprite: CAVE_GFX_SPRITE[gfx] || null,
       x: o.x, y: o.y, dir: o.dir || "down",
-      name: es.name || o.name || "Entrenador", cls: es.cls, team,
+      name: es.name || nombreNpc(o.name) || "Entrenador", cls: es.cls, team,
       // Premio orientativo: como en Rojo Fuego, crece con el nivel del equipo.
       reward: 10 * Math.max(...team.map(t => t[1])),
       intro: es.intro, post: es.post
@@ -1291,20 +1539,16 @@ const CAVES = [
   { pret: "RockTunnel_1F", id: "rocktunnel", name: "Túnel Roca 1F", zone: "central_electrica" },
   { pret: "RockTunnel_B1F", id: "rocktunnel_b1f", name: "Túnel Roca B1F", zone: "central_electrica" }
 ];
-// Bocas de superficie (`PRET:x,y`): en este juego la Ruta 4 y la Ruta 10 son un
-// único mapa cada una, así que la segunda boca de cada cueva vuelve a la misma
-// ruta pero al otro lado del macizo. El destino se ajusta a una casilla
-// transitable con `nearWalkable` al cargar el mapa.
-// Las llegadas caen en el camino que queda justo bajo el arco de la boca
-// (`Mountain` GID 1071): Ruta 4 en (29,19) y (42,19), Ruta 10 en (8,24) y
-// (8,62). La boca norte del Túnel Roca aterriza al lado del arco porque la
-// casilla de debajo es roca.
-const CAVE_SURFACE = {
-  "MtMoon_1F:18,37": { to: "route4", tx: 29, ty: 21, dir: "down" },
-  "MtMoon_B1F:45,4": { to: "route4", tx: 42, ty: 21, dir: "down" },
-  "RockTunnel_1F:18,37": { to: "route10", tx: 8, ty: 64, dir: "down" },
-  "RockTunnel_1F:17,2": { to: "route10", tx: 9, ty: 25, dir: "down" }
-};
+// Bocas de superficie: el warp de dentro de la cueva dice a qué mapa sale
+// (`Route4`, `Route10`) y con qué `dest_warp_id`. La casilla real de la boca es
+// la de ese warp en el mapa de fuera, así que se lee del decomp y no se escribe
+// a mano: Ruta 4 en (19,5) y (32,5); Ruta 10 en (8,19) y (8,57).
+const surfaceIdOf = pret => OUTDOORS.find(o => o.pret === pret)?.id || null;
+// Las puertas de fuera que llevan a Monte Luna o al Túnel Roca entran en su
+// mapa de cueva (con todas sus plantas y escaleras), no en una copia de una
+// sola sala: esas copias salían al pueblo por dentro.
+const CAVE_BY_PRET = new Map(CAVES.map(c => [c.pret, c.id]));
+export const CAVE_PRETS = new Set(CAVES.map(c => c.pret));
 
 export async function generateCaves(outDir, dataDir) {
   const byPret = new Map(CAVES.map(c => [c.pret, c]));
@@ -1330,8 +1574,17 @@ export async function generateCaves(outDir, dataDir) {
     const { rec } = built.get(c.pret);
     const warps = [];
     for (const w of rec.warps) {
-      const surface = CAVE_SURFACE[`${c.pret}:${w.x},${w.y}`];
-      if (surface) { warps.push({ x: w.x, y: w.y, ...surface, surface: true }); continue; }
+      const surfId = w.dest ? surfaceIdOf(w.dest) : null;
+      if (surfId) {
+        const dm = await getJson(`data/maps/${w.dest}/map.json`).catch(() => null);
+        const we = dm?.warp_events?.[w.destId];
+        if (!we) {
+          warnings.push(`${c.pret} (${w.x},${w.y}): ${w.dest} no tiene el warp ${w.destId}`);
+          continue;
+        }
+        warps.push({ x: w.x, y: w.y, to: surfId, tx: we.x, ty: we.y, dir: "down", surface: true });
+        continue;
+      }
       const target = byPret.get(w.dest);
       if (!target) continue;
       const tw = built.get(w.dest).rec.warps[w.destId];
@@ -1418,7 +1671,7 @@ async function routeTrainers(pretName, objects) {
     }
     out.push({
       kind: "trainer", gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""), sprite: es.sprite,
-      x: o.x, y: o.y, dir: o.dir || "down", name: who, cls: es.cls, team,
+      x: o.x, y: o.y, dir: o.dir || "down", name: nombreNpc(who), cls: es.cls, team,
       // Premio orientativo: como en Rojo Fuego, crece con el nivel del equipo.
       reward: 10 * Math.max(...team.map(t => t[1])),
       intro: es.intro, post: es.post
@@ -1447,6 +1700,442 @@ const ROUTE_TRIGGERS = {
     Route24_EventScript_RocketTriggerRight: "pepita_puente"
   }
 };
+
+// ------------------------------ Exteriores -------------------------------
+// Ciudades, meseta y rutas tal cual están en el decomp: el layout, los
+// metatiles, los objetos, los entrenadores y las puertas salen del propio
+// repositorio, no del repo de Tiled. Las rutas 21, 24 y 25 ya se convierten
+// con `generateRoutes` y no se repiten aquí.
+const OUTDOORS = [
+  { pret: "PalletTown", id: "pallet", name: "Pueblo Paleta", kind: "town", zone: null },
+  { pret: "ViridianCity", id: "viridian", name: "Ciudad Verde", kind: "town", zone: null },
+  { pret: "PewterCity", id: "pewter", name: "Ciudad Plateada", kind: "town", zone: null },
+  { pret: "CeruleanCity", id: "cerulean", name: "Ciudad Celeste", kind: "town", zone: null },
+  { pret: "VermilionCity", id: "vermilion", name: "Ciudad Carmín", kind: "town", zone: null },
+  { pret: "CeladonCity", id: "celadon", name: "Ciudad Azulona", kind: "town", zone: null },
+  { pret: "LavenderTown", id: "lavender", name: "Pueblo Lavanda", kind: "town", zone: null },
+  { pret: "FuchsiaCity", id: "fuchsia", name: "Ciudad Fucsia", kind: "town", zone: null },
+  { pret: "SaffronCity", id: "saffron", name: "Ciudad Azafrán", kind: "town", zone: null },
+  { pret: "CinnabarIsland", id: "cinnabar", name: "Isla Canela", kind: "town", zone: null },
+  { pret: "IndigoPlateau_Exterior", id: "indigo", name: "Meseta Añil", kind: "town", zone: null },
+  { pret: "Route1", id: "route1", name: "Ruta 1", kind: "route", zone: "ruta1" },
+  { pret: "Route2", id: "route2", name: "Ruta 2", kind: "route", zone: "ruta1" },
+  { pret: "Route3", id: "route3", name: "Ruta 3", kind: "route", zone: "cueva_gris" },
+  { pret: "Route4", id: "route4", name: "Ruta 4", kind: "route", zone: "cueva_gris" },
+  { pret: "Route5", id: "route5", name: "Ruta 5", kind: "route", zone: "ruta_costa" },
+  { pret: "Route6", id: "route6", name: "Ruta 6", kind: "route", zone: "ruta_costa" },
+  { pret: "Route7", id: "route7", name: "Ruta 7", kind: "route", zone: "ruta_costa" },
+  { pret: "Route8", id: "route8", name: "Ruta 8", kind: "route", zone: "ruta_ceniza" },
+  { pret: "Route9", id: "route9", name: "Ruta 9", kind: "route", zone: "central_electrica" },
+  { pret: "Route10", id: "route10", name: "Ruta 10", kind: "route", zone: "central_electrica" },
+  { pret: "Route11", id: "route11", name: "Ruta 11", kind: "route", zone: "ruta_costa" },
+  { pret: "Route12", id: "route12", name: "Ruta 12", kind: "route", zone: "ruta_mar" },
+  { pret: "Route13", id: "route13", name: "Ruta 13", kind: "route", zone: "ruta_mar" },
+  { pret: "Route14", id: "route14", name: "Ruta 14", kind: "route", zone: "ruta_mar" },
+  { pret: "Route15", id: "route15", name: "Ruta 15", kind: "route", zone: "ruta_mar" },
+  { pret: "Route16", id: "route16", name: "Ruta 16", kind: "route", zone: "ruta_sombra" },
+  { pret: "Route17", id: "route17", name: "Ruta 17", kind: "route", zone: "ruta_sombra" },
+  { pret: "Route18", id: "route18", name: "Ruta 18", kind: "route", zone: "ruta_sombra" },
+  { pret: "Route19", id: "route19", name: "Ruta 19", kind: "route", zone: "ruta_mar" },
+  { pret: "Route20", id: "route20", name: "Ruta 20", kind: "route", zone: "ruta_mar" },
+  { pret: "Route22", id: "route22", name: "Ruta 22", kind: "route", zone: "ruta_anil" },
+  { pret: "Route23", id: "route23", name: "Ruta 23", kind: "route", zone: "ruta_anil" }
+];
+
+// Tipo de puerta por el destino del decomp: el warp de una fachada apunta a su
+// interior, así que la clase se lee del nombre y no del color del tejado.
+function doorTypeOf(dest) {
+  if (!dest) return "casa";
+  if (/PokemonCenter/.test(dest)) return "centro";
+  if (/_Gym$/.test(dest)) return "gimnasio";
+  if (/_Mart$/.test(dest) || /DepartmentStore/.test(dest)) return "tienda";
+  // `CinnabarIsland_PokemonLab_Entrance` no lleva guion bajo antes de «Lab».
+  if (/ProfessorOaksLab|_Lab|PokemonLab/.test(dest)) return "laboratorio";
+  if (/PokemonTower/.test(dest)) return "torre";
+  if (/Museum/.test(dest)) return "museo";
+  if (/GameCorner/.test(dest)) return "casino";
+  if (/Dojo/.test(dest)) return "dojo";
+  if (/SilphCo/.test(dest)) return "silph";
+  if (/BikeShop/.test(dest)) return "bici";
+  if (/PokemonLeague|HallOfFame/.test(dest)) return "liga";
+  return "casa";
+}
+
+// Convierte un mapa exterior del decomp con el mismo conversor que los
+// interiores y las rutas: hoja de metatiles, colisión, warps y objetos. Los
+// warps que llevan a un interior apuntan a `fr:<mapa>` y usan la casilla del
+// `dest_warp_id`; los que llevan a otro exterior se dejan para los enlaces
+// (`kanto-links.js`), porque su casilla de llegada depende del mapa vecino.
+export async function generateOutdoors(outDir, pretNames = null) {
+  const list = pretNames ? OUTDOORS.filter(o => pretNames.includes(o.pret)) : OUTDOORS;
+  const entries = [], info = [], doors = {}, built = [];
+  for (const o of list) {
+    try {
+      const rec = await buildInterior(o.pret, o.kind === "town" ? "casa" : "ruta", outDir, new Set());
+      const entry = rec.entry;
+      entry.id = o.id;
+      entry.name = o.name;
+      entry.kind = o.kind;
+      entry.zone = o.zone || null;
+      entry.frType = null;
+      entry.frTown = null;
+      entry.frDoor = null;
+      entry.pretName = o.pret;
+      // Marca de origen: el juego usa los enlaces exactos del decomp para estos
+      // mapas, sin repartir el borde en tramos como en los de Tiled.
+      entry.decomp = true;
+      entry.doors = [];
+      // Entrenadores y gente del decomp, con su celda exacta.
+      entry.frNpcs = await routeTrainers(o.pret, rec.objects || []);
+      entry.frPeople = peopleOf(rec.objects || []);
+      entry.frTrees = (rec.objects || [])
+        .filter(x => /CUT_TREE/.test(x.gfx || ""))
+        .map(x => ({ x: x.x, y: x.y }));
+      const mj = await getJson(`data/maps/${o.pret}/map.json`);
+      const warps = [];
+      for (const w of rec.warps) {
+        const dest = w.dest;
+        if (!dest) continue;
+        const dm = await getJson(`data/maps/${dest}/map.json`).catch(() => null);
+        const isInterior = dm && !/^(Route\d+|PalletTown|ViridianCity|PewterCity|CeruleanCity|VermilionCity|CeladonCity|LavenderTown|FuchsiaCity|SaffronCity|CinnabarIsland|IndigoPlateau_Exterior)$/.test(dest);
+        if (!isInterior) continue; // enlace de exterior: lo pone kanto-links.js
+        const tw = (dm.warp_events || [])[w.destId] || null;
+        const caveId = CAVE_BY_PRET.get(dest) || null;
+        const to = caveId || "fr:" + dest;
+        warps.push({ x: w.x, y: w.y, to, tx: tw?.x ?? 0, ty: tw?.y ?? 0, dir: "up" });
+        const type = doorTypeOf(dest);
+        // Cada puerta entra por la casilla de su propio warp del decomp: una
+        // cueva con dos bocas (Ruta 4, Ruta 10) y una caseta con una puerta por
+        // lado (Ruta 16) no comparten sitio de llegada.
+        const boca = tw ? { entry: { x: tw.x, y: tw.y } } : {};
+        entry.doors.push({ x: w.x, y: w.y, w: 1, h: 1, area: 1, type, to, ...boca });
+        doors[`${o.id}:${w.x},${w.y}`] = { name: dest, entry: { x: warps[warps.length - 1].tx, y: warps[warps.length - 1].ty } };
+      }
+      entry.outdoorWarps = warps;
+      entry.triggers = [];
+      built.push({ o, entry, grid: [...entry.solid].map(c => c === "0"), mj });
+      entries.push(entry);
+      info.push({ pret: o.pret, id: o.id, w: entry.w, h: entry.h, doors: entry.doors.length, warps: warps.length, npcs: entry.frNpcs.length, trees: entry.frTrees.length });
+    } catch (err) {
+      warnings.push(`${o.pret}: ${err.message}`);
+      info.push({ pret: o.pret, id: o.id, error: err.message });
+    }
+  }
+  // Casetas de los bordes cerrados. Entre Azafrán y las Rutas 6 y 8, y entre la
+  // Ruta 22 y la 23, el borde es una pared con una caseta en medio: no hay
+  // casilla pisable en el límite, así que la unión va por dentro. El mapa de un
+  // extremo abre la puerta de la caseta y la caseta sale al mapa de enfrente.
+  // Esos pares dejan de ser enlaces y pasan a ser puertas.
+  // Las cinco casetas del decomp. `SaffronCity_Connection` no se convierte: es
+  // una copia entera del layout de Azafrán (48x40) sin warps ni enlace propio a
+  // la ciudad, y entrar en ella dejaría al jugador en un Azafrán duplicado sin
+  // salida. Las rutas 5, 6, 7 y 8 la usan solo para que el borde de su mapa
+  // apunte a algo; aquí ese papel lo hacen las casetas.
+  const GATES = [
+    { pret: "Route5_SouthEntrance", id: "route5_gate", name: "Caseta de la Ruta 5" },
+    { pret: "Route6_NorthEntrance", id: "route6_gate", name: "Caseta de la Ruta 6" },
+    { pret: "Route7_EastEntrance", id: "route7_gate", name: "Caseta de la Ruta 7" },
+    { pret: "Route8_WestEntrance", id: "route8_gate", name: "Caseta de la Ruta 8" },
+    { pret: "Route22_NorthEntrance", id: "route22_gate", name: "Caseta de la Ruta 22" }
+  ];
+  const idOfPret = new Map(OUTDOORS.map(o => [o.pret, o.id]));
+  // Casilla de delante de una boca: la primera pisable de su alrededor. Sirve
+  // para no aparecer encima del propio warp, que volvería a dispararse.
+  const frontOf = (entry, x, y) => {
+    for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= entry.w || ny >= entry.h) continue;
+      if (entry.solid[ny * entry.w + nx] === "0") return { x: nx, y: ny };
+    }
+    return { x, y };
+  };
+  // La casilla de una puerta se pisa aunque su metatil venga como sólido en el
+  // decomp: sin esto no se puede entrar en el edificio.
+  const pisableYa = (entry, x, y) => {
+    if (x < 0 || y < 0 || x >= entry.w || y >= entry.h) return;
+    const i = y * entry.w + x;
+    if (entry.solid[i] === "0") return;
+    entry.solid = entry.solid.slice(0, i) + "0" + entry.solid.slice(i + 1);
+  };
+  for (const e of entries) for (const d of e.doors) pisableYa(e, d.x, d.y);
+  const gates = [];
+  const gatePairs = [];
+  for (const g of GATES) {
+    try {
+      const rec = await buildInterior(g.pret, "casa", outDir, new Set());
+      const entry = rec.entry;
+      entry.id = g.id;
+      entry.name = g.name;
+      entry.kind = "interior";
+      entry.zone = null;
+      entry.frType = "casa";
+      entry.frTown = null;
+      entry.frDoor = null;
+      entry.doors = [];
+      entry.frNpcs = [];
+      entry.frPeople = peopleOf(rec.objects || []);
+      entry.frTrees = [];
+      entry.outdoorWarps = [];
+      entry.triggers = [];
+      entry.pretName = g.pret;
+      const sides = new Set();
+      const grupos = new Map(); // destino -> bocas de la caseta hacia ese mapa
+      for (const w of rec.warps) {
+        const destId = idOfPret.get(w.dest);
+        const target = destId ? entries.find(e => e.id === destId) : null;
+        if (!target) continue;
+        sides.add(destId);
+        const mj = built.find(b => b.o.id === destId)?.mj;
+        const cell = (mj?.warp_events || [])[w.destId] || null;
+        const from = cell ? { x: cell.x, y: cell.y } : { x: target.entry.x, y: target.entry.y };
+        // Y la puerta en la pared del mapa de fuera, para entrar a la caseta.
+        pisableYa(target, from.x, from.y);
+        if (!target.doors.some(d => d.x === from.x && d.y === from.y)) {
+          target.doors.push({ x: from.x, y: from.y, w: 1, h: 1, area: 1, type: "casa", to: g.id, entry: { x: w.x, y: w.y } });
+          doors[`${destId}:${from.x},${from.y}`] = { name: g.pret, entry: { x: w.x, y: w.y } };
+        }
+        if (!grupos.has(destId)) grupos.set(destId, []);
+        grupos.get(destId).push({ x: w.x, y: w.y, door: { ...from } });
+      }
+      // Cada boca sale hacia fuera y cae en el frente de su puerta: la primera
+      // boca en el frente de la primera puerta, la segunda en el de la segunda…
+      // Así tres salidas no se apilan en la misma casilla.
+      for (const [destId, bocas] of grupos) {
+        const target = entries.find(e => e.id === destId);
+        if (!target) continue;
+        // Puertas del mapa de fuera que dan a esta caseta (una por celda, aunque
+        // vengan de dos bocas).
+        const celdas = [];
+        const add = c => { if (!celdas.some(o => o.x === c.x && o.y === c.y)) celdas.push(c); };
+        for (const d of target.doors || []) {
+          if (d.to === g.id || d.to === "fr:" + g.pret) add({ x: d.x, y: d.y });
+        }
+        for (const b of bocas) add(b.door);
+        celdas.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        if (!celdas.length) continue;
+        const frentes = celdas.map(c => frontOf(target, c.x, c.y));
+        const usadas = new Set();
+        bocas.sort((a, b) => (a.y - b.y) || (a.x - b.x))
+          .forEach((w, i) => {
+            const j = Math.min(i, celdas.length - 1);
+            const d = celdas[j];
+            let f = frentes[j];
+            // Si dos bocas comparten frente, la segunda sale a la casilla libre
+            // de al lado: ninguna se apila en la misma casilla.
+            if (usadas.has(`${f.x},${f.y}`)) {
+              const alt = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+                .map(([dx, dy]) => ({ x: f.x + dx, y: f.y + dy }))
+                .find(c => c.x >= 0 && c.y >= 0 && c.x < target.w && c.y < target.h &&
+                  target.solid[c.y * target.w + c.x] === "0" &&
+                  !usadas.has(`${c.x},${c.y}`) &&
+                  !(target.doors || []).some(o => o.x === c.x && o.y === c.y));
+              if (alt) f = alt;
+            }
+            usadas.add(`${f.x},${f.y}`);
+            // Mirar hacia fuera: el lado de la puerta en el que queda el frente.
+            const dir = f.y > d.y ? "down" : f.y < d.y ? "up" : f.x > d.x ? "right" : "left";
+            entry.outdoorWarps.push({ x: w.x, y: w.y, to: destId, tx: f.x, ty: f.y, dir });
+            // La puerta de fuera apunta a la caseta y entra por esta boca.
+            const puerta = (target.doors || []).find(o => o.x === d.x && o.y === d.y);
+            if (puerta) { puerta.to = g.id; puerta.entry = { x: w.x, y: w.y }; }
+          });
+      }
+      const pair = [...sides];
+      if (pair.length === 2) gatePairs.push({ a: pair[0], b: pair[1], gate: g.id });
+      gates.push(entry);
+      entries.push(entry);
+      info.push({ pret: g.pret, id: g.id, w: entry.w, h: entry.h, doors: 0, warps: entry.outdoorWarps.length, npcs: 0, trees: 0, caseta: pair });
+    } catch (err) {
+      warnings.push(`${g.pret}: ${err.message}`);
+    }
+  }
+  // Frente de cada puerta: la casilla de la calle a la que se sale del edificio.
+  // Se calcula en el mapa de fuera y viaja con la puerta; si no, la salida caía
+  // encima del propio warp y el jugador volvía a entrar (bucle de caseta).
+  // El frente no puede ser otra puerta del mismo mapa (las de dos hojas
+  // seguidas): si lo es, se prueba el lado siguiente.
+  // Componente pisable más grande de un mapa de fuera: el frente de una puerta
+  // tiene que dar a la calle, no a un jardín cerrado de dos casillas.
+  const compsOf = e => {
+    const w = e.w, h = e.h;
+    const comp = new Int32Array(w * h).fill(-1);
+    const sizes = [];
+    for (let i = 0; i < w * h; i++) {
+      if (comp[i] >= 0 || e.solid[i] !== "0") continue;
+      const id = sizes.length, st = [i];
+      comp[i] = id;
+      let n = 0;
+      while (st.length) {
+        const c = st.pop(); n++;
+        const cx = c % w, cy = (c / w) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (comp[j] < 0 && e.solid[j] === "0") { comp[j] = id; st.push(j); }
+        }
+      }
+      sizes.push(n);
+    }
+    const main = sizes.length ? sizes.indexOf(Math.max(...sizes)) : -1;
+    return { comp, main };
+  };
+  const calleDe = new Map();
+  const calle = e => {
+    if (!calleDe.has(e.id)) calleDe.set(e.id, compsOf(e));
+    return calleDe.get(e.id);
+  };
+  // Frente de la puerta: la casilla de al lado por la que se sale. Se prefiere
+  // la calle principal, luego cualquier casilla pisable y luego el agua (las
+  // bocas de las Islas Espuma se alcanzan surfeando). Nunca otra puerta.
+  const frenteLibre = (e, d) => {
+    const { comp, main } = calle(e);
+    const agua = e.layers?.find(l => l.name === "Water")?.data || null;
+    const dentro = (nx, ny) => nx >= 0 && ny >= 0 && nx < e.w && ny < e.h;
+    const esPuerta = (nx, ny) => e.doors.some(o => o !== d && o.x === nx && o.y === ny);
+    const lados = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+    for (const [ox, oy] of lados) {
+      const nx = d.x + ox, ny = d.y + oy;
+      if (dentro(nx, ny) && e.solid[ny * e.w + nx] === "0" && comp[ny * e.w + nx] === main && !esPuerta(nx, ny)) {
+        return { x: nx, y: ny };
+      }
+    }
+    for (const [ox, oy] of lados) {
+      const nx = d.x + ox, ny = d.y + oy;
+      if (dentro(nx, ny) && e.solid[ny * e.w + nx] === "0" && !esPuerta(nx, ny)) return { x: nx, y: ny };
+    }
+    for (const [ox, oy] of lados) {
+      const nx = d.x + ox, ny = d.y + oy;
+      if (dentro(nx, ny) && agua && agua[ny * e.w + nx] > 0 && !esPuerta(nx, ny)) return { x: nx, y: ny };
+    }
+    return frontOf(e, d.x, d.y);
+  };
+  for (const e of entries) {
+    // Una puerta de dos casillas seguidas abre dos veces el mismo edificio y su
+    // frente cae en la otra hoja: se queda la que tiene calle delante.
+    e.doors = e.doors.filter(d => {
+      const f = d.front || frenteLibre(e, d);
+      return !e.doors.some(o => o !== d && o.to === d.to && o.x === f.x && o.y === f.y);
+    });
+    for (const d of e.doors) {
+      if (!d.front) d.front = frenteLibre(e, d);
+      const key = `${e.id}:${d.x},${d.y}`;
+      const prev = doors[key] || {};
+      const dest = d.to || "";
+      doors[key] = {
+        name: prev.name || (dest.startsWith("fr:") ? dest.slice(3) : dest),
+        entry: d.entry || prev.entry,
+        front: d.front
+      };
+    }
+  }
+  // Portillo: si el frente de una puerta cae en un recinto cerrado (la valla de
+  // la guardería de la Ruta 5, el patio de una casa), se abre la casilla sólida
+  // que lo separa de la calle. Sin esto la puerta no se puede pisar.
+  for (const e of entries) {
+    const w = e.w, h = e.h;
+    for (const d of e.doors) {
+      if (!d.front) continue;
+      for (let intento = 0; intento < 3; intento++) {
+        const { comp, main } = compsOf(e);
+        const pocket = comp[d.front.y * w + d.front.x];
+        if (pocket < 0 || pocket === main) break;
+        let abierta = false;
+        for (let i = 0; i < w * h && !abierta; i++) {
+          if (e.solid[i] !== "1") continue;
+          const x = i % w, y = (i - x) / w;
+          let toca = false, calle = false;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const c = comp[ny * w + nx];
+            if (c === pocket) toca = true;
+            else if (c === main) calle = true;
+          }
+          if (toca && calle) {
+            e.solid = e.solid.slice(0, i) + "0" + e.solid.slice(i + 1);
+            abierta = true;
+          }
+        }
+        if (!abierta) break;
+      }
+    }
+  }
+  // Los pares con caseta no son enlaces: quitarlos del cálculo del borde evita
+  // los cuatro avisos de "sin casilla pisable".
+  const porCaseta = new Set();
+  for (const p of gatePairs) {
+    porCaseta.add(p.a + ">" + p.b);
+    porCaseta.add(p.b + ">" + p.a);
+  }
+  const links = outdoorLinks(built, porCaseta);
+  return { entries, info, doors, links, gates, gatePairs, warnings: [...warnings] };
+}
+
+// Enlaces entre exteriores a partir de las conexiones del decomp. Cada mapa
+// declara con qué mapa linda y en qué dirección; aquí se busca el tramo del
+// borde en el que los dos mapas son pisables a la vez. El signo del `offset`
+// del decomp no es fiable para todas las direcciones, así que se prueban los
+// dos y gana el que más casillas comparte.
+function outdoorLinks(built, skip = new Set()) {
+  // El decomp nombra los mapas con constantes (MAP_ROUTE4) y aquí con el
+  // nombre de carpeta (Route4): se comparan sin guiones y en mayúsculas.
+  const norm = s => String(s).replace(/^MAP_/, "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const byPret = new Map(built.map(b => [norm(b.o.pret), b]));
+  const out = [];
+  const seen = new Set();
+  for (const { o, entry, grid, mj } of built) {
+    for (const c of mj.connections || []) {
+      const target = byPret.get(norm(c.map || ""));
+      if (!target || target.o.id === o.id) continue;
+      // Este par va por una caseta (puerta), no por el borde.
+      if (skip.has(o.id + ">" + target.o.id)) continue;
+      const raw = String(c.direction || "").toLowerCase();
+      // El decomp dice up/down/left/right; aquí se trabaja con los puntos cardinales.
+      const dir = { up: "north", down: "south", left: "west", right: "east" }[raw] || raw;
+      const off = Number(c.offset || 0);
+      const pair = { from: o.id, to: target.o.id, dir };
+      if (seen.has(pair.from + ">" + pair.to)) continue;
+      const which = dir === "north" || dir === "south" ? "y" : "x";
+      let best = null;
+      for (const sign of [1, -1]) {
+        const cells = [];
+        if (which === "y") {
+          const ay = dir === "north" ? 0 : entry.h - 1;
+          const by = dir === "north" ? target.entry.h - 1 : 0;
+          for (let x = 1; x < entry.w - 1; x++) {
+            const nx = x + off * sign;
+            if (nx < 1 || nx >= target.entry.w - 1) continue;
+            if (grid[ay * entry.w + x] && target.grid[by * target.entry.w + nx]) cells.push({ x, y: ay, tx: nx, ty: by });
+          }
+        } else {
+          const ax = dir === "east" ? entry.w - 1 : 0;
+          const bx = dir === "east" ? 0 : target.entry.w - 1;
+          for (let y = 1; y < entry.h - 1; y++) {
+            const ny = y + off * sign;
+            if (ny < 1 || ny >= target.entry.h - 1) continue;
+            if (grid[y * entry.w + ax] && target.grid[ny * target.entry.w + bx]) cells.push({ x: ax, y, tx: bx, ty: ny });
+          }
+        }
+        if (!best || cells.length > best.length) best = cells;
+      }
+      if (!best || !best.length) {
+        warnings.push(`${o.pret}: conexión con ${target.o.pret} sin casilla pisable en el borde`);
+        continue;
+      }
+      // Casilla central del tramo: es la que se usa para entrar y salir.
+      const mid = best[Math.floor(best.length / 2)];
+      const back = best[Math.floor(best.length / 2)];
+      const towards = { north: "up", south: "down", east: "right", west: "left" }[dir];
+      const opposite = { up: "down", down: "up", left: "right", right: "left" }[towards];
+      out.push({ from: o.id, x: mid.x, y: mid.y, to: target.o.id, tx: mid.tx, ty: mid.ty, dir: towards });
+      out.push({ from: target.o.id, x: back.tx, y: back.ty, to: o.id, tx: back.x, ty: back.y, dir: opposite });
+      seen.add(o.id + ">" + target.o.id);
+      seen.add(target.o.id + ">" + o.id);
+    }
+  }
+  return out;
+}
 
 const ROUTES = [
   { pret: "Route21_North", id: "route21n", name: "Ruta 21 (norte)", zone: "ruta_mar" },
@@ -1525,14 +2214,19 @@ function emptyEntry(entry) {
 // Personaje principal del edificio en el decomp: a quién representa el NPC
 // (enfermera, dependiente, líder, profesor) y dónde está.
 const LEADER_GFX = /(BROCK|MISTY|LT_SURGE|SURGE|ERIKA|KOGA|SABRINA|BLAINE|GIOVANNI)/;
-function mainObject(objects, type) {
+function mainObject(objects, type, name = "") {
   if (!objects?.length) return null;
   if (type === "centro") return objects.find(o => /NURSE/.test(o.gfx)) || null;
   if (type === "tienda") return objects.find(o => /CLERK|MART_EMPLOYEE|RECEPTIONIST|WORKER_F/.test(o.gfx)) || null;
   if (type === "gimnasio") return objects.find(o => LEADER_GFX.test(o.gfx))
     || objects.find(o => LEADER_GFX.test(o.script)) || null;
-  if (type === "laboratorio") return objects.find(o => /PROF_OAK/.test(o.gfx))
-    || objects.find(o => /SCIENTIST/.test(o.gfx)) || null;
+  // Solo el laboratorio de Paleta tiene de dueño al profesor (Prof. Tejo). En
+  // los demás laboratorios (el de Canela) la gente es del propio mapa, así que
+  // no se toma a nadie como personaje principal: si no, el científico se perdía.
+  if (type === "laboratorio") {
+    if (!/^PalletTown_/.test(name)) return null;
+    return objects.find(o => /PROF_OAK/.test(o.gfx)) || objects.find(o => /SCIENTIST/.test(o.gfx)) || null;
+  }
   if (type === "torre") return objects.find(o => /CHANNELER|MEDIUM/.test(o.gfx)) || null;
   return null;
 }
@@ -1558,25 +2252,49 @@ const NPC_ROLE = {
   CeladonCity_GameCorner_EventScript_Fisher: "coins10"
 };
 
-function secondaryObjects(objects, main) {
+async function secondaryObjects(objects, main, name = "") {
   if (!objects?.length) return [];
+  const parties = await trainerParties();
+  const refs = await trainerPartyRefs();
+  // Todos los entrenadores del repositorio traen su clase real de
+  // `src/data/trainers.h` (gimnasios, Dojo, Silph S.A., Mansión, Calle
+  // Victoria...), no el «Entrenador» genérico. Las plantas sin puerta a la
+  // calle solo reciben entrenadores.
+  const classes = await trainerClasses();
+  const onlyTrainers = EXTRA_TRAINER_MAPS.has(name);
   return objects
     .filter(o => o !== main && o.gfx && o.gfx !== "0" && !PROP_GFX.test(o.gfx))
     .filter(o => !/INVISIBLE/.test(o.movement || ""))
-    .map(o => ({
-      kind: /TRAINER_TYPE_(?!NONE)/.test(o.trainer) ? "trainer" : "npc",
-      gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""),
-      x: o.x, y: o.y, dir: o.dir,
-      // Papel de guion de algunos personajes con menú propio (el Casino).
-      ...(NPC_ROLE[o.script] ? { role: NPC_ROLE[o.script] } : {}),
-      // Gurús Pesca: su guion entrega una caña con las páginas del decomp.
-      ...(o.gift ? { role: "rod", gift: o.gift } : {}),
-      // Solo si el decomp trae texto/nombre para este personaje.
-      ...(o.name ? { name: o.name } : {}),
-      ...(o.text ? { text: enEspanol(o.text) } : {}),
-      ...(o.intro ? { intro: enEspanol(o.intro) } : {}),
-      ...(o.post ? { post: enEspanol(o.post) } : {})
-    }));
+    .filter(o => !onlyTrainers || /TRAINER_TYPE_(?!NONE)/.test(o.trainer))
+    .map(o => {
+      const trainer = /TRAINER_TYPE_(?!NONE)/.test(o.trainer);
+      const team = trainer ? parties.get(refs.get(o.trainerId) || "") : null;
+      // Clase del entrenador: los reclutas del Team Rocket y la Calle Victoria
+      // dan el sprite y el nombre del combate (`npc.cls`).
+      let cls = null;
+      if (trainer) {
+        const base = TRAINER_CLASS_ES[classes.get(o.trainerId)] || null;
+        cls = base === "Entrenador guay" && /COOLTRAINER_F/.test(o.gfx) ? "Entrenadora guay" : base;
+        if (!cls && /^TRAINER_TEAM_ROCKET/.test(o.trainerId || "")) cls = "Team Rocket";
+      }
+      return {
+        kind: trainer ? "trainer" : "npc",
+        gfx: o.gfx.replace(/^OBJ_EVENT_GFX_/, ""),
+        ...(cls ? { cls } : {}),
+        x: o.x, y: o.y, dir: o.dir,
+        // Papel de guion de algunos personajes con menú propio (el Casino).
+        ...(NPC_ROLE[o.script] ? { role: NPC_ROLE[o.script] } : {}),
+        // Gurús Pesca: su guion entrega una caña con las páginas del decomp.
+        ...(o.gift ? { role: "rod", gift: o.gift } : {}),
+        // Equipo real de los entrenadores del decomp (Calle Victoria, etc.).
+        ...(team?.length ? { team, reward: 10 * Math.max(...team.map(t => t[1])) } : {}),
+        // Solo si el decomp trae texto/nombre para este personaje.
+        ...(o.name ? { name: nombreNpc(o.name) } : {}),
+        ...(o.text ? { text: enEspanol(o.text) } : {}),
+        ...(o.intro ? { intro: enEspanol(o.intro) } : {}),
+        ...(o.post ? { post: enEspanol(o.post) } : {})
+      };
+    });
 }
 
 // ------------------------- Reparto puerta -> mapa ----------------------
@@ -1633,8 +2351,22 @@ const ROUTE_DOORS = {
 const TOWN_DOORS = {
   "cinnabar:11,9": "Route12_FishingHouse"
 };
-// Raíces de interior que no salen de ninguna puerta de pueblo.
-const EXTRA_ROOTS = ["PokemonLeague_LoreleisRoom"];
+// Raíces de interior que no salen de ninguna puerta de pueblo. La Liga entera
+// se siembra para que el límite de interiores no deje fuera ninguna sala del
+// Alto Mando, la del Campeón ni el Salón de la Fama.
+const EXTRA_ROOTS = [
+  "PokemonLeague_LoreleisRoom",
+  "PokemonLeague_BrunosRoom",
+  "PokemonLeague_AgathasRoom",
+  "PokemonLeague_LancesRoom",
+  "PokemonLeague_ChampionsRoom",
+  "PokemonLeague_HallOfFame"
+];
+// Plantas del Escondite Rocket que se llegan por dentro y no por una puerta
+// de pueblo: se siembran para que entren antes del límite de interiores.
+const ROCKET_HIDEOUT_ROOMS = [
+  "RocketHideout_B2F", "RocketHideout_B3F", "RocketHideout_B4F", "RocketHideout_Elevator"
+];
 
 function pickFor(town, type, index) {
   const t = TOWN[town];
@@ -1661,7 +2393,7 @@ function pickFor(town, type, index) {
   return (HOUSES[town] || [])[index] ?? null;
 }
 
-export async function generateFirered(outDir, dataDir, towns, routes = []) {
+export async function generateFirered(outDir, dataDir, towns, routes = [], preDoors = null) {
   mkdirSync(outDir, { recursive: true });
   const doors = {};                       // "ciudad:x,y" -> nombre del repo
   const townOf = new Map();               // nombre -> { town, x, y } de su puerta
@@ -1669,7 +2401,22 @@ export async function generateFirered(outDir, dataDir, towns, routes = []) {
   // Cada puerta del juego apunta al interior del repositorio que le toca. El
   // tipo (Centro, tienda, gimnasio, casa) lo pone tools/build-kanto.mjs mirando
   // el tejado de cada edificio, así que aquí solo se traduce a su mapa.
-  for (const town of towns) {
+  // Puertas de los exteriores del decomp: el warp ya dice a qué mapa del
+  // repositorio entra, así que no hay que repartir interiores por tejados.
+  if (preDoors) {
+    for (const [key, val] of Object.entries(preDoors)) {
+      const name = typeof val === "string" ? val : val?.name;
+      if (!name) continue;
+      const [town, xy] = key.split(":");
+      const [x, y] = String(xy || "").split(",").map(Number);
+      if (!town || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const type = doorTypeOf(name);
+      doors[key] = name;
+      if (!wanted.has(name)) wanted.set(name, type);
+      if (!townOf.has(name)) townOf.set(name, { town, x, y });
+    }
+  }
+  for (const town of preDoors ? [] : towns) {
     let houseIndex = 0;
     for (const d of town.doors || []) {
       const type = d.type || "casa";
@@ -1700,11 +2447,12 @@ export async function generateFirered(outDir, dataDir, towns, routes = []) {
   // enlaza desde una casilla fija del mapa, así que se siembra a mano y el
   // recorrido de warps trae el resto del Alto Mando y la sala del Campeón.
   for (const name of EXTRA_ROOTS) if (!wanted.has(name)) wanted.set(name, "liga");
+  for (const name of ROCKET_HIDEOUT_ROOMS) if (!wanted.has(name)) wanted.set(name, typeOfName(name));
 
   // Grafo de interiores: cada escalera, ascensor o puerta interior del repo
   // lleva a otro mapa (2F, 3F, azotea...). Se recorren todos los destinos para
   // que cada salida tenga su propio mapa y no se salga al pueblo por ellas.
-  const MAX_INTERIORS = 120;
+  const MAX_INTERIORS = 130;
   const queue = [...wanted.keys()];
   const seen = new Set(queue);
   const repoWarps = new Map();            // nombre -> warps del repo
@@ -1810,13 +2558,16 @@ export async function generateFirered(outDir, dataDir, towns, routes = []) {
         frWarps.push({ x: w.x, y: w.y, to: "town" });
       }
     }
-    const mainObj = mainObject(b.objects, wanted.get(name));
+    const mainObj = mainObject(b.objects, wanted.get(name), name);
     // Las salas de la Liga no tienen puerta a la calle (se llega por dentro),
     // pero sí llevan a su líder: se marcan como `liga` para que el juego los
     // coloque en la casilla del object_event del repo.
     const leagueRoom = /^PokemonLeague_/.test(name);
     b.entry.frNpc = where && mainObj ? { x: mainObj.x, y: mainObj.y, dir: mainObj.dir } : null;
-    b.entry.frNpcs = where || leagueRoom ? secondaryObjects(b.objects, mainObj) : [];
+    // Las plantas sin puerta a la calle (EXTRA_TRAINER_MAPS: Escondite Rocket
+    // B1F, Silph S.A. 2F y Mansión Pokémon 2F) también traen sus entrenadores.
+    const conNpc = where || leagueRoom || EXTRA_TRAINER_MAPS.has(name);
+    b.entry.frNpcs = conNpc ? await secondaryObjects(b.objects, mainObj, name) : [];
     b.entry.frWarps = frWarps;
     // El ascensor del Centro Comercial enseña en su menú lo que hay en cada
     // planta, con el texto del decomp; los demás ascendores usan su número.

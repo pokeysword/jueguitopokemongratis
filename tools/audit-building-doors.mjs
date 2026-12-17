@@ -42,8 +42,11 @@ for (const [nombre, meta] of Object.entries(firered.maps)) {
   if (!interior) { fails.push(`${nombre}: el juego no construye el interior`); continue; }
   const abre = interior.tiled?.pretName || interior.name;
   if (abre !== nombre) fails.push(`${nombre}: el juego entra en «${abre}»`);
+  // El frente lo guarda la puerta (la casilla de la calle delante del edificio);
+  // en los mapas viejos se supone la de debajo.
+  const frente = puerta.front || { x: meta.door.x, y: meta.door.y + 1 };
   const vuelta = (interior.warps || []).find(w => w.to === meta.town &&
-    Math.abs((w.tx ?? -99) - meta.door.x) <= 1 && Math.abs((w.ty ?? -99) - (meta.door.y + 1)) <= 1);
+    Math.abs((w.tx ?? -99) - frente.x) <= 1 && Math.abs((w.ty ?? -99) - frente.y) <= 1);
   if (!vuelta) fails.push(`${nombre}: no sale al frente de la puerta de ${meta.town}`);
   rows.push(`${sitio} ${tipo} ${abre === nombre ? "OK" : "MAL"}`);
 }
@@ -58,6 +61,11 @@ const solido = (m, x, y) => {
   return String(m.solid?.[y * m.w + x]) === "1";
 };
 let puertas = 0;
+// Los mapas del decomp no traen capa de edificios, pero sus puertas sí se
+// revisan: cada una guarda la casilla de calle de delante y esa casilla tiene
+// que pisarse y no ser otra puerta.
+const decompMaps = new Set();
+let decompPuertas = 0;
 for (const m of maps) {
   if (m.kind !== "town" && m.kind !== "route") continue;
   for (const d of m.doors || []) {
@@ -65,6 +73,18 @@ for (const m of maps) {
     const clave = `${m.id}:${d.x},${d.y}`;
     const repo = firered.doors[clave] || null;
     const tipo = d.type || "casa";
+    if (m.decomp) {
+      decompMaps.add(m.id);
+      decompPuertas++;
+      const f = d.front;
+      if (!f) fails.push(`${m.id} (${d.x},${d.y}): puerta del decomp sin casilla de calle delante`);
+      else {
+        if (solido(m, f.x, f.y)) fails.push(`${m.id} (${d.x},${d.y}): el frente (${f.x},${f.y}) no se pisa`);
+        if ((m.doors || []).some(o => o !== d && o.x === f.x && o.y === f.y)) {
+          fails.push(`${m.id} (${d.x},${d.y}): el frente (${f.x},${f.y}) es otra puerta`);
+        }
+      }
+    }
     if (capasEdificios(m).length && !hayEdificio(m, d.x, d.y - 1)) {
       fails.push(`${m.id} (${d.x},${d.y}): la puerta no tiene edificio encima`);
     }
@@ -85,4 +105,4 @@ if (fails.length) {
   console.error(`Edificios MAL: ${fails.length} problema(s)\n  ` + fails.join("\n  "));
   process.exit(1);
 }
-console.log(`Edificios OK: ${conPuerta} edificios del repositorio con puerta y ${puertas} puertas en los mapas; todas abren su edificio y salen a su calle.`);
+console.log(`Edificios OK: ${conPuerta} edificios del repositorio con puerta y ${puertas} puertas en los mapas (${decompPuertas} en ${decompMaps.size} mapas del decomp); todas abren su edificio y salen a su calle.`);

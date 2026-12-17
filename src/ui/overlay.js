@@ -9,6 +9,10 @@ import { GYMS } from "../game/story.js";
 import { levelCapInfo, GYM_ORDER } from "../game/levelcap.js";
 
 const $ = sel => document.querySelector(sel);
+// Escapa el texto que va a entrar en el HTML de la pantalla: nombres de
+// jugador con `<`, `&` o comillas se enseñan tal cual y no rompen la caja.
+const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escaparHtml = s => String(s).replace(/[&<>"']/g, c => ESCAPES[c]);
 const fmtTime = s => { const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60); return `${hh}h ${String(mm).padStart(2, "0")}m`; };
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -55,6 +59,9 @@ class UIEngine {
     // cambia desde Pausa y se guarda con la partida.
     this.textSpeeds = { normal: 2, fast: 6, instant: 0 };
     this.textSpeed = "normal";
+    // Marcas de los textos ({PLAYER}, {RIVAL}). El juego registra aquí cómo se
+    // llaman el jugador y su rival al arrancar (ver `setTextVars`).
+    this.textVars = () => ({});
     this.onKeyBound = this.onKey.bind(this);
   }
   setTextSpeed(speed) {
@@ -74,6 +81,10 @@ class UIEngine {
     if (!this.busy) return;
     const modal = this.currentModal;
     if (!modal) return;
+    // La pulsación que abre un diálogo o una pregunta no debe cerrarlo ni
+    // elegir su primera opción en el acto: Input escucha antes que la interfaz
+    // y el mismo evento de teclado todavía sigue vivo.
+    if (modal.openedAt && e.timeStamp <= modal.openedAt) return;
     const k = e.code;
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "KeyC", "KeyZ", "KeyX", "Escape", "Backspace"].includes(k)) e.preventDefault();
     if (modal.type === "dialog") {
@@ -109,6 +120,22 @@ class UIEngine {
     }
   }
 
+  // Cambia las marcas de los textos por su valor. Se llama en cada caja de
+  // diálogo, en cada pregunta y en cada aviso, así que ningún texto puede
+  // enseñar «{PLAYER}» aunque llegue por un camino que no pase por `frLine`.
+  // Con `html` el valor se escapa: la pregunta y las opciones de `ask` van al
+  // HTML de la pantalla, y un nombre con `<` o `&` rompería el texto (o metería
+  // etiquetas). Las cajas de diálogo usan `textContent` y no se escapan.
+  setTextVars(fn) { this.textVars = typeof fn === "function" ? fn : () => ({}); }
+  marcas(t, html = false) {
+    const v = this.textVars() || {};
+    return String(t ?? "").replace(/\{(PLAYER|RIVAL)\}/g, (m, k) => {
+      const valor = v[k];
+      if (valor == null) return m;
+      return html ? escaparHtml(valor) : String(valor);
+    });
+  }
+
   // ---------------- Diálogo ----------------
   async say(lines, opts = {}) {
     for (const item of lines) {
@@ -119,6 +146,7 @@ class UIEngine {
   message(text, opts = {}) {
     return new Promise(resolve => {
       this.busy = true;
+      text = this.marcas(text);
       const wrap = h("div", "dialogue");
       const box = h("div", "box");
       const sp = h("div", "speaker", opts.speaker || "");
@@ -148,7 +176,7 @@ class UIEngine {
       }
       const clickHandler = () => this.dialogAdvance();
       box.addEventListener("click", clickHandler);
-      this.stack.push({ type: "dialog", el: wrap, cleanup: () => { box.removeEventListener("click", clickHandler); wrap.remove(); } });
+      this.stack.push({ type: "dialog", el: wrap, cleanup: () => { box.removeEventListener("click", clickHandler); wrap.remove(); }, openedAt: performance.now() });
     });
   }
   dialogAdvance(cancel = false) {
@@ -185,13 +213,13 @@ class UIEngine {
     return new Promise(resolve => {
       this.busy = true;
       const wrap = h("div", "dialogue");
-      const box = h("div", "box", `<div class="text">${question}</div>`);
+      const box = h("div", "box", `<div class="text">${this.marcas(question, true)}</div>`);
       wrap.append(box);
       const panel = h("div", "choices");
-      const modal = { type: "choice", el: panel, options, index: 0, resolve };
+      const modal = { type: "choice", el: panel, options, index: 0, resolve, openedAt: performance.now() };
       options.forEach((opt, i) => {
         const b = h("button", "choice");
-        b.innerHTML = `${opt.label}${opt.sub ? `<span class="sub">${opt.sub}</span>` : ""}`;
+        b.innerHTML = `${this.marcas(opt.label, true)}${opt.sub ? `<span class="sub">${this.marcas(opt.sub, true)}</span>` : ""}`;
         b.addEventListener("click", () => this.pickChoice(i));
         b.addEventListener("pointerenter", () => { modal.index = i; this.paintChoice(modal); });
         panel.append(b);
@@ -227,7 +255,7 @@ class UIEngine {
     if (typeof body === "string") bodyEl.innerHTML = body;
     else if (body) bodyEl.append(body);
     menu.append(head, bodyEl);
-    if (footer) { const f = h("div", "menuHead"); f.style.borderTop = "1px solid var(--line)"; f.style.borderBottom = "0"; f.innerHTML = footer; menu.append(f); }
+    if (footer) { const f = h("div", "menuFoot", footer); menu.append(f); }
     wrap.append(menu);
     this.root.append(wrap);
     // Marca de apertura: con X se abre el menú, y el mismo X llega a este
@@ -267,7 +295,7 @@ class UIEngine {
   }
   toast(text, ms = 2200) {
     if (!this.root) return;
-    const key = String(text).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    const key = this.marcas(text, true).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
     if (!key) return;
     const layer = this.toastLayer();
     const dup = [...layer.children].find(el => el._key === key);
@@ -321,7 +349,7 @@ class UIEngine {
           row.type = "button";
           if (mark) row.classList.add("canUse");
           row.innerHTML = `${monImgTag(p)}<div style="flex:1">
-            <div class="pname">${ov?.name || nameOf(p)} ${mark ? `<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">${mark}</span>` : ""} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+            <div class="pname">${ov?.name || nameOf(p)} ${mark ? `<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">${mark}</span>` : ""} ${p.isSilvano ? '<span class="pill" style="color:#f7d060;border-color:#f7d06088;background:#f7d06018">LEGENDARIO</span>' : ""} ${p.battleMega ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""} ${p.shiny ? '<span class="pill shiny">✦ SHINY</span>' : ""}</div>
             <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span>${held ? `<span class="heldIco">${iconTag(p.heldItem, held.category)}${held.name}</span>` : ""}</div>
             <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
           row.addEventListener("click", () => {
@@ -371,6 +399,7 @@ class UIEngine {
         <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
           ${tipos.map(t => `<span class="pill" style="color:${TYPE_COLORS[t]};border-color:${TYPE_COLORS[t]}88;background:${TYPE_COLORS[t]}18">${typeName(t)}</span>`).join("")}
           ${ov ? '<span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}
+          ${p.shiny ? '<span class="pill shiny">✦ SHINY</span>' : ""}
           <span class="pill" style="color:#9ab3a4;border-color:#9ab3a466">${p.nature}</span>
         </div>
         <div class="small muted">Habilidad: <b style="color:var(--txt)">${ab?.name || "-"}</b> · Amistad: ${p.friendship}</div>
@@ -390,7 +419,7 @@ class UIEngine {
     const footer = h("div", "rowBtns");
     footer.style.marginTop = "10px";
     const back = h("button", "bigBtn ghost", "Volver");
-    back.addEventListener("click", () => { this.closeMenu(); onBack?.(); });
+    back.addEventListener("click", () => { this.closeMenu(); });
     footer.append(back);
     body.append(footer);
     paintIcons(body);
@@ -436,8 +465,12 @@ class UIEngine {
       const max = maxHpOf(p);
       const pct = Math.round(p.hp / max * 100);
       const row = h("button", "partyRow");
-      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}</div><div class="meta"><span>Nv. ${p.level}</span><span>${p.hp}/${max} PS</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}</div><div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
+      row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${nameOf(p)}${p.shiny ? ' <span class="pill shiny">✦ SHINY</span>' : ""}</div><div class="meta"><span>Nv. ${p.level}</span><span>${p.hp}/${max} PS</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}</div><div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
       row.addEventListener("click", () => {
+        // La lista de la mochila puede estar desactualizada si se acaba de
+        // gastar el último objeto: sin esta comprobación se podía seguir
+        // usando y la cantidad acababa en NaN.
+        if (!((game.bag[key] || 0) > 0)) { this.toast("No te queda de ese objeto."); return; }
         const e = it.effect || {};
         // Éter y Más PP van a un movimiento concreto: se elige cuál antes de
         // gastar el objeto. Elixir y Elixir Máximo dan PP a todos de golpe.
@@ -457,12 +490,16 @@ class UIEngine {
         let used = false;
         const fainted = isFainted(p);
         if (e.revive) {
-          if (fainted) { p.hp = Math.max(1, Math.floor(max * e.revive)); used = true; }
+          if (fainted) {
+            p.hp = Math.max(1, Math.floor(max * e.revive));
+            p.status = null; p.statusTurns = 0; p.toxCounter = 0;
+            used = true;
+          }
         } else if (!fainted) {
           if (e.heal && p.hp < max) { p.hp = Math.min(max, p.hp + e.heal); used = true; }
           if (e.cure) {
             const quita = e.cure === "all" ? !!p.status : p.status === e.cure;
-            if (quita) { p.status = null; p.statusTurns = 0; used = true; }
+            if (quita) { p.status = null; p.statusTurns = 0; p.toxCounter = 0; used = true; }
           }
           if (e.ppAll) for (const m of p.moves) if (m.pp < m.maxPp) { m.pp = e.ppAll === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.ppAll); used = true; }
         }
@@ -491,14 +528,13 @@ class UIEngine {
       b.innerHTML = `<span style="flex:1">${name}<small>${m.pp}/${m.maxPp} PP${ups ? ` · ${ups} Más PP` : ""}</small></span>`;
       b.addEventListener("click", () => {
         if (!ok) return;
-        if (!((game.bag[it.key] || 0) > 0)) { this.toast("No te queda de ese objeto."); this.closeMenu(); onDone?.(); return; }
+        if (!((game.bag[it.key] || 0) > 0)) { this.toast("No te queda de ese objeto."); this.closeMenu(); return; }
         if (e.ppUp) raiseMaxPp(m);
         else m.pp = e.pp === 9999 ? m.maxPp : Math.min(m.maxPp, m.pp + e.pp);
         game.bag[it.key]--; if (game.bag[it.key] <= 0) delete game.bag[it.key];
         Audio.sfx("heal");
         this.toast(`${it.name}: ${name}.`);
         this.closeMenu();
-        onDone?.();
       });
       body.append(b);
     });
@@ -558,7 +594,7 @@ class UIEngine {
         const row = h("button", "partyRow");
         row.type = "button";
         row.innerHTML = `${monImgTag(p)}<div style="flex:1">
-          <div class="pname">${nameOf(p)} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
+          <div class="pname">${nameOf(p)}${p.shiny ? ' <span class="pill shiny">✦ SHINY</span>' : ""} ${sabe ? '<span class="pill" style="color:#8fe0b4;border-color:#8fe0b488;background:#8fe0b418">YA LO SABE</span>' : ""}</div>
           <div class="meta"><span>Nv. ${p.level}</span><span>${p.moves.length}/4 movimientos</span></div></div>`;
         row.addEventListener("click", async () => {
           Audio.sfx("select");
@@ -717,7 +753,7 @@ class UIEngine {
     const won = GYM_ORDER.map(id => GYMS[id]).filter(g => game.badges.includes(g.badge)).map(g => g.badgeName);
     body.append(h("div", "cardTop", `
       <span class="cardFace" style="background-image:url(assets/characters/red.png)"></span>
-      <span class="cardWho"><b>${game.name || "Fer"}</b><small>Entrenador de Pueblo Paleta</small></span>
+      <span class="cardWho"><b>${escaparHtml(game.name || "Fer")}</b><small>Entrenador de Pueblo Paleta</small></span>
       <span class="cardCap">${info.postgame ? "Sin tope" : `Nv. ${info.cap}`}</span>`));
     row("Dinero", `${game.money} ₽`);
     row("Medallas", `${game.badges.length}/8`, `<span class="cardDots">${dots}</span>`);
@@ -731,7 +767,11 @@ class UIEngine {
     this.openMenu({
       title: "Carné del jugador",
       body,
-      footer: "Nadie de tu equipo pasa del nivel máximo: sube al ganar la siguiente medalla."
+      footer: info.postgame
+        ? "Campeón vencido: tu equipo puede llegar al Nv. 100."
+        : info.isLeague
+          ? "Con las ocho medallas, el tope es el del Alto Mando y el Campeón."
+          : "Nadie de tu equipo pasa del nivel máximo: sube al ganar la siguiente medalla."
     });
   }
 }

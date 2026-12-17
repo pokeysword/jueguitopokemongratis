@@ -61,6 +61,32 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #14502f}
 .bigBtn.ghost{background:linear-gradient(180deg,#21362c,#17251e);color:var(--txt);box-shadow:0 4px 0 #0c1712,0 8px 18px #0005}
 .bigBtn.danger{background:linear-gradient(180deg,#e06464,#b33a3a);color:#1a0505;box-shadow:0 4px 0 #68201f}
+/* Huecos de guardado: dos tarjetas con nombre, mapa y fecha. */
+/* La caja se limita al ancho de la ventana: en pantallas estrechas la tarjeta
+   entera se ve, con la fecha y el botón Volver dentro. */
+/* La falta de alto en ventanas pequeñas no debe cortar la lista: la pantalla de
+   huecos cubre la ventana entera y puede desplazarse. */
+#slotScreen{position:fixed;z-index:60;overflow:auto;padding:16px}
+#slotScreen .panelBox{max-width:min(430px,calc(100vw - 24px));padding:18px 16px}
+#slotScreen h3{font-size:18px;margin-bottom:4px}
+#slotScreen .panelBox p{margin:0 0 10px;font-size:12px}
+.slotList{display:flex;flex-direction:column;gap:8px;margin:10px 0 8px;text-align:left}
+.slotCard{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;cursor:pointer;text-align:left;
+  background:#0c1712;border:1px solid #2d4a3b;border-radius:14px;color:var(--txt);
+  box-shadow:0 3px 0 #0a130e,0 6px 14px #0005;transition:transform .08s,filter .15s,border-color .15s}
+.slotCard:hover{filter:brightness(1.1);border-color:var(--accent)}
+.slotCard:active{transform:translateY(2px);box-shadow:0 1px 0 #0a130e}
+.slotCard.empty{opacity:.75;border-style:dashed}
+.slotCard.confirm{border-color:#e06464;background:#2a1210}
+.slotNum{flex:0 0 26px;height:26px;line-height:26px;text-align:center;border-radius:50%;font-size:13px;
+  background:var(--accent);color:#06130c;font-weight:900}
+.slotCard.empty .slotNum{background:#2d4a3b;color:var(--dim)}
+.slotBody{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.slotName{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slotMeta{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slotDate{font-size:11px;color:#8fa79a;white-space:nowrap}
+.slotTag{font-size:11px;color:var(--accent2);font-weight:800;letter-spacing:.05em}
+
 .genderRow{display:flex;gap:10px;justify-content:center;margin-top:8px}
 .genderBtn{background:#0c1712;border:1px solid #2d4a3b;color:var(--dim);padding:8px 18px;border-radius:10px;font-weight:700;cursor:pointer}
 .genderBtn.active{color:#06130c;background:var(--accent);border-color:var(--accent)}
@@ -91,7 +117,9 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 .menuHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);
   background:#0e1c15;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px;color:var(--accent)}
 .menuHead .close{background:#1c2f26;color:var(--txt);border:1px solid #335744;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
-.menuBody{padding:12px;overflow:auto}
+.menuFoot{flex:none;padding:9px 16px;border-top:1px solid var(--line);background:#0b1711;color:var(--dim);
+  font-size:11.5px;font-weight:600;line-height:1.35;letter-spacing:.01em;text-transform:none}
+.menuBody{padding:12px;overflow:auto;min-width:0}
 .menuGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .menuItem{background:#101e17;border:1px solid #294436;border-radius:10px;padding:11px 12px;cursor:pointer;color:var(--txt);
   display:flex;gap:10px;align-items:center;text-align:left;font-size:13.5px;font-family:inherit;transition:background .12s}
@@ -120,6 +148,7 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 .badgeDot.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#d6a419 70%);border-color:#f7d060;box-shadow:0 0 8px #f7d06088}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid}
 .pill.psn{color:#c084fc;border-color:#c084fc66;background:#c084fc18}
+.pill.shiny{color:#f7e58a;border-color:#f7e58a88;background:#f7e58a18;text-shadow:0 0 6px #f7e58a66}
 .pill.brn{color:#ff9b6b;border-color:#ff9b6b66;background:#ff9b6b18}
 .pill.par{color:#f7d060;border-color:#f7d06066;background:#f7d06018}
 .pill.slp{color:#9ab3a4;border-color:#9ab3a466;background:#9ab3a418}
@@ -166,17 +195,17 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 
 /* ---------- Toasts / HUD ---------- */
 /* Carné del jugador (menú de pausa → Carné). */
-.carnet{display:flex;flex-direction:column;gap:6px;min-width:320px}
+.carnet{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
 .cardTop{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#0f2a1d,#143a27);border:1px solid #2f5342}
 .cardFace{width:48px;height:64px;background-repeat:no-repeat;background-size:288px 64px;background-position:0 0;image-rendering:pixelated;flex:0 0 auto}
 .cardWho{display:flex;flex-direction:column;flex:1}
 .cardWho b{font-size:15px;color:#eafff2}
 .cardWho small{font-size:11px;color:#9fc7b1}
 .cardCap{font-size:13px;font-weight:800;color:#f7d060;background:#f7d06020;border:1px solid #f7d06066;border-radius:99px;padding:3px 9px}
-.cardRow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#0b1a12aa;border:1px solid #1e3a2b;font-size:12px}
+.cardRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:6px 8px;border-radius:8px;background:#0b1a12aa;border:1px solid #1e3a2b;font-size:12px}
 .cardRow .cardLabel{color:#8fb6a0;min-width:96px;font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.05em}
-.cardRow .cardValue{color:#eafff2;font-weight:700}
-.cardRow .cardHint{margin-left:auto;color:#9fc7b1;font-size:11px;text-align:right}
+.cardRow .cardValue{color:#eafff2;font-weight:700;min-width:0}
+.cardRow .cardHint{margin-left:auto;color:#9fc7b1;font-size:11px;text-align:right;min-width:0}
 .cardRow .cardDots{margin-left:auto;display:flex;gap:2px}
 /* Pila de avisos: se apilan hacia abajo en vez de dibujarse uno encima de otro. */
 .toasts{position:absolute;left:0;right:0;top:14px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:29}

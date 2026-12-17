@@ -2,6 +2,7 @@
 import { KANTO_MAPS, FIRERED_DOORS } from "../../data/kanto/maps.js";
 import { image } from "../core/images.js";
 import { LINKS, DOOR_TYPES, SPECIAL_WARPS } from "./kanto-links.js";
+import { spriteForGfx } from "./characters.js";
 
 export const TILE = 32;
 const FLOOR = 0, TALL = 1, TREE = 2, WATER = 3;
@@ -91,7 +92,7 @@ function baseMap(def, id) {
     // equipo y sus frases en español. La bandera de vencido viaja en la partida.
     npcs: (def.frNpcs || []).map((n, i) => ({
       id: `frcave_${id}_${i}`, kind: n.kind, name: n.name, cls: n.cls,
-      x: n.x, y: n.y, dir: n.dir || "down", sprite: n.sprite || null,
+      x: n.x, y: n.y, dir: n.dir || "down", sprite: n.sprite || spriteForGfx(n.gfx),
       team: n.team, reward: n.reward, flag: `cavetr_${id}_${i}`,
       intro: n.intro, post: n.post
     })),
@@ -107,8 +108,8 @@ function baseMap(def, id) {
     // Árboles cortables (los `CUT_TREE` del decomp): bloquean su casilla hasta
     // que se cortan con la MO Corte; la bandera viaja en la partida.
     trees: (def.frTrees || []).map((t, i) => ({ x: t.x, y: t.y, flag: `tree_${id}_${i}` })),
-    // Desniveles del mapa: casillas de borde de ladrillo que se saltan hacia
-    // abajo y no se suben (`ledgeAt` en world.js).
+    // Desniveles del mapa: casillas de borde de ladrillo que se saltan en una
+    // sola dirección (`d`/`u`/`l`/`r`) y no se suben (`ledgeAt` en world.js).
     ledge: def.ledge || null,
     // Casillas de guion (los `coord_events` del decomp): al pisarlas se lanza
     // una escena una sola vez por partida. En la Ruta 24 son los disparadores
@@ -133,6 +134,26 @@ const FIRERED_ENTRY = (() => {
     const [city, xy] = key.split(":");
     const [x, y] = xy.split(",").map(Number);
     out.set(val.name, { city, x, y });
+  }
+  return out;
+})();
+
+// Casillas de puerta de cada interior (una por puerta, contando las de doble
+// hoja): son las únicas que deben sacar a la calle en un interior de tipo casa.
+// Se juntan la entrada que guarda el build y la de las puertas del mapa, que
+// además trae la vuelta de las casetas de dos carriles del Bosque Verde.
+const FIRERED_DOOR_CELLS = (() => {
+  const out = new Map();
+  const add = (name, cell) => {
+    if (!name || !cell) return;
+    if (!out.has(name)) out.set(name, new Set());
+    out.get(name).add(cell.x + "," + cell.y);
+  };
+  for (const val of Object.values(FIRERED_DOORS)) add(val.name, val.entry);
+  for (const m of KANTO_MAPS) for (const d of m.doors || []) {
+    if (!d.to) continue;
+    const name = d.to.startsWith("fr:") ? d.to.slice(3) : (KANTO_BY_ID[d.to]?.pretName || null);
+    add(name, d.return || d.entry);
   }
   return out;
 })();
@@ -171,17 +192,52 @@ function addFireredWarps(map, def, city, dx, dy) {
   const list = def?.frWarps;
   if (!list?.length) return;
   const street = city == null ? STREET_EXITS[def.id] : null;
+  // La salida cae en el frente de la puerta que guardó el build (la casilla de
+  // la calle delante del edificio), no en la casilla de la puerta.
+  const own = city != null && dx != null ? FIRERED_DOORS[`${city}:${dx},${dy}`] : null;
+  // El frente guardado se usa tal cual si se pisa: buscar «la calle más
+  // cercana» movia la salida a la puerta de otro edificio.
+  const townDef = city != null ? KANTO_BY_ID[city] : null;
+  const frente = own?.front && townDef && own.front.x >= 0 && own.front.y >= 0 &&
+    own.front.x < townDef.w && own.front.y < townDef.h &&
+    townDef.solid[own.front.y * townDef.w + own.front.x] === "0"
+    ? { x: own.front.x, y: own.front.y } : null;
   const out = street
     ? townSpawnNear(street.city, street.x, street.y + 1)
-    : city != null && dx != null ? townSpawnNear(city, +dx, +dy + 1) : null;
+    : frente || (city != null && dx != null ? townSpawnNear(city, +dx, +dy + 1) : null);
+  // Un edificio puede tener varias puertas en la calle: la caseta de la Ruta 16
+  // tiene cuatro. Cada boca vuelve al frente de su propia puerta y mira hacia
+  // fuera. Antes todas volvían a la primera y se salía siempre al mismo sitio.
+  const pret = def.id.startsWith("fr:") ? def.id.slice(3) : "";
+  const porBoca = new Map();
+  for (const [key, val] of Object.entries(FIRERED_DOORS)) {
+    const [c, xy] = key.split(":");
+    // Sin filtrar por ciudad: una caseta de ruta tiene puertas en dos calles
+    // distintas y cada boca debe volver a su propio frente.
+    if (val.name !== pret || !val.entry || !val.front) continue;
+    const [x, y] = xy.split(",").map(Number);
+    const td = KANTO_BY_ID[c];
+    const f = val.front;
+    if (!td || f.x < 0 || f.y < 0 || f.x >= td.w || f.y >= td.h) continue;
+    if (td.solid[f.y * td.w + f.x] !== "0") continue;
+    const dir = f.y > y ? "down" : f.y < y ? "up" : f.x > x ? "right" : "left";
+    porBoca.set(`${val.entry.x},${val.entry.y}`, { x: f.x, y: f.y, dir, town: c });
+  }
   // Algunos warps del decomp están sobre una casilla sólida (el botón del
   // ascensor es parte del muro): se activan al chocar contra ella.
   const bump = (x, y) => map.tiles?.[y]?.[x] !== FLOOR;
+  // En una casa solo sale por la puerta: los warps del decomp que cubren las
+  // casillas de al lado de la estera no son puertas y se quitan.
+  const puertas = def.frType === "casa" ? FIRERED_DOOR_CELLS.get(pret) : null;
   for (const w of list) {
+    const destino = KANTO_BY_ID[w.to];
+    const aCalle = w.to === "town" || destino?.kind === "town" || destino?.kind === "route";
+    if (puertas?.size && aCalle && !puertas.has(`${w.x},${w.y}`)) continue;
     if (w.to === "town") {
-      if (!out) continue;
-      const town = street ? street.city : city;
-      map.warps.push({ x: w.x, y: w.y, to: town, tx: out.x, ty: out.y, dir: "down", door: true, bump: bump(w.x, w.y) });
+      const propia = porBoca.get(`${w.x},${w.y}`);
+      const salida = propia || (out ? { ...out, dir: "down", town: street ? street.city : city } : null);
+      if (!salida) continue;
+      map.warps.push({ x: w.x, y: w.y, to: salida.town, tx: salida.x, ty: salida.y, dir: salida.dir, door: true, bump: bump(w.x, w.y) });
     } else if (w.to === "self") {
       // Teletransporte dentro del mismo mapa (placas del gimnasio de Azafrán).
       map.warps.push({ x: w.x, y: w.y, to: map.id, tx: w.tx, ty: w.ty, dir: "down", door: true });
@@ -191,10 +247,13 @@ function addFireredWarps(map, def, city, dx, dy) {
       const floors = (w.floors || []).map(f => ({ ...f, to: frTargetId(f.to.slice(3)) }));
       if (floors.length) map.warps.push({ x: w.x, y: w.y, dir: "up", door: true, elevator: floors, bump: bump(w.x, w.y) });
     } else {
-      // Puerta del siguiente miembro del Alto Mando: cerrada hasta su derrota.
-      const gate = LEAGUE_GATES[w.to.slice(3)];
+      // Destino ya escrito en los datos (la salida de una caseta a su propio
+      // frente) o puerta del siguiente miembro del Alto Mando, cerrada hasta su
+      // derrota.
+      const pret = w.to.startsWith("fr:") ? w.to.slice(3) : null;
+      const gate = pret ? LEAGUE_GATES[pret] : null;
       map.warps.push({
-        x: w.x, y: w.y, to: frTargetId(w.to.slice(3)), tx: w.tx, ty: w.ty, dir: "up", door: true,
+        x: w.x, y: w.y, to: pret ? frTargetId(pret) : w.to, tx: w.tx, ty: w.ty, dir: w.dir || "up", door: true,
         bump: bump(w.x, w.y),
         ...(gate ? { require: gate.require, requireText: gate.text } : {})
       });
@@ -235,7 +294,6 @@ function interiorEntry(type) {
 // Cada enlace se ancla a la boca real del mapa en el sentido de la marcha (el
 // borde) y cubre todo el hueco transitable con warps, no una sola casilla. Así
 // no hay que acertar con un cuadrado concreto para cambiar de mapa.
-const MAX_BAND = 8;
 const flipDir = d => d === "up" ? "down" : d === "down" ? "up" : d === "left" ? "right" : "left";
 const bandCache = new Map();
 
@@ -244,10 +302,14 @@ function linkBand(id, x, y, dir) {
   if (bandCache.has(key)) return bandCache.get(key);
   const def = KANTO_BY_ID[id];
   let out;
-  if (!def) out = { cells: [{ x, y }], entry: { x, y }, anchor: { x, y }, edge: false };
+  if (!def) out = { cells: [{ x, y }], entry: { x, y }, anchor: { x, y }, edge: false, water: false };
   else {
     const w = def.w, h = def.h, tiles = tilesOf(def);
-    const walk = (ax, ay) => ax >= 0 && ay >= 0 && ax < w && ay < h && WALK_TILE.has(tiles[ay][ax]);
+    // Si el enlace cae en agua (rutas marinas), la banda también recorre agua:
+    // así el paso entre mapas se alinea por el canal y no por la orilla de tierra.
+    const water = tiles[y]?.[x] === WATER;
+    const walk = (ax, ay) => ax >= 0 && ay >= 0 && ax < w && ay < h &&
+      (WALK_TILE.has(tiles[ay][ax]) || (water && tiles[ay][ax] === WATER));
     const horiz = dir === "up" || dir === "down";
     // Solo cuentan las celdas alcanzables andando desde el enlace.
     const dist = new Int32Array(w * h).fill(-1);
@@ -287,17 +349,13 @@ function linkBand(id, x, y, dir) {
       while (a - 1 >= 0 && at(a - 1)) a--;
       while (b + 1 < lim && at(b + 1)) b++;
       const p = horiz ? x : y;
-      if (b - a + 1 > MAX_BAND) {
-        const half = Math.floor(MAX_BAND / 2);
-        a = Math.max(a, Math.min(p - half, b - MAX_BAND + 1));
-        b = Math.min(b, a + MAX_BAND - 1);
-      }
       const cells = [];
       for (let i = a; i <= b; i++) cells.push(horiz ? { x: i, y: line } : { x: line, y: i });
       const idx = Math.max(0, Math.min(cells.length - 1, p - a));
       // La banda está en el borde: sus casillas se pisan y el enlace salta al
-      // chocar contra el límite del mapa (warp `edge`).
-      out = { cells, entry: cells[idx], anchor, edge: true };
+      // chocar contra el límite del mapa (warp `edge`). `linkIndex` es la
+      // casilla del enlace dentro de la banda, para emparejar las dos orillas.
+      out = { cells, entry: cells[idx], anchor, edge: true, linkIndex: idx, water };
     } else {
       // Sin borde alcanzable en ese sentido (la meseta de la Liga): se usa el
       // corredor local de la coordenada, sin invadir media pantalla.
@@ -308,7 +366,8 @@ function linkBand(id, x, y, dir) {
       a = Math.max(a, p - 1); b = Math.min(b, p + 1);
       const cells = [];
       for (let i = a; i <= b; i++) cells.push(horiz ? { x: i, y: line } : { x: line, y: i });
-      out = { cells, entry: { x, y }, anchor: { x, y }, edge: false };
+      const idx = Math.max(0, Math.min(cells.length - 1, p - a));
+      out = { cells, entry: { x, y }, anchor: { x, y }, edge: false, linkIndex: idx, water };
     }
   }
   bandCache.set(key, out);
@@ -326,15 +385,55 @@ function linkWarps(id) {
     if (l.from === id) ends.push([l.from, l.x, l.y, l.dir, l.to, l.tx, l.ty]);
     if (l.to === id) ends.push([l.to, l.tx, l.ty, flipDir(l.dir), l.from, l.x, l.y]);
     for (const [fromId, x, y, dir, toId, tx, ty] of ends) {
-      const band = linkBand(fromId, x, y, dir);
-      const dest = linkBand(toId, tx, ty, flipDir(dir));
-      for (const c of band.cells) {
-        const k = c.x + "," + c.y;
+      // Enlaces que no son de ruta ni ciudad (el portal del Santuario en la
+      // Meseta Añil): una sola casilla en su sitio, sin robar borde al pasillo.
+      const normal = id2 => {
+        const d = KANTO_BY_ID[id2];
+        return !d || d.kind === "town" || d.kind === "route";
+      };
+      if (!normal(fromId) || !normal(toId)) {
+        const k = x + "," + y;
         if (!raw.has(k)) raw.set(k, new Map());
         const claims = raw.get(k);
         if (!claims.has(toId)) {
-          claims.set(toId, { x: c.x, y: c.y, to: toId, tx: dest.entry.x, ty: dest.entry.y, dir, order: seq++, edge: band.edge });
+          claims.set(toId, { x, y, to: toId, tx, ty, dir, order: seq++, edge: false });
         }
+        continue;
+      }
+      const band = linkBand(fromId, x, y, dir);
+      const dest = linkBand(toId, tx, ty, flipDir(dir));
+      // En enlaces de agua solo se emparejan casillas de agua con casillas de
+      // agua en su sitio exacto: la tierra de la orilla no salta al canal.
+      const onlyWater = band.water && dest.water;
+      // Con `trim`, las casillas de la boca que no caben enfrente no se pegan
+      // al extremo de la otra orilla: se quedan fuera del enlace.
+      const trim = !!l.trim;
+      // `surf`: las casillas que cruzan entre tierra y agua solo se cruzan con
+      // Surf; las de tierra con tierra del mismo enlace siguen siendo normales.
+      const surf = !!l.surf;
+      const srcTiles = (onlyWater || surf) && KANTO_BY_ID[fromId] ? tilesOf(KANTO_BY_ID[fromId]) : null;
+      const dstTiles = (onlyWater || surf) && KANTO_BY_ID[toId] ? tilesOf(KANTO_BY_ID[toId]) : null;
+      // Cada casilla de la boca sale enfrente de la casilla que le toca en la
+      // otra orilla: mismo desplazamiento desde el enlace, no siempre la misma.
+      for (let i = 0; i < band.cells.length; i++) {
+        const c = band.cells[i];
+        const k = c.x + "," + c.y;
+        if (raw.get(k)?.has(toId)) continue;
+        const rawJ = dest.linkIndex + (i - band.linkIndex);
+        let target;
+        if (onlyWater) {
+          if (rawJ < 0 || rawJ >= dest.cells.length) continue;
+          target = dest.cells[rawJ];
+          if (!srcTiles || !dstTiles || srcTiles[c.y]?.[c.x] !== WATER ||
+            dstTiles[target.y]?.[target.x] !== WATER) continue;
+        } else {
+          if (trim && (rawJ < 0 || rawJ >= dest.cells.length)) continue;
+          target = dest.cells[Math.max(0, Math.min(dest.cells.length - 1, rawJ))];
+        }
+        const crossWater = surf && srcTiles && dstTiles &&
+          (srcTiles[c.y]?.[c.x] === WATER) !== (dstTiles[target.y]?.[target.x] === WATER);
+        if (!raw.has(k)) raw.set(k, new Map());
+        raw.get(k).set(toId, { x: c.x, y: c.y, to: toId, tx: target.x, ty: target.y, dir, order: seq++, edge: band.edge, ...(crossWater ? { surf: true } : {}) });
       }
     }
   }
@@ -379,6 +478,8 @@ export function buildKantoMap(id) {
   const addWarp = w => {
     if (!map.warps.some(o => o.x === w.x && o.y === w.y)) map.warps.push(w);
   };
+  // Todos los enlaces exteriores (también los del decomp) cubren con warps
+  // todo el hueco transitable del pasillo en el borde del mapa.
   for (const w of linkWarps(id)) addWarp(w);
   for (const w of SPECIAL_WARPS) if (w.from === id) addWarp({ ...w });
   // Cuevas del repositorio: cada escalera y cada boca trae su destino del
@@ -398,8 +499,15 @@ export function buildKantoMap(id) {
       // Si la puerta tiene interior propio en el repositorio, se entra en su
       // celda de llegada; si no, se usa la plantilla genérica.
       const own = FIRERED_DOORS[`${id}:${d.x},${d.y}`];
-      const entry = own ? own.entry : interiorEntry(type);
-      const to = `int:${id}:${type}:${d.x}:${d.y}`;
+      // Caseta convertida: la puerta abre su mapa (con las dos salidas).
+      const caseta = d.to && KANTO_BY_ID[d.to] ? d.to : null;
+      const cdef = caseta ? KANTO_BY_ID[caseta] : null;
+      // En una caseta con varias puertas, cada puerta entra por su propia boca
+      // (`entry` del decomp), no por la llegada común del edificio.
+      const entry = caseta
+        ? (d.entry || own?.entry || cdef.entry || interiorEntry(type))
+        : own ? own.entry : interiorEntry(type);
+      const to = caseta || `int:${id}:${type}:${d.x}:${d.y}`;
       addWarp({
         x: d.x, y: d.y, to,
         tx: entry.x, ty: entry.y, dir: "up", door: true
@@ -413,6 +521,16 @@ export function buildKantoMap(id) {
   // Plantas enlazadas de un mismo edificio (se llega por una escalera o
   // ascensor, no por la calle): llevan sus propios warps y conservan el pueblo
   // de la puerta para poder salir.
+  // Caseta de paso: sus dos puertas llevan a los mapas de cada lado.
+  if (def.outdoorWarps?.length) {
+    for (const w of def.outdoorWarps) {
+      // Una puerta dibujada en el muro (las casetas de las Rutas 5 y 22) se abre
+      // al chocar contra ella, igual que las de dentro de los edificios del
+      // repositorio. Sin esto la casilla es sólida y la salida no se usa nunca.
+      const muro = map.tiles?.[w.y]?.[w.x] !== FLOOR;
+      addWarp({ ...w, door: true, ...(muro ? { bump: true } : {}) });
+    }
+  }
   if (def.kind === "interior" && def.frWarps) {
     map.interiorOf = def.frTown || null;
     map.interiorType = def.frType || null;
@@ -423,11 +541,11 @@ export function buildKantoMap(id) {
   return map;
 }
 
-// La boca de un enlace tiene que poder cruzarse en los dos sentidos. En los
-// mapas del repositorio el borde de ladrillo de la calle cae a veces justo
-// sobre ella (la salida norte de Ciudad Celeste), y como desnivel dejaría el
-// enlace de ida pero no de vuelta: se quita el desnivel de la boca y de la
-// casilla de dentro para que el pasillo quede llano.
+  // La boca de un enlace tiene que poder cruzarse en los dos sentidos. En los
+  // mapas del repositorio el borde de ladrillo de la calle cae a veces justo
+  // sobre ella (la salida norte de Ciudad Celeste), y como desnivel dejaría el
+  // enlace de ida pero no de vuelta: se quita el desnivel de la boca y de la
+  // casilla de dentro para que el pasillo quede llano.
 function clearLinkLedges(map) {
   const def = map.tiled;
   if (!def?.ledge) return;
@@ -437,7 +555,7 @@ function clearLinkLedges(map) {
   const clear = (x, y) => {
     if (x < 0 || y < 0 || x >= w || y >= h) return;
     const i = y * w + x;
-    if (src[i] !== "1") return;
+    if (src[i] === "0") return;
     if (!grid) grid = src.split("");
     grid[i] = "0";
   };
@@ -489,12 +607,9 @@ export function buildKantoInterior(id) {
   // devuelve esa misma celda si es transitable y pertenece a la calle
   // principal; solo se mueve si el frente está bloqueado.
   const out = townSpawnNear(city, +dx, +dy + 1);
-  // Igual que en el exterior, la boca de salida ocupa todo el hueco del borde
-  // (aquí las 3 casillas de la puerta): se pisa la última fila y se sale al
-  // chocar contra ella desde cualquiera de ellas.
-  for (const w of [exitX - 1, exitX, exitX + 1]) {
-    map.warps.push({ x: w, y: exitY, to: city, tx: out.x, ty: out.y, dir: "down", edge: true });
-  }
+  // La casa sale solo por su puerta (la casilla central de la boca): se pisa
+  // la última fila y se sale al chocar contra ella desde la puerta.
+  map.warps.push({ x: exitX, y: exitY, to: city, tx: out.x, ty: out.y, dir: "down", edge: true });
   return map;
 }
 
@@ -502,36 +617,115 @@ export function buildKantoInterior(id) {
 const cache = new Map();
 const MAX_CACHE = 3;
 
-function baked(def) {
-  if (cache.has(def.id)) {
-    const c = cache.get(def.id); cache.delete(def.id); cache.set(def.id, c); return c;
-  }
+function lienzoNavegador(w, h) {
   const cv = document.createElement("canvas");
-  cv.width = def.w * TILE; cv.height = def.h * TILE;
+  cv.width = w; cv.height = h;
+  return cv;
+}
+
+// Compone las capas del mapa en dos lienzos (suelo y objetos altos) y rellena
+// las casillas de agua que quedaron sin pintar o en negro. `canvas(w, h)` y
+// `tile(src)` se pueden cambiar para probar el dibujo sin navegador (ver
+// tools/test-water.mjs); el juego usa el lienzo del navegador y la caché de
+// sprites. Devuelve { base, over, mask }.
+export function bakeMap(def, { canvas: nuevoLienzo = lienzoNavegador, tile: cargarTile = image } = {}) {
+  const cv = nuevoLienzo(def.w * TILE, def.h * TILE);
   const ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  // Los tejados se dibujan después del jugador para que tapen su sprite
-  // cuando camina por detrás de un edificio.
-  const rv = document.createElement("canvas");
-  rv.width = cv.width; rv.height = cv.height;
-  const rctx = rv.getContext("2d");
-  rctx.imageSmoothingEnabled = false;
+  // Tejados, árboles, muros y muebles van en la capa alta: el juego la dibuja
+  // celda a celda, por encima o por debajo de los personajes según su altura.
+  const ov = nuevoLienzo(cv.width, cv.height);
+  const octx = ov.getContext("2d");
+  octx.imageSmoothingEnabled = false;
+  const overMask = new Uint8Array(def.w * def.h);
   const roof = def.roof || "";
+  const tiles = tilesOf(def);
+  const aguaMask = def.layers.find(l => l.name === "Water")?.data || null;
   const sets = [...def.tilesets].sort((a, b) => a.firstgid - b.firstgid);
   for (const layer of def.layers) {
+    // Los mapas del decomp traen una capa "Water" que es solo una máscara de
+    // colisión (1 = agua), sin gids de dibujo: el agua ya está en "Ground". Si
+    // se pinta, tapa el mar, los ríos y las charcas con el tile 1.
+    if (layer.name === "Water" && layer.data.every(v => v <= 1)) continue;
     const isBuilding = layer.name === "Buildings" || layer.name === "Building";
+    const isUpper = layer.name === "Upper";
     for (let i = 0; i < def.w * def.h; i++) {
       const gid = layer.data[i]; if (!gid) continue;
       let ts = sets[0];
       for (const s of sets) if (gid >= s.firstgid) ts = s;
-      const rec = image(ts.image); if (!rec.ok) continue;
+      const rec = cargarTile(ts.image); if (!rec.ok) continue;
       const tid = gid - ts.firstgid;
       const sx = (tid % ts.columns) * ts.tilewidth, sy = Math.floor(tid / ts.columns) * ts.tileheight;
-      const target = isBuilding && roof[i] === "1" ? rctx : ctx;
-      target.drawImage(rec.img, sx, sy, ts.tilewidth, ts.tileheight, (i % def.w) * TILE, Math.floor(i / def.w) * TILE, TILE, TILE);
+      const x = i % def.w, y = Math.floor(i / def.w);
+      let over = isBuilding && roof[i] === "1";
+      if (isUpper) {
+        // En interiores el suelo pisable queda en la capa baja; muros y muebles
+        // pasan a la capa alta. El agua y la hierba alta del exterior son
+        // planas y también se quedan en el suelo.
+        const tt = tiles[y][x];
+        over = tt !== WATER && !(def.kind === "interior" &&
+          (WALK_TILE.has(tt) || (aguaMask && aguaMask[i])));
+      }
+      const target = over ? octx : ctx;
+      if (over) overMask[i] = 1;
+      target.drawImage(rec.img, sx, sy, ts.tilewidth, ts.tileheight, x * TILE, y * TILE, TILE, TILE);
     }
   }
-  const bakedLayers = { base: cv, roof: rv };
+  // Agujeros del agua: en Rojo Fuego el agua de debajo se dibuja aparte y el
+  // tile del mapa deja transparente su parte de agua (16 píxeles en Carmín).
+  // Al convertir el mapa en una sola imagen, esos píxeles quedaban sin pintar
+  // (negros sobre la pantalla). Se rellenan solo esos huecos transparentes,
+  // con el color más común de las casillas de agua del propio mapa. Los
+  // píxeles negros no se tocan: pueden ser sombras o bordes del dibujo (rocas,
+  // olas). El agua negra de la Ruta 21 norte y la Ruta 18 se corrigió en el
+  // conversor (ver GENERAL_ANIMS en tools/build-firered.mjs).
+  const AGUA_SIN_COLOR = [74, 123, 222];
+  if (aguaMask) {
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    const d = img.data;
+    const celdas = [];
+    for (let i = 0; i < aguaMask.length; i++) if (aguaMask[i]) celdas.push(i);
+    const cuenta = new Map();
+    for (const i of celdas) {
+      const x0 = (i % def.w) * TILE, y0 = Math.floor(i / def.w) * TILE;
+      for (let y = y0; y < y0 + TILE; y += 2) for (let x = x0; x < x0 + TILE; x += 2) {
+        const o = (y * cv.width + x) * 4;
+        if (!d[o + 3] || (!d[o] && !d[o + 1] && !d[o + 2])) continue;
+        const k = d[o] + "," + d[o + 1] + "," + d[o + 2];
+        cuenta.set(k, (cuenta.get(k) || 0) + 1);
+      }
+    }
+    let base = null, visto = 0;
+    for (const [k, n] of cuenta) if (n > visto) { visto = n; base = k.split(",").map(Number); }
+    if (!base) base = AGUA_SIN_COLOR;
+    let tocado = false;
+    for (const i of celdas) {
+      const x0 = (i % def.w) * TILE, y0 = Math.floor(i / def.w) * TILE;
+      for (let y = y0; y < y0 + TILE; y++) for (let x = x0; x < x0 + TILE; x++) {
+        const o = (y * cv.width + x) * 4;
+        if (d[o + 3]) continue;
+        d[o] = base[0]; d[o + 1] = base[1]; d[o + 2] = base[2]; d[o + 3] = 255;
+        tocado = true;
+      }
+    }
+    if (tocado) ctx.putImageData(img, 0, 0);
+  }
+  return { base: cv, over: ov, roof: ov, mask: overMask };
+}
+
+function baked(def) {
+  if (cache.has(def.id)) {
+    const c = cache.get(def.id); cache.delete(def.id); cache.set(def.id, c); return c;
+  }
+  const bakedLayers = bakeMap(def);
+  // Si los tiles aún no han cargado, el lienzo sale vacío: no se guarda en
+  // caché para volver a componerlo cuando las imágenes estén listas. Si un
+  // archivo falla de verdad (rec.failed), se cachea para no reintentarlo.
+  const ready = (def.tilesets || []).every(ts => {
+    const rec = image(ts.image);
+    return rec.ok || rec.failed;
+  });
+  if (!ready) return bakedLayers;
   cache.set(def.id, bakedLayers);
   while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
   return bakedLayers;
@@ -552,8 +746,25 @@ export function drawKantoMap(ctx, map, cam, W, H) {
   blitLayer(ctx, baked(def).base, cam, W, H);
 }
 
+// Casillas visibles de la capa alta (tejados, árboles, muros) para ordenarlas
+// junto a los personajes.
+export function kantoOverlayCells(map, x0, x1, y0, y1) {
+  const { mask } = baked(map.tiled);
+  const w = map.w;
+  const out = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (mask[y * w + x]) out.push({ x, y });
+  }
+  return out;
+}
+
+export function drawKantoOverlayCell(ctx, map, x, y) {
+  const over = baked(map.tiled).over;
+  ctx.drawImage(over, x * TILE, y * TILE, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+}
+
 export function drawKantoRoof(ctx, map, cam, W, H) {
-  blitLayer(ctx, baked(map.tiled).roof, cam, W, H);
+  blitLayer(ctx, baked(map.tiled).over, cam, W, H);
 }
 
 // Punto transitable más cercano (para colocar NPCs y spawneos).

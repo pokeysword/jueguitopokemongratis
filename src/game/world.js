@@ -3,8 +3,8 @@ import { D, species } from "../data/index.js";
 import { seeded, randInt, chance, pick, clamp } from "../core/rng.js";
 import { MAPS, MAP_BY_ID, GYMS, E4, LEAGUE_ROOMS, LEAGUE_CHAMPION_ROOM, TRAINERS, SCRIPTED_NPCS, SIGNS } from "./story.js";
 import { createPokemon } from "./pokemon.js";
-import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, drawKantoRoof, nearWalkable, spawnFor } from "./kanto.js";
-import { characterFor, drawCharacterSprite } from "./characters.js";
+import { KANTO_BY_ID, buildKantoMap, buildKantoInterior, drawKantoMap, kantoOverlayCells, drawKantoOverlayCell, nearWalkable, spawnFor } from "./kanto.js";
+import { characterFor, drawCharacterSprite, spriteForGfx } from "./characters.js";
 import { GYM_PUZZLES } from "./gym-puzzles.js";
 import { isDiveId, buildDiveMap, diveSpots } from "./dive.js";
 
@@ -20,6 +20,17 @@ const SOLID = new Set([T.TREE, T.WATER, T.BUILD, T.ROCK, T.WALL, T.COUNTER, T.ST
 // pueda avistar a alguien. Prefiere abajo (como estaban antes), luego los lados
 // y arriba; si no hay ninguna libre, se queda mirando abajo.
 const OPEN_DIRS = [["down", 0, 1], ["left", -1, 0], ["right", 1, 0], ["up", 0, -1]];
+// Frentes de las puertas de un mapa: la casilla de la calle delante de cada
+// puerta. Un NPC en esa casilla tapa la entrada y, al salir del edificio, el
+// jugador aparece encima de él.
+function frentesDePuerta(map) {
+  const out = new Set();
+  for (const d of map.def?.doors || []) {
+    if (d.front) out.add(d.front.x + "," + d.front.y);
+  }
+  return out;
+}
+
 function faceOpenTile(x, y, w, h, isFree) {
   for (const [dir, dx, dy] of OPEN_DIRS) {
     const nx = x + dx, ny = y + dy;
@@ -76,6 +87,14 @@ const GENERIC_LINES = [
   "Vi un Skiddo con cuernos de oro en la Ruta Ceniza. Luego parpadeé y ya no estaba."
 ];
 
+// Tira una entrada de una tabla de encuentros por peso.
+function rollWeighted(pool) {
+  const total = pool.reduce((a, e) => a + (e.weight || 1), 0);
+  let roll = Math.random() * total;
+  for (const e of pool) { roll -= (e.weight || 1); if (roll <= 0) return e; }
+  return pool[pool.length - 1];
+}
+
 export class World {
   constructor() {
     this.cache = new Map();
@@ -126,11 +145,27 @@ export class World {
       if (tam > mejorTam) { mejorTam = tam; mejor = id; }
     }
     if (!mejor) return map;
+    // También son zonas de paso las salas que se comunican por un warp aunque
+    // no estén unidas a pie dentro del mapa (la sala baja del Escondite Rocket
+    // se entra por B2F). Así un entrenador del repo en esa sala no se muda.
+    const zonasConSalida = new Set();
+    for (const w of map.warps || []) {
+      for (const [dx, dy] of [[0, 0], ...vecinos]) {
+        const id = zona.get((w.x + dx) + "," + (w.y + dy));
+        if (id != null) zonasConSalida.add(id);
+      }
+    }
+    const zonaDePaso = (x, y) => {
+      const id = zona.get(x + "," + y);
+      return id === mejor || zonasConSalida.has(id);
+    };
     // La regla, en una línea: despejada, en la zona grande, sin otro NPC y sin
     // tapar una salida ni una bola de objeto del suelo.
-    const buenSitio = (n, x, y) => zona.get(x + "," + y) === mejor && grados(x, y) >= 3 &&
+    const frentes = frentesDePuerta(map);
+    const buenSitio = (n, x, y) => zonaDePaso(x, y) && grados(x, y) >= 3 &&
       !map.npcs.some(o => o !== n && o.x === x && o.y === y) &&
       !(map.warps || []).some(w => w.x === x && w.y === y) &&
+      !frentes.has(x + "," + y) &&
       !(map.items || []).some(it => it.x === x && it.y === y);
     const mira = (dir, x, y) => {
       const d = OPEN_DIRS.find(o => o[0] === dir);
@@ -183,7 +218,9 @@ export class World {
       }
       // Carteles del repo también en las plantas que no pasan por
       // `fillKantoInterior` por no tener puerta a la calle (las de Silph S.A.).
-      if (map.kind === "interior") this.addFrSigns(map);
+      // Si ya pasó por `fillKantoInterior`, ese paso ya los añadió: repetirlo
+      // volvía a poner el cartel que el filtro acababa de quitar de un warp.
+      else if (map.kind === "interior") this.addFrSigns(map);
       // Personas de las rutas que solo hablan: ni combate ni equipo. Dan pistas
       // y conversación entre los entrenadores.
       for (const ex of map.tiled?.frPeople || []) this.addExtraNpc(map, ex);
@@ -222,7 +259,7 @@ export class World {
       // Nunca sobre un desnivel: ahí el personaje tapaba el salto y parecía
       // estar de pie en el borde. Se consulta la rejilla del mapa que se está
       // poblando, no `ledgeAt`: aquí `this.map` todavía puede ser el anterior.
-      if (map.ledge?.[y * map.w + x] === "1") return false;
+      if (map.ledge && map.ledge[y * map.w + x] !== "0") return false;
       return (walkable ? isWalkableTile(t) : t === T.FLOOR) && !occupied(x, y) && (!skipReserved || !reserved.has(key(x, y)));
     };
     const claim = (x, y, walkable = false) => {
@@ -260,7 +297,8 @@ export class World {
     // Durante el prólogo el profesor espera en la calle, junto a la puerta de
     // casa, para acompañarte hasta el laboratorio (se borra al terminar).
     if (map.id === "pallet" && !this.flagsRef?.intro_done) {
-      const p = claim(13, 8, true);
+      // Junto a la puerta de la casa del jugador, no a media calle.
+      const p = claim(7, 8, true);
       map.npcs.push({ id: "tejo_calle", kind: "script", script: "tejo_calle", name: "Prof. Tejo",
         sprite: "prof_oak", x: p.x, y: p.y, dir: "left", palette: "special" });
     }
@@ -278,9 +316,11 @@ export class World {
         cls: tr.cls, team: tr.team, reward: tr.reward, rival: !!tr.rival, palette: "trainer",
         flag: "trainer_" + map.id + "_" + i });
     });
-    // Ningún NPC debe tapar una puerta o transición.
+    // Ningún NPC debe tapar una puerta, el frente de una puerta o una transición.
+    const frentes = frentesDePuerta(map);
+    const tapa = n => map.warps.some(w => w.x === n.x && w.y === n.y) || frentes.has(n.x + "," + n.y);
     for (const n of map.npcs) {
-      if (!map.warps.some(w => w.x === n.x && w.y === n.y)) continue;
+      if (!tapa(n)) continue;
       let best = null;
       for (let r = 1; r < 8 && !best; r++) {
         for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -289,6 +329,7 @@ export class World {
           if (nx < 0 || ny < 0 || nx >= map.w || ny >= map.h) continue;
           if (map.tiles[ny][nx] !== T.FLOOR) continue;
           if (map.warps.some(w => w.x === nx && w.y === ny)) continue;
+          if (frentes.has(nx + "," + ny)) continue;
           if (map.npcs.some(o => o !== n && o.x === nx && o.y === ny)) continue;
           best = { x: nx, y: ny }; break;
         }
@@ -611,13 +652,21 @@ export class World {
     // Nombre y frases del propio object_event del repo cuando los trae.
     const name = ex.name || fallbackName;
     const key = (map.tiled?.pretName || map.id) + "_" + ex.x + "_" + ex.y;
-    const gym = GYMS[map.interiorOf];
-    const team = ex.kind === "trainer" && gym?.team?.length
-      ? this.gymTrainerTeam(map, gym, ex)
+    // El gráfico del decomp manda sobre la clase para elegir el sprite.
+    const sprite = spriteForGfx(ex.gfx);
+    // Solo un gimnasio usa el equipo generado por tipo como respaldo. Otras salas
+    // de la misma ciudad (la Mansión Pokémon, por ejemplo) no son gimnasios.
+    const gym = map.interiorType === "gimnasio" ? GYMS[map.interiorOf] : null;
+    const aprieta = !!gym || map.interiorType === "dojo";
+    // El equipo real del decomp manda (gimnasios, Dojo, Silph, Calle Victoria);
+    // el generado por tipo de gimnasio solo queda como respaldo.
+    const team = ex.kind === "trainer"
+      ? (ex.team?.length ? ex.team : (gym?.team?.length ? this.gymTrainerTeam(map, gym, ex) : null))
       : null;
     const isTrainer = !!team?.length;
     const npc = {
       id: "fr_" + key, name, dir: ex.dir || "down", palette,
+      ...(sprite ? { sprite } : {}),
       kind: isTrainer ? "trainer" : "npc",
       // Guiones con menú propio (la mesa de fichas del Casino) y regalos del
       // decomp (las cañas de los Gurús Pesca).
@@ -626,7 +675,7 @@ export class World {
       lines: ex.text?.length ? ex.text : (ex.post?.length ? ex.post : [line])
     };
     if (isTrainer) {
-      npc.cls = "Entrenador"; npc.team = team; npc.reward = 320; npc.flag = "frtr_" + key;
+      npc.cls = ex.cls || "Entrenador"; npc.team = team; npc.reward = ex.reward || 320; npc.flag = "frtr_" + key;
       // Su presentación y su frase tras el combate, tal cual vienen del decomp.
       if (ex.intro?.length) npc.intro = ex.intro;
       if (ex.post?.length) npc.post = ex.post;
@@ -646,10 +695,13 @@ export class World {
     for (const [x, y] of cands) {
       if (!okCell(x, y)) continue;
       map.npcs.push({ ...npc, x, y });
-      // Se queda en la primera celda desde la que el gimnasio sigue siendo
-      // recorrible de principio a fin: el criterio de "paso estrecho" anterior
+      // En un gimnasio se queda en la primera celda desde la que el recorrido
+      // sigue siendo completo: el criterio de "paso estrecho" anterior
       // descartaba entrenadores del repo en los laberintos de Azulona y Fucsia.
-      if (this.pathsReachable(map)) return;
+      // Fuera de un gimnasio no se exige: la Calle Victoria tiene salidas de un
+      // solo sentido y ninguna es alcanzable desde la entrada, así que el
+      // chequeo dejaba el mapa sin ninguno de sus seis entrenadores.
+      if (!aprieta || this.pathsReachable(map)) return;
       map.npcs.pop();
     }
   }
@@ -658,14 +710,33 @@ export class World {
   // propios, no tienen cuerpo ni bloquean el paso; se leen de frente. Muchos van
   // sobre el muro, que es donde el arte del repo ya los dibuja.
   addFrSigns(map) {
+    // Un cartel no bloquea el paso, pero no debe quedarse encima de un warp:
+    // en la casa de Celeste el cartel del agujero del TEAM ROCKET tapaba la
+    // salida. Si cae en un warp, se mueve a la casilla libre de al lado.
+    const libre = (ax, ay) => ax >= 0 && ay >= 0 && ax < map.w && ay < map.h &&
+      isWalkableTile(map.tiles[ay][ax]) &&
+      !map.warps.some(w => w.x === ax && w.y === ay) &&
+      !map.npcs.some(n => n.x === ax && n.y === ay) &&
+      !(map.items || []).some(it => it.x === ax && it.y === ay);
     for (const s of map.tiled?.frSigns || []) {
-      const { x, y } = s;
+      let { x, y } = s;
       if (!s.text?.length) continue;
       if (!(x >= 0 && y >= 0 && x < map.w && y < map.h)) continue;
+      // El id sale de la casilla original: si el cartel ya se movió, al volver
+      // a cargar el mapa se reconoce y no se añade otra vez en otra casilla.
+      const id = `sign_${map.id}_${s.x}_${s.y}`;
+      if (map.npcs.some(n => n.id === id)) continue;
+      if (map.warps.some(w => w.x === x && w.y === y)) {
+        const alt = [[0, 1], [-1, 0], [1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
+          .map(([dx, dy]) => ({ x: x + dx, y: y + dy }))
+          .find(p => libre(p.x, p.y));
+        if (!alt) continue;
+        x = alt.x; y = alt.y;
+      }
       if (map.npcs.some(n => n.x === x && n.y === y)) continue;
       if ((map.items || []).some(it => it.x === x && it.y === y)) continue;
       map.npcs.push({
-        id: `sign_${map.id}_${x}_${y}`, kind: "sign", name: "Cartel",
+        id, kind: "sign", name: "Cartel",
         x, y, dir: "down", pages: s.text, text: s.text[0],
         ...(s.slot ? { slot: s.slot } : {})
       });
@@ -682,6 +753,9 @@ export class World {
     map.slides = new Map((map.tiled?.frSpins || []).map(([x, y, dir]) => [x + "," + y, dir]));
     map.stops = new Set((map.tiled?.frStops || []).map(([x, y]) => x + "," + y));
     const city = map.interiorOf, type = map.interiorType, w = map.w, h = map.h;
+    // Casa del jugador: se reconoce por el mapa del repositorio, no por la
+    // puerta de la calle (que puede cambiar de coordenada).
+    const casaJugador = (map.tiled?.pretName || map.id) === "PalletTown_PlayersHouse_1F" || map.id === "fr:PalletTown_PlayersHouse_1F";
     const extras = map.tiled?.frNpcs || [];
     const put = (x, y) => nearWalkable(map, x, y);
     const add = (npc, x, y) => { const p = put(x, y); map.npcs.push({ ...npc, x: p.x, y: p.y }); };
@@ -749,15 +823,16 @@ export class World {
       if (idx === 0) {
         add({ id: "liga_guardia", kind: "script", script: "liga_guardia", name: "Guardia de la Liga", dir: "down", palette: "special" }, Math.floor(w / 2) - 2, h - 3);
       }
-    } else if (type === "laboratorio") {
+    } else if (type === "laboratorio" && city === "pallet") {
       // En Rojo Fuego el personaje de esta sala es el profesor (object_event de
       // PROF_OAK, en su mesa del laboratorio): aquí es el Prof. Tejo, que usa su
-      // mismo sprite. En Pueblo Paleta tiene guion propio.
+      // mismo sprite. En Pueblo Paleta tiene guion propio. Los demás
+      // laboratorios (Canela) no llevan profesor: su gente es del propio mapa.
       main({ id: "prof_tejo", kind: city === "pallet" ? "script" : "npc", script: city === "pallet" ? "tejo_lab" : undefined, name: "Prof. Tejo", sprite: "prof_oak", dir: "down", lines: ["El Ánima de Kanto late bajo nuestras ciudades. Mi trabajo es escucharla, no romperla."] }, Math.floor(w / 2), 4);
-    } else if (city === "pallet" && type === "casa" && map.doorX === 12) {
+    } else if (city === "pallet" && type === "casa" && casaJugador) {
       // Casa del jugador: la mamá del repo recibe (más abajo pasa a guion) y,
       // mientras no hayas empezado, el profesor espera sentado para presentarse.
-      if (!this.flagsRef?.intro_done) add({ id: "tejo_casa", kind: "script", script: "intro", name: "Prof. Tejo", sprite: "prof_oak", dir: "right" }, Math.floor(w / 2) + 2, 4);
+      if (!this.flagsRef?.intro_done) add({ id: "tejo_casa", kind: "script", script: "intro", name: "Prof. Tejo", sprite: "prof_oak", dir: "down" }, Math.floor(w / 2) + 3, 4);
     } else if (!extras.length && type !== "planta") {
       // Casa sin personajes en el repo: se mantiene el vecino de siempre. La
       // Central Eléctrica se queda sin vecino: dentro están Zapdos y las bolas
@@ -773,9 +848,10 @@ export class World {
     if (type !== "liga") for (const ex of extras) this.addExtraNpc(map, ex);
     // La mamá que trae el repo en la casa del jugador pasa a tener guion propio
     // (y nombre en español) en vez de su frase genérica.
-    if (city === "pallet" && type === "casa" && map.doorX === 12) {
+    if (city === "pallet" && type === "casa" && casaJugador) {
       for (const n of map.npcs) if (/^(mom|mamá|mama)$/i.test(n.name || "")) {
         n.name = "Mamá"; n.kind = "script"; n.script = "mama"; n.sprite = "mom";
+        n.dir = "down"; // mira al jugador, que empieza delante de ella
         n.lines = []; // el repo la trae con una frase en inglés; manda el guion
       }
     }
@@ -840,7 +916,9 @@ export class World {
   // conservan su posición exacta.
   arrivalSpawn(map, x, y, dir = null) {
     const inBounds = (ax, ay) => ax >= 0 && ay >= 0 && ax < map.w && ay < map.h;
-    const walkable = (ax, ay) => inBounds(ax, ay) && isWalkableTile(map.tiles[ay][ax]);
+    const canSwim = !!this.canSurf?.();
+    const walkable = (ax, ay) => inBounds(ax, ay) &&
+      (isWalkableTile(map.tiles[ay][ax]) || (canSwim && map.tiles[ay][ax] === T.WATER));
     const free = (ax, ay) => walkable(ax, ay) && !map.npcs.some(n => n.x === ax && n.y === ay);
     const warpAt = (ax, ay) => map.warps.some(w => w.x === ax && w.y === ay);
     if (!warpAt(x, y) && free(x, y)) return { x, y };
@@ -868,7 +946,7 @@ export class World {
       }
       if (best) return best;
     }
-    return { x, y };
+    return null;
   }
 
   // Llegada exacta a una casilla concreta del mismo mapa (placas del gimnasio
@@ -885,7 +963,7 @@ export class World {
         if (free(x + dx, y + dy)) return { x: x + dx, y: y + dy };
       }
     }
-    return { x, y };
+    return null;
   }
 
   safeSpawn(map, x, y) {
@@ -898,7 +976,10 @@ export class World {
         if (ok(x + dx, y + dy)) return { x: x + dx, y: y + dy };
       }
     }
-    return { x: 9, y: 9 };
+    for (let yy = 1; yy < map.h - 1; yy++) for (let xx = 1; xx < map.w - 1; xx++) {
+      if (ok(xx, yy)) return { x: xx, y: yy };
+    }
+    return { x: Math.max(1, Math.floor(map.w / 2)), y: Math.max(1, Math.floor(map.h / 2)) };
   }
 
   placePlayer(x, y) {
@@ -946,10 +1027,12 @@ export class World {
   // contra el borde (su dirección de salida apunta fuera del mapa), no al
   // pisarlos: así las últimas casillas se pueden usar con normalidad.
   warpAt(x, y) {
-    return this.map?.warps.find(w => w.x === x && w.y === y && !w.edge) || null;
+    return this.map?.warps.find(w => w.x === x && w.y === y && !w.edge &&
+      (!w.surf || this.canSurf?.())) || null;
   }
   edgeWarpAt(x, y, dir) {
-    return this.map?.warps.find(w => w.edge && w.x === x && w.y === y && w.dir === dir) || null;
+    return this.map?.warps.find(w => w.edge && w.x === x && w.y === y && w.dir === dir &&
+      (!w.surf || this.canSurf?.())) || null;
   }
   blocked(x, y) {
     const t = this.tileAt(x, y);
@@ -964,11 +1047,25 @@ export class World {
   }
 
   // Desnivel de una casilla (borde de ladrillo, `ledge` en el mapa): es el
-  // escalón de Rojo Fuego. No se sube ni se cruza de lado y, hacia abajo, se
-  // salta por encima y se aterriza en la casilla de después (`beginStep`).
+  // escalón de Rojo Fuego. No se sube ni se cruza de lado: solo se salta por
+  // encima en la dirección que marca la casilla (`d` abajo, `u` arriba, `l`
+  // izquierda, `r` derecha) y se aterriza en la casilla de después.
   ledgeAt(x, y) {
+    return !!this.ledgeDirAt(x, y);
+  }
+  // Dirección en la que se salta este desnivel ("up"/"down"/"left"/"right"),
+  // o null si la casilla no es un desnivel. Se acepta el "1" antiguo como
+  // salto hacia abajo.
+  ledgeDirAt(x, y) {
     const l = this.map?.ledge;
-    return !!l && l[y * this.map.w + x] === "1";
+    if (!l || y < 0 || y >= this.map.h || x < 0 || x >= this.map.w) return null;
+    const c = l[y * this.map.w + x];
+    if (!c || c === "0") return null;
+    if (c === "1" || c === "d") return "down";
+    if (c === "u") return "up";
+    if (c === "l") return "left";
+    if (c === "r") return "right";
+    return null;
   }
 
   // Dirección que impone la flecha de esa casilla, si la hay.
@@ -1033,9 +1130,15 @@ export class World {
     // que el jugador suelte la dirección. Sin esto, salir del Museo con la
     // flecha pulsada aterrizaba en (21,14) y seguía andando hasta (21,17).
     if (this.warpLock) {
-      const held = input?.isDown?.("up") || input?.isDown?.("down") ||
-        input?.isDown?.("left") || input?.isDown?.("right");
-      if (!held) this.warpLock = false;
+      // Durante el fundido la entrada va muda (`mute`): no se puede saber si el
+      // jugador sigue pulsando, así que el bloqueo espera a que vuelva el mando
+      // real. Si se soltara aquí, la flecha que venía pulsada seguiría andando
+      // al abrirse el mapa y cruzaría la caseta de lado a lado.
+      if (!input?.mute) {
+        const held = input?.isDown?.("up") || input?.isDown?.("down") ||
+          input?.isDown?.("left") || input?.isDown?.("right");
+        if (!held) this.warpLock = false;
+      }
     }
     // Arrancar el paso antes de interpolar: si se empieza al final del
     // fotograma, cada casilla costaba un fotograma de más y se notaba tirón.
@@ -1121,14 +1224,16 @@ export class World {
       const w = this.edgeWarpAt(p.x, p.y, dir);
       return w ? { warp: w } : { bump: true };
     }
-    // Desnivel: de frente (arriba o de lado) no se pasa; al ir hacia abajo se
-    // salta por encima de la casilla y se cae en la de detrás, así que el paso
-    // recorre dos casillas de una vez y el sprite dibuja el arco del salto.
+    // Desnivel: de frente (en contra de su dirección) no se pasa; en la
+    // dirección del salto se cruza por encima de la casilla y se cae en la de
+    // detrás, así que el paso recorre dos casillas de una vez y el sprite
+    // dibuja el arco del salto.
     if (this.ledgeAt(nx, ny)) {
-      if (dir !== "down") return { bump: true };
-      const ay = ny + 1;
-      if (ay >= this.map.h || this.blocked(nx, ay) || this.ledgeAt(nx, ay)) return { bump: true };
-      p.tx = nx; p.ty = ay; p.moving = true; p.walking = 1; p.hop = 1;
+      if (this.ledgeDirAt(nx, ny) !== dir) return { bump: true };
+      const ax = nx + d[0], ay = ny + d[1];
+      if (ax < 0 || ay < 0 || ax >= this.map.w || ay >= this.map.h ||
+        this.blocked(ax, ay) || this.ledgeAt(ax, ay)) return { bump: true };
+      p.tx = ax; p.ty = ay; p.moving = true; p.walking = 1; p.hop = 1;
       return null;
     }
     if (this.blocked(nx, ny)) {
@@ -1213,6 +1318,36 @@ export class World {
     return { poke, zone: zone.name };
   }
 
+  // Encuentro salvaje al nadar: toda la tabla de agua de la zona, sin caña,
+  // porque nadando no se elige qué pica. Es el mismo mar que el de la pesca.
+  waterEncounter(map = this.map) {
+    const zone = D.zones[map?.zone];
+    const pool = zone?.fish || [];
+    if (!pool.length) return null;
+    const entry = rollWeighted(pool);
+    const poke = createPokemon(entry.species, randInt(entry.min, entry.max), { original: false });
+    return { poke, zone: zone.name };
+  }
+
+  // Pesca: tira de la tabla de agua de la zona según la caña. La vieja solo
+  // saca las especies comunes, la buena las medias y la supercaña las raras.
+  fishEncounter(rod = "vieja", map = this.map) {
+    const zone = D.zones[map?.zone];
+    const all = zone?.fish || [];
+    // Una caña mejor sigue sacando lo de las peores: si su tabla está vacía,
+    // baja a la siguiente (super -> buena -> vieja).
+    const order = { vieja: ["vieja"], buena: ["buena", "vieja"], super: ["super", "buena", "vieja"] };
+    let pool = [];
+    for (const r of order[rod] || [rod]) {
+      pool = all.filter(e => e.rod === r);
+      if (pool.length) break;
+    }
+    if (!pool.length) return null;
+    const entry = rollWeighted(pool);
+    const poke = createPokemon(entry.species, randInt(entry.min, entry.max), { original: false });
+    return { poke, zone: zone.name };
+  }
+
   // ---------------- Dibujo ----------------
   draw(ctx, W, H, time) {
     const map = this.map;
@@ -1221,11 +1356,13 @@ export class World {
     if (map.tiled) {
       drawKantoMap(ctx, map, cam, W, H);
       const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];
-      actors.sort((a, b) => (a.py ?? a.y * TILE) - (b.py ?? b.y * TILE));
+      const x0 = Math.max(0, Math.floor(cam.x / TILE) - 1), x1 = Math.min(map.w - 1, Math.ceil((cam.x + W) / TILE) + 1);
+      const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1), y1 = Math.min(map.h - 1, Math.ceil((cam.y + H) / TILE) + 1);
       // Los objetos del suelo se dibujan en coordenadas del mundo, dentro del
       // mismo desplazamiento de cámara que los personajes: si no, la bola y el
       // fósil se quedaban clavados en la pantalla y parecían flotar sobre él.
       ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+      ctx.imageSmoothingEnabled = false;
       for (const s of diveSpots(map)) this.drawDiveMark(ctx, s.x, s.y, false, time);
       const flags = this.getFlags?.() || this.flagsRef || {};
       for (const it of map.items || []) {
@@ -1234,14 +1371,32 @@ export class World {
         const bob = Math.sin(time / 380 + it.x) * 2;
         drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
       }
-      for (const tr of map.trees || []) {
-        if (this.flagsRef?.[tr.flag]) continue;
-        drawCutTree(ctx, tr.x * TILE + 16, tr.y * TILE + 30);
+      // Capa de suelo y capa alta ordenadas por la altura de los pies: si el
+      // personaje camina por detrás de un tejado, árbol o muro, el objeto se
+      // dibuja después y lo tapa; si está delante, el personaje queda encima.
+      const layer = [];
+      for (const a of actors) {
+        layer.push({
+          depth: (a.py ?? a.y * TILE) + TILE, tie: 0,
+          draw: () => a.isNpc ? this.drawNpc(ctx, a, time) : this.drawPlayer(ctx, time)
+        });
       }
-      for (const a of actors) { if (a.isNpc) this.drawNpc(ctx, a, time); else this.drawPlayer(ctx, time); }
+      for (const tr of map.trees || []) {
+        if (flags[tr.flag]) continue;
+        layer.push({
+          depth: (tr.y + 1) * TILE, tie: 1,
+          draw: () => drawCutTree(ctx, tr.x * TILE + 16, tr.y * TILE + 30)
+        });
+      }
+      for (const c of kantoOverlayCells(map, x0, x1, y0, y1)) {
+        layer.push({
+          depth: (c.y + 1) * TILE, tie: 1,
+          draw: () => drawKantoOverlayCell(ctx, map, c.x, c.y)
+        });
+      }
+      layer.sort((a, b) => a.depth - b.depth || a.tie - b.tie);
+      for (const l of layer) l.draw();
       ctx.restore();
-      // Tejados por encima de los personajes para dar profundidad.
-      drawKantoRoof(ctx, map, cam, W, H);
       this.drawMapName(ctx, W, map);
       return;
     }
@@ -1258,7 +1413,7 @@ export class World {
       drawItemSprite(ctx, it.sprite, it.x * TILE + 16, it.y * TILE + 30 + bob);
     }
     for (const tr of map.trees || []) {
-      if (this.flagsRef?.[tr.flag]) continue;
+      if (flags[tr.flag]) continue;
       drawCutTree(ctx, tr.x * TILE + 16, tr.y * TILE + 30);
     }
     const actors = [...map.npcs.filter(n => n.kind !== "sign").map(n => ({ ...n, isNpc: true })), { ...this.player, isNpc: false }];

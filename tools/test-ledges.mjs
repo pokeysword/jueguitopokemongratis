@@ -1,10 +1,13 @@
 // Comprobación de los desniveles (borde de ladrillo) de los mapas de Kanto.
 //
 // Un desnivel es una casilla del layer Objects con arte de borde de ladrillo
-// (LEDGE_GIDS en tools/build-kanto.mjs) que se guarda en la máscara `ledge`.
-// En partida no se sube ni se cruza de lado: hacia abajo se salta por encima y
-// se aterriza en la casilla de detrás (ver `ledgeAt` y `beginStep` en
-// src/game/world.js). Este test vigila las dos cosas que romperían el mapa:
+// (LEDGE_GIDS en tools/build-kanto.mjs) o con comportamiento `MB_JUMP_*` en
+// los mapas del decomp; se guarda en la máscara `ledge` con la dirección en la
+// que se salta: `d` (abajo), `u` (arriba), `l` (izquierda) o `r` (derecha).
+// En partida no se sube ni se cruza en contra: solo se salta por encima en esa
+// dirección y se aterriza en la casilla de detrás (ver `ledgeDirAt` y
+// `beginStep` en src/game/world.js). Este test vigila las dos cosas que
+// romperían el mapa:
 //
 //  1. Que la casilla del desnivel siga siendo transitable en `solid`: si una
 //     auditoría la cerrara, el desnivel se convertiría en pared y no habría
@@ -13,6 +16,10 @@
 //     no pueden volver de la zona principal con y sin la regla del desnivel.
 //     Si el desnivel corta una calle, aparecen casillas nuevas colgadas y el
 //     test falla.
+//
+// También falla si ningún mapa tiene desniveles: con los exteriores nuevos del
+// decomp, un importador que deje de leer `MB_JUMP_*` pasaría el test en verde
+// con 0 casillas (que es justo el fallo que dejaba sin salto a las rutas).
 import { readFileSync } from "node:fs";
 
 const maps = JSON.parse(readFileSync("data/kanto/maps.json", "utf8")).maps;
@@ -20,21 +27,32 @@ const maps = JSON.parse(readFileSync("data/kanto/maps.json", "utf8")).maps;
 // Movimientos permitidos desde una casilla. Con `useLedge` se aplica la regla
 // del juego; sin ella se comprueba el mapa como si el borde fuese suelo normal
 // (el comportamiento anterior, que sirve de referencia).
+const DIRS = [[0, -1, "u"], [0, 1, "d"], [-1, 0, "l"], [1, 0, "r"]];
+const ledgeDir = (led, c) => {
+  const ch = led && led[c];
+  if (!ch || ch === "0") return null;
+  if (ch === "1") return "d";
+  return "dulr".includes(ch) ? ch : null;
+};
+
 function exits(map, i, useLedge) {
   const { w, h, solid, ledge } = map;
-  const isLedge = c => useLedge && ledge && ledge[c] === "1";
+  const isLedge = c => useLedge && !!ledgeDir(ledge, c);
   const walk = c => solid[c] !== "1";
   const x = i % w, y = (i / w) | 0;
   const out = [];
-  for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+  for (const [dx, dy, dir] of DIRS) {
     const nx = x + dx, ny = y + dy;
     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
     const c = ny * w + nx;
     if (isLedge(c)) {
-      // Solo se cruza saltando hacia abajo y aterrizando en suelo libre.
-      if (dy !== 1) continue;
-      const land = (y + 2) * w + nx;
-      if (y + 2 >= h || !walk(land) || isLedge(land)) continue;
+      // Solo se cruza saltando en la dirección de la casilla y aterrizando en
+      // suelo libre una casilla más allá.
+      if (ledgeDir(ledge, c) !== dir) continue;
+      const lx = nx + dx, ly = ny + dy;
+      if (lx < 0 || ly < 0 || lx >= w || ly >= h) continue;
+      const land = ly * w + lx;
+      if (!walk(land) || isLedge(land)) continue;
       out.push(land);
       continue;
     }
@@ -49,7 +67,7 @@ function exits(map, i, useLedge) {
 function components(map, useLedge) {
   const { w, h, solid, ledge } = map;
   const n = w * h;
-  const skip = i => solid[i] === "1" || (useLedge && ledge && ledge[i] === "1");
+  const skip = i => solid[i] === "1" || (useLedge && !!ledgeDir(ledge, i));
   const order = [], seen = new Uint8Array(n);
   for (let s = 0; s < n; s++) {
     if (skip(s) || seen[s]) continue;
@@ -89,7 +107,7 @@ let fail = 0, mapsOk = 0, cells = 0;
 for (const map of maps) {
   if (!map.ledge) continue;
   const ledgeCells = [];
-  for (let i = 0; i < map.ledge.length; i++) if (map.ledge[i] === "1") ledgeCells.push(i);
+  for (let i = 0; i < map.ledge.length; i++) if (ledgeDir(map.ledge, i)) ledgeCells.push(i);
   if (!ledgeCells.length) continue;
   mapsOk++;
   cells += ledgeCells.length;
@@ -113,8 +131,12 @@ for (const map of maps) {
   }
 }
 
+if (!cells && !fail) {
+  fail++;
+  console.error("✗ Ningún mapa tiene desniveles: el importador ha dejado de marcar los saltos (MB_JUMP_* / LEDGE_GIDS).");
+}
 if (fail) {
   console.error(`\nDesniveles: ${fail} problema(s).`);
   process.exit(1);
 }
-console.log(`Desniveles OK: ${cells} casilla(s) de borde de ladrillo en ${mapsOk} mapa(s), todas saltables hacia abajo y sin dejar zonas aisladas.`);
+console.log(`Desniveles OK: ${cells} casilla(s) de borde de ladrillo en ${mapsOk} mapa(s), todas saltables en su dirección y sin dejar zonas aisladas.`);

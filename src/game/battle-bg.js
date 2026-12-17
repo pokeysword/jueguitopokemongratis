@@ -22,9 +22,11 @@ const GYM_SKINS = new Set(["pewter", "cerulean", "vermilion", "celadon", "fuchsi
 export function terrainFor(map, x, y, foe = null) {
   const id = map?.id || "";
   if (map?.kind === "interior" || id.startsWith("int:")) {
-    const type = id.split(":")[2];
+    // Los interiores del repo (`fr:...`) no llevan el tipo en el id: lo trae
+    // `interiorType`, que rellena buildKantoMap/fillKantoInterior.
+    const type = map?.interiorType || id.split(":")[2];
     if (type === "gimnasio") {
-      const town = id.split(":")[1];
+      const town = map?.interiorOf || id.split(":")[1];
       return GYM_SKINS.has(town) ? `building:gym-${town}` : "building:gym";
     }
     if (type === "liga") return foe?.palette ? `indoor:${foe.palette}` : "indoor:champion";
@@ -33,10 +35,26 @@ export function terrainFor(map, x, y, foe = null) {
   }
   const zone = map?.zone || map?.def?.zone || "";
   if (zone === "cueva_gris") return "cave";
+  // Cuevas del juego: el Túnel Roca no lleva la zona `cueva_gris`, pero es una
+  // cueva por su tipo de mapa.
+  if (map?.kind === "cave") return "cave";
   if (zone === "ruta_mar") return "water";
   if (zone === "ruta_costa") return "sand";
+  // Zonas con fondo propio (paletas de `tools/build-zone-palettes.mjs`): la
+  // ceniza apaga la hierba, la roca de la Central Eléctrica y la Calle Victoria
+  // deja el suelo gris, el bosque de la Ruta 2 lleva hierba alta y el Santuario
+  // Esmeralda su verde profundo. La calle de Azulona pisa suelo de ciudad.
+  if (zone === "ruta_ceniza") return "grass:ceniza";
+  if (zone === "central_electrica" || zone === "ruta_anil") return "cave:gris";
+  if (zone === "bosque_verdoso") return "longgrass";
+  if (zone === "santuario_esmeralda") return "longgrass:santuario";
+  if (zone === "ciudad_azulona") return "building";
   const tile = map?.tiles?.[y]?.[x];
   if (tile === T.SAND) return "sand";
+  // Nadar en cualquier ruta da mar, no solo en las de la zona `ruta_mar`.
+  if (tile === T.WATER) return "water";
+  // Pueblo o ciudad: el suelo de calle del decomp.
+  if (map?.kind === "town") return "building";
   if (tile === T.TALL) return "longgrass";
   return "grass";
 }

@@ -1,8 +1,8 @@
 // Interfaz de combate: mensajes, menús y efectos (el campo se dibuja en canvas).
 import { UI } from "./overlay.js";
-import { move as moveData, item as itemData, typeName, species } from "../data/index.js";
+import { move as moveData, item as itemData, typeName } from "../data/index.js";
 import { monImgTag } from "../core/images.js";
-import { maxHpOf, nameOf, isFainted, typesOf, megaOverrideOf } from "../game/pokemon.js";
+import { maxHpOf, nameOf, isFainted, typesOf, megaOverrideOf, megaFormFor } from "../game/pokemon.js";
 import { TYPE_COLORS } from "../game/types.js";
 import { Audio } from "../core/audio.js";
 import { iconTag, paintIcons } from "./item-icon.js";
@@ -211,9 +211,8 @@ export class BattleUI {
 
   canMega(battle, poke) {
     if (!battle.megaAllowed || battle.usedMega || battle.megaFailed || poke.battleMega) return false;
-    const held = poke.heldItem ? itemData(poke.heldItem) : null;
-    if (held?.effect?.mega) return true;
-    return (species(poke.species)?.mega || []).some(k => k && k.startsWith(species(poke.species)?.slug || "__"));
+    const form = megaFormFor(poke);
+    return !!form && (!form.requiresMove || poke.moves.some(x => x.key === form.requiresMove));
   }
 
   async detailCommand(battle) {
@@ -232,6 +231,7 @@ export class BattleUI {
       const grid = h("div", "battleMoves");
       let off = null;
       const finish = v => { off?.(); wrap.remove(); resolve(v); };
+      const hasUsable = battle.p.moves.some(slot => slot.pp > 0);
       battle.p.moves.forEach((slot, i) => {
         const md = moveData(slot.key);
         const col = TYPE_COLORS[md?.type] || "#7a8a80";
@@ -245,13 +245,18 @@ export class BattleUI {
         grid.append(b);
       });
       if (!battle.p.moves.length) grid.innerHTML = '<p class="emptyPad">Sin movimientos: usarás Forcejeo.</p>';
+      if (!hasUsable) {
+        const force = h("button", "", `<span>Forcejeo</span> <span class="pp">Sin PP</span><span class="mIco"><span class="chip">???</span><span title="Físico">⚔</span><span title="Poder">◆ 50</span></span>`);
+        force.addEventListener("click", () => { Audio.sfx("select"); finish(-1); });
+        grid.append(force);
+      }
       const back = h("button", "bigBtn ghost", "Volver");
       back.style.marginTop = "6px";
       back.addEventListener("click", () => { Audio.sfx("cancel"); finish(null); });
       wrap.append(grid, back);
       this.root.append(wrap);
       off = this.keyNav(wrap, () => { Audio.sfx("cancel"); finish(null); });
-      setTimeout(() => wrap.querySelector("button")?.focus(), 20);
+      setTimeout(() => (wrap.querySelector("button:not(:disabled)") || back)?.focus(), 20);
     });
   }
 
@@ -310,7 +315,7 @@ export class BattleUI {
         const row = h("button", "partyRow");
         row.disabled = cant && !opts.allowFainted;
         row.style.opacity = row.disabled ? ".45" : "1";
-        row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? "✦" : ""}${p.battleMega ? ' <span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}</div>
+        row.innerHTML = `${monImgTag(p)}<div style="flex:1"><div class="pname">${ov?.name || nameOf(p)} ${p.isSilvano ? "✦" : ""}${p.battleMega ? ' <span class="pill" style="color:#bc8cff;border-color:#bc8cff88;background:#bc8cff18">MEGA</span>' : ""}${p.shiny ? ' <span class="pill shiny">✦ SHINY</span>' : ""}</div>
           <div class="meta"><span>Nv. ${p.level}</span><span>${typesOf(p, ov).map(typeName).join("/")}</span>${p.status ? `<span class="pill ${p.status}">${p.status}</span>` : ""}<span>${p.hp}/${max} PS</span></div>
           <div class="bar ${pct < 25 ? "hpLow" : pct < 55 ? "hpMid" : ""}"><i style="width:${pct}%"></i></div></div>`;
         row.addEventListener("click", () => { Audio.sfx("select"); finish(i); });

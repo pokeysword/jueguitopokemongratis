@@ -1,6 +1,8 @@
 // Comprueba las zonas de buceo (MO Buceo) de todos los mapas y el fondo marino
 // al que se baja, con las mismas funciones que usa el juego (`src/game/dive.js`):
-//   - cada zona cae sobre agua y no toca la orilla,
+//   - cada mapa con agua tiene las zonas esperadas y uno sin agua honda se
+//     queda a cero (una zona perdida y una zona de más fallan),
+//   - cada zona cae sobre agua honda (`DEEP_WATER`) y no toca la orilla,
 //   - cada zona tiene su fondo, y el fondo devuelve a esa misma casilla,
 //   - la subida es pisable y todo el borde del fondo es roca (no se sale),
 //   - el objeto del fondo existe en `data/items.json`, no cae sobre roca y se
@@ -70,31 +72,52 @@ function reachedFromAscent(d) {
   return seen;
 }
 
+// Zonas que debe tener cada mapa con agua. Un mapa que no esté en la lista
+// tiene que quedarse sin zonas: así la prueba falla si una zona desaparece o si
+// aparece una en agua poco honda.
+// Zonas de fondo por mapa: solo en mar abierto (la masa de agua más grande del
+// mapa tiene que llegar al borde). Las charcas cerradas se quedan sin zona, y
+// por eso Verde, Ruta 17 y Ruta 23 no aparecen aquí: sus estanques no son mar.
+const ESPERADAS = {
+  cerulean: 1, cinnabar: 2, vermilion: 2,
+  route12: 2, route13: 2, route14: 2, route18: 2, route19: 2,
+  route20: 2, route21n: 2, route21s: 2, route24: 2, route25: 2
+};
+
+// Tamaño de la masa de agua de una casilla. Solo se usa para el mensaje de
+// fallo, así que se calcula únicamente cuando hay un fallo.
+function masaDe(agua, x, y) {
+  const vistos = new Set([x + "," + y]);
+  const cola = [[x, y]];
+  while (cola.length) {
+    const [cx, cy] = cola.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (!agua(nx, ny) || vistos.has(nx + "," + ny)) continue;
+      vistos.add(nx + "," + ny);
+      cola.push([nx, ny]);
+    }
+  }
+  return vistos.size;
+}
+
 let zonas = 0, fondos = 0, mapas = 0;
 const banderas = new Map();
+const conAgua = new Set();
 for (const m of maps) {
   const tiles = gameTiles(m);
   if (!tiles) continue;
+  conAgua.add(m.id);
   const agua = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && tiles[y][x] === WATER;
   const spots = diveSpots({ id: m.id, kind: m.kind, w: m.w, h: m.h, tiles });
+  const esperadas = ESPERADAS[m.id] ?? 0;
+  if (spots.length !== esperadas) fail(`${m.id}: ${spots.length} zona(s) de buceo, se esperan ${esperadas}`);
   if (!spots.length) continue;
   mapas++;
   const lineas = [];
   for (const s of spots) {
     zonas++;
     if (!agua(s.x, s.y)) fail(`${m.id}: la zona de buceo (${s.x},${s.y}) no cae sobre agua`);
-    // Solo cuenta el agua honda: una charca o un canal no lleva aro de Buceo.
-    const vistos = new Set([s.x + "," + s.y]);
-    const cola = [[s.x, s.y]];
-    while (cola.length) {
-      const [cx, cy] = cola.pop();
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cx + dx, ny = cy + dy;
-        if (!agua(nx, ny) || vistos.has(nx + "," + ny)) continue;
-        vistos.add(nx + "," + ny);
-        cola.push([nx, ny]);
-      }
-    }
     // Vale el agua con un bloque hondo de `DEEP_WATER`.
     const honda = (sx, sy) => {
       for (let oy = 1 - DEEP_WATER; oy <= 0; oy++) for (let ox = 1 - DEEP_WATER; ox <= 0; ox++) {
@@ -107,7 +130,7 @@ for (const m of maps) {
       return false;
     };
     if (!honda(s.x, s.y)) {
-      fail(`${m.id}: la zona (${s.x},${s.y}) está en agua de ${vistos.size} casillas sin un bloque de ${DEEP_WATER}x${DEEP_WATER}, no en agua honda`);
+      fail(`${m.id}: la zona (${s.x},${s.y}) está en agua de ${masaDe(agua, s.x, s.y)} casillas sin un bloque de ${DEEP_WATER}x${DEEP_WATER}, no en agua honda`);
     }
     // Mar abierto: la zona y sus ocho vecinas son agua, no una orilla.
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -145,6 +168,10 @@ for (const m of maps) {
     lineas.push(`${s.x},${s.y} → ${items[0]?.key || "sin objeto"}`);
   }
   console.log(`${m.id} (${kindOf(m)}): ${spots.length} zona(s) — ${lineas.join(" · ")}`);
+}
+
+for (const id of Object.keys(ESPERADAS)) {
+  if (!conAgua.has(id)) fail(`${id}: tiene zonas de buceo esperadas pero no tiene capa de agua en los mapas`);
 }
 
 if (!zonas) console.log("Sin zonas de buceo: no hay agua en los mapas.");

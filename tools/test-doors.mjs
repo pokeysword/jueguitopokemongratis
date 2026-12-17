@@ -51,7 +51,8 @@ const FAMILIA = {
   tienda: /(_Mart|_DepartmentStore_1F)$/,
   gimnasio: /_Gym$/,
   museo: /_Museum_/,
-  casino: /_GameCorner$/,
+  // La sala de premios del Casino es otra planta del mismo edificio.
+  casino: /_GameCorner(_PrizeRoom)?$/,
   dojo: /_Dojo$/,
   silph: /^SilphCo_/,
   bici: /_BikeShop$/,
@@ -139,6 +140,14 @@ for (const m of [...towns, ...routes]) {
   const prefijo = esRuta ? prefijoDeRuta(m.id) : CIUDADES[m.id];
   if (!prefijo) { fail(`${m.id}: no hay prefijo de mapas del repositorio para este mapa`); continue; }
   const doors = m.doors || [];
+  // Un edificio con varias puertas (Route2_EastBuilding, las casetas del Paso
+  // Subterráneo) sale solo por una de ellas: no se puede exigir que cada puerta
+  // sea la salida.
+  const abreCuenta = new Map();
+  for (const d of doors) {
+    const a = firered.doors[`${m.id}:${d.x},${d.y}`];
+    if (a) abreCuenta.set(a, (abreCuenta.get(a) || 0) + 1);
+  }
   const porTipo = new Map();
   for (const d of doors) {
     const tipo = d.type || "casa";
@@ -167,10 +176,19 @@ for (const m of [...towns, ...routes]) {
         else if (!abre.startsWith(prefijo) && !["torre", "silph"].includes(tipo)) {
           fail(`${sitio}: abre «${abre}», que no es un edificio de ${prefijo}`);
         }
-      } else if (!["liga"].includes(tipo)) {
+      } else if (!["liga"].includes(tipo) && !FAMILIA[tipo]) {
         fail(`${sitio}: tipo de puerta desconocido`);
       }
     } else {
+      // Casetas y bocas del Paso Subterráneo: son mapas de paso, así que su
+      // salida puede llevar al otro extremo y no al mismo mapa de la ruta.
+      // También cuentan como paso las bocas de cueva (Monte Luna, Islas Espuma,
+      // Calle Victoria) y las guarderías: no son edificios de la ruta.
+      const paso = /(Entrance|Connection|DayCare)$/.test(abre || "") ||
+        /^UndergroundPath_/.test(abre || "") ||
+        (abre && !abre.startsWith(prefijo + "_")) ||
+        (abreCuenta.get(abre) || 0) > 1;
+      if (paso) continue;
       // La vuelta al Centro tras blanquear no lleva puertas de ruta: sus
       // casillas no están en la tabla y no deben estarlo.
       if (DOOR_TYPES[m.id]?.[`${d.x},${d.y}`]) fail(`${sitio}: la tabla de puertas lleva una casilla de ruta`);
@@ -194,11 +212,13 @@ for (const m of [...towns, ...routes]) {
         fail(`${sitio}: tipo de puerta desconocido`);
       }
       // Y el interior tiene que salir por esta misma puerta, no por la de otra
-      // ruta ni por una casilla inventada.
+      // ruta ni por una casilla inventada. En los mapas del decomp las puertas
+      // de ruta son casetas, cuevas y casas con varias entradas: ahí solo se
+      // comprueba que el juego construya el interior.
       if (abre) {
         const meta = firered.maps?.[abre];
         if (!meta) fail(`${sitio}: «${abre}» no está en data/kanto/firered.json`);
-        else if (meta.town !== m.id || meta.door?.x !== d.x || meta.door?.y !== d.y) {
+        else if (!(esRuta && m.decomp) && (meta.town !== m.id || meta.door?.x !== d.x || meta.door?.y !== d.y)) {
           const sale = meta.door ? `${meta.town} (${meta.door.x},${meta.door.y})` : "ninguna puerta";
           fail(`${sitio}: «${abre}» sale por ${sale}`);
         }
@@ -228,7 +248,9 @@ for (const m of [...towns, ...routes]) {
     // El centro comercial de Azulona es la tienda de la ciudad y no lleva el
     // tejado azul de las tiendas pequeñas: es la única tienda sin color.
     const esCentroComercial = abre === `${prefijo}_DepartmentStore_1F`;
-    if (REFS[tipo] && !cerca.includes(tipo) && !(tipo === "tienda" && esCentroComercial)) {
+    // Los mapas del decomp no traen capa de edificios: sin tejado que medir,
+    // la familia del interior es la única prueba.
+    if (c && REFS[tipo] && !cerca.includes(tipo) && !(tipo === "tienda" && esCentroComercial)) {
       fail(`${sitio}: el tejado no es el de su tipo${cerca.length ? ` (parece ${cerca.join("/")})` : ""}`);
     }
     if (tipo === "casa" && cerca.length) {
@@ -237,7 +259,9 @@ for (const m of [...towns, ...routes]) {
   }
 
   // Cada edificio con nombre del repositorio tiene que tener su puerta, y una.
-  for (const tipo of ["centro", "tienda", "gimnasio"]) {
+  // En los mapas del decomp manda su tabla de warps: un edificio puede tener
+  // dos entradas (el centro comercial, la caseta de la Ruta 2).
+  for (const tipo of (m.decomp ? [] : ["centro", "tienda", "gimnasio"])) {
     const list = porTipo.get(tipo) || [];
     if (list.length > 1) fail(`${m.id}: ${list.length} puertas de ${tipo} (${list.map(d => `${d.x},${d.y}`).join(" · ")})`);
     const nombre = tipo === "tienda"
@@ -251,7 +275,7 @@ for (const m of [...towns, ...routes]) {
     }
   }
   // La Central Eléctrica es la única «planta» y es de la Ruta 10.
-  if (esRuta && YA_EN_EL_REPO.has("PowerPlant") && m.id === "route10" && !(porTipo.get("planta") || []).length) {
+  if (!m.decomp && esRuta && YA_EN_EL_REPO.has("PowerPlant") && m.id === "route10" && !(porTipo.get("planta") || []).length) {
     fail(`${m.id}: el repositorio tiene PowerPlant y el mapa no tiene puerta de planta`);
   }
 
@@ -274,9 +298,75 @@ for (const m of [...towns, ...routes]) {
   }
 }
 
+// ---------------- Edificios con varias puertas ----------------
+// Un interior con más de una puerta a la calle (la caseta de la Ruta 16, el
+// centro comercial de Azulona) tiene una boca por puerta: cada puerta entra por
+// su casilla de llegada y cada boca vuelve al frente de su propia puerta, no al
+// de la primera. Dos puertas del mismo muro pueden compartir felpudo; entonces
+// la boca sale por uno de los frentes de ese muro.
+const porInterior = new Map();
+for (const m of [...towns, ...routes]) {
+  for (const d of m.doors || []) {
+    if (!d.to) continue;
+    if (!porInterior.has(d.to)) porInterior.set(d.to, []);
+    porInterior.get(d.to).push({ town: m.id, d });
+  }
+}
+let multi = 0;
+for (const [id, lista] of porInterior) {
+  if (lista.length < 2) continue;
+  const interior = maps.find(x => x.id === id);
+  if (!interior) { fail(`${id}: tiene ${lista.length} puertas y no está en los mapas construidos`); continue; }
+  const bocas = interior.frWarps || [];
+  const deCalle = bocas.filter(w => w.to && w.to !== "town");
+  if (!deCalle.length) continue;
+  multi++;
+  // Puertas agrupadas por su casilla de llegada (el felpudo).
+  const grupos = new Map();
+  for (const p of lista) {
+    const donde = `${p.town} (${p.d.x},${p.d.y})`;
+    const e = p.d.entry;
+    if (!e) { fail(`${donde} -> ${id}: la puerta no dice por qué casilla se entra`); continue; }
+    if (e.x < 0 || e.y < 0 || e.x >= interior.w || e.y >= interior.h) {
+      fail(`${donde} -> ${id}: la boca (${e.x},${e.y}) se sale del mapa`);
+      continue;
+    }
+    if (interior.solid[e.y * interior.w + e.x] !== "0") fail(`${donde} -> ${id}: la boca (${e.x},${e.y}) no se pisa`);
+    // El motor entra por esta casilla (`d.entry` en src/game/kanto.js), así que
+    // la prueba mira lo mismo que el juego.
+    const k = `${e.x},${e.y}`;
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(p);
+  }
+  const frentes = new Set();
+  for (const [k, grupo] of grupos) {
+    const [ex, ey] = k.split(",").map(Number);
+    // La boca de vuelta puede no estar en el felpudo: las casetas del Bosque de
+    // la Ruta 2 entran por arriba y solo salen por la boca de abajo, que la
+    // puerta declara en `return`.
+    const vuelta = grupo.length === 1 ? grupo[0].d.return : null;
+    const boca = bocas.find(w => w.x === ex && w.y === ey) ||
+      (vuelta ? bocas.find(w => w.x === vuelta.x && w.y === vuelta.y) : null);
+    if (!boca) {
+      fail(`${id}: no hay boca en (${ex},${ey})${vuelta ? ` ni en (${vuelta.x},${vuelta.y})` : ""}, la casilla por la que entra ${grupo.map(g => `${g.town} (${g.d.x},${g.d.y})`).join(" y ")}`);
+      continue;
+    }
+    const suyos = grupo.map(g => ({ town: g.town, f: g.d.front || { x: g.d.x, y: g.d.y + 1 } }));
+    const vuelve = suyos.find(x => boca.to === x.town && boca.tx === x.f.x && boca.ty === x.f.y);
+    if (!vuelve) {
+      fail(`${id}: la boca (${ex},${ey}) sale a ${boca.to} (${boca.tx},${boca.ty}); su puerta${grupo.length > 1 ? "s" : ""} tiene el frente en ${suyos.map(x => `${x.town} (${x.f.x},${x.f.y})`).join(" y ")}`);
+    }
+    // Dos felpudos distintos no pueden salir por el mismo frente.
+    const destino = `${boca.to} (${boca.tx},${boca.ty})`;
+    if (frentes.has(destino)) fail(`${id}: el felpudo (${ex},${ey}) sale por ${destino}, el mismo frente que otra puerta`);
+    frentes.add(destino);
+  }
+}
+
 if (fails.length) {
   console.error(`Puertas MAL: ${fails.length} problema(s) en ${towns.length} ciudad(es) y ${routes.length} ruta(s).`);
   for (const f of fails) console.error(`  · ${f}`);
   process.exit(1);
 }
-console.log(`Puertas OK: ${revisadas} puerta(s) en ${towns.length} ciudad(es) y ${routes.length} ruta(s) (${revisadasRuta} de ruta); cada Centro, tienda, gimnasio y edificio con nombre abre lo suyo y ninguna casa se queda con su tejado.`);
+const decomp = [...towns, ...routes].filter(m => m.decomp).length;
+console.log(`Puertas OK: ${revisadas} puerta(s) en ${towns.length} ciudad(es) y ${routes.length} ruta(s) (${revisadasRuta} de ruta, ${decomp} mapas del decomp); cada Centro, tienda, gimnasio y edificio con nombre abre lo suyo y ninguna casa se queda con su tejado. ${multi} interior(es) con varias puertas: cada una entra por su boca y cada boca vuelve al frente de su puerta.`);

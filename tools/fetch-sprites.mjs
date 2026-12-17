@@ -26,31 +26,48 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const exists = async p => { try { return (await stat(p)).size > 500; } catch { return false; } };
 
 const targets = [];
-for (const [id, p] of Object.entries(manifest.pokemon)) targets.push({ kind: "pokemon", id, ...p });
-for (const [key, f] of Object.entries(manifest.forms)) targets.push({ kind: "form", id: key, ...f });
+for (const [id, p] of Object.entries(manifest.pokemon)) {
+  targets.push({ kind: "pokemon", id, ...p });
+  targets.push({ kind: "pokemon-shiny", id: id + "#shiny", file: `shiny/${p.file}`, slug: p.slug, name: p.name });
+}
+for (const [key, f] of Object.entries(manifest.forms)) {
+  targets.push({ kind: "form", id: key, ...f });
+  targets.push({ kind: "form-shiny", id: key + "#shiny", file: `shiny/${f.file}`, slug: f.slug, name: f.name });
+}
 
 let done = 0, downloaded = 0, skipped = 0, failed = 0;
 for (const t of targets) {
   done++;
   if (downloaded > LIMIT) break;
+  const shiny = t.kind.endsWith("-shiny");
   const dest = join(OUT, t.file);
-  if (await exists(dest)) { skipped++; continue; }
+  if (await exists(dest)) {
+    skipped++;
+    report.failed = report.failed.filter(f => f.file !== t.file);
+    continue;
+  }
+  // Si el nombre de PokéAPI lleva sexo (frillish-male), pokemondb usa el nombre base.
+  const slugs = [t.slug, ...(t.slug.endsWith("-male") ? [t.slug.replace(/-male$/, "")] : [])];
   let ok = false, lastErr = "";
   // 1º conjunto bank (Gen 6 completo), 2º respaldo x-y
-  for (const set of ["bank", "x-y"]) {
-    const url = `https://img.pokemondb.net/sprites/${set}/normal/${t.slug}.png`;
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": UA, "Accept": "image/png,image/*" } });
-      if (!res.ok) { lastErr = `${res.status} ${url}`; await sleep(DELAY_MS); continue; }
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 500) { lastErr = `archivo pequeño ${url}`; await sleep(DELAY_MS); continue; }
-      await writeFile(dest, buf);
-      report.downloaded.push({ id: t.id, file: t.file, url, bytes: buf.length });
-      downloaded++; ok = true;
-      console.log(`[${done}/${targets.length}] OK ${t.file} <- ${set} (${buf.length} B)`);
-      break;
-    } catch (e) { lastErr = String(e.message || e); await sleep(DELAY_MS); }
-    await sleep(DELAY_MS);
+  outer: for (const set of ["bank", "x-y"]) {
+    for (const slug of slugs) {
+      const url = `https://img.pokemondb.net/sprites/${set}/${shiny ? "shiny" : "normal"}/${slug}.png`;
+      try {
+        const res = await fetch(url, { headers: { "User-Agent": UA, "Accept": "image/png,image/*" } });
+        if (!res.ok) { lastErr = `${res.status} ${url}`; await sleep(DELAY_MS); continue; }
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length < 500) { lastErr = `archivo pequeño ${url}`; await sleep(DELAY_MS); continue; }
+        await mkdir(dirname(dest), { recursive: true });
+        await writeFile(dest, buf);
+        report.downloaded.push({ id: t.id, file: t.file, url, bytes: buf.length });
+        report.failed = report.failed.filter(f => f.file !== t.file);
+        downloaded++; ok = true;
+        console.log(`[${done}/${targets.length}] OK ${t.file} <- ${set}${shiny ? "/shiny" : ""} (${buf.length} B)`);
+        break outer;
+      } catch (e) { lastErr = String(e.message || e); await sleep(DELAY_MS); }
+      await sleep(DELAY_MS);
+    }
   }
   if (!ok) {
     failed++;
