@@ -1,5 +1,5 @@
 // Motor de combate por turnos, reglas de la 6.ª generación.
-import { species, move as moveData, megaForm, item as itemData, typeName } from "../data/index.js";
+import { species, move as moveData, megaForm, item as itemData, typeName, D } from "../data/index.js";
 import { typeEffect, effectivenessText } from "./types.js";
 import {
   statsFor, typesOf, abilityOf, maxHpOf, nameOf, gainExp, expGain,
@@ -9,10 +9,10 @@ import { chance, clamp, pick, randInt, rand } from "../core/rng.js";
 
 const STAT_ES = { hp: "PS", atk: "Ataque", def: "Defensa", spa: "Ataque Especial", spd: "Defensa Especial", spe: "Velocidad", acc: "Precisión", eva: "Evasión" };
 const STATUS_ES = { par: "parálisis", slp: "sueño", frz: "congelación", brn: "quemadura", psn: "veneno", tox: "veneno grave" };
-const AILMENT = { 1: "par", 2: "slp", 3: "frz", 4: "brn", 5: "psn", 6: "confusion", 8: "trap", 12: "torment", 13: "disable", 14: "yawn", 18: "leech", 21: "ingrain" };
+const AILMENT = { 1: "par", 2: "slp", 3: "frz", 4: "brn", 5: "psn", 6: "confusion", 7: "attract", 8: "trap", 9: "nightmare", 12: "torment", 13: "disable", 14: "yawn", 15: "healblock", 17: "identified", 18: "leech", 19: "embargo", 20: "perish", 21: "ingrain" };
 
 const RECHARGE = new Set(["hyper-beam", "giga-impact", "blast-burn", "hydro-cannon", "frenzy-plant", "rock-wrecker", "roar-of-time", "prismatic-laser"]);
-const CHARGE = { "solar-beam": 0, "razor-wind": 0, "skull-bash": 0, "sky-attack": 0, "freeze-shock": 0, "ice-burn": 0 };
+const CHARGE = { "solar-beam": 0, "razor-wind": 0, "skull-bash": 0, "sky-attack": 0, "freeze-shock": 0, "ice-burn": 0, "bide": 0 };
 const SEMI = new Set(["fly", "dig", "dive", "bounce", "phantom-force", "shadow-force"]);
 const RECOIL = { "double-edge": 1 / 3, "take-down": 1 / 4, "brave-bird": 1 / 3, "flare-blitz": 1 / 3, "volt-tackle": 1 / 3, "wood-hammer": 1 / 3, "head-smash": 1 / 2, "submission": 1 / 4, "wild-charge": 1 / 4, "head-charge": 1 / 4 };
 const BITE = new Set(["bite", "crunch", "fire-fang", "ice-fang", "thunder-fang", "poison-fang", "hyper-fang", "super-fang"]);
@@ -22,6 +22,24 @@ const SELF_MOVES = new Set(["protect", "detect", "rest", "belly-drum", "substitu
 const FIELD_MOVES = new Set(["haze", "rain-dance", "sunny-day", "sandstorm", "hail", "trick-room", "tailwind", "wonder-room", "magic-room", "stealth-rock", "spikes", "toxic-spikes", "sticky-web", "light-screen", "reflect"]);
 const PROTECT_BYPASS = new Set(["feint", "phantom-force", "shadow-force", "hyperspace-hole"]);
 const FORCE_SWITCH = new Set(["dragon-tail", "circle-throw"]);
+// Daño fijo (Gen 6): no usa la fórmula normal ni la efectividad de tipo, pero
+// sí respeta inmunidades (Fantasma, Hada...) y el sustituto.
+const FIXED_DAMAGE = {
+  "dragon-rage": () => 40,
+  "sonic-boom": () => 20,
+  "night-shade": a => a.level,
+  "seismic-toss": a => a.level,
+  "super-fang": (a, d) => Math.max(1, Math.floor(d.hp / 2)),
+  "endeavor": (a, d) => Math.max(0, d.hp - a.hp)
+};
+const OHKO = new Set(["horn-drill", "fissure", "guillotine", "sheer-cold"]);
+const SELF_DESTRUCT = new Set(["explosion", "self-destruct"]);
+const SELF_SWITCH = new Set(["u-turn", "volt-switch", "flip-turn"]);
+// Bayas que el juego puede llevar como objeto y su Don Natural / Lanzamiento.
+const BERRY_NATURAL = { sitrus: ["psychic", 60], oran: ["poison", 80], lum: ["flying", 80], aspear: ["ice", 80], leppa: ["fighting", 40] };
+const FLING_POWER = { leftovers: 10, sitrus: 10, oran: 10, lum: 10, aspear: 10, leppa: 10, quickclaw: 80, focusband: 10 };
+const SINGLES_ONLY = new Set(["rage-powder", "follow-me", "helping-hand", "after-you", "ally-switch", "quash", "snatch"]);
+const SPREAD = new Set(["earthquake", "magnitude", "surf", "discharge", "lava-plume", "sludge-wave", "blizzard", "petal-blizzard", "explosion", "self-destruct", "rock-slide", "dazzling-gleam", "bulldoze", "heat-wave", "hyper-voice", "boomburst", "eruption", "water-spout", "origin-pulse", "precipice-blades"]);
 const STRUGGLE_MD = { key: "struggle", name: "Forcejeo", type: "none", category: "physical", power: 50, accuracy: null, meta: { priority: 0 }, statChanges: [], makesContact: true };
 
 export class Battle {
@@ -59,6 +77,17 @@ export class Battle {
     this.trickRoom = 0;
     this.wonderRoom = 0;
     this.magicRoom = 0;
+    this.gravity = 0;
+    this.terrain = null;
+    this.terrainTurns = 0;
+    this.waterSport = 0;
+    this.mudSport = 0;
+    this.ionDeluge = 0;
+    this.fairyLock = 0;
+    this.wish = null;
+    this.healWish = null;
+    this.lastMoveUsed = null;
+    this.meFirstBoost = false;
   }
   newSide() { return { stages: { ...ZERO_STAGES }, vol: {}, protectCount: 0, conditions: {}, lastMove: null, lastDamage: null }; }
   resetActive(side) {
@@ -85,7 +114,10 @@ export class Battle {
     return { stats: m.stats, types: m.types, abilities: m.abilities };
   }
   statsOf(poke) {
-    const base = statsFor(poke, this.overrideFor(poke));
+    const base = { ...statsFor(poke, this.overrideFor(poke)) };
+    const side = poke === this.p ? this.ps : poke === this.f ? this.fs : null;
+    if (side?.vol.powerTrick) { const t = base.atk; base.atk = base.def; base.def = t; }
+    if (side?.vol.statOverride) for (const k of ["atk", "def", "spa", "spd", "spe"]) if (side.vol.statOverride[k] != null) base[k] = side.vol.statOverride[k];
     const stages = this.st(poke).stages;
     const out = { ...base };
     for (const k of ["atk", "def", "spa", "spd", "spe"]) out[k] = Math.max(1, Math.floor(base[k] * this.stageMul(stages[k])));
@@ -95,14 +127,22 @@ export class Battle {
   }
   stageMul(s) { return s >= 0 ? (2 + s) / 2 : 2 / (2 - s); }
   typesOf(poke) {
-    const st = this.st(poke);
-    if (st.vol.proteanType) return [st.vol.proteanType];
+    const st = poke === this.p ? this.ps : poke === this.f ? this.fs : null;
+    if (st?.vol.typeOverride?.length) return st.vol.typeOverride;
+    if (st?.vol.proteanType) return [st.vol.proteanType];
     return typesOf(poke, this.overrideFor(poke));
+  }
+  isGrounded(poke) {
+    const st = this.st(poke);
+    if (this.gravity > 0 || st.vol.grounded || st.vol.ingrain) return true;
+    return !this.typesOf(poke).includes("flying") && !this.hasAbility(poke, "levitate") && !(st.vol.magnetRise > 0) && !(st.vol.telekinesis > 0);
   }
   powderImmune(poke, types = this.typesOf(poke)) {
     return types.includes("grass") || this.hasAbility(poke, "overcoat");
   }
   abilityKey(poke) {
+    const side = poke === this.p ? this.ps : poke === this.f ? this.fs : null;
+    if (side && side.vol.abilityOverride !== undefined) return side.vol.abilityOverride;
     const ov = this.overrideFor(poke);
     if (ov?.abilities?.length) return ov.abilities[0].key;
     return poke.abilityKey || abilityOf(poke)?.key;
@@ -135,6 +175,7 @@ export class Battle {
       }
     } finally {
       for (const poke of [...this.playerTeam, ...this.foeTeam]) {
+        this.restoreTransform(poke);
         if (poke.battleMega) poke.battleMega = null;
         if (poke.status !== "slp") poke.statusTurns = 0;
         poke.toxCounter = 0;
@@ -185,6 +226,13 @@ export class Battle {
   async fight(moveIndex, forcedRecharge = false) {
     this.runAttempts = 0;
     const p = this.p;
+    // Mofa (Encore): mientras dure, solo se puede repetir el último movimiento.
+    const enc = this.ps.vol.encore;
+    if (enc) {
+      const idx = p.moves.findIndex(m => m.key === enc.key);
+      if (idx >= 0 && p.moves[idx].pp > 0) moveIndex = idx;
+      else delete this.ps.vol.encore;
+    }
     const slot = p.moves[moveIndex];
     const m = slot ? moveData(slot.key) : null;
     // En un turno de recarga la prioridad es 0 (no la del primer movimiento).
@@ -243,7 +291,12 @@ export class Battle {
     if (p.status === "slp") {
       p.statusTurns--;
       if (p.statusTurns <= 0) { p.status = null; await this.msg(`${nameOf(p)} se despierta.`); }
-      else { this.ps.protectCount = 0; await this.msg(`${nameOf(p)} sigue dormido.`); return; }
+      else {
+        this.ps.protectCount = 0;
+        await this.msg(`${nameOf(p)} sigue dormido.`);
+        // Sonámbulo es el único movimiento que se puede usar dormido.
+        if (p.moves[moveIndex]?.key !== "sleep-talk") return;
+      }
     }
     if (p.status === "frz") {
       if (chance(20)) { p.status = null; await this.msg(`${nameOf(p)} se descongela.`); }
@@ -269,6 +322,7 @@ export class Battle {
       }
     }
     if (p.status === "par" && chance(25)) { this.ps.protectCount = 0; await this.msg(`${nameOf(p)} está paralizado y no puede moverse.`); return; }
+    if (this.ps.vol.attract && chance(50)) { this.ps.protectCount = 0; await this.msg(`${nameOf(p)} está enamorado y no puede moverse.`); return; }
     // Obediencia.
     if (this.disobeys(p)) {
       const r = randInt(0, 2);
@@ -308,6 +362,7 @@ export class Battle {
   }
   isTrapped(poke) {
     const st = this.st(poke);
+    if (this.fairyLock > 0) return true;
     if (st.vol.trap || st.vol.meanLook || st.vol.ingrain) return true;
     const foe = this.foeOf(poke);
     if (!foe || isFainted(foe)) return false;
@@ -322,7 +377,18 @@ export class Battle {
   // Al salir del campo se pierden las etapas y los estados volátiles, pero no
   // la megaevolución: esa forma dura todo el combate.
   async switchOut(poke) {
+    this.restoreTransform(poke);
     this.resetActive(this.st(poke));
+  }
+  // Transformación: se guarda la forma original y se recupera al cambiar de
+  // Pokémon o al acabar el combate, para no dejar Ditto convertido en la partida.
+  restoreTransform(poke) {
+    const t = poke?._transform;
+    if (!t) return;
+    poke.species = t.species;
+    poke.moves = t.moves;
+    delete poke._transform;
+    poke.hp = Math.min(poke.hp, maxHpOf(poke));
   }
 
   async playerSwitch(index) {
@@ -571,10 +637,33 @@ export class Battle {
     if (!slot) { st.protectCount = 0; await this.useStruggle(attacker, defender); return; }
     const md = moveData(slot.key);
     if (!md) { st.protectCount = 0; await this.useStruggle(attacker, defender, "no tiene movimientos válidos"); return; }
-    if (slot.key !== "protect" && slot.key !== "detect") st.protectCount = 0;
+    // Mofa: no se pueden usar movimientos de estado mientras dura.
+    if (st.vol.taunt > 0 && md.category === "status" && !md.power) {
+      await this.msg(`${nameOf(attacker)} está mofado y no puede usar ${md.name}.`);
+      return;
+    }
+    // Sello: el rival no puede usar los movimientos que conoce quien lo selló.
+    const foeSt = this.st(defender);
+    if (foeSt.vol.imprison && defender.moves?.some(m => m.key === slot.key) && attacker !== defender) {
+      await this.msg(`${nameOf(attacker)} no puede usar ${md.name} por el Sello de ${nameOf(defender)}.`);
+      return;
+    }
+    // Polvos: si el rival usó Polvo y este movimiento es de Fuego, explota.
+    if (st.vol.powder && md.type === "fire") {
+      delete st.vol.powder;
+      const d = Math.max(1, Math.floor(this.maxHp(attacker) / 4));
+      attacker.hp = Math.max(0, attacker.hp - d);
+      await this.msg(`¡El Polvo estalló! ${nameOf(attacker)} pierde ${d} PS.`);
+      await this.sync();
+      await this.checkFaint(attacker);
+      return;
+    }
+    if (!["protect", "detect", "spiky-shield", "kings-shield"].includes(slot.key)) st.protectCount = 0;
     // Si se cambia de movimiento mientras se carga, se pierde la carga.
     if (st.vol.charging && st.vol.charging !== slot.key) { delete st.vol.charging; delete st.vol.semi; }
-    const isCharge = CHARGE[slot.key] !== undefined || SEMI.has(slot.key);
+    // Sol bajo: Rayo Solar no necesita cargar.
+    const sunSkip = slot.key === "solar-beam" && this.weather === "sunny-day";
+    const isCharge = !sunSkip && (CHARGE[slot.key] !== undefined || SEMI.has(slot.key));
     const continuingCharge = isCharge && st.vol.charging === slot.key;
     if (!continuingCharge) {
       if (slot.pp <= 0) {
@@ -596,28 +685,52 @@ export class Battle {
       if (isCharge) {
         st.vol.charging = slot.key;
         st.vol.semi = SEMI.has(slot.key);
-        await this.msg(`${nameOf(attacker)} está cargando energía para ${md.name}.`);
+        if (slot.key === "bide") st.vol.bide = { dmg: 0 };
+        if (slot.key === "skull-bash") await this.changeStat(attacker, "def", 1);
+        await this.msg(slot.key === "bide" ? `${nameOf(attacker)} está acumulando fuerza.` : `${nameOf(attacker)} está cargando energía para ${md.name}.`);
         return;
       }
     } else {
       delete st.vol.charging; delete st.vol.semi;
       st.lastMove = slot.key;
     }
+    // Venganza (Bide): al soltar devuelve el doble del daño recibido.
+    if (st.vol.bide) {
+      const dmg = (st.vol.bide.dmg || 0) * 2;
+      delete st.vol.bide;
+      if (dmg <= 0) { await this.msg("¡Pero no pasó nada!"); return; }
+      await this.msg(`${nameOf(attacker)} libera su venganza.`);
+      await this.directDamage(attacker, defender, dmg, md);
+      await this.sync();
+      await this.checkFaint(defender);
+      return;
+    }
+    if (!["copycat", "mirror-move", "me-first", "assist", "metronome", "sleep-talk"].includes(slot.key)) this.lastMoveUsed = slot.key;
     if (this.hasAbility(attacker, "protean") && md.type && md.type !== "none") st.vol.proteanType = md.type;
     const selfOrField = isSelfOrFieldMove(md, slot.key);
-    const prot = this.st(defender).vol.protect;
+    const prot = foeSt.vol.protect;
     if (prot && !selfOrField && !PROTECT_BYPASS.has(slot.key)) {
       await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
       await this.msg(`${nameOf(defender)} se protegió del ataque.`);
       return;
     }
-    if (slot.key === "feint" && prot) delete this.st(defender).vol.protect;
-    if (slot.key === "protect" || slot.key === "detect") {
+    if (slot.key === "feint" && prot) delete foeSt.vol.protect;
+    // Guardias y Esterilla del lado al que va dirigido el movimiento.
+    if (!selfOrField && attacker !== defender) {
+      const priority = md.priority || 0;
+      if (foeSt.vol.quickGuard && priority > 0) { await this.msg(`${nameOf(attacker)} usó ${md.name}.`); await this.msg("¡La Guardia Rápida lo detuvo!"); return; }
+      if (foeSt.vol.matBlock && md.power) { await this.msg(`${nameOf(attacker)} usó ${md.name}.`); await this.msg("¡La Esterilla lo detuvo!"); return; }
+      if (foeSt.vol.craftyShield && md.category === "status") { await this.msg(`${nameOf(attacker)} usó ${md.name}.`); await this.msg("¡El Escudo Astuto lo detuvo!"); return; }
+      if (foeSt.vol.wideGuard && md.power && SPREAD.has(slot.key)) { await this.msg(`${nameOf(attacker)} usó ${md.name}.`); await this.msg("¡La Guardia Amplia lo detuvo!"); return; }
+    }
+    if (slot.key === "protect" || slot.key === "detect" || slot.key === "spiky-shield" || slot.key === "kings-shield") {
       await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
       // Sexta generación: la probabilidad se divide entre 3 por cada uso
       // consecutivo (100 %, 33 %, 11 %, 3,7 %...), con un mínimo del 1 %.
       if (chance(Math.max(1, 100 / Math.pow(3, st.protectCount)))) {
         st.vol.protect = true;
+        if (slot.key === "spiky-shield") st.vol.spikyShield = true;
+        if (slot.key === "kings-shield") st.vol.kingsShield = true;
         st.protectCount++;
         await this.msg(`${nameOf(attacker)} se protege.`);
       } else {
@@ -628,6 +741,7 @@ export class Battle {
     }
     if (slot.key === "rest") {
       if (attacker.hp >= this.maxHp(attacker)) { await this.msg("Pero no tuvo efecto."); return; }
+      if (st.vol.healBlock > 0) { await this.msg(`${nameOf(attacker)} no puede recuperar PS.`); return; }
       attacker.hp = this.maxHp(attacker);
       attacker.status = "slp"; attacker.statusTurns = 2;
       await this.msg(`${nameOf(attacker)} se durmió y recuperó todos sus PS.`);
@@ -657,9 +771,7 @@ export class Battle {
       const last = st.lastDamage;
       if (!last || last.category !== want) { await this.msg("Pero no tuvo efecto."); return; }
       const dmg = Math.max(1, Math.floor(last.amount * 2));
-      defender.hp = Math.max(0, defender.hp - dmg);
-      await this.msg(`${nameOf(defender)} pierde ${dmg} PS.`);
-      await this.sync();
+      await this.directDamage(attacker, defender, dmg, md);
       await this.checkFaint(defender);
       return;
     }
@@ -669,20 +781,84 @@ export class Battle {
       await this.msg(`${nameOf(attacker)} quiere compartir su destino.`);
       return;
     }
+    // Daño fijo, golpes fulminantes, Sacrificio y Represión Metal.
+    if (await this.specialDamage(attacker, defender, md, slot.key)) return;
     if (md.category === "status" && !md.power) {
       await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
-      if (!this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return; }
-      const ok = await this.statusMove(attacker, defender, md, slot.key);
+      if (!selfOrField && !this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return; }
+      const ok = await this.statusMove(attacker, defender, md, slot.key, slot);
       if (ok === "recharge") st.vol.recharge = true;
       await this.sync();
       return;
     }
-    // Movimientos de daño.
-    const hits = md.meta?.minHits ? randInt(md.meta.minHits, md.meta.maxHits || md.meta.minHits) : 1;
+    if (slot.key === "dream-eater" && defender.status !== "slp") {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}, pero ${nameOf(defender)} no está dormido.`);
+      return;
+    }
+    if (slot.key === "snore" && attacker.status !== "slp") {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}, pero no está dormido.`);
+      return;
+    }
+    if (slot.key === "fake-out" || slot.key === "first-impression") {
+      if (st.vol.usedFirst) { await this.msg("¡Pero falló!"); return; }
+      st.vol.usedFirst = true;
+    }
+    // Movimientos de daño con poder variable o efectos propios.
+    let moveMd = md;
+    let announce = true;
+    if (slot.key === "magnitude") {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+      const r = randInt(1, 100);
+      const n = r <= 5 ? 4 : r <= 15 ? 5 : r <= 35 ? 6 : r <= 65 ? 7 : r <= 85 ? 8 : r <= 95 ? 9 : 10;
+      await this.msg(`¡Magnitud ${n}!`);
+      moveMd = { ...md, power: { 4: 10, 5: 30, 6: 50, 7: 70, 8: 90, 9: 110, 10: 150 }[n] };
+      announce = false;
+    } else if (slot.key === "present") {
+      const r = randInt(1, 100);
+      if (r <= 20) {
+        await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+        if (foeSt.vol.substitute > 0) await this.msg("Pero no tuvo efecto.");
+        else {
+          const before = defender.hp;
+          const heal = Math.max(1, Math.floor(this.maxHp(defender) / 4));
+          defender.hp = Math.min(this.maxHp(defender), defender.hp + heal);
+          await this.msg(`¡A ${nameOf(defender)} le gustó y recuperó ${defender.hp - before} PS!`);
+          await this.sync();
+        }
+        return;
+      }
+      moveMd = { ...md, power: r <= 50 ? 40 : r <= 80 ? 80 : 120 };
+    } else if (slot.key === "spit-up") {
+      const n = st.vol.stockpile || 0;
+      if (n <= 0) { await this.msg(`${nameOf(attacker)} usó ${md.name}, pero no tenía nada reservado.`); return; }
+      moveMd = { ...md, power: 100 * n };
+      delete st.vol.stockpile;
+    } else if (slot.key === "trump-card") {
+      const n = st.vol.trump || 0;
+      st.vol.trump = n + 1;
+      moveMd = { ...md, power: Math.min(160, 10 * Math.pow(2, n)) };
+    } else if (slot.key === "natural-gift") {
+      const berry = attacker.heldItem ? itemData(attacker.heldItem)?.effect?.held : null;
+      const nat = BERRY_NATURAL[berry];
+      if (!nat) { await this.msg(`${nameOf(attacker)} usó ${md.name}, pero no llevaba una baya.`); return; }
+      attacker.heldItem = null;
+      moveMd = { ...md, type: nat[0], power: nat[1] };
+    } else if (slot.key === "fling") {
+      const it = attacker.heldItem ? itemData(attacker.heldItem) : null;
+      if (!it || it.category === "mega" || it.effect?.keyItem) { await this.msg(`${nameOf(attacker)} usó ${md.name}, pero no tenía nada que lanzar.`); return; }
+      const pw = FLING_POWER[it.effect?.held] || 30;
+      attacker.heldItem = null;
+      moveMd = { ...md, power: pw };
+    } else if (slot.key === "beat-up") {
+      const team = attacker === this.p ? this.playerTeam : this.foeTeam;
+      const n = Math.max(1, team.filter(p => !isFainted(p)).length);
+      moveMd = { ...md, power: 5 * n, meta: { ...md.meta, minHits: 1, maxHits: 1 } };
+    }
+    const hits = moveMd.meta?.minHits ? randInt(moveMd.meta.minHits, moveMd.meta.maxHits || moveMd.meta.minHits) : 1;
     let total = 0, lastMult = 1, anyHit = false;
     for (let h = 0; h < hits; h++) {
       if (isFainted(attacker) || isFainted(defender)) break;
-      const res = await this.hit(attacker, defender, md, md.meta?.drain ? md.meta.drain / 100 : 0, h === 0);
+      const res = await this.hit(attacker, defender, moveMd, moveMd.meta?.drain ? moveMd.meta.drain / 100 : 0, h === 0 && announce);
       if (res === null) break;
       if (res.dodged) break;
       anyHit = true;
@@ -694,18 +870,20 @@ export class Battle {
     if (!isFainted(attacker) && !isFainted(defender) && FORCE_SWITCH.has(slot.key)) forced = await this.forceSwitch(defender);
     if (!isFainted(attacker) && !forced && !isFainted(defender)) {
       // Efectos secundarios.
-      const sec = md.meta || {};
+      const sec = moveMd.meta || {};
       const grace = this.hasAbility(attacker, "serene-grace") ? 2 : 1;
       if (sec.ailment && chance(Math.min(100, (sec.ailmentChance || 100) * grace))) {
-        await this.tryAilment(defender, AILMENT[sec.ailment], attacker);
+        const ail = sec.ailment === -1 ? pick(["par", "brn", "frz"]) : AILMENT[sec.ailment];
+        await this.tryAilment(defender, ail, attacker);
       }
       if (sec.flinchChance && chance(Math.min(100, sec.flinchChance * grace))) this.st(defender).vol.flinch = true;
       if (md.statChanges?.length) {
         const tgt = statTarget(md) === "self" ? attacker : defender;
         for (const [stat, change] of md.statChanges) {
-          if (chance(Math.min(100, (sec.statChance ?? 100) * grace))) await this.changeStat(tgt, stat, change);
+          if (chance(Math.min(100, (sec.statChance ?? 100) * grace))) await this.changeStat(tgt, stat, change, tgt === defender && attacker !== defender);
         }
       }
+      await this.afterDamage(attacker, defender, slot.key);
     }
     // Cabeza Roca anula el retroceso de los movimientos de retroceso; Muro
     // Mágico anula además el de Forcejeo y cualquier daño de retroceso.
@@ -719,16 +897,212 @@ export class Battle {
       if (this.over) return;
     }
     if (RECHARGE.has(slot.key)) st.vol.recharge = true;
+    if (SELF_DESTRUCT.has(slot.key) && anyHit && !isFainted(attacker)) attacker.hp = 0;
+    if (isFainted(defender)) await this.checkFaint(defender);
+    if (this.over) return;
+    if (SELF_SWITCH.has(slot.key) && !isFainted(attacker)) await this.selfSwitch(attacker);
     if (isFainted(attacker)) { await this.checkFaint(attacker); if (this.over) return; }
-    await this.checkFaint(defender);
   }
 
-  async statusMove(attacker, defender, md, key) {
+  // Daño que no sale de la fórmula normal: fijo, fulminante, Sacrificio y
+  // Represión Metal. Devuelve true si el movimiento ya se ha resuelto.
+  async specialDamage(attacker, defender, md, key) {
+    const st = this.st(attacker);
+    const dst = this.st(defender);
+    if (FIXED_DAMAGE[key]) {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+      if (dst.vol.semi) { await this.msg(`¡${nameOf(defender)} está fuera de alcance y el ataque falla!`); return true; }
+      if (!this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return true; }
+      let immune = typeEffect(md.type, this.typesOf(defender)) === 0;
+      if (immune && (md.type === "normal" || md.type === "fighting") && dst.vol.identified) immune = false;
+      if (immune) { await this.msg(`No afecta a ${nameOf(defender)}…`); return true; }
+      const dmg = Math.max(1, FIXED_DAMAGE[key](attacker, defender));
+      if (key === "endeavor" && defender.hp <= attacker.hp) { await this.msg("Pero no tuvo efecto."); return true; }
+      await this.directDamage(attacker, defender, dmg, md);
+      await this.checkFaint(defender);
+      return true;
+    }
+    if (OHKO.has(key)) {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+      if (!this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return true; }
+      let immune = typeEffect(md.type, this.typesOf(defender)) === 0;
+      if (key === "sheer-cold" && this.typesOf(defender).includes("ice")) immune = true;
+      if (immune) { await this.msg(`No afecta a ${nameOf(defender)}…`); return true; }
+      if (defender.level > attacker.level) { await this.msg("¡Pero falló!") ; return true; }
+      if (this.hasAbility(defender, "sturdy")) { await this.msg(`${nameOf(defender)} resiste gracias a Robustez.`); return true; }
+      await this.msg("¡Golpe fulminante!");
+      await this.directDamage(attacker, defender, defender.hp, md);
+      await this.checkFaint(defender);
+      return true;
+    }
+    if (key === "final-gambit") {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+      if (!this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return true; }
+      if (typeEffect(md.type, this.typesOf(defender)) === 0) { await this.msg(`No afecta a ${nameOf(defender)}…`); return true; }
+      await this.directDamage(attacker, defender, attacker.hp, md);
+      attacker.hp = 0;
+      await this.sync();
+      if (isFainted(defender)) await this.checkFaint(defender);
+      if (this.over) return true;
+      await this.checkFaint(attacker);
+      return true;
+    }
+    if (key === "metal-burst") {
+      await this.msg(`${nameOf(attacker)} usó ${md.name}.`);
+      const last = st.lastDamage;
+      if (!last || last.amount <= 0) { await this.msg("Pero no tuvo efecto."); return true; }
+      const dmg = Math.max(1, Math.floor(last.amount * 1.5));
+      await this.directDamage(attacker, defender, dmg, md);
+      await this.checkFaint(defender);
+      return true;
+    }
+    return false;
+  }
+
+  // Aplica daño directo (daño fijo, Contraataque, Represión Metal...).
+  async directDamage(attacker, defender, dmg, md) {
+    const dst = this.st(defender);
+    if (dst.vol.substitute > 0 && attacker !== defender) {
+      const sub = dst.vol.substitute;
+      const subDmg = Math.min(dmg, sub);
+      dst.vol.substitute = sub - subDmg;
+      await this.msg(`El sustituto de ${nameOf(defender)} recibe ${subDmg} PS.`);
+      if (dst.vol.substitute <= 0) { delete dst.vol.substitute; await this.msg("¡El sustituto se rompió!"); }
+      await this.sync();
+      return 0;
+    }
+    const finalDmg = Math.min(Math.max(0, dmg), defender.hp);
+    defender.hp = Math.max(0, defender.hp - finalDmg);
+    dst.lastDamage = { amount: finalDmg, category: md.category };
+    if (dst.vol.bide) dst.vol.bide.dmg += finalDmg;
+    await this.effect("hit", defender);
+    await this.sync();
+    await this.msg(`${nameOf(defender)} pierde ${finalDmg} PS.`);
+    return finalDmg;
+  }
+
+  // Efectos que ocurren después de que un movimiento de daño acierte.
+  async afterDamage(attacker, defender, key) {
+    const dst = this.st(defender);
+    if (["knock-off", "thief", "covet", "pluck", "bug-bite", "incinerate"].includes(key)) await this.itemAttack(attacker, defender, key);
+    if (key === "wake-up-slap" && defender.status === "slp") { defender.status = null; defender.statusTurns = 0; await this.msg(`${nameOf(defender)} se despertó.`); }
+    if (key === "smellingsalts" && defender.status === "par") { defender.status = null; await this.msg(`${nameOf(defender)} ya no está paralizado.`); }
+    if (key === "smack-down" && !dst.vol.grounded) { dst.vol.grounded = true; await this.msg(`${nameOf(defender)} cayó al suelo.`); }
+    if (key === "clear-smog") { this.st(defender).stages = { ...ZERO_STAGES }; await this.msg("¡Se anularon los cambios de estadísticas!"); }
+    if (key === "rapid-spin") {
+      const cond = this.st(attacker).conditions;
+      if (cond.stealthRock || cond.spikes || cond.toxicSpikes || cond.stickyWeb) {
+        delete cond.stealthRock; cond.spikes = 0; cond.toxicSpikes = 0; delete cond.stickyWeb;
+        await this.msg("¡Se limpiaron los obstáculos del campo!");
+        await this.sync();
+      }
+    }
+  }
+
+  async itemAttack(attacker, defender, key) {
+    const it = defender.heldItem ? itemData(defender.heldItem) : null;
+    if (!it) return;
+    const held = it.effect?.held;
+    const berry = ["sitrus", "oran", "lum", "aspear", "leppa"].includes(held);
+    if (key === "incinerate") {
+      if (berry) { defender.heldItem = null; await this.msg(`La ${it.name} de ${nameOf(defender)} se quemó.`); }
+      return;
+    }
+    if (key === "pluck" || key === "bug-bite") {
+      if (!berry) return;
+      defender.heldItem = null;
+      if (held === "sitrus" || held === "oran") {
+        const h = held === "sitrus" ? Math.floor(this.maxHp(attacker) / 4) : 10;
+        attacker.hp = Math.min(this.maxHp(attacker), attacker.hp + h);
+        await this.msg(`${nameOf(attacker)} se come la ${it.name} de ${nameOf(defender)} y recupera ${h} PS.`);
+      } else await this.msg(`${nameOf(attacker)} se come la ${it.name} de ${nameOf(defender)}.`);
+      await this.sync();
+      return;
+    }
+    if ((key === "thief" || key === "covet") && !attacker.heldItem && held) {
+      attacker.heldItem = defender.heldItem; defender.heldItem = null;
+      await this.msg(`${nameOf(attacker)} le roba ${it.name} a ${nameOf(defender)}.`);
+      return;
+    }
+    if (key === "knock-off" && held) {
+      defender.heldItem = null;
+      await this.msg(`${nameOf(attacker)} le quita ${it.name} a ${nameOf(defender)}.`);
+    }
+  }
+
+  // Cambio de Pokémon inmediato después de Ida y Vuelta, Voltiocambio, etc.
+  async selfSwitch(poke) {
+    const isPlayer = poke === this.p;
+    const team = isPlayer ? this.playerTeam : this.foeTeam;
+    if (!isPlayer && this.isWild) return;
+    const idx = team.findIndex((p, i) => i !== (isPlayer ? this.playerIndex : this.foeIndex) && !isFainted(p));
+    if (idx < 0) return;
+    await this.switchOut(poke);
+    if (isPlayer) {
+      this.playerIndex = idx;
+      await this.msg(`¡Adelante, ${nameOf(this.p)}!`);
+      await this.intimidate(this.p);
+      await this.applyEntryHazards(this.p);
+      if (isFainted(this.p)) { await this.checkFaint(this.p); return; }
+    } else {
+      this.foeIndex = idx;
+      await this.msg(`${this.trainer} envía a ${nameOf(this.f)}.`);
+      await this.intimidate(this.f);
+      await this.applyEntryHazards(this.f);
+      if (isFainted(this.f)) { await this.checkFaint(this.f); return; }
+      await this.tryFoeMega(this.f);
+    }
+    await this.sync();
+  }
+
+  // Ejecuta un movimiento que no está en la lista del Pokémon (Metrónomo,
+  // Sonámbulo, Espejo, Copión...). Se añade un hueco temporal y se quita luego.
+  async useMoveKey(attacker, defender, key) {
+    if (!moveData(key)) return false;
+    const slot = { key, pp: 1, maxPp: 1 };
+    attacker.moves.push(slot);
+    const idx = attacker.moves.length - 1;
+    try { await this.useMove(attacker, defender, idx); }
+    finally {
+      const i = attacker.moves.indexOf(slot);
+      if (i >= 0) attacker.moves.splice(i, 1);
+    }
+    return true;
+  }
+
+  async statusMove(attacker, defender, md, key, slot = null) {
     const sec = md.meta || {};
-    const selfTarget = isSelfOrFieldMove(md, key);
+    let selfTarget = isSelfOrFieldMove(md, key);
+    // Manto Mágico: devuelve al atacante los movimientos de estado que iban al rival.
+    if (!selfTarget && attacker !== defender && this.st(defender).vol.magicCoat && !["haze", "roar", "whirlwind"].includes(key)) {
+      await this.msg(`¡${nameOf(defender)} reflejó ${md.name} con su Manto Mágico!`);
+      const tmp = attacker; attacker = defender; defender = tmp;
+    }
     const defTypes = this.typesOf(defender);
     if (!selfTarget && this.st(defender).vol.substitute > 0 && !["haze", "roar", "whirlwind"].includes(key)) {
       await this.msg(`El sustituto de ${nameOf(defender)} lo protege.`);
+      return;
+    }
+    // Reserva y Tragar dependen de cuánta energía se haya reservado.
+    if (key === "stockpile") {
+      const n = this.st(attacker).vol.stockpile || 0;
+      if (n >= 3) { await this.msg("Pero no puede reservar más."); return; }
+      this.st(attacker).vol.stockpile = n + 1;
+      await this.changeStat(attacker, "def", 1);
+      await this.changeStat(attacker, "spd", 1);
+      await this.msg(`${nameOf(attacker)} reservó energía (${n + 1}).`);
+      return;
+    }
+    if (key === "swallow") {
+      const n = this.st(attacker).vol.stockpile || 0;
+      if (n <= 0) { await this.msg("Pero no tenía nada reservado."); return; }
+      if (this.st(attacker).vol.healBlock > 0) { await this.msg(`${nameOf(attacker)} no puede recuperar PS.`); return; }
+      delete this.st(attacker).vol.stockpile;
+      const before = attacker.hp;
+      const heal = Math.max(1, Math.floor(this.maxHp(attacker) * ({ 1: 25, 2: 50, 3: 100 }[n]) / 100));
+      attacker.hp = Math.min(this.maxHp(attacker), attacker.hp + heal);
+      await this.msg(`${nameOf(attacker)} recuperó ${attacker.hp - before} PS.`);
+      await this.sync();
       return;
     }
     // Polvo y esporas no afectan a Planta ni a Mantos Polvorientos; Onda Trueno
@@ -774,6 +1148,7 @@ export class Battle {
       return;
     }
     if (sec.healing > 0) {
+      if (this.st(attacker).vol.healBlock > 0) { await this.msg(`${nameOf(attacker)} no puede recuperar PS.`); return; }
       if (attacker.hp >= this.maxHp(attacker)) { await this.msg("Pero no tuvo efecto."); return; }
       const heal = Math.max(1, Math.floor(this.maxHp(attacker) * sec.healing / 100));
       attacker.hp = Math.min(this.maxHp(attacker), attacker.hp + heal);
@@ -841,21 +1216,475 @@ export class Battle {
       return;
     }
     if (md.statChanges?.length) {
-      const tgt = statTarget(md) === "self" ? attacker : defender;
-      for (const [stat, change] of md.statChanges) await this.changeStat(tgt, stat, change);
+      const foeTarget = statTarget(md) === "foe";
+      const tgt = foeTarget ? defender : attacker;
+      for (const [stat, change] of md.statChanges) if (STAT_ES[stat]) await this.changeStat(tgt, stat, change, foeTarget);
+      if (key === "parting-shot" && attacker !== defender) await this.selfSwitch(attacker);
+      if (key === "memento") { attacker.hp = 0; await this.sync(); await this.checkFaint(attacker); }
       return;
     }
-    if (sec.ailment) {
+    if (sec.ailment > 0) {
       const ail = AILMENT[sec.ailment];
       const applied = await this.tryAilment(selfTarget ? attacker : defender, ail, attacker);
       if (!applied) await this.msg("Pero no tuvo efecto.");
       return;
     }
+    if (await this.specialStatus(attacker, defender, md, key, slot)) return;
     await this.msg("Pero no pasó nada…");
     return null;
   }
 
+  // Movimientos de estado con efecto propio (los que no salen de los datos
+  // generales de statChanges, curación o estado alterado).
+  async specialStatus(attacker, defender, md, key, slot) {
+    const st = this.st(attacker);
+    const dst = this.st(defender);
+    const isPlayer = attacker === this.p;
+    const onlySingles = async () => { await this.msg("No tiene efecto en un combate individual."); return true; };
+    if (SINGLES_ONLY.has(key)) return onlySingles();
+    switch (key) {
+      case "focus-energy":
+        if (st.vol.focusEnergy) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.focusEnergy = true;
+        await this.msg(`${nameOf(attacker)} se está concentrando.`);
+        return true;
+      case "taunt":
+        if (dst.vol.taunt > 0) { await this.msg(`${nameOf(defender)} ya estaba mofado.`); return true; }
+        dst.vol.taunt = 3;
+        await this.msg(`${nameOf(defender)} está mofado y no puede usar movimientos de estado.`);
+        return true;
+      case "encore":
+        if (dst.vol.encore) { await this.msg("Pero no tuvo efecto."); return true; }
+        if (!dst.lastMove) { await this.msg("Pero falló."); return true; }
+        dst.vol.encore = { key: dst.lastMove, turns: 3 };
+        await this.msg(`${nameOf(defender)} debe repetir ${moveData(dst.lastMove)?.name || dst.lastMove}.`);
+        return true;
+      case "safeguard":
+        if (st.conditions.safeguard > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.conditions.safeguard = 5;
+        await this.msg("¡El equipo está protegido por el Velo Sagrado!");
+        return true;
+      case "mist":
+        if (st.conditions.mist > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.conditions.mist = 5;
+        await this.msg("¡La niebla protege al equipo!");
+        return true;
+      case "lucky-chant":
+        if (st.conditions.luckyChant > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.conditions.luckyChant = 5;
+        await this.msg("¡El equipo está protegido contra golpes críticos!");
+        return true;
+      case "quick-guard":
+        st.vol.quickGuard = true;
+        await this.msg("¡El equipo está protegido contra ataques prioritarios!");
+        return true;
+      case "wide-guard":
+        st.vol.wideGuard = true;
+        await this.msg("¡El equipo está protegido contra ataques múltiples!");
+        return true;
+      case "mat-block":
+        st.vol.matBlock = true;
+        await this.msg("¡La Esterilla protege al equipo!");
+        return true;
+      case "crafty-shield":
+        st.vol.craftyShield = true;
+        await this.msg("¡El Escudo Astuto protege al equipo!");
+        return true;
+      case "gravity":
+        this.gravity = 5;
+        await this.msg("¡La gravedad aumentó!");
+        return true;
+      case "grassy-terrain": case "electric-terrain": case "misty-terrain": case "psychic-terrain":
+        this.terrain = key; this.terrainTurns = 5;
+        await this.msg(key === "grassy-terrain" ? "¡El campo se cubrió de hierba!" : key === "electric-terrain" ? "¡El campo se electrificó!" : key === "misty-terrain" ? "¡El campo se cubrió de niebla!" : "¡El campo se volvió psíquico!");
+        return true;
+      case "water-sport":
+        this.waterSport = 5;
+        await this.msg("¡Los movimientos de Fuego se debilitaron!");
+        return true;
+      case "mud-sport":
+        this.mudSport = 5;
+        await this.msg("¡Los movimientos Eléctricos se debilitaron!");
+        return true;
+      case "ion-deluge":
+        this.ionDeluge = 5;
+        await this.msg("¡Los movimientos Normales se volvieron Eléctricos!");
+        return true;
+      case "fairy-lock":
+        this.fairyLock = 2;
+        await this.msg("¡Nadie podrá huir el próximo turno!");
+        return true;
+      case "soak":
+        dst.vol.typeOverride = ["water"];
+        await this.msg(`${nameOf(defender)} se empapó y ahora es de tipo Agua.`);
+        return true;
+      case "reflect-type": {
+        st.vol.typeOverride = [...this.typesOf(defender)];
+        await this.msg(`${nameOf(attacker)} copió el tipo de ${nameOf(defender)}.`);
+        return true;
+      }
+      case "camouflage":
+        st.vol.typeOverride = ["normal"];
+        await this.msg(`${nameOf(attacker)} se camufló y ahora es de tipo Normal.`);
+        return true;
+      case "conversion": {
+        const mv = attacker.moves?.map(m => moveData(m.key)).find(m => m && m.type && m.type !== "none");
+        st.vol.typeOverride = [mv?.type || "normal"];
+        await this.msg(`${nameOf(attacker)} cambió de tipo.`);
+        return true;
+      }
+      case "conversion-2": {
+        const all = ["fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy", "normal"];
+        const cur = this.typesOf(attacker);
+        st.vol.typeOverride = [pick(all.filter(t => !cur.includes(t)))];
+        await this.msg(`${nameOf(attacker)} cambió de tipo.`);
+        return true;
+      }
+      case "forests-curse": {
+        const cur = this.typesOf(defender);
+        if (cur.length >= 2 || cur.includes("grass")) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.typeOverride = [...cur, "grass"];
+        await this.msg(`${nameOf(defender)} adoptó el tipo Planta.`);
+        return true;
+      }
+      case "trick-or-treat": {
+        const cur = this.typesOf(defender);
+        if (cur.length >= 2 || cur.includes("ghost")) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.typeOverride = [...cur, "ghost"];
+        await this.msg(`${nameOf(defender)} adoptó el tipo Fantasma.`);
+        return true;
+      }
+      case "worry-seed":
+        if (this.abilityKey(defender) === "insomnia") { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.abilityOverride = "insomnia";
+        await this.msg(`${nameOf(defender)} no podrá dormirse.`);
+        return true;
+      case "gastro-acid":
+        if (this.abilityKey(defender) === null) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.abilityOverride = null;
+        await this.msg(`Se anuló la habilidad de ${nameOf(defender)}.`);
+        return true;
+      case "simple-beam":
+        dst.vol.abilityOverride = "simple";
+        await this.msg(`${nameOf(defender)} se volvió más simple.`);
+        return true;
+      case "entrainment": {
+        const ab = this.abilityKey(attacker);
+        if (ab == null || this.abilityKey(defender) === ab) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.abilityOverride = ab;
+        await this.msg(`${nameOf(defender)} copió la habilidad de ${nameOf(attacker)}.`);
+        return true;
+      }
+      case "role-play": {
+        const ab = this.abilityKey(defender);
+        if (ab == null) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.abilityOverride = ab;
+        await this.msg(`${nameOf(attacker)} copió la habilidad de ${nameOf(defender)}.`);
+        return true;
+      }
+      case "skill-swap": {
+        const a = this.abilityKey(attacker), b = this.abilityKey(defender);
+        if (a == null || b == null) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.abilityOverride = b; dst.vol.abilityOverride = a;
+        await this.msg(`${nameOf(attacker)} y ${nameOf(defender)} intercambiaron sus habilidades.`);
+        return true;
+      }
+      case "imprison":
+        if (st.vol.imprison) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.imprison = true;
+        await this.msg(`${nameOf(attacker)} selló los movimientos que comparte con ${nameOf(defender)}.`);
+        return true;
+      case "grudge":
+        st.vol.grudge = true;
+        await this.msg(`${nameOf(attacker)} guarda rencor.`);
+        return true;
+      case "telekinesis":
+        if (dst.vol.telekinesis > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.telekinesis = 3;
+        await this.msg(`${nameOf(defender)} levita en el aire.`);
+        return true;
+      case "teleport":
+        if (this.isWild && isPlayer) { this.over = true; this.result = { type: "run" }; await this.msg("¡Te alejaste del combate!"); return true; }
+        await this.msg("No puedes huir de un combate de entrenador.");
+        return true;
+      case "magnet-rise":
+        if (st.vol.magnetRise > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.magnetRise = 5;
+        await this.msg(`${nameOf(attacker)} levita con magnetismo.`);
+        return true;
+      case "aqua-ring":
+        if (st.vol.aquaRing) { await this.msg("Pero no tuvo efecto."); return true; }
+        st.vol.aquaRing = true;
+        await this.msg(`${nameOf(attacker)} se rodeó de un anillo de agua.`);
+        return true;
+      case "endure":
+        st.vol.endure = true;
+        await this.msg(`${nameOf(attacker)} se prepara para aguantar.`);
+        return true;
+      case "lock-on": case "mind-reader":
+        st.vol.lockOn = true;
+        await this.msg(`${nameOf(attacker)} fijó su objetivo.`);
+        return true;
+      case "pain-split": {
+        const avg = Math.max(1, Math.floor((attacker.hp + defender.hp) / 2));
+        attacker.hp = Math.min(this.maxHp(attacker), avg);
+        defender.hp = Math.min(this.maxHp(defender), avg);
+        await this.msg("¡Se repartieron los PS!");
+        await this.sync();
+        return true;
+      }
+      case "wish":
+        this.wish = { side: isPlayer ? "p" : "f", turns: 2 };
+        await this.msg(`${nameOf(attacker)} pidió un deseo.`);
+        return true;
+      case "healing-wish": case "lunar-dance":
+        this.healWish = { side: isPlayer ? "p" : "f", lunar: key === "lunar-dance" };
+        await this.msg(`${nameOf(attacker)} sacrificó sus fuerzas por su equipo.`);
+        attacker.hp = 0;
+        await this.sync();
+        await this.checkFaint(attacker);
+        return true;
+      case "heal-bell": case "aromatherapy": {
+        const team = isPlayer ? this.playerTeam : this.foeTeam;
+        let any = false;
+        for (const p of team) if (p.status) { p.status = null; p.statusTurns = 0; p.toxCounter = 0; any = true; }
+        await this.msg(any ? "¡El equipo se curó de sus estados!" : "Pero no tuvo efecto.");
+        return true;
+      }
+      case "refresh":
+        if (["brn", "par", "psn", "tox"].includes(attacker.status)) { attacker.status = null; attacker.statusTurns = 0; attacker.toxCounter = 0; await this.msg(`${nameOf(attacker)} se curó.`); }
+        else await this.msg("Pero no tuvo efecto.");
+        return true;
+      case "psycho-shift":
+        if (!attacker.status || defender.status || defender.status === "slp") { await this.msg("Pero no tuvo efecto."); return true; }
+        { const s = attacker.status, t = attacker.statusTurns;
+          attacker.status = null; attacker.statusTurns = 0; attacker.toxCounter = 0;
+          defender.status = s; defender.statusTurns = t; defender.toxCounter = s === "tox" ? 1 : 0;
+          await this.msg(`${nameOf(attacker)} le pasó su estado a ${nameOf(defender)}.`);
+          await this.sync(); }
+        return true;
+      case "psych-up":
+        st.stages = { ...dst.stages };
+        await this.msg(`${nameOf(attacker)} copió los cambios de estadísticas de ${nameOf(defender)}.`);
+        await this.sync();
+        return true;
+      case "topsy-turvy":
+        for (const k of Object.keys(dst.stages)) dst.stages[k] = -(dst.stages[k] || 0);
+        await this.msg(`¡Se invirtieron los cambios de ${nameOf(defender)}!`);
+        await this.sync();
+        return true;
+      case "guard-swap": case "power-swap": {
+        const ks = key === "guard-swap" ? ["def", "spd"] : ["atk", "spa"];
+        for (const k of ks) { const t = st.stages[k] || 0; st.stages[k] = dst.stages[k] || 0; dst.stages[k] = t; }
+        await this.msg(key === "guard-swap" ? "Intercambiaron Defensa y Defensa Especial." : "Intercambiaron Ataque y Ataque Especial.");
+        await this.sync();
+        return true;
+      }
+      case "heart-swap": {
+        const t = st.stages; st.stages = { ...dst.stages }; dst.stages = t;
+        await this.msg("¡Intercambiaron todos sus cambios de estadísticas!");
+        await this.sync();
+        return true;
+      }
+      case "guard-split": case "power-split": {
+        const rawA = this.statsOf(attacker).raw, rawB = this.statsOf(defender).raw;
+        const ks = key === "guard-split" ? ["def", "spd"] : ["atk", "spa"];
+        const over = {};
+        for (const k of ks) over[k] = Math.floor((rawA[k] + rawB[k]) / 2);
+        for (const s of [st, dst]) s.vol.statOverride = { ...(s.vol.statOverride || {}), ...over };
+        await this.msg(key === "guard-split" ? "¡Se repartieron las defensas!" : "¡Se repartieron los ataques!");
+        await this.sync();
+        return true;
+      }
+      case "power-trick":
+        st.vol.powerTrick = !st.vol.powerTrick;
+        await this.msg(`${nameOf(attacker)} intercambió su Ataque y su Defensa.`);
+        await this.sync();
+        return true;
+      case "acupressure": {
+        const s = pick(["atk", "def", "spa", "spd", "spe", "acc", "eva"]);
+        await this.changeStat(attacker, s, 2);
+        return true;
+      }
+      case "curse":
+        if (this.typesOf(attacker).includes("ghost")) {
+          const cost = Math.floor(this.maxHp(attacker) / 2);
+          if (attacker.hp <= cost) { await this.msg("Pero no tuvo efecto."); return true; }
+          attacker.hp -= cost;
+          dst.vol.curse = true;
+          await this.msg(`${nameOf(attacker)} lanzó una maldición sobre ${nameOf(defender)}.`);
+          await this.sync();
+          return true;
+        }
+        await this.changeStat(attacker, "atk", 1);
+        await this.changeStat(attacker, "def", 1);
+        await this.changeStat(attacker, "spe", -1);
+        return true;
+      case "bestow": {
+        if (dst.vol.substitute > 0 || defender.heldItem) { await this.msg("Pero no tuvo efecto."); return true; }
+        if (!attacker.heldItem) { await this.msg("Pero no tenía nada que dar."); return true; }
+        const it = itemData(attacker.heldItem);
+        defender.heldItem = attacker.heldItem; attacker.heldItem = null;
+        await this.msg(`${nameOf(attacker)} le dio ${it?.name || "su objeto"} a ${nameOf(defender)}.`);
+        return true;
+      }
+      case "trick": case "switcheroo": {
+        if (dst.vol.substitute > 0) { await this.msg("El sustituto lo protege."); return true; }
+        if (!attacker.heldItem && !defender.heldItem) { await this.msg("Pero no tuvo efecto."); return true; }
+        const a = attacker.heldItem, b = defender.heldItem;
+        attacker.heldItem = b; defender.heldItem = a;
+        await this.msg(`${nameOf(attacker)} y ${nameOf(defender)} intercambiaron sus objetos.`);
+        return true;
+      }
+      case "recycle": {
+        const berry = st.vol.lastBerry;
+        if (attacker.heldItem || !berry) { await this.msg("Pero no tuvo efecto."); return true; }
+        attacker.heldItem = berry; delete st.vol.lastBerry;
+        await this.msg(`${nameOf(attacker)} recicló ${itemData(berry)?.name || "su objeto"}.`);
+        return true;
+      }
+      case "spite": {
+        const lm = dst.lastMove;
+        const mv = defender.moves?.find(m => m.key === lm);
+        if (!mv || mv.pp <= 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        const cut = Math.min(4, mv.pp);
+        mv.pp -= cut;
+        await this.msg(`${moveData(lm)?.name || lm} perdió ${cut} PP.`);
+        return true;
+      }
+      case "me-first": {
+        if (this.speedOf(attacker) < this.speedOf(defender)) { await this.msg("Pero falló."); return true; }
+        const best = defender.moves.filter(m => (moveData(m.key)?.power || 0) > 0).sort((a, b) => (moveData(b.key)?.power || 0) - (moveData(a.key)?.power || 0))[0];
+        if (!best) { await this.msg("Pero falló."); return true; }
+        await this.msg(`${nameOf(attacker)} imita el movimiento de ${nameOf(defender)}.`);
+        this.meFirstBoost = true;
+        await this.useMoveKey(attacker, defender, best.key);
+        this.meFirstBoost = false;
+        return true;
+      }
+      case "metronome": {
+        const banned = ["metronome", "assist", "copycat", "mirror-move", "sleep-talk", "sketch", "me-first", "transform", "fling", "natural-gift", "bide", "rama-primigenia"];
+        const keys = Object.keys(D.moves).filter(k => !banned.includes(k));
+        const k = pick(keys);
+        await this.msg(`${nameOf(attacker)} agitó el dedo...`);
+        await this.useMoveKey(attacker, defender, k);
+        return true;
+      }
+      case "mirror-move": {
+        if (!dst.lastMove) { await this.msg("Pero falló."); return true; }
+        await this.useMoveKey(attacker, defender, dst.lastMove);
+        return true;
+      }
+      case "copycat": {
+        const k = this.lastMoveUsed;
+        if (!k || k === "copycat") { await this.msg("Pero falló."); return true; }
+        await this.useMoveKey(attacker, defender, k);
+        return true;
+      }
+      case "assist": {
+        const team = isPlayer ? this.playerTeam : this.foeTeam;
+        const banned = ["assist", "metronome", "copycat", "mirror-move", "sleep-talk", "sketch", "me-first"];
+        const pool = [];
+        for (const p of team) for (const m of p.moves || []) if (!banned.includes(m.key)) pool.push(m.key);
+        if (!pool.length) { await this.msg("Pero falló."); return true; }
+        await this.useMoveKey(attacker, defender, pick(pool));
+        return true;
+      }
+      case "nature-power": {
+        const k = this.terrain === "grassy-terrain" ? "energy-ball" : this.terrain === "electric-terrain" ? "thunderbolt" : this.terrain === "misty-terrain" ? "moonblast" : this.terrain === "psychic-terrain" ? "psychic" : "tri-attack";
+        await this.useMoveKey(attacker, defender, k);
+        return true;
+      }
+      case "sleep-talk": {
+        if (attacker.status !== "slp") { await this.msg("Pero no está dormido."); return true; }
+        const usable = attacker.moves.filter(m => m.key !== "sleep-talk" && m.pp > 0 && moveData(m.key));
+        if (!usable.length) { await this.msg("Pero no pudo usar ningún movimiento."); return true; }
+        await this.useMoveKey(attacker, defender, pick(usable).key);
+        return true;
+      }
+      case "mimic": case "sketch": {
+        if (!slot || !dst.lastMove) { await this.msg("Pero no tuvo efecto."); return true; }
+        if (key === "mimic" && attacker.moves.some(m => m.key === dst.lastMove)) { await this.msg("Pero ya conocía ese movimiento."); return true; }
+        const md2 = moveData(dst.lastMove);
+        if (!md2) { await this.msg("Pero no tuvo efecto."); return true; }
+        slot.key = dst.lastMove;
+        slot.maxPp = md2.pp || 10;
+        slot.pp = key === "mimic" ? Math.min(5, slot.maxPp) : slot.maxPp;
+        await this.msg(`${nameOf(attacker)} ${key === "sketch" ? "copió" : "imitó"} ${md2.name}.`);
+        return true;
+      }
+      case "transform": {
+        if (attacker._transform || defender._transform || dst.vol.substitute > 0) { await this.msg("Pero no tuvo efecto."); return true; }
+        if (attacker === defender) { await this.msg("Pero no tuvo efecto."); return true; }
+        const before = nameOf(attacker);
+        const defTypes = [...this.typesOf(defender)];
+        const defAbility = this.abilityKey(defender);
+        const raw = { ...this.statsOf(defender).raw };
+        const defStages = { ...dst.stages };
+        attacker._transform = { species: attacker.species, moves: attacker.moves.map(m => ({ ...m })) };
+        attacker.species = defender.species;
+        attacker.moves = defender.moves.map(m => ({ key: m.key, pp: 5, maxPp: 5 }));
+        st.vol.typeOverride = defTypes;
+        st.vol.abilityOverride = defAbility;
+        st.vol.statOverride = { ...(st.vol.statOverride || {}) };
+        for (const s of ["atk", "def", "spa", "spd", "spe"]) st.vol.statOverride[s] = raw[s];
+        st.stages = defStages;
+        attacker.hp = Math.min(attacker.hp, this.maxHp(attacker));
+        await this.msg(`${before} se transformó en ${nameOf(defender)}.`);
+        await this.sync();
+        return true;
+      }
+      case "baton-pass": {
+        const team = isPlayer ? this.playerTeam : this.foeTeam;
+        const opts = team.map((p, i) => ({ p, i })).filter(x => !isFainted(x.p) && x.p !== attacker);
+        if (!opts.length) { await this.msg("Pero no tiene a quién pasar el relevo."); return true; }
+        let next = null;
+        if (isPlayer) {
+          next = await this.ui.party(this, {});
+          if (next == null || isFainted(this.playerTeam[next]) || next === this.playerIndex) { await this.msg("Pero no pasó nada."); return true; }
+        } else {
+          next = pick(opts).i;
+        }
+        const keepStages = { ...st.stages };
+        const keepVol = { substitute: st.vol.substitute, focusEnergy: st.vol.focusEnergy, aquaRing: st.vol.aquaRing, ingrain: st.vol.ingrain };
+        await this.switchOut(attacker);
+        if (isPlayer) this.playerIndex = next; else this.foeIndex = next;
+        const np = isPlayer ? this.p : this.f;
+        const nst = this.st(np);
+        nst.stages = keepStages;
+        for (const [k, v] of Object.entries(keepVol)) if (v) nst.vol[k] = v;
+        await this.msg(isPlayer ? `¡Adelante, ${nameOf(np)}!` : `${this.trainer} envía a ${nameOf(np)}.`);
+        await this.intimidate(np);
+        await this.applyEntryHazards(np);
+        if (isFainted(np)) { await this.checkFaint(np); return true; }
+        if (!isPlayer) await this.tryFoeMega(np);
+        await this.sync();
+        return true;
+      }
+      case "magic-coat":
+        st.vol.magicCoat = true;
+        await this.msg(`${nameOf(attacker)} se cubrió con un manto mágico.`);
+        return true;
+      case "powder":
+        if (dst.vol.powder) { await this.msg("Pero no tuvo efecto."); return true; }
+        dst.vol.powder = true;
+        await this.msg(`${nameOf(defender)} quedó cubierto de polvo inflamable.`);
+        return true;
+      case "electrify":
+        dst.vol.electrify = true;
+        await this.msg(`El próximo movimiento de ${nameOf(defender)} será de tipo Eléctrico.`);
+        return true;
+      case "splash":
+        await this.msg("Pero no pasó nada…");
+        return true;
+      default:
+        return false;
+    }
+  }
+
   accuracyPasses(attacker, defender, md) {
+    if (this.st(attacker).vol.lockOn) return true;
+    if (this.st(defender).vol.telekinesis > 0) return true;
     const acc = md.accuracy == null ? 100 : md.accuracy;
     const accStage = this.st(attacker).stages.acc - this.st(defender).stages.eva;
     let finalAcc = acc * (accStage >= 0 ? (3 + accStage) / 3 : 3 / (3 - accStage));
@@ -865,30 +1694,98 @@ export class Battle {
     return chance(finalAcc);
   }
 
+  // Poder base de un movimiento: unos cuantos no usan el de los datos, sino
+  // que lo calculan con los PS, la amistad, el peso, la velocidad, etc.
+  basePower(attacker, defender, md) {
+    const key = md.key;
+    let p = md.power || 0;
+    const hpFrac = attacker.hp / Math.max(1, this.maxHp(attacker));
+    const pinch = x => x < 0.0417 ? 200 : x < 0.1042 ? 150 : x < 0.2084 ? 100 : x < 0.3542 ? 80 : x < 0.6875 ? 40 : 20;
+    if (key === "return") p = Math.max(1, Math.floor((attacker.friendship ?? 70) / 2.5));
+    else if (key === "frustration") p = Math.max(1, Math.floor((255 - (attacker.friendship ?? 70)) / 2.5));
+    else if (key === "flail" || key === "reversal") p = pinch(hpFrac);
+    else if (key === "low-kick" || key === "grass-knot") {
+      const w = species(defender.species)?.weight || 1;
+      p = w < 100 ? 20 : w < 250 ? 40 : w < 500 ? 60 : w < 1000 ? 80 : w < 2000 ? 100 : 120;
+    } else if (key === "heavy-slam" || key === "heat-crash") {
+      const a = species(attacker.species)?.weight || 1, d = species(defender.species)?.weight || 1;
+      const r = a / d;
+      p = r >= 5 ? 120 : r >= 4 ? 100 : r >= 3 ? 80 : r >= 2 ? 60 : 40;
+    } else if (key === "gyro-ball") {
+      p = Math.min(150, Math.floor(25 * this.speedOf(defender) / Math.max(1, this.speedOf(attacker))) + 1);
+    } else if (key === "electro-ball") {
+      const r = this.speedOf(defender) / Math.max(1, this.speedOf(attacker));
+      p = r >= 4 ? 150 : r >= 3 ? 120 : r >= 2 ? 80 : r >= 1 ? 60 : 40;
+    } else if (key === "fling") {
+      const it = attacker.heldItem ? itemData(attacker.heldItem) : null;
+      p = FLING_POWER[it?.effect?.held] || 30;
+    } else if (key === "hex") { if (defender.status) p *= 2; }
+    else if (key === "brine") { if (defender.hp <= this.maxHp(defender) / 2) p *= 2; }
+    else if (key === "acrobatics") { if (!attacker.heldItem) p *= 2; }
+    else if (key === "facade") { if (attacker.status) p *= 2; }
+    else if (key === "venoshock") { if (["psn", "tox"].includes(defender.status)) p *= 2; }
+    else if (key === "wake-up-slap") { if (defender.status === "slp") p *= 2; }
+    else if (key === "smellingsalts") { if (defender.status === "par") p *= 2; }
+    else if (key === "stored-power" || key === "power-trip") {
+      let n = 0; for (const v of Object.values(this.st(attacker).stages)) if (v > 0) n += v;
+      p = 20 + 20 * n;
+    } else if (key === "punishment") {
+      let n = 0; for (const v of Object.values(this.st(defender).stages)) if (v > 0) n += v;
+      p = Math.min(200, 60 + 20 * n);
+    } else if (key === "wring-out" || key === "crush-grip") {
+      p = Math.max(1, Math.floor(120 * defender.hp / Math.max(1, this.maxHp(defender))));
+    } else if (key === "knock-off") { if (defender.heldItem) p = Math.floor(p * 1.5); }
+    else if (key === "weather-ball") { if (this.weather) p *= 2; }
+    else if (key === "avalanche" || key === "revenge") { if (this.st(attacker).lastDamage) p *= 2; }
+    else if (key === "psywave") { p = Math.max(1, Math.floor(attacker.level * randInt(50, 150) / 100)); }
+    if (this.meFirstBoost) p = Math.floor(p * 1.5);
+    return p;
+  }
+
   async hit(attacker, defender, md, drainPct = 0, announce = true) {
     const name = md.name || md.key;
     if (announce) await this.msg(`${nameOf(attacker)} usó ${name}.`);
-    if (this.st(defender).vol.semi && md.power) {
+    if (this.st(defender).vol.semi) {
       await this.msg(`¡${nameOf(defender)} está fuera de alcance y el ataque falla!`);
       return { dodged: true, dmg: 0, mult: 1 };
     }
     if (!this.accuracyPasses(attacker, defender, md)) { await this.msg("¡Pero falló!"); return { dodged: true, dmg: 0, mult: 1 }; }
-    if (!md.power) { await this.msg("Pero no pasó nada…"); return { dodged: true, dmg: 0, mult: 1 }; }
 
     let type = md.type;
+    // Poder Oculto: el tipo sale de los IV del Pokémon (Gen 6).
+    if (md.key === "hidden-power" && attacker.ivs) {
+      const order = ["hp", "atk", "def", "spe", "spa", "spd"];
+      const v = order.reduce((a, k, i) => a + ((attacker.ivs[k] || 0) & 1) * (1 << i), 0);
+      type = ["fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"][Math.floor(v * 15 / 63)];
+    }
+    // Meteorobola cambia de tipo con el clima; Electrificar y Diluvio Iónico
+    // cambian el tipo del movimiento.
+    if (md.key === "weather-ball" && this.weather) type = { "rain-dance": "water", "sunny-day": "fire", "sandstorm": "rock", "hail": "ice" }[this.weather] || type;
+    if (this.st(attacker).vol.electrify) { type = "electric"; delete this.st(attacker).vol.electrify; }
+    if (type === "normal" && this.ionDeluge > 0) type = "electric";
     if (this.hasAbility(attacker, "pixilate") && type === "normal") type = "fairy";
     if (this.hasAbility(attacker, "refrigerate") && type === "normal") type = "ice";
     if (this.hasAbility(attacker, "aerilate") && type === "normal") type = "flying";
     if (this.hasAbility(attacker, "galvanize") && type === "normal") type = "electric";
 
     const defTypes = this.typesOf(defender);
-    let mult = typeEffect(type, defTypes);
+    const groundedDef = this.gravity > 0 || !!this.st(defender).vol.grounded || !!this.st(defender).vol.ingrain;
+    let effTypes = defTypes;
+    if (type === "ground" && groundedDef) effTypes = effTypes.filter(t => t !== "flying");
+    if ((type === "normal" || type === "fighting") && this.st(defender).vol.identified) effTypes = effTypes.filter(t => t !== "ghost");
+    let mult = typeEffect(type, effTypes);
+    // Frío Polar es súper eficaz contra Agua aunque el tipo no lo sea.
+    if (md.key === "freeze-dry" && defTypes.includes("water")) mult *= 4;
     if (this.hasAbility(defender, "wonder-guard") && mult <= 1 && type !== "none") {
       await this.msg(`${nameOf(defender)} es inmune gracias a Guarda Maravilla.`);
       return { dodged: true, dmg: 0, mult };
     }
-    if (this.hasAbility(defender, "levitate") && type === "ground") {
+    if (this.hasAbility(defender, "levitate") && type === "ground" && !groundedDef) {
       await this.msg(`${nameOf(defender)} flota y es inmune a los ataques de Tierra.`);
+      return { dodged: true, dmg: 0, mult: 0 };
+    }
+    if (type === "ground" && (this.st(defender).vol.magnetRise > 0 || this.st(defender).vol.telekinesis > 0)) {
+      await this.msg(`${nameOf(defender)} está en el aire y es inmune a los ataques de Tierra.`);
       return { dodged: true, dmg: 0, mult: 0 };
     }
     if (this.hasAbility(defender, "flash-fire") && type === "fire") {
@@ -947,11 +1844,15 @@ export class Battle {
     let A = physical ? ast.atk : ast.spa;
     let D = physical ? dst.def : dst.spd;
     if (this.wonderRoom > 0) D = physical ? dst.spd : dst.def;
-    if (physical && attacker.status === "brn" && !this.hasAbility(attacker, "guts")) A = Math.floor(A * 0.5);
+    // Movimientos que usan otra estadística para el cálculo.
+    if (md.key === "body-press") A = ast.def;
+    if (md.key === "foul-play") A = dst.atk;
+    if (["psyshock", "psystrike", "secret-sword"].includes(md.key)) D = dst.def;
+    if (physical && attacker.status === "brn" && !this.hasAbility(attacker, "guts") && md.key !== "facade") A = Math.floor(A * 0.5);
     if (this.hasAbility(attacker, "huge-power") || this.hasAbility(attacker, "pure-power")) A *= 2;
     if (this.hasAbility(attacker, "guts") && attacker.status) A = Math.floor(A * 1.5);
     if (this.hasAbility(attacker, "hustle") && physical) A = Math.floor(A * 1.5);
-    let power = md.power;
+    let power = this.basePower(attacker, defender, md);
     if (this.hasAbility(attacker, "technician") && power <= 60) power *= 1.5;
     if (this.hasAbility(attacker, "tough-claws") && md.makesContact) power *= 1.33;
     if (this.hasAbility(attacker, "strong-jaw") && BITE.has(md.key)) power *= 1.5;
@@ -966,9 +1867,9 @@ export class Battle {
       if (type === "fairy" || type === "dark") power *= 0.75;
     }
     let crit = 1;
-    const critStage = (md.meta?.critRate || 0) + (this.hasAbility(attacker, "super-luck") ? 1 : 0);
+    const critStage = (md.meta?.critRate || 0) + (this.hasAbility(attacker, "super-luck") ? 1 : 0) + (this.st(attacker).vol.focusEnergy ? 2 : 0);
     const critChance = critStage >= 3 ? 50 : critStage === 2 ? 25 : critStage === 1 ? 12.5 : 6.25;
-    if (chance(critChance)) { crit = 1.5; }
+    if (!(this.st(defender).conditions.luckyChant > 0) && chance(critChance)) { crit = 1.5; }
     const base = Math.floor(Math.floor(Math.floor(2 * attacker.level / 5 + 2) * power * A / Math.max(1, D)) / 50) + 2;
     let dmg = base;
     const stab = this.typesOf(attacker).includes(type) ? (this.hasAbility(attacker, "adaptability") ? 2 : 1.5) : 1;
@@ -980,6 +1881,11 @@ export class Battle {
     if (this.weather === "rain-dance" && type === "fire") dmg *= 0.5;
     if (this.weather === "sunny-day" && type === "fire") dmg *= 1.5;
     if (this.weather === "sunny-day" && type === "water") dmg *= 0.5;
+    if (this.terrain === "electric-terrain" && type === "electric" && this.isGrounded(attacker)) dmg *= 1.5;
+    if (this.terrain === "grassy-terrain" && ["earthquake", "bulldoze", "magnitude"].includes(md.key)) dmg *= 0.5;
+    if (this.terrain === "misty-terrain" && type === "dragon" && this.isGrounded(defender)) dmg *= 0.5;
+    if (this.waterSport > 0 && type === "fire") dmg *= 1 / 3;
+    if (this.mudSport > 0 && type === "electric") dmg *= 1 / 3;
     if (this.st(attacker).vol.flashFire && type === "fire") dmg *= 1.5;
     if (this.hasAbility(defender, "dry-skin") && type === "fire") dmg *= 1.25;
     const defCond = this.st(defender).conditions;
@@ -991,7 +1897,7 @@ export class Battle {
     if (this.hasAbility(attacker, "tinted-lens") && mult < 1) dmg *= 2;
     if (this.hasAbility(attacker, "neuroforce") && mult > 1) dmg *= 1.25;
     if (this.hasAbility(attacker, "sniper") && crit > 1) dmg *= 1.5;
-    const item = (this.magicRoom > 0 || !attacker.heldItem) ? null : itemData(attacker.heldItem);
+    const item = (this.magicRoom > 0 || this.st(attacker).vol.embargo > 0 || !attacker.heldItem) ? null : itemData(attacker.heldItem);
     if (item?.effect?.held === "boost" && item.effect.type === type) dmg *= 1.2;
     const pinch = { overgrow: "grass", blaze: "fire", torrent: "water", swarm: "bug" }[this.abilityKey(attacker)];
     if (pinch && type === pinch && attacker.hp <= this.maxHp(attacker) / 3) dmg *= 1.5;
@@ -1009,9 +1915,11 @@ export class Battle {
       return { dodged: true, dmg: 0, mult };
     }
     if (this.hasAbility(defender, "sturdy") && defender.hp === this.maxHp(defender) && dmg >= defender.hp) dmg = defender.hp - 1;
+    if (this.st(defender).vol.endure && dmg >= defender.hp && defender.hp > 1) dmg = defender.hp - 1;
     const finalDmg = Math.min(dmg, defender.hp);
     defender.hp = Math.max(0, defender.hp - dmg);
     this.st(defender).lastDamage = { amount: finalDmg, category: md.category };
+    if (this.st(defender).vol.bide) this.st(defender).vol.bide.dmg += finalDmg;
     if (crit > 1) await this.msg("¡Un golpe crítico!");
     if (mult > 1) await this.msg(effectivenessText(mult));
     else if (mult < 1) await this.msg(effectivenessText(mult));
@@ -1020,6 +1928,13 @@ export class Battle {
     await this.msg(`${nameOf(defender)} pierde ${finalDmg} PS.`);
     // Contacto: habilidades reactivas.
     if (md.makesContact) {
+      if (this.st(defender).vol.spikyShield) {
+        const r = Math.max(1, Math.floor(this.maxHp(attacker) / 8));
+        attacker.hp = Math.max(0, attacker.hp - r);
+        await this.msg(`${nameOf(attacker)} sufre ${r} PS por la protección de ${nameOf(defender)}.`);
+        await this.sync();
+      }
+      if (this.st(defender).vol.kingsShield) await this.changeStat(attacker, "atk", -1, true);
       if (this.hasAbility(defender, "static") && chance(30) && !attacker.status) await this.tryAilment(attacker, "par", defender);
       if (this.hasAbility(defender, "flame-body") && chance(30) && !attacker.status) await this.tryAilment(attacker, "brn", defender);
       if (this.hasAbility(defender, "poison-point") && chance(30) && !attacker.status) await this.tryAilment(attacker, "psn", defender);
@@ -1036,20 +1951,29 @@ export class Battle {
         await this.sync();
       }
     }
-    if (drainPct > 0 && !isFainted(attacker)) {
+    if (drainPct > 0 && !isFainted(attacker) && !(this.st(attacker).vol.healBlock > 0)) {
       const heal = Math.max(1, Math.floor(finalDmg * drainPct));
       attacker.hp = Math.min(this.maxHp(attacker), attacker.hp + heal);
       await this.msg(`${nameOf(attacker)} drena ${heal} PS.`);
       await this.sync();
     }
-    const defItem = (this.magicRoom > 0 || !defender.heldItem) ? null : itemData(defender.heldItem);
+    const defItem = (this.magicRoom > 0 || this.st(defender).vol.embargo > 0 || !defender.heldItem) ? null : itemData(defender.heldItem);
     if (defItem?.effect?.held === "focusband" && defender.hp === 0 && chance(10)) defender.hp = 1;
     return { dmg: finalDmg, mult, crit };
   }
 
-  async changeStat(poke, stat, change) {
-    if (!STAT_ES[stat]) return;
+  async changeStat(poke, stat, change, fromFoe = false) {
+    if (!STAT_ES[stat] || stat === "hp") return;
     const side = this.st(poke);
+    if (change < 0 && fromFoe) {
+      if (side.conditions.mist > 0) { await this.msg(`La niebla protege a ${nameOf(poke)}.`); return; }
+      const ab = this.abilityKey(poke);
+      if (ab === "clear-body" || ab === "white-smoke" || ab === "full-metal-body") { await this.msg(`${nameOf(poke)} no puede bajar sus estadísticas.`); return; }
+      if (ab === "hyper-cutter" && stat === "atk") { await this.msg(`${nameOf(poke)} no puede bajar su Ataque.`); return; }
+      if (ab === "big-pecks" && stat === "def") { await this.msg(`${nameOf(poke)} no puede bajar su Defensa.`); return; }
+      if (ab === "keen-eye" && stat === "acc") { await this.msg(`${nameOf(poke)} no puede bajar su Precisión.`); return; }
+    }
+    if (change > 0 && this.abilityKey(poke) === "simple") change *= 2;
     const cur = side.stages[stat] || 0;
     const next = clamp(cur + change, -6, 6);
     if (next === cur) {
@@ -1065,9 +1989,48 @@ export class Battle {
     if (!ail) return false;
     if (ail === "confusion") {
       if (this.hasAbility(poke, "own-tempo")) return false;
+      if (source && source !== poke && this.st(poke).conditions.safeguard > 0) return false;
       if (this.st(poke).vol.confusion > 0) return false;
       this.st(poke).vol.confusion = randInt(2, 5);
       await this.msg(`${nameOf(poke)} se confundió.`);
+      return true;
+    }
+    if (ail === "attract") {
+      if (!source || source === poke) return false;
+      if (this.st(poke).vol.attract) return false;
+      if (source.gender === poke.gender || !source.gender || !poke.gender) return false;
+      this.st(poke).vol.attract = true;
+      await this.msg(`${nameOf(poke)} se ha enamorado de ${nameOf(source)}.`);
+      return true;
+    }
+    if (ail === "nightmare") {
+      if (poke.status !== "slp" || this.st(poke).vol.nightmare) return false;
+      this.st(poke).vol.nightmare = true;
+      await this.msg(`${nameOf(poke)} está teniendo una pesadilla.`);
+      return true;
+    }
+    if (ail === "identified") {
+      if (this.st(poke).vol.identified) return false;
+      this.st(poke).vol.identified = true;
+      await this.msg(`${nameOf(poke)} quedó identificado.`);
+      return true;
+    }
+    if (ail === "embargo") {
+      if (this.st(poke).vol.embargo > 0) return false;
+      this.st(poke).vol.embargo = 5;
+      await this.msg(`${nameOf(poke)} no puede usar objetos.`);
+      return true;
+    }
+    if (ail === "healblock") {
+      if (this.st(poke).vol.healBlock > 0) return false;
+      this.st(poke).vol.healBlock = 5;
+      await this.msg(`${nameOf(poke)} no puede recuperar PS.`);
+      return true;
+    }
+    if (ail === "perish") {
+      if (this.st(poke).vol.perish) return false;
+      this.ps.vol.perish = 4; this.fs.vol.perish = 4;
+      await this.msg("¡Todos los que oyeron la canción se debilitarán en 3 turnos!");
       return true;
     }
     if (ail === "trap") {
@@ -1098,6 +2061,13 @@ export class Battle {
       return true;
     }
     if (poke.status) return false;
+    if (source && source !== poke && this.st(poke).conditions.safeguard > 0) {
+      await this.msg(`${nameOf(poke)} está protegido por el Velo Sagrado.`);
+      return false;
+    }
+    const grounded = this.isGrounded(poke);
+    if (grounded && this.terrain === "misty-terrain") { await this.msg(`El campo de niebla protege a ${nameOf(poke)}.`); return false; }
+    if (grounded && this.terrain === "electric-terrain" && ail === "slp") { await this.msg(`El campo electrificado despierta a ${nameOf(poke)}.`); return false; }
     const key = this.abilityKey(poke);
     const types = this.typesOf(poke);
     if (ail === "par" && (key === "limber" || key === "sweet-veil")) return false;
@@ -1129,7 +2099,7 @@ export class Battle {
   async intimidate(poke) {
     if (this.hasAbility(poke, "intimidate")) {
       const foe = this.foeOf(poke);
-      if (!isFainted(foe)) { await this.msg(`${nameOf(poke)} intimida a ${nameOf(foe)}.`); await this.changeStat(foe, "atk", -1); }
+      if (!isFainted(foe)) { await this.msg(`${nameOf(poke)} intimida a ${nameOf(foe)}.`); await this.changeStat(foe, "atk", -1, true); }
     }
   }
 
@@ -1137,7 +2107,16 @@ export class Battle {
   chooseFoeMove() {
     const f = this.f;
     const p = this.p;
-    const usable = f.moves.map((m, i) => ({ i, md: moveData(m.key), pp: m.pp })).filter(x => x.md && x.pp > 0);
+    // Mofa (Encore): el rival debe repetir su último movimiento.
+    if (this.fs.vol.encore) {
+      const enc = this.fs.vol.encore;
+      const idx = f.moves.findIndex(m => m.key === enc.key);
+      if (idx >= 0 && f.moves[idx].pp > 0) return { key: enc.key, meta: moveData(enc.key) || { priority: 0 }, index: idx };
+      delete this.fs.vol.encore;
+    }
+    // Mofado: no puede elegir movimientos de estado.
+    const usable = f.moves.map((m, i) => ({ i, md: moveData(m.key), pp: m.pp }))
+      .filter(x => x.md && x.pp > 0 && !(this.fs.vol.taunt > 0 && x.md.category === "status" && !x.md.power));
     if (!usable.length) return { key: "struggle", meta: { priority: 0 }, index: -1 };
     const scored = usable.map(u => {
       const md = u.md;
@@ -1198,7 +2177,11 @@ export class Battle {
     if (f.status === "slp") {
       f.statusTurns--;
       if (f.statusTurns <= 0) { f.status = null; await this.msg(`${nameOf(f)} se despierta.`); }
-      else { this.fs.protectCount = 0; await this.msg(`${nameOf(f)} sigue dormido.`); return; }
+      else {
+        this.fs.protectCount = 0;
+        await this.msg(`${nameOf(f)} sigue dormido.`);
+        if (chosen.key !== "sleep-talk") return;
+      }
     }
     if (f.status === "frz") {
       if (chance(20)) { f.status = null; await this.msg(`${nameOf(f)} se descongela.`); }
@@ -1222,6 +2205,7 @@ export class Battle {
       }
     }
     if (f.status === "par" && chance(25)) { this.fs.protectCount = 0; await this.msg(`${nameOf(f)} está paralizado y no puede moverse.`); return; }
+    if (this.fs.vol.attract && chance(50)) { this.fs.protectCount = 0; await this.msg(`${nameOf(f)} está enamorado y no puede moverse.`); return; }
     await this.useMove(f, p, chosen.index, null);
   }
 
@@ -1308,8 +2292,23 @@ export class Battle {
     return true;
   }
 
+  // Deseo Cura y Danza Lunar: el siguiente Pokémon del equipo entra curado.
+  async applyHealingWish(poke) {
+    if (!this.healWish) return;
+    const side = poke === this.p ? "p" : "f";
+    if (this.healWish.side !== side) return;
+    const lunar = this.healWish.lunar;
+    this.healWish = null;
+    poke.hp = this.maxHp(poke);
+    poke.status = null; poke.statusTurns = 0; poke.toxCounter = 0;
+    if (lunar) for (const m of poke.moves) m.pp = m.maxPp;
+    await this.msg(`${nameOf(poke)} ${lunar ? "recuperó todo su vigor" : "fue curado"} gracias al deseo.`);
+    await this.sync();
+  }
+
   async applyEntryHazards(poke) {
     if (!poke || isFainted(poke)) return;
+    await this.applyHealingWish(poke);
     const cond = this.st(poke).conditions;
     const types = this.typesOf(poke);
     const magic = this.hasAbility(poke, "magic-guard");
@@ -1336,7 +2335,7 @@ export class Battle {
       }
     }
     if (cond.stickyWeb && !types.includes("flying") && !this.hasAbility(poke, "levitate")) {
-      await this.changeStat(poke, "spe", -1);
+      await this.changeStat(poke, "spe", -1, true);
     }
   }
 
@@ -1345,6 +2344,14 @@ export class Battle {
     if (poke !== this.f && poke !== this.p) return;
     if (isFainted(poke)) {
       const st = this.st(poke);
+      // Rencor: si cae por un movimiento, ese movimiento se queda sin PP.
+      if (st.vol.grudge) {
+        delete st.vol.grudge;
+        const foe = this.foeOf(poke);
+        const lm = foe ? this.st(foe).lastMove : null;
+        const mv = foe?.moves?.find(m => m.key === lm);
+        if (mv) { mv.pp = 0; await this.msg(`${nameOf(foe)} no podrá volver a usar ${moveData(lm)?.name || lm}.`); }
+      }
       if (st.vol.destinyBond) {
         delete st.vol.destinyBond;
         const foe = this.foeOf(poke);
@@ -1412,45 +2419,51 @@ export class Battle {
       if (!poke || isFainted(poke)) continue;
       const st = this.sides[side];
       st.vol.protect = false;
+      delete st.vol.spikyShield; delete st.vol.kingsShield;
+      delete st.vol.quickGuard; delete st.vol.wideGuard; delete st.vol.matBlock; delete st.vol.craftyShield;
+      delete st.vol.magicCoat; delete st.vol.endure; delete st.vol.lockOn;
       delete st.vol.flinch;
+      const noHeal = st.vol.healBlock > 0;
       // Restos / bayas (anulados por Sala Mágica).
-      if (poke.heldItem && this.magicRoom <= 0) {
+      if (poke.heldItem && this.magicRoom <= 0 && st.vol.embargo <= 0) {
         const it = itemData(poke.heldItem);
         const held = it?.effect?.held;
-        if (held === "leftovers" && poke.hp < this.maxHp(poke)) {
+        if (held === "leftovers" && poke.hp < this.maxHp(poke) && !noHeal) {
           const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
           poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
           await this.msg(`${nameOf(poke)} recupera PS con Restos.`);
         }
-        if ((held === "sitrus" || held === "oran") && poke.hp <= this.maxHp(poke) / 2) {
+        if ((held === "sitrus" || held === "oran") && poke.hp <= this.maxHp(poke) / 2 && !noHeal) {
           const h = held === "sitrus" ? Math.floor(this.maxHp(poke) / 4) : 10;
           poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
+          st.vol.lastBerry = poke.heldItem;
           poke.heldItem = null;
           await this.msg(`${nameOf(poke)} come su baya y recupera ${h} PS.`);
         }
         if (held === "lum" && poke.status) {
-          poke.status = null; poke.statusTurns = 0; poke.toxCounter = 0; poke.heldItem = null;
+          poke.status = null; poke.statusTurns = 0; poke.toxCounter = 0; st.vol.lastBerry = poke.heldItem; poke.heldItem = null;
           await this.msg(`${nameOf(poke)} come su Baya Lum y se cura.`);
         }
         if (held === "aspear" && poke.status === "frz") {
-          poke.status = null; poke.statusTurns = 0; poke.heldItem = null;
+          poke.status = null; poke.statusTurns = 0; st.vol.lastBerry = poke.heldItem; poke.heldItem = null;
           await this.msg(`${nameOf(poke)} come su Baya Frambu y deja de estar congelado.`);
         }
         // La Baya Zidra devuelve 10 PP al primer movimiento que se queda a cero.
         if (held === "leppa" && poke.moves?.some(m => m.pp <= 0)) {
           const mov = poke.moves.find(m => m.pp <= 0);
           mov.pp = Math.min(mov.maxPp, mov.pp + 10);
+          st.vol.lastBerry = poke.heldItem;
           poke.heldItem = null;
           await this.msg(`${nameOf(poke)} come su Baya Zidra y recupera PP.`);
         }
       }
-      if (this.hasAbility(poke, "aura-esmeralda") && poke.hp < this.maxHp(poke)) {
+      if (this.hasAbility(poke, "aura-esmeralda") && poke.hp < this.maxHp(poke) && !noHeal) {
         const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
         poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
         await this.msg(`El Aura Esmeralda de ${nameOf(poke)} le devuelve ${h} PS.`);
       }
       if (this.hasAbility(poke, "dry-skin")) {
-        if (this.weather === "rain-dance" && poke.hp < this.maxHp(poke)) {
+        if (this.weather === "rain-dance" && poke.hp < this.maxHp(poke) && !noHeal) {
           const h = Math.max(1, Math.floor(this.maxHp(poke) / 8));
           poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
           await this.msg(`${nameOf(poke)} recupera ${h} PS con Piel Seca.`);
@@ -1460,21 +2473,48 @@ export class Battle {
           await this.msg(`${nameOf(poke)} sufre ${d} PS por Piel Seca.`);
         }
       }
-      if (this.hasAbility(poke, "rain-dish") && this.weather === "rain-dance" && poke.hp < this.maxHp(poke)) {
+      if (this.hasAbility(poke, "rain-dish") && this.weather === "rain-dance" && poke.hp < this.maxHp(poke) && !noHeal) {
         const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
         poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
         await this.msg(`${nameOf(poke)} recupera ${h} PS con Cura Lluvia.`);
       }
-      if (this.hasAbility(poke, "ice-body") && this.weather === "hail" && poke.hp < this.maxHp(poke)) {
+      if (this.hasAbility(poke, "ice-body") && this.weather === "hail" && poke.hp < this.maxHp(poke) && !noHeal) {
         const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
         poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
         await this.msg(`${nameOf(poke)} recupera ${h} PS con Cuerpo Hielo.`);
       }
       if (isFainted(poke)) { await this.sync(); continue; }
+      // Efectos volátiles con duración.
+      if (st.vol.taunt > 0) { st.vol.taunt--; if (st.vol.taunt === 0) await this.msg(`${nameOf(poke)} ya no está mofado.`); }
+      if (st.vol.encore) { st.vol.encore.turns--; if (st.vol.encore.turns <= 0) { delete st.vol.encore; await this.msg(`${nameOf(poke)} dejó de repetir su movimiento.`); } }
+      if (st.vol.healBlock > 0) { st.vol.healBlock--; if (st.vol.healBlock === 0) await this.msg(`${nameOf(poke)} puede volver a recuperar PS.`); }
+      if (st.vol.embargo > 0) { st.vol.embargo--; if (st.vol.embargo === 0) await this.msg(`${nameOf(poke)} puede volver a usar objetos.`); }
+      if (st.vol.magnetRise > 0) { st.vol.magnetRise--; if (st.vol.magnetRise === 0) await this.msg(`${nameOf(poke)} dejó de levitar.`); }
+      if (st.vol.telekinesis > 0) { st.vol.telekinesis--; if (st.vol.telekinesis === 0) await this.msg(`${nameOf(poke)} cayó al suelo.`); }
+      if (st.vol.perish > 0) {
+        st.vol.perish--;
+        if (st.vol.perish === 0) { poke.hp = 0; await this.msg(`${nameOf(poke)} sucumbió a la canción mortal.`); }
+      }
+      if (poke.hp > 0 && st.vol.nightmare && poke.status === "slp" && !this.hasAbility(poke, "magic-guard")) {
+        const d = Math.max(1, Math.floor(this.maxHp(poke) / 4));
+        poke.hp = Math.max(0, poke.hp - d);
+        await this.msg(`${nameOf(poke)} sufre ${d} PS por su pesadilla.`);
+      }
+      if (poke.hp > 0 && st.vol.curse && !this.hasAbility(poke, "magic-guard")) {
+        const d = Math.max(1, Math.floor(this.maxHp(poke) / 4));
+        poke.hp = Math.max(0, poke.hp - d);
+        await this.msg(`${nameOf(poke)} sufre ${d} PS por la maldición.`);
+      }
+      if (poke.hp > 0 && st.vol.aquaRing && poke.hp < this.maxHp(poke) && !noHeal) {
+        const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
+        poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
+        await this.msg(`${nameOf(poke)} recupera ${h} PS con el Anillo de Agua.`);
+      }
+      if (isFainted(poke)) { await this.sync(); continue; }
       // Estados.
       const poisonHeal = this.hasAbility(poke, "poison-heal") && (poke.status === "psn" || poke.status === "tox");
       if (poisonHeal) {
-        if (poke.hp < this.maxHp(poke)) {
+        if (poke.hp < this.maxHp(poke) && !noHeal) {
           const h = Math.max(1, Math.floor(this.maxHp(poke) / 8));
           poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
           await this.msg(`${nameOf(poke)} recupera ${h} PS con Antídoto.`);
@@ -1519,7 +2559,7 @@ export class Battle {
         if (st.vol.trap === 0) delete st.vol.trap;
         if (isFainted(poke)) { await this.sync(); continue; }
       }
-      if (st.vol.ingrain && poke.hp < this.maxHp(poke)) {
+      if (st.vol.ingrain && poke.hp < this.maxHp(poke) && !noHeal) {
         const h = Math.max(1, Math.floor(this.maxHp(poke) / 16));
         poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
         await this.msg(`${nameOf(poke)} recupera ${h} PS con Raíces.`);
@@ -1546,10 +2586,32 @@ export class Battle {
       if (cond.lightScreen > 0) { cond.lightScreen--; if (cond.lightScreen === 0) await this.msg("La Pantalla de Luz se disipa."); }
       if (cond.reflect > 0) { cond.reflect--; if (cond.reflect === 0) await this.msg("El Reflejo se disipa."); }
       if (cond.tailwind > 0) { cond.tailwind--; if (cond.tailwind === 0) await this.msg("El viento deja de soplar."); }
+      if (cond.safeguard > 0) { cond.safeguard--; if (cond.safeguard === 0) await this.msg("El Velo Sagrado se disipó."); }
+      if (cond.mist > 0) { cond.mist--; if (cond.mist === 0) await this.msg("La niebla se disipó."); }
+      if (cond.luckyChant > 0) { cond.luckyChant--; if (cond.luckyChant === 0) await this.msg("El Conjuro se disipó."); }
     }
     if (this.trickRoom > 0) { this.trickRoom--; if (this.trickRoom === 0) await this.msg("El espacio vuelve a la normalidad."); }
     if (this.wonderRoom > 0) { this.wonderRoom--; if (this.wonderRoom === 0) await this.msg("La Sala Extraña se cierra."); }
     if (this.magicRoom > 0) { this.magicRoom--; if (this.magicRoom === 0) await this.msg("La Sala Mágica se cierra."); }
+    if (this.gravity > 0) { this.gravity--; if (this.gravity === 0) await this.msg("La gravedad vuelve a la normalidad."); }
+    if (this.terrain) { this.terrainTurns--; if (this.terrainTurns <= 0) { this.terrain = null; await this.msg("El campo vuelve a la normalidad."); } }
+    if (this.waterSport > 0) this.waterSport--;
+    if (this.mudSport > 0) this.mudSport--;
+    if (this.ionDeluge > 0) this.ionDeluge--;
+    if (this.fairyLock > 0) this.fairyLock--;
+    if (this.wish) {
+      this.wish.turns--;
+      if (this.wish.turns <= 0) {
+        const side = this.wish.side;
+        this.wish = null;
+        const poke = side === "p" ? this.p : this.f;
+        if (poke && !isFainted(poke) && !(this.st(poke).vol.healBlock > 0)) {
+          const h = Math.max(1, Math.floor(this.maxHp(poke) / 2));
+          poke.hp = Math.min(this.maxHp(poke), poke.hp + h);
+          await this.msg(`¡El deseo de ${nameOf(poke)} se cumplió! Recuperó ${h} PS.`);
+        }
+      }
+    }
     if (this.weather) {
       this.weatherTurns--;
       if (this.weatherTurns <= 0) { await this.msg("El tiempo vuelve a la normalidad."); this.weather = null; }
@@ -1563,11 +2625,21 @@ export class Battle {
 // Movimientos que no se dirigen al rival: propios, de campo o de equipo.
 // Protect no los bloquea y el sustituto del rival no los detiene.
 function isSelfOrFieldMove(md, key) {
-  if (SELF_MOVES.has(key) || FIELD_MOVES.has(key)) return true;
+  if (SELF_MOVES.has(key) || FIELD_MOVES.has(key) || key === "perish-song") return true;
   if (md.category !== "status" || md.power) return false;
   if ((md.meta?.healing || 0) > 0) return true;
+  // Categoría 1 de PokéAPI: movimientos de estado alterado, siempre al rival.
+  if (md.meta?.category === 1) return false;
   if (statTarget(md) !== "self") return false;
-  return !["torment", "disable", "mean-look", "block", "spider-web", "toxic", "poison-powder", "thunder-wave", "sleep-powder", "spore", "will-o-wisp", "glare", "hypnosis", "sing", "grass-whistle", "lovely-kiss", "yawn", "confuse-ray", "supersonic", "swagger", "flatter", "leech-seed", "roar", "whirlwind"].includes(key);
+  return ![
+    "torment", "disable", "mean-look", "block", "spider-web", "toxic", "poison-powder", "thunder-wave",
+    "sleep-powder", "spore", "will-o-wisp", "glare", "hypnosis", "sing", "grass-whistle", "lovely-kiss",
+    "yawn", "confuse-ray", "supersonic", "swagger", "flatter", "leech-seed", "roar", "whirlwind",
+    "worry-seed", "taunt", "encore", "gastro-acid", "skill-swap", "role-play", "trick", "switcheroo",
+    "bestow", "soak", "embargo", "heal-block", "telekinesis", "nightmare", "spite", "psycho-shift",
+    "topsy-turvy", "forests-curse", "trick-or-treat", "entrainment", "simple-beam", "electrify", "powder",
+    "quash", "pain-split", "guard-split", "power-split", "heart-swap", "guard-swap", "power-swap", "nature-power"
+  ].includes(key);
 }
 
 // Decide si los cambios de estadística del movimiento afectan al usuario o al rival.

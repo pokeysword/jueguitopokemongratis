@@ -387,7 +387,7 @@ class UIEngine {
     const expText = maxLvl
       ? "Nivel máximo del juego (Nv. 100) · EXP al tope"
       : atCap
-        ? `Faltan ${faltan} EXP para Nv. ${p.level + 1} · en el tope: no sube hasta la próxima medalla`
+        ? `Faltan ${faltan} EXP para Nv. ${p.level + 1} · en el tope: ${capInfo.isLeague ? "no sube hasta vencer al Campeón" : "no sube hasta la próxima medalla"}`
         : `Faltan ${faltan} EXP para Nv. ${p.level + 1}`;
     const body = h("div");
     const mega = (sp.mega || []).map(k => megaForm(k)).filter(Boolean);
@@ -760,7 +760,7 @@ class UIEngine {
     row("Insignias", won.length ? won.join(" · ") : "Ninguna todavía");
     row("Nivel máximo", info.postgame ? "Sin tope" : `Nv. ${info.cap}`, `<span class="cardHint">${info.postgame ? "Campeón vencido · tu equipo puede llegar a Nv. 100" : `${info.isLeague ? "Alto Mando y Campeón" : info.leader} · su mejor Pokémon es Nv. ${info.top}`}</span>`);
     const capCount = info.postgame ? 0 : game.party.filter(p => p.level >= info.cap).length;
-    row("En el tope", `${capCount} del equipo`, `<span class="cardHint">${info.postgame ? "Campeón vencido · sin tope" : capCount ? "no gana EXP hasta la próxima medalla" : "todo el equipo puede entrenar"}</span>`);
+    row("En el tope", `${capCount} del equipo`, `<span class="cardHint">${info.postgame ? "Campeón vencido · sin tope" : capCount ? (info.isLeague ? "no gana EXP hasta vencer al Campeón" : "no gana EXP hasta la próxima medalla") : "todo el equipo puede entrenar"}</span>`);
     row("Pokédex", `${game.dexSeen.size} vistos · ${game.dexCaught.size} capturados`);
     row("Equipo", `${game.party.length}/6 · Caja ${game.box.length}`);
     row("Tiempo", fmtTime(game.playSeconds));

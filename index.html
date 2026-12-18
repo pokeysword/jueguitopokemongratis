@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b1410">
+<meta name="theme-color" content="#07110c">
 <title>Pokémon: La Senda Esmeralda</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233fb950'/%3E%3Cpath d='M2 16h28' stroke='%230b1410' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%230b1410' stroke-width='3'/%3E%3C/svg%3E">
@@ -16,15 +16,25 @@
 
     <div id="titleScreen" class="screen">
       <div class="titleGlow"></div>
-      <div class="titleLeaves" aria-hidden="true"></div>
+      <div class="titleLeaves" aria-hidden="true">
+        <span class="leaf"></span><span class="leaf"></span><span class="leaf"></span><span class="leaf"></span>
+        <span class="leaf"></span><span class="leaf"></span><span class="leaf"></span><span class="leaf"></span>
+      </div>
       <div class="titleInner">
-        <div class="logoMark">◈</div>
+        <div class="logoEmblem" aria-hidden="true"><span class="logoBall"></span></div>
+        <p class="logoKicker">Fan game de Kanto</p>
         <h1>POKÉMON</h1>
         <h2>La Senda Esmeralda</h2>
         <p class="tagline">Una historia original en la región de Kanto</p>
+        <div class="titleChips" aria-hidden="true">
+          <span>8 medallas</span><span>721 Pokémon</span><span>Megaevolución</span><span>Silvano</span>
+        </div>
         <div class="titleBtns">
           <button id="btnNew" class="bigBtn">Nueva partida</button>
           <button id="btnContinue" class="bigBtn ghost" disabled>Continuar</button>
+        </div>
+        <div class="titleOpts">
+          <button id="btnText" class="optBtn" type="button" title="Cambia la velocidad de los textos: Normal, Rápido o Instantáneo">💬 Texto: Normal</button>
         </div>
         <div class="titleFoot">Flechas/WASD · Enter o C = A · Esc = B · X = menú · Z = correr<br>Fan game sin ánimo de lucro · sprites: pokemondb.net</div>
       </div>
@@ -39,7 +49,7 @@
           <button id="nameOk" class="bigBtn">Empezar aventura</button>
           <button id="nameBack" class="bigBtn ghost">Volver</button>
         </div>
-        <p class="muted small">Elige también tu estilo:</p>
+        <p class="muted small genderLabel">Elige también tu estilo:</p>
         <div class="genderRow">
           <button data-gender="m" class="genderBtn active">Chico</button>
           <button data-gender="f" class="genderBtn">Chica</button>

@@ -50,6 +50,7 @@ class AudioEngine {
       case "save": [523, 784, 1046].forEach((f, i) => this.tone(f, 0.12, "triangle", 0.12, i * 0.09)); break;
       case "badge": [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this.tone(f, 0.2, "square", 0.11, i * 0.1)); break;
       case "shiny": [1046, 1318, 1568, 2093].forEach((f, i) => this.tone(f, 0.15, "triangle", 0.09, i * 0.08)); break;
+      case "legend": [392, 523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.12, i * 0.12)); break;
       default: this.tone(600, 0.06, "square", 0.1);
     }
   }

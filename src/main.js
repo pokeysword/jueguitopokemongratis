@@ -86,9 +86,34 @@ const STONE_KEYS = {
   "shiny-stone": "piedra-brillo", "trade": "piedra-vinculo"
 };
 
+// ---------------- Velocidad del texto ----------------
+// Se elige en la portada o en Pausa → Texto y se recuerda en este navegador
+// para las partidas nuevas; cada partida guarda además la suya.
+const TEXT_SPEEDS = ["normal", "fast", "instant"];
+const TEXT_SPEED_KEY = "senda_esmeralda_texto";
+function leerVelocidadTexto() {
+  try { const v = localStorage.getItem(TEXT_SPEED_KEY); return TEXT_SPEEDS.includes(v) ? v : null; } catch { return null; }
+}
+function guardarVelocidadTexto() {
+  try { localStorage.setItem(TEXT_SPEED_KEY, UI.textSpeed); } catch { /* sin almacenamiento */ }
+}
+function refrescarBotonTexto() {
+  const b = document.getElementById("btnText");
+  if (!b) return;
+  b.textContent = `💬 Texto: ${UI.textSpeedLabel}`;
+  b.classList.toggle("instant", UI.textSpeed === "instant");
+}
+function ciclarVelocidadTexto() {
+  UI.setTextSpeed(TEXT_SPEEDS[(TEXT_SPEEDS.indexOf(UI.textSpeed) + 1) % TEXT_SPEEDS.length]);
+  guardarVelocidadTexto();
+  refrescarBotonTexto();
+  return UI.textSpeedLabel;
+}
+
 // ---------------- Arranque ----------------
 async function init() {
   UI.init();
+  UI.setTextSpeed(leerVelocidadTexto() || "normal");
   // Marcas de los textos: el nombre sale siempre del jugador, nunca en crudo.
   UI.setTextVars(() => ({ PLAYER: game.name || "Tú", RIVAL: "Malvo" }));
   try {
@@ -98,6 +123,7 @@ async function init() {
     return;
   }
   wireTitle();
+  refrescarBotonTexto();
   wireInput();
   preloadKanto();
   preloadCharacters();
@@ -133,6 +159,10 @@ function wireTitle() {
   document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
   document.getElementById("btnContinue").addEventListener("click", () => { Audio.init(); Audio.sfx("select"); showSlots("load"); });
   document.getElementById("slotBack").addEventListener("click", volverDeHuecos);
+  document.getElementById("btnText").addEventListener("click", () => {
+    Audio.init(); Audio.sfx("click");
+    ciclarVelocidadTexto();
+  });
 }
 
 function wireInput() {
@@ -165,7 +195,8 @@ function newGame() {
   game.battle = null; game.battleText = ""; game.battleUI = null;
   game.scriptRunning = false; game.endBattleSeq = false;
   pendingLearn = false; pendingWaitStep = false;
-  UI.setTextSpeed("normal");
+  UI.setTextSpeed(leerVelocidadTexto() || "normal");
+  refrescarBotonTexto();
   game.mode = "world";
   game.world = new World();
   game.world.flagsRef = game.flags;
@@ -404,13 +435,8 @@ function openMainMenu() {
   if (canFly() && game.world.map?.kind !== "dive") item("🕊️", "Volar", "Ir a una ciudad ya visitada", flyMenu);
   item("💾", "Guardar", `Hueco ${game.slot} · elige dónde guardar`, () => showSlots("save"));
   item("💻", "PC", `Caja: ${game.box.length} Pokémon`, () => pcScreen());
-  item("📜", "Avisos", `${UI.toastLog.length} recientes`, () => UI.toastHistory());
-  item("💬", "Texto", `Velocidad: ${UI.textSpeedLabel}`, () => {
-    const order = ["normal", "fast", "instant"];
-    UI.setTextSpeed(order[(order.indexOf(UI.textSpeed) + 1) % order.length]);
-    UI.toast(`Texto ${UI.textSpeedLabel.toLowerCase()}. Se guarda con la partida.`);
-  });
-  item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); UI.toast(on ? "Música activada" : "Música desactivada"); });
+  item("💬", "Texto", `Velocidad: ${UI.textSpeedLabel}`, () => { ciclarVelocidadTexto(); });
+  item("🎵", "Música", Audio.musicOn ? "Activada" : "Desactivada", () => { const on = Audio.toggleMusic(); if (on) Audio.startMusic(game.world.map?.music || "town"); });
   item("🏠", "Título", "Volver a la pantalla inicial", () => { game.mode = "title"; document.getElementById("titleScreen").classList.remove("hidden"); Audio.stopMusic(); });
   UI.openMenu({ title: "Pausa", body, footer: "Flechas para moverte · Z o Shift para correr · C para elegir · X para cerrar el menú" });
 }
@@ -660,6 +686,31 @@ function migrateSave(d) {
   if (!Array.isArray(d.party)) d.party = [];
   if (!Array.isArray(d.box)) d.box = [];
   if (!Array.isArray(d.badges)) d.badges = [];
+  if (!Array.isArray(d.dexSeen)) d.dexSeen = [];
+  if (!Array.isArray(d.dexCaught)) d.dexCaught = [];
+  // Cada Pokémon guardado recupera los campos que se añadieron después (y los
+  // movimientos su máximo de PP): una partida vieja o editada a mano no debe
+  // reventar al abrir la ficha o el combate.
+  const sanearPoke = p => {
+    if (!p || typeof p !== "object" || !species(p.species)) return null;
+    p.level = Math.max(1, Math.min(100, Math.floor(Number(p.level) || 1)));
+    p.exp = Math.max(0, Number(p.exp) || 0);
+    p.nature = p.nature || "Fuerte";
+    p.ivs = { hp: 15, atk: 15, def: 15, spa: 15, spd: 15, spe: 15, ...(p.ivs || {}) };
+    p.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...(p.evs || {}) };
+    if (p.friendship == null) p.friendship = 70;
+    p.moves = (Array.isArray(p.moves) ? p.moves : []).filter(m => m && m.key).map(m => {
+      const pp = Number(m.maxPp) || Number(m.pp) || moveData(m.key)?.pp || 10;
+      return { ...m, maxPp: Math.max(1, pp), pp: Math.max(0, Math.min(pp, Number(m.pp) || 0)) };
+    });
+    p.pendingMoves = Array.isArray(p.pendingMoves) ? p.pendingMoves.filter(k => moveData(k)) : [];
+    p.noEvolveAt = p.noEvolveAt ?? null;
+    p.battleMega = null;
+    p.hp = Math.max(0, Math.min(maxHpOf(p), Math.floor(Number(p.hp) || 0)));
+    return p;
+  };
+  d.party = d.party.map(sanearPoke).filter(Boolean).slice(0, 6);
+  d.box = d.box.map(sanearPoke).filter(Boolean);
   if (!d.flags || typeof d.flags !== "object" || Array.isArray(d.flags)) d.flags = {};
   if (!d.bag || typeof d.bag !== "object" || Array.isArray(d.bag)) d.bag = {};
   if (typeof d.name !== "string" || !d.name) d.name = "Fer";
@@ -793,7 +844,8 @@ function loadGame(slot = game.slot) {
       repelSteps: Math.max(0, Number(d.repelSteps) || 0), steps: 0,
       battle: null, battleText: "", battleUI: null, scriptRunning: false, endBattleSeq: false
     });
-    UI.setTextSpeed(d.textSpeed || "normal");
+    UI.setTextSpeed(d.textSpeed || leerVelocidadTexto() || "normal");
+    refrescarBotonTexto();
     game.slot = leido.n;
     game.mode = "world";
     game.world = new World();
@@ -894,7 +946,7 @@ function elegirHueco(n, tienePartida, boton, nombreEl) {
   // Elegir un hueco cierra solo la pantalla de huecos. `volverDeHuecos` es para
   // el botón Volver: en una partida nueva volvería a enseñar la pantalla del
   // nombre encima del juego.
-  if (modoHuecos === "load") { volverDeHuecos(); return loadGame(n); }
+  if (modoHuecos === "load") { volverDeHuecos(true); return loadGame(n); }
   if (modoHuecos === "save") { volverDeHuecos(); return saveGame({ slot: n }); }
   cerrarHuecos();
   game.slot = n;
@@ -908,12 +960,13 @@ function cerrarHuecos() {
   game.scriptRunning = false;
 }
 
-function volverDeHuecos() {
+function volverDeHuecos(cargando = false) {
   const pantalla = document.getElementById("slotScreen");
   const modo = pantalla.dataset.modo;
   cerrarHuecos();
   if (modo === "new") document.getElementById("nameScreen").classList.remove("hidden");
-  else if (modo !== "save") document.getElementById("titleScreen").classList.remove("hidden");
+  // Al cargar no se enseña la portada un instante antes de entrar a la partida.
+  else if (modo !== "save" && !cargando) document.getElementById("titleScreen").classList.remove("hidden");
 }
 
 // ---------------- Caminar durante los guiones ----------------
@@ -1063,12 +1116,13 @@ async function runStep(step) {
     await trainerScriptBattle(step.battle);
   } else if (step.joinSilvano) {
     const s = createSilvano(40);
-    if (game.party.length < 6) game.party.push(s); else game.box.push(s);
+    const alEquipo = game.party.length < 6;
+    if (alEquipo) game.party.push(s); else game.box.push(s);
     game.dexSeen.add(672); game.dexCaught.add(672);
     game.flags.silvano_joined = true;
     Audio.sfx("legend");
-    UI.toast("¡Silvano se ha unido a tu equipo!");
-      } else if (step.grantStarterStone) {
+    UI.toast(alEquipo ? "¡Silvano se ha unido a tu equipo!" : "Equipo lleno: Silvano te espera en el PC.");
+  } else if (step.grantStarterStone) {
       for (const [flag, stone] of Object.entries(STARTER_STONES)) {
         if (game.flags[flag]) { game.bag[stone] = (game.bag[stone] || 0) + 1; UI.toast(`Obtienes ${itemData(stone)?.name || stone}.`); }
       }

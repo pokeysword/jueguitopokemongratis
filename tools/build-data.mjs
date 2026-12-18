@@ -311,6 +311,9 @@ for (let sid = 1; sid <= 721; sid++) {
   dex.push({
     id: sid, name: esName.get(sid) || s.identifier, genus: esGenus.get(sid) || "",
     slug, types, baseStats: stats, bst,
+    // Peso en hectogramos (PokéAPI): lo usan Patada Baja, Hierba Lazo,
+    // Cuerpo Pesado y Golpe Calor.
+    weight: +(pokemonById.get(defaultPokemon.get(sid))?.weight || 1),
     abilities: abilities.length ? abilities : [{ key: "run-away", name: "Fuga", hidden: false }],
     captureRate: +s.capture_rate || 45, baseExp: +(pokemonById.get(pid)?.base_experience || 60),
     growth: GROWTH[+s.growth_rate_id] || "medium",
